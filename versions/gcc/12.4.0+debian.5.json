@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "adapter": "gcc",
+  "version": "12.4.0+debian.5",
+  "tool": "gcc-12",
+  "lane": "c-linux-x86_64-1cpu",
+  "build_contains": "Debian 12.4.0-5",
+  "source": {
+    "url": "https://gcc.gnu.org/gcc-12/",
+    "revision": "Debian 12.4.0-5"
+  }
+}

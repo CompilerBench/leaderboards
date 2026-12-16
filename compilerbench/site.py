@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import re
 
-from compilerbench import ranking, runner
+import history
+from compilerbench import charts, ranking, runner
 
 CSS = """
 :root{color-scheme:dark;--bg:#0a131b;--card:#111f2a;--ink:#edf5f8;--muted:#aec2ce;
@@ -135,6 +136,7 @@ def board_card(board, report):
            f'<span class="pill {"planned" if planned else "pilot"}">{pill}</span>',
            f'<h4><a href="#{ident}">{html(board["title"])}</a></h4>',
            f'<p class="body">{html(board["description"])}</p>']
+    out.append(charts.render(board, report.get("version_charts", {}).get(board["id"])))
     if planned:
         return "\n".join([*out, "</article>"])
     unit = board["unit"]
@@ -177,6 +179,18 @@ def build_index(report):
     options = "".join(f'<option value="{html(group)}">{html(group)}</option>' for group in group_order)
     machine = report["machine"]
     revs = " · ".join(html(x["version"]) for x in report["entries"].values())
+    hist = report.get("version_campaign")
+    history_panel = ""
+    if hist:
+        versions_label = " · ".join(html(v.split("+", 1)[0]) for v in hist["versions"])
+        history_panel = (f'<aside class="cohort new-cohort" aria-label="GCC version campaign">'
+                         f'<p class="kicker">New · Verified compiler version history</p>'
+                         f'<p><strong>GCC {versions_label}</strong> · {hist["rounds"]} interleaved rounds per release. '
+                         f'Use each chart to inspect changes without mixing machines or build configurations.</p>'
+                         '<p class="inline-links"><a href="#clean-release-time">Explore a trend</a>'
+                         '<a href="data/gcc-versions.json">Version campaign evidence</a>'
+                         '<a href="https://github.com/CompilerBench/leaderboards/blob/main/CONTRIBUTING.md">'
+                         'Add a release or language</a></p></aside>')
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -184,7 +198,7 @@ def build_index(report):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CompilerBench | Independent compiler leaderboards</title>
 <meta name="description" content="A catalog of independent, reproducible compiler leaderboards. No universal score.">
-<style>{CSS}</style>
+<style>{CSS}{charts.CSS}</style>
 </head>
 <body>
 <header class="container top">
@@ -194,21 +208,22 @@ def build_index(report):
 </header>
 <main class="container">
   <section class="hero" aria-labelledby="title">
-    <p class="kicker">v0.1 · Evidence before rank</p><h1 id="title">CompilerBench</h1>
+    <p class="kicker">v0.2 · Evidence before rank</p><h1 id="title">CompilerBench</h1>
     <p class="lede">Separate leaderboards for how compilers build, what they produce, and how the result runs.
     Find the trade-offs that fit your work. There is no overall winner.</p>
     <div class="stats"><span class="stat"><strong>{len(boards)}</strong> boards</span>
       <span class="stat"><strong>{len(measured)}</strong> with evidence</span>
       <span class="stat"><strong>{len(boards) - len(measured)}</strong> planned</span></div>
   </section>
-  <aside class="cohort" aria-label="Measured cohort">
-    <p class="kicker">Measured cohort · {report['rounds']} paired rounds</p>
+  <div class="context-stack">{history_panel}
+  <aside class="cohort" aria-label="Original head-to-head cohort">
+    <p class="kicker">Original head-to-head cohort · {report['rounds']} paired rounds</p>
     <p><strong>{revs}</strong><br>
       {html(machine["cpu_model"])} · Linux x86-64 · 1 pinned logical CPU · {report["checks"]["passed"]} verified observations</p>
     <p class="meta">Same-source C, same host. Shared cloud host, not an isolated reference machine. This pilot does not generalize to all programs.</p>
     <p class="inline-links"><a href="data/c-native.json">Raw observations</a><a href="data/report.json">Computed results</a>
       <a href="https://github.com/CompilerBench/leaderboards/blob/main/docs/PROTOCOL.md">Reproduction protocol</a></p>
-  </aside>
+  </aside></div>
   <section id="boards" aria-labelledby="boards-title">
     <h2 id="boards-title">Browse leaderboards</h2>
     <form class="filters" role="search" hidden>
@@ -226,11 +241,13 @@ def build_index(report):
     edited builds must match an independent fresh build. Wrong results, failures and gaps do not get a score.</p>
     <p>Cards display median measurements in a stable order. A leader needs at least {report["minimum_paired_rounds"]}
     paired rounds and a confidence interval beyond the 2% practical band. Inconclusive and practically equivalent are distinct.</p>
+    <p>Version curves use absolute units. Each line connects only releases from the same comparison cohort.
+    A missing or failed intermediate release breaks the line. A single result is one point.</p>
     <p>Raw capture SHA-256: <span class="mono">{html(report["raw_sha256"])}</span></p>
   </section>
 </main>
-<footer class="container">CompilerBench v0.1 · GitHub Pages static output · Captured {html(report["measurement_utc"][:10])} UTC</footer>
-<script>{JS}</script>
+<footer class="container">CompilerBench v0.2 · GitHub Pages static output · Captured {html(report["measurement_utc"][:10])} UTC</footer>
+<script>{JS}{charts.JS}</script>
 </body>
 </html>
 """
@@ -252,6 +269,12 @@ def readme_summary(report):
             cells.append(("Pass" if rows[e]["eligible"] else "Not qualified") if unit == "checks"
                          else ("—" if value is None else f"{format_value(value, unit)} {unit}"))
         lines.append(f"| {b['title']} | {cells[0]} | {cells[1]} | {comparison_label(b, report)} |")
+    if report.get("version_campaign"):
+        job=report["version_campaign"]
+        release=" / ".join(job["versions"])
+        lines += ["", f"**Version history:** GCC {release}; {job['rounds']} interleaved rounds per release. "
+                  "The chart cohort is separate from the GCC/Clang table above. "
+                  "[Raw version campaign](docs/data/gcc-versions.json)."]
     lines += ["", "Raw observations: [c-native.json](docs/data/c-native.json) · "
               "Computed results: [report.json](docs/data/report.json)", "<!-- GENERATED: END -->"]
     return "\n".join(lines)
@@ -262,12 +285,22 @@ def render_site(input_data, site, check, no_readme):
     raw = runner.read_json(input_data)
     report = ranking.board_results(raw, catalog)
     report["raw_sha256"] = runner.digest_bytes(Path(input_data).read_bytes())
+    historical = runner.read_json(history.DATA) if history.DATA.is_file() else None
+    report["version_charts"] = charts.prepare(report, raw, historical)
+    if historical:
+        report["version_campaign"] = {
+            "cohort": historical["cohort"], "versions": sorted(historical["entries"], key=charts.versions.version_identity_key),
+            "rounds": historical["round_count"], "observations": len(historical["runs"]) * len(runner.SCENARIOS),
+            "raw_sha256": runner.digest_bytes(history.DATA.read_bytes()),
+        }
     site = Path(site)
     outputs = {site / "index.html": build_index(report),
                site / "data" / "report.json": json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n",
                site / ".nojekyll": ""}
     if Path(input_data).resolve() != (site / "data" / "c-native.json").resolve():
         outputs[site / "data" / "c-native.json"] = Path(input_data).read_text()
+    if historical and history.DATA.resolve() != (site / "data" / "gcc-versions.json").resolve():
+        outputs[site / "data" / "gcc-versions.json"] = history.DATA.read_text()
     if not no_readme:
         README = runner.ROOT / "README.md"
         old = README.read_text()

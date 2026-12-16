@@ -1502,5 +1502,2443 @@
   "raw_sha256": "a14d9cfbc2e69746ed9a39190a14e0c026b08841d0db84d55ecb832b015f4e32",
   "rounds": 10,
   "schema": 1,
-  "threshold_fraction": 0.02
+  "threshold_fraction": 0.02,
+  "version_campaign": {
+    "cohort": "gcc-f19ec3061c4f4378",
+    "observations": 432,
+    "raw_sha256": "04a3634a93eb98c43be1f09af6bc54d6f11c2a30bda89d2aabef74d99a69d6df",
+    "rounds": 12,
+    "versions": [
+      "12.4.0+debian.5",
+      "13.3.0+debian.16",
+      "14.2.0+debian.19"
+    ]
+  },
+  "version_charts": {
+    "artifact-file": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "median_ratio": 1.0,
+              "pairs": 12,
+              "status": "practically-equivalent"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "median_ratio": 1.0,
+              "pairs": 12,
+              "status": "practically-equivalent"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    40872.0,
+                    40872.0
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    40872,
+                    40872
+                  ],
+                  "reason": null,
+                  "value": 40872.0,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    40872.0,
+                    40872.0
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    40872,
+                    40872
+                  ],
+                  "reason": null,
+                  "value": 40872.0,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    40872.0,
+                    40872.0
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    40872,
+                    40872
+                  ],
+                  "reason": null,
+                  "value": 40872.0,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    41016.0,
+                    41016.0
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    41016,
+                    41016
+                  ],
+                  "value": 41016.0,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    40872.0,
+                    40872.0
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    40872,
+                    40872
+                  ],
+                  "value": 40872.0,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "bytes"
+    },
+    "artifact-text": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "median_ratio": 1.0,
+              "pairs": 12,
+              "status": "practically-equivalent"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.9978540772532188,
+                0.9978540772532188
+              ],
+              "median_ratio": 0.9978540772532188,
+              "pairs": 12,
+              "status": "practically-equivalent"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    22320.0,
+                    22320.0
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    22320,
+                    22320
+                  ],
+                  "reason": null,
+                  "value": 22320.0,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    22320.0,
+                    22320.0
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    22320,
+                    22320
+                  ],
+                  "reason": null,
+                  "value": 22320.0,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    22368.0,
+                    22368.0
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    22368,
+                    22368
+                  ],
+                  "reason": null,
+                  "value": 22368.0,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    23072.0,
+                    23072.0
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    23072,
+                    23072
+                  ],
+                  "value": 23072.0,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    22368.0,
+                    22368.0
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    22368,
+                    22368
+                  ],
+                  "value": 22368.0,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "bytes"
+    },
+    "clean-debug-time": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.9671965957424733,
+                1.139428636404091
+              ],
+              "median_ratio": 1.1032125577988663,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.8744904033068028,
+                1.0335468771531444
+              ],
+              "median_ratio": 0.9396255249916482,
+              "pairs": 12,
+              "status": "inconclusive"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    720.8790385,
+                    839.299325
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    664.810436,
+                    874.394917
+                  ],
+                  "reason": null,
+                  "value": 797.9969695,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    652.816285,
+                    863.2850324999999
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    607.337029,
+                    932.644575
+                  ],
+                  "reason": null,
+                  "value": 719.010314,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    720.066482,
+                    834.660828
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    679.016151,
+                    1005.752236
+                  ],
+                  "reason": null,
+                  "value": 787.2545765,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    1660.915698,
+                    1845.710767
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    1619.789037,
+                    1913.712262
+                  ],
+                  "value": 1760.7184160000002,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    790.86369,
+                    866.957737
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    773.20895,
+                    908.227695
+                  ],
+                  "value": 817.594425,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "ms"
+    },
+    "clean-release-cpu": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.9765757007092327,
+                1.1342007775203122
+              ],
+              "median_ratio": 1.0799559846896587,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.8181341284120603,
+                0.9605075222707621
+              ],
+              "median_ratio": 0.9085772842215271,
+              "pairs": 12,
+              "status": "a-leads"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    910.5229999999999,
+                    1102.174
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    860.712,
+                    1241.964
+                  ],
+                  "reason": null,
+                  "value": 1064.4245,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    897.6705,
+                    1009.2625
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    852.926,
+                    1107.567
+                  ],
+                  "reason": null,
+                  "value": 951.75,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    1004.771,
+                    1174.2314999999999
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    882.7,
+                    1303.215
+                  ],
+                  "reason": null,
+                  "value": 1038.524,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    2043.002,
+                    2141.76
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    1896.551,
+                    2174.394
+                  ],
+                  "value": 2102.435,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    1044.0075,
+                    1152.995
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    989.71,
+                    1180.657
+                  ],
+                  "value": 1080.8155000000002,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "ms"
+    },
+    "clean-release-memory": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                1.2254823792058682,
+                1.2254823792058682
+              ],
+              "median_ratio": 1.2254823792058682,
+              "pairs": 12,
+              "status": "b-leads"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                1.3331207482993197,
+                1.3339715256076747
+              ],
+              "median_ratio": 1.3335459937156393,
+              "pairs": 12,
+              "status": "b-leads"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    30.01953125,
+                    30.01953125
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    29.98828125,
+                    30.01953125
+                  ],
+                  "reason": null,
+                  "value": 30.01953125,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    24.49609375,
+                    24.49609375
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    24.49609375,
+                    24.49609375
+                  ],
+                  "reason": null,
+                  "value": 24.49609375,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    18.36328125,
+                    18.375
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    18.25,
+                    18.375
+                  ],
+                  "reason": null,
+                  "value": 18.369140625,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    74.62109375,
+                    74.74609375
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    74.61328125,
+                    74.74609375
+                  ],
+                  "value": 74.685546875,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    18.3125,
+                    18.375
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    18.25,
+                    18.375
+                  ],
+                  "value": 18.375,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "MiB"
+    },
+    "clean-release-time": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.9765126628814602,
+                1.1259591591753728
+              ],
+              "median_ratio": 1.0893138061876275,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.8187546613373293,
+                0.9679393437777014
+              ],
+              "median_ratio": 0.9082053300879982,
+              "pairs": 12,
+              "status": "a-leads"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    917.4709614999999,
+                    1102.959395
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    861.724644,
+                    1242.732507
+                  ],
+                  "reason": null,
+                  "value": 1071.9775335,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    900.2130975,
+                    1010.6598309999999
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    854.012414,
+                    1108.340503
+                  ],
+                  "reason": null,
+                  "value": 956.8420189999999,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    1014.7683810000001,
+                    1175.0917425
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    883.030078,
+                    1303.542085
+                  ],
+                  "reason": null,
+                  "value": 1038.811096,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    2060.8423885,
+                    2163.985634
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    1896.747259,
+                    2191.753404
+                  ],
+                  "value": 2120.4415435,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    1058.665144,
+                    1153.337697
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    990.026357,
+                    1201.805162
+                  ],
+                  "value": 1099.3256105,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "ms"
+    },
+    "command-startup": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.8008718322043532,
+                1.2429867635742815
+              ],
+              "median_ratio": 1.0209252270653841,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.9372286546993805,
+                1.0445638737917509
+              ],
+              "median_ratio": 0.9745682207952151,
+              "pairs": 12,
+              "status": "inconclusive"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    0.5323555,
+                    0.7021105
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    0.485865,
+                    1.486684
+                  ],
+                  "reason": null,
+                  "value": 0.581052,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    0.5375034999999999,
+                    0.6831685000000001
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    0.488498,
+                    0.889278
+                  ],
+                  "reason": null,
+                  "value": 0.603336,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    0.553601,
+                    0.6811315
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    0.494,
+                    2.193271
+                  ],
+                  "reason": null,
+                  "value": 0.59937,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    0.512876,
+                    0.588277
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    0.480887,
+                    0.623921
+                  ],
+                  "value": 0.559099,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    0.499345,
+                    0.708743
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    0.489951,
+                    1.175954
+                  ],
+                  "value": 0.5453835,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "ms"
+    },
+    "front-end-memory": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                1.6134074331365058,
+                1.6134074331365058
+              ],
+              "median_ratio": 1.6134074331365058,
+              "pairs": 12,
+              "status": "b-leads"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                1.40576171875,
+                1.40576171875
+              ],
+              "median_ratio": 1.40576171875,
+              "pairs": 12,
+              "status": "b-leads"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    18.14453125,
+                    18.14453125
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    18.14453125,
+                    18.14453125
+                  ],
+                  "reason": null,
+                  "value": 18.14453125,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    11.24609375,
+                    11.24609375
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    11.24609375,
+                    11.24609375
+                  ],
+                  "reason": null,
+                  "value": 11.24609375,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    8.0,
+                    8.0
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    8.0,
+                    8.0
+                  ],
+                  "reason": null,
+                  "value": 8.0,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    58.828125,
+                    58.828125
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    58.82421875,
+                    58.828125
+                  ],
+                  "value": 58.828125,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    8.0,
+                    8.0
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    8.0,
+                    8.0
+                  ],
+                  "value": 8.0,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "MiB"
+    },
+    "front-end-time": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.9117214777802386,
+                1.2954801281971127
+              ],
+              "median_ratio": 1.0933701728609067,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.9548557078312149,
+                1.1947382698578806
+              ],
+              "median_ratio": 1.0631325181083484,
+              "pairs": 12,
+              "status": "inconclusive"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    8.7122205,
+                    10.328654499999999
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    7.927453,
+                    14.099894
+                  ],
+                  "reason": null,
+                  "value": 9.4353825,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    7.6458645,
+                    9.3374195
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    7.377069,
+                    17.433702
+                  ],
+                  "reason": null,
+                  "value": 8.500606,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    7.688798,
+                    8.441386999999999
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    7.413976,
+                    10.674212
+                  ],
+                  "reason": null,
+                  "value": 8.0989015,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    24.974824,
+                    30.579134
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    23.678016,
+                    41.994136
+                  ],
+                  "value": 27.3748865,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    7.94616,
+                    9.101771
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    7.526177,
+                    9.489144
+                  ],
+                  "value": 8.379782,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "ms"
+    },
+    "graph-memory": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "median_ratio": 1.0,
+              "pairs": 12,
+              "status": "practically-equivalent"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                1.0,
+                1.0
+              ],
+              "median_ratio": 1.0,
+              "pairs": 12,
+              "status": "practically-equivalent"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    5.375,
+                    5.375
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    5.375,
+                    5.375
+                  ],
+                  "reason": null,
+                  "value": 5.375,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    5.375,
+                    5.375
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    5.375,
+                    5.375
+                  ],
+                  "reason": null,
+                  "value": 5.375,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    5.375,
+                    5.375
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    5.375,
+                    5.375
+                  ],
+                  "reason": null,
+                  "value": 5.375,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    5.375,
+                    5.375
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    5.375,
+                    5.375
+                  ],
+                  "value": 5.375,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    5.375,
+                    5.375
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    5.375,
+                    5.375
+                  ],
+                  "value": 5.375,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "MiB"
+    },
+    "graph-throughput": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.9418994004035511,
+                1.1102089321010606
+              ],
+              "median_ratio": 1.0626572678883068,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.9095138377744898,
+                1.1191021096633311
+              ],
+              "median_ratio": 1.0050727437343663,
+              "pairs": 12,
+              "status": "inconclusive"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    86.73206680159223,
+                    99.3003842175898
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    78.99838215731808,
+                    105.66465873859599
+                  ],
+                  "reason": null,
+                  "value": 94.72275006583658,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    84.02024777019767,
+                    95.70656103343089
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    68.1506010020012,
+                    99.5343841810937
+                  ],
+                  "reason": null,
+                  "value": 92.10495433524557,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    80.6965331261579,
+                    94.42767101740432
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    60.92965523084143,
+                    104.17134522052349
+                  ],
+                  "reason": null,
+                  "value": 87.89344626173059,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    110.99689956313156,
+                    130.36341006661755
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    103.9780058577964,
+                    132.35917226919727
+                  ],
+                  "value": 122.62662118451246,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    90.71231211217025,
+                    94.15160309152137
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    72.80141894504504,
+                    98.18277189061968
+                  ],
+                  "value": 92.74382002130821,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "higher",
+      "unit": "M visits/s"
+    },
+    "integer-throughput": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.934119829546537,
+                1.0717013671811517
+              ],
+              "median_ratio": 0.9854180964644669,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.9344926581809024,
+                1.1738800249764356
+              ],
+              "median_ratio": 0.9909561892599525,
+              "pairs": 12,
+              "status": "inconclusive"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    452.50690291493436,
+                    489.5666758870368
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    289.1981839366242,
+                    511.21784487682396
+                  ],
+                  "reason": null,
+                  "value": 474.0516522955101,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    446.63864610411053,
+                    498.3291717828
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    403.6523677188303,
+                    507.19654842604865
+                  ],
+                  "reason": null,
+                  "value": 484.22083612618724,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    404.84389653160827,
+                    503.9541076100754
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    383.47322436558187,
+                    510.13956589546103
+                  ],
+                  "reason": null,
+                  "value": 471.8877101461218,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    461.68456694680145,
+                    514.6962838349274
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    421.21801507328667,
+                    520.5297248824725
+                  ],
+                  "value": 501.82680730659985,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    475.1103250240489,
+                    502.30803755709667
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    384.83026051180696,
+                    514.0450604189288
+                  ],
+                  "value": 491.19456298916964,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "higher",
+      "unit": "M steps/s"
+    },
+    "interface-edit": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.9610777525577501,
+                1.1103667263786805
+              ],
+              "median_ratio": 1.0209335663445482,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.807762587483242,
+                0.923089885096085
+              ],
+              "median_ratio": 0.8832010030549268,
+              "pairs": 12,
+              "status": "a-leads"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    929.6750979999999,
+                    1034.3929859999998
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    887.840071,
+                    1214.969963
+                  ],
+                  "reason": null,
+                  "value": 989.460598,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    919.9302585,
+                    1020.2596805000001
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    888.661008,
+                    1100.775257
+                  ],
+                  "reason": null,
+                  "value": 948.701557,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    1041.642613,
+                    1190.761976
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    904.990228,
+                    1490.853224
+                  ],
+                  "reason": null,
+                  "value": 1090.064695,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    1978.603979,
+                    2173.350454
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    1894.796966,
+                    2242.732345
+                  ],
+                  "value": 2088.4573904999997,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    1028.0264895,
+                    1141.039467
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    971.515992,
+                    1280.764139
+                  ],
+                  "value": 1097.933055,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "ms"
+    },
+    "negative-c": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    100.0,
+                    100.0
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    100.0,
+                    100.0
+                  ],
+                  "reason": null,
+                  "value": 100.0,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    100.0,
+                    100.0
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    100.0,
+                    100.0
+                  ],
+                  "reason": null,
+                  "value": 100.0,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    100.0,
+                    100.0
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    100.0,
+                    100.0
+                  ],
+                  "reason": null,
+                  "value": 100.0,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    100.0,
+                    100.0
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    100.0,
+                    100.0
+                  ],
+                  "value": 100.0,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    100.0,
+                    100.0
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    100.0,
+                    100.0
+                  ],
+                  "value": 100.0,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "check",
+      "unit": "%"
+    },
+    "no-change": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.9252651460753922,
+                1.0164145108449583
+              ],
+              "median_ratio": 0.9630981909348192,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.9387469694612319,
+                1.058553472771298
+              ],
+              "median_ratio": 1.0031985969630484,
+              "pairs": 12,
+              "status": "inconclusive"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    5.811230500000001,
+                    6.134168
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    5.605141,
+                    6.749597
+                  ],
+                  "reason": null,
+                  "value": 5.900467,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    5.8241415,
+                    6.6190915
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    5.525698,
+                    7.473539
+                  ],
+                  "reason": null,
+                  "value": 6.0556665,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    5.960986500000001,
+                    6.773102
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    5.557475,
+                    8.062711
+                  ],
+                  "reason": null,
+                  "value": 6.1925705,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    5.888404,
+                    6.5679235
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    5.646564,
+                    7.908678
+                  ],
+                  "value": 6.204871,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    5.895367,
+                    6.614808
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    5.720254,
+                    6.93149
+                  ],
+                  "value": 6.16447,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "ms"
+    },
+    "parser-throughput": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.8746902902813682,
+                1.070554058602034
+              ],
+              "median_ratio": 0.9767524152643067,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.9492781167075075,
+                1.0464521388973214
+              ],
+              "median_ratio": 0.9727411367261256,
+              "pairs": 12,
+              "status": "inconclusive"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    12.200765643089674,
+                    13.273576738513793
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    8.97169576097885,
+                    14.137116458010906
+                  ],
+                  "reason": null,
+                  "value": 12.744640852916188,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    12.217557829215876,
+                    13.882522840124519
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    11.204515150697368,
+                    14.328578960725242
+                  ],
+                  "reason": null,
+                  "value": 12.861089586091232,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    12.030746026070414,
+                    13.766536750826136
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    10.914848959696391,
+                    14.891352268382672
+                  ],
+                  "reason": null,
+                  "value": 12.881674235900693,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    13.131357546756263,
+                    14.325625085719622
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    12.694897046742575,
+                    14.812588380895638
+                  ],
+                  "value": 13.642456889053697,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    13.334786190038228,
+                    14.102440693293714
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    11.123254526981853,
+                    14.435099298635643
+                  ],
+                  "value": 13.519751652743494,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "higher",
+      "unit": "M expr/s"
+    },
+    "private-edit": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.9265253175117252,
+                1.0346758554003785
+              ],
+              "median_ratio": 0.9774882907828787,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.8553645844154256,
+                1.1317325243658565
+              ],
+              "median_ratio": 0.9630717195163886,
+              "pairs": 12,
+              "status": "inconclusive"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    37.1333235,
+                    42.530284
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    35.616477,
+                    48.051693
+                  ],
+                  "reason": null,
+                  "value": 40.010402,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    37.3200145,
+                    43.318363500000004
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    35.867544,
+                    50.888683
+                  ],
+                  "reason": null,
+                  "value": 39.8889485,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    37.889781,
+                    45.1306065
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    34.214664,
+                    47.127558
+                  ],
+                  "reason": null,
+                  "value": 41.214003,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    72.259598,
+                    81.49548150000001
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    70.921084,
+                    100.098421
+                  ],
+                  "value": 75.82269500000001,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    35.525273,
+                    39.851837
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    33.113336,
+                    58.564586
+                  ],
+                  "value": 37.4027635,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "ms"
+    },
+    "private-edit-cpu": {
+      "cohorts": [
+        {
+          "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "id": "gcc-f19ec3061c4f4378",
+          "label": "GCC version history \u00b7 same-host campaign",
+          "pairs": [
+            {
+              "a": "12.4.0+debian.5",
+              "b": "13.3.0+debian.16",
+              "ci95": [
+                0.9268136286184626,
+                1.0328813081727743
+              ],
+              "median_ratio": 0.9789517047699731,
+              "pairs": 12,
+              "status": "inconclusive"
+            },
+            {
+              "a": "13.3.0+debian.16",
+              "b": "14.2.0+debian.19",
+              "ci95": [
+                0.855872541879473,
+                1.1288204350691438
+              ],
+              "median_ratio": 0.9622236394786102,
+              "pairs": 12,
+              "status": "inconclusive"
+            }
+          ],
+          "series": [
+            {
+              "family": "GCC",
+              "id": "gcc-f19ec3061c4f4378:gcc",
+              "points": [
+                {
+                  "ci95": [
+                    36.9705,
+                    42.286500000000004
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    35.445,
+                    47.897
+                  ],
+                  "reason": null,
+                  "value": 39.807500000000005,
+                  "version": "12.4.0+debian.5"
+                },
+                {
+                  "ci95": [
+                    37.1155,
+                    43.061
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    35.646,
+                    50.557
+                  ],
+                  "reason": null,
+                  "value": 39.702,
+                  "version": "13.3.0+debian.16"
+                },
+                {
+                  "ci95": [
+                    37.712,
+                    44.891
+                  ],
+                  "count": 12,
+                  "family": "GCC",
+                  "range": [
+                    34.077,
+                    46.918
+                  ],
+                  "reason": null,
+                  "value": 40.943,
+                  "version": "14.2.0+debian.19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "Same-source C, independent capture. Different compilers never share a line.",
+          "id": "pilot-a14d9cfbc2e6",
+          "label": "Original GCC / Clang cross-compiler pilot",
+          "pairs": [],
+          "series": [
+            {
+              "family": "Clang",
+              "id": "clang",
+              "points": [
+                {
+                  "ci95": [
+                    71.719,
+                    81.2265
+                  ],
+                  "count": 10,
+                  "family": "Clang",
+                  "range": [
+                    70.702,
+                    97.67
+                  ],
+                  "value": 75.5325,
+                  "version": "19.1.7"
+                }
+              ]
+            },
+            {
+              "family": "GCC",
+              "id": "gcc",
+              "points": [
+                {
+                  "ci95": [
+                    35.343,
+                    41.475
+                  ],
+                  "count": 10,
+                  "family": "GCC",
+                  "range": [
+                    32.879,
+                    58.356
+                  ],
+                  "value": 37.143,
+                  "version": "14.2.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "direction": "lower",
+      "unit": "ms"
+    }
+  }
 }

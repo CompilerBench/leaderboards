@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "gcc": {
+    "12.4.0+debian.5": {
+      "compiler": "x86_64-linux-gnu-gcc-12",
+      "packages": [
+        {
+          "path": "pool/main/g/gcc-12/gcc-12_12.4.0-5_amd64.deb",
+          "bytes": 19605256,
+          "sha256": "c2afd8a55d7d309dba0320c4dea05e41ff291d6f78fa06972d4d2eda4b29774a"
+        },
+        {
+          "path": "pool/main/g/gcc-12/cpp-12_12.4.0-5_amd64.deb",
+          "bytes": 9886956,
+          "sha256": "6198f5611e97a2f41b80e210a3fb918b8b32d0da07e340a5922de0b691a8edca"
+        },
+        {
+          "path": "pool/main/g/gcc-12/libgcc-12-dev_12.4.0-5_amd64.deb",
+          "bytes": 2433912,
+          "sha256": "16f3e64f632155eb8187d9ffbd90a66a97830e22fb9d90bef7b89ac76adf77f1"
+        }
+      ]
+    },
+    "13.3.0+debian.16": {
+      "compiler": "x86_64-linux-gnu-gcc-13",
+      "packages": [
+        {
+          "path": "pool/main/g/gcc-13/gcc-13-x86-64-linux-gnu_13.3.0-16_amd64.deb",
+          "bytes": 19250012,
+          "sha256": "11a6636a24780eaec7194e45760c612a3bbb42de7b310005b5033760b2154455"
+        },
+        {
+          "path": "pool/main/g/gcc-13/cpp-13-x86-64-linux-gnu_13.3.0-16_amd64.deb",
+          "bytes": 9966120,
+          "sha256": "8c6efaa4557b6311c22530f5b64dcb739d0338d317161c73f0bce791a3e45c2f"
+        },
+        {
+          "path": "pool/main/g/gcc-13/libgcc-13-dev_13.3.0-16_amd64.deb",
+          "bytes": 2542588,
+          "sha256": "0cd4b5bbead6f7908db91846caa7d73533e8ffe26e628e60cd572b8bd363fbdf"
+        }
+      ]
+    },
+    "14.2.0+debian.19": {
+      "compiler": "x86_64-linux-gnu-gcc-14",
+      "packages": [
+        {
+          "path": "pool/main/g/gcc-14/gcc-14-x86-64-linux-gnu_14.2.0-19_amd64.deb",
+          "bytes": 21389968,
+          "sha256": "a17ef039f1ba482051c3efb5c2c24070002e60dd0bd09fd456ec31481a11b725"
+        },
+        {
+          "path": "pool/main/g/gcc-14/cpp-14-x86-64-linux-gnu_14.2.0-19_amd64.deb",
+          "bytes": 11047460,
+          "sha256": "ef274b5379f5f97fc71619d39ecc84d039d3e184570d207b909c90afaa5d79e0"
+        },
+        {
+          "path": "pool/main/g/gcc-14/libgcc-14-dev_14.2.0-19_amd64.deb",
+          "bytes": 2672328,
+          "sha256": "ca6f2d36d96b19b3eb71405b0b80134d8c89380b02204a2512e5c58ceb090628"
+        }
+      ]
+    }
+  }
+}
