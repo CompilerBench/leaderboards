@@ -110,7 +110,7 @@ def summarize(family,version,values,key):
         point["ci95"]=list(ranking.interval(values,key,resamples=1000))
     return point
 
-def prepare(report,raw,history_data=None):
+def prepare(report,raw,history_data=None,archives=None):
     by_id={b["id"]:b for b in report["boards"] if b["status"]!="planned"}
     answer={}
     old_entries=report["entries"]
@@ -131,19 +131,40 @@ def prepare(report,raw,history_data=None):
                      "cohorts":[{"id":old,"label":"Original GCC / Clang cross-compiler pilot",
                                  "description":"Same-source C, independent capture. Different compilers never share a line.",
                                  "series":series,"pairs":[]}]}
-    if not history_data:
-        return answer
-    history.validate(history_data)
+    if history_data:
+        frozen=freeze_campaign(history_data)
+        archives=[{"snapshot":frozen,"verified_now":True,"entry":None},*(archives or [])]
+    return merge_archives(answer,archives)
+
+
+def merge_archives(answer,archives):
+    for item in archives or []:
+        frozen=item["snapshot"]
+        for key,board in frozen["boards"].items():
+            if key not in answer:
+                continue
+            panel=dict(board["panel"],unit=board["unit"],direction=board["direction"])
+            if len(archives or [])>1:
+                panel["label"]+=" · "+frozen["started_utc"][:10]+" · "+frozen["cohort"][4:12]
+            if not item["verified_now"]:
+                pin=item["entry"]["source_commit"][:12]
+                panel["label"]+=" · archived protocol"
+                panel["description"]+=f" Archived at source {pin}; current reader verifies hashes, not the old oracle."
+                panel["description"]+=" Frozen fixture: "+board["contract"]["description"]
+            answer[key]["cohorts"].insert(0,panel)
+    return answer
+
+def freeze_campaign(history_data):
+    """Derive a standalone snapshot from the pinned source protocol and roster."""
+    checks=history.validate(history_data)
     sid=history_data["cohort"]
-    adapters=admission.load_adapters()
-    registered=versions.read_versions(runner.ROOT,adapters)
-    # Declared but unmeasured releases are explicit nulls, not interpolated values.
-    history_versions=sorted({v for (a,v),n in registered.items()
-                             if a=="gcc" and n["lane"]=="c-linux-x86_64-1cpu"},
-                            key=versions.version_identity_key)
-    campaigns={v:[run["scenarios"] for run in history_data["runs"] if run["entry"]==v]
-               for v in history_versions}
-    for key,board in by_id.items():
+    version_slots=history.slots_for(history_data)
+    catalog=admission.catalog()
+    active=[b for b in catalog["boards"] if b.get("status")!="planned"]
+    campaigns={v:[run["scenarios"] for run in history_data["runs"] if run["entry"]==v] for v in version_slots}
+    boards={}
+    for board in active:
+        key=board["id"]
         values={}
         points=[]
         for ver,runs in campaigns.items():
@@ -158,14 +179,24 @@ def prepare(report,raw,history_data=None):
             points.append(p)
         pairs=[]
         if board["direction"]!="check":
-            for a,b in zip(history_versions,history_versions[1:]):
+            for a,b in zip(version_slots,version_slots[1:]):
                 if a in values and b in values and versions.version_key(a)!=versions.version_key(b):
                     pairs.append(ranking.pair_evidence(a,b,values[a],values[b],f"{sid}:{key}",board["direction"]))
-        answer[key]["cohorts"].insert(0,{"id":sid,"label":"GCC version history · same-host campaign",
-                "description":f'{history_data["round_count"]} interleaved rounds on one pinned logical CPU; '
-                              "same source, optimization flags, linker and target runtime.",
-                "series":[{"id":sid+":gcc","family":"GCC","points":points}],"pairs":pairs})
-    return answer
+        panel={"id":sid,"label":"GCC version history · same-host campaign",
+               "description":f'{history_data["round_count"]} interleaved rounds on one pinned logical CPU; '
+                             "same source, optimization flags, linker and target runtime.",
+               "series":[{"id":sid+":gcc","family":"GCC","points":points}],"pairs":pairs}
+        unit="%" if board["unit"]=="checks" else board["unit"]
+        boards[key]={"contract":board,"unit":unit,"direction":board["direction"],"panel":panel}
+    receipt={"schema":1,"cohort":sid,"method":history_data["method"],"adapter":history_data["adapter"],
+            "version_slots":version_slots,"measured_versions":sorted(history_data["entries"],key=versions.version_identity_key),
+            "rounds":history_data["round_count"],"started_utc":history_data["started_utc"],"checks":checks,
+            "fingerprints":history_data["fingerprints"],"source_variants":history_data["source_variants"],
+            "boards":boards}
+    if "campaign_fingerprints" in history_data:
+        receipt["campaign_fingerprints"]=history_data["campaign_fingerprints"]
+    return receipt
+
 
 def connected_segments(points):
     # A missing point, a duplicate precedence level (different package builds),
@@ -278,5 +309,5 @@ def render(board,charts):
     switch=(f'<label hidden>Evidence cohort<select data-choose-cohort>{options}</select></label>'
             if len(panels)>1 else "")
     return '<section class="chart-stack" aria-label="Version history">'+switch+"".join(
-        render_panel(p,charts["unit"],charts["direction"]) for p in panels)+"</section>"
+        render_panel(p,p.get("unit",charts["unit"]),p.get("direction",charts["direction"])) for p in panels)+"</section>"
 

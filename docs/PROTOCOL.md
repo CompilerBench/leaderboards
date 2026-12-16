@@ -159,3 +159,26 @@ the tools actually executed. They qualify a contribution's coverage, not
 a point on the published curve. Reviewed official campaigns are regenerated
 separately; a provenance file or green Actions summary alone is not a
 performance observation.
+
+### Immutable campaign archive
+
+Upon accepted publication, docs/data/campaigns/index.json binds each raw
+capture and frozen chart snapshot by SHA-256, the complete source commit,
+and the hash of the previous campaign record. New-format captures also bind\nthe campaign driver and release-identity validator used by the replay.\nAppending preserves the entire
+older record chain and both files it binds. The first migrated GCC campaign
+retains its original gcc-versions.json bytes at the same name. The separately
+pinned original GCC/Clang pilot retains c-native.json unchanged.
+
+A campaign owns its ordered release slots and scenario definitions. A
+registered release discovered only later is pending separately and is never
+inserted into old lines or adjacent comparisons. A slot planned at capture
+time that has no valid sample remains a gap. Explicit selections isolate
+different cohorts even when their release identities, host model, and
+workload names match. Neither point estimates nor paired evidence are
+recomputed across cohorts.
+
+When raw fingerprints match the current protocol, verification recomputes
+both the independent oracle and the frozen visual evidence. Otherwise the
+site checks only the archive hashes and provenance and labels the result
+archived. Running the original oracle requires checking out the indexed
+source commit and verifying the saved raw capture there.

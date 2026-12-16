@@ -24,6 +24,19 @@ DATA=r.ROOT/"docs/data/gcc-versions.json"
 ADAPTER="gcc"
 METHOD="same-family-gcc-c-native-v1"
 SEED=6231698
+CAMPAIGN_FILES=("history.py","compilerbench/versions.py")
+
+
+def driver_fingerprints():
+    return {path:r.digest_bytes((r.ROOT/path).read_bytes()) for path in CAMPAIGN_FILES}
+
+
+def protocol_matches(data):
+    if data.get("fingerprints")!=r.protocol_fingerprints():
+        return False
+    if "version_slots" in data:
+        return data.get("campaign_fingerprints")==driver_fingerprints()
+    return "campaign_fingerprints" not in data
 
 def schedule(names,rounds):
     names=sorted(names,key=versions.version_identity_key)
@@ -44,12 +57,48 @@ def schedule(names,rounds):
         order.extend(step)
     return order[:rounds]
 
+def slots_for(data):
+    # v0.2 did not carry a planned roster. Its measured release identities are
+    # the only supported way to recover the published slots.
+    slots=data.get("version_slots")
+    if slots is None:
+        slots=sorted(data["entries"],key=versions.version_identity_key)
+    if not isinstance(slots,list) or len(slots)!=len(set(slots)) or set(data["entries"])-set(slots):
+        raise ValueError("invalid frozen release slots")
+    if slots!=sorted(slots,key=versions.version_identity_key):
+        raise ValueError("frozen release slots must be ordered by version")
+    return slots
+
+def write_once(path,data):
+    """Never replace an existing capture, including an identical one."""
+    path=Path(path)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent,prefix=".capture-",delete=False) as f:
+        tmp=Path(f.name)
+        try:
+            payload=data if isinstance(data,bytes) else encoded(data)
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+            os.link(tmp,path)  # Atomic no-overwrite publication, even with concurrent writers.
+        finally:
+            tmp.unlink()
+
+def encoded(data):
+    return (json.dumps(data,sort_keys=True,ensure_ascii=False,indent=2,allow_nan=False)+"\n").encode()
+
 def key_for(data):
     binding={k:data[k] for k in ("method","fingerprints","source_variants","machine","started_utc","entries","order")}
+    if "version_slots" in data:
+        binding["version_slots"]=slots_for(data)
+        binding["campaign_fingerprints"]=data["campaign_fingerprints"]
     b=json.dumps(binding,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()
     return "gcc-"+hashlib.sha256(b).hexdigest()[:16]
 
-def capture(specifications,rounds,cpu,output):
+def capture(specifications,rounds,cpu,output,planned=()):
+    output=Path(output)
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(f"capture already exists: {output}")
     if platform.system()!="Linux" or platform.machine()!="x86_64" or not 1<=rounds<=24:
         raise ValueError("history requires Linux x86-64 and 1–24 rounds")
     raw=versions.read_versions(r.ROOT,admission.load_adapters())
@@ -59,6 +108,12 @@ def capture(specifications,rounds,cpu,output):
         if not sep or v in configured or (ADAPTER,v) not in raw:
             raise ValueError(f"unregistered or duplicate version: {v}")
         configured[v]=(raw[(ADAPTER,v)],r.Tool("gcc",r.trusted_binary(p),None,None))
+    if len(set(planned))!=len(planned) or set(configured)&set(planned):
+        raise ValueError("planned slots must be unique and not duplicate a measured release")
+    for v in planned:
+        if (ADAPTER,v) not in raw:
+            raise ValueError(f"unregistered planned release: {v}")
+    slots=sorted([*configured,*planned],key=versions.version_identity_key)
     order=schedule(configured,rounds)
     available=os.sched_getaffinity(0)
     cpu=min(available) if cpu is None else cpu
@@ -87,7 +142,8 @@ def capture(specifications,rounds,cpu,output):
               "started_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "machine":r.machine(cpu),"fingerprints":r.protocol_fingerprints(),
               "source_variants":{k:w.build_source_digest(k) for k in ("base","private","interface")},
-              "round_count":rounds,"order":order,"entries":metadata,
+              "round_count":rounds,"order":order,"entries":metadata,"version_slots":slots,
+              "campaign_fingerprints":driver_fingerprints(),
               "controls":{v:{edit:result[1] for edit,result in cases.items()} for v,cases in controls.items()},
               "runs":[]}
         data["cohort"]=key_for(data)
@@ -97,7 +153,7 @@ def capture(specifications,rounds,cpu,output):
                 arms=r.run_arm(configured[v][1],probe,roots[v],rnd,controls[v])
                 data["runs"].append(dict(arms,entry=v))
         validate(data)
-        r.write_json(output,data)
+        write_once(output,data)
         return data
 
 def verify_observation(case,row,prereq,context,rnd,variants):
@@ -154,22 +210,24 @@ def verify_observation(case,row,prereq,context,rnd,variants):
 
 def validate(data):
     req=ranking.require
-    rg=versions.read_versions(r.ROOT,admission.load_adapters())
+    frozen_adapter={"id":ADAPTER,"pipeline":"c-native-v1","native_entry":"gcc"}
     entries=data["entries"]
     variants={k:w.build_source_digest(k) for k in ("base","private","interface")}
     req(data["schema"]==1 and data["method"]==METHOD and data["adapter"]==ADAPTER
         and data["grade"]=="trusted same-host pilot","wrong history type")
-    req(data["fingerprints"]==r.protocol_fingerprints() and data["source_variants"]==variants,
+    req(protocol_matches(data) and data["source_variants"]==variants,
         "history does not match the current benchmark")
     req(data["machine"]["architecture"]=="x86_64" and data["machine"]["concurrency"]==1,"history host or resource mismatch")
     rounds=data["round_count"]
     req(ranking.positive(rounds,24) and data["order"]==schedule(entries,rounds),"history schedule mismatch")
+    slots_for(data)
     req(data["cohort"]==key_for(data),"history cohort identity mismatch")
     req(set(entries)==set(data["controls"]),"missing version controls")
     equal=[]
     binaries=set()
     for ver,e in entries.items():
-        req(e["manifest"]==rg[(ADAPTER,ver)] and versions.matches(e["manifest"],e["tool"]["version"]),"wrong version provenance")
+        versions.validate_version(e["manifest"],ver,frozen_adapter)
+        req(versions.matches(e["manifest"],e["tool"]["version"]),"wrong version provenance")
         t=e["tool"]
         req(t["label"]=="GCC" and t["target"]=="x86_64-linux-gnu","wrong tool family or compilation target")
         req(all(ranking.sha(h) for h in t["components_sha256"].values()),"invalid compiler checksum")
@@ -203,15 +261,32 @@ def main(argv=None):
     a.add_argument("--tool",action="append",required=True,metavar="VERSION=GCC")
     a.add_argument("--rounds",type=int,default=12)
     a.add_argument("--cpu",type=int)
-    a.add_argument("--out",type=Path,default=DATA)
+    a.add_argument("--out",type=Path,required=True,help="new capture path; existing files are never replaced")
+    a.add_argument("--planned-version",action="append",default=[],help="freeze a known release slot without measuring it")
     v=sub.add_parser("verify")
-    v.add_argument("--data",type=Path,default=DATA)
+    v.add_argument("--data",type=Path,help="verify a single capture against the checked-out source")
+    ap=sub.add_parser("append",help="review and add a new measured capture to the public archive index")
+    ap.add_argument("--data",type=Path,required=True)
+    ap.add_argument("--source-commit",required=True,help="source commit containing this capture's exact workload")
     args=p.parse_args(argv)
     try:
         if args.kind=="run":
-            d=capture(args.tool,args.rounds,args.cpu,args.out)
+            d=capture(args.tool,args.rounds,args.cpu,args.out,args.planned_version)
+        elif args.kind=="append":
+            from compilerbench import campaigns
+            archived=campaigns.append(args.data,args.source_commit)
+            print("Appended",archived["cohort"],"(existing campaigns retained).")
+            return 0
+        elif args.data is None:
+            from compilerbench import campaigns
+            for loaded in campaigns.load():
+                label="oracle replay passed" if loaded["verified_now"] else "archive hash verified; use pinned source for oracle replay"
+                print(loaded["entry"]["cohort"],label,campaigns.source_command(loaded["entry"]))
+            return 0
         else:
             d=r.read_json(args.data)
+        if not protocol_matches(d):
+            raise ValueError("capture protocol differs; check the archive index for the exact source commit")
         print(d["cohort"],d["round_count"],validate(d))
     except (KeyError,ValueError,RuntimeError,OSError,subprocess.SubprocessError) as error:
         print(f"history: {error}",file=sys.stderr)

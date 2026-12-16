@@ -38,7 +38,10 @@ real projects are separate comparisons. No universal compiler or language score.
 | ELF .text size | 22,368 bytes | 23,072 bytes | GCC leads in this pilot. |
 | Basic compiler rejection | Pass | Pass | Verified check; not a performance ranking. |
 
-**Version history:** GCC 12.4.0+debian.5 / 13.3.0+debian.16 / 14.2.0+debian.19; 12 interleaved rounds per release. The chart cohort is separate from the GCC/Clang table above. [Raw version campaign](docs/data/gcc-versions.json).
+**Version history** (each campaign is separate from the GCC/Clang table):
+- GCC 12.4.0+debian.5 / 13.3.0+debian.16 / 14.2.0+debian.19; 12 interleaved rounds per release. [Raw campaign](docs/data/gcc-versions.json).
+
+[Campaign index](docs/data/campaigns/index.json)
 
 Raw observations: [c-native.json](docs/data/c-native.json) · Computed results: [report.json](docs/data/report.json)
 <!-- GENERATED: END -->

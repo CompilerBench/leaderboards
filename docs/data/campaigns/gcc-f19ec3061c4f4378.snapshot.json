@@ -1,0 +1,1744 @@
+{
+  "adapter": "gcc",
+  "boards": {
+    "artifact-file": {
+      "contract": {
+        "description": "Full unstripped release ELF file. Shared Linux runtime libraries are not bundled in this size.",
+        "direction": "lower",
+        "group": "Size and deployment",
+        "id": "artifact-file",
+        "metric": "bytes",
+        "scenario": "artifact",
+        "title": "Executable file size",
+        "unit": "bytes"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "median_ratio": 1.0,
+            "pairs": 12,
+            "status": "practically-equivalent"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "median_ratio": 1.0,
+            "pairs": 12,
+            "status": "practically-equivalent"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  40872.0,
+                  40872.0
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  40872,
+                  40872
+                ],
+                "reason": null,
+                "value": 40872.0,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  40872.0,
+                  40872.0
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  40872,
+                  40872
+                ],
+                "reason": null,
+                "value": 40872.0,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  40872.0,
+                  40872.0
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  40872,
+                  40872
+                ],
+                "reason": null,
+                "value": 40872.0,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "bytes"
+    },
+    "artifact-text": {
+      "contract": {
+        "description": "Size of .text in the linked release ELF; not the executable file or all executable sections.",
+        "direction": "lower",
+        "group": "Size and deployment",
+        "id": "artifact-text",
+        "metric": "text_bytes",
+        "scenario": "artifact",
+        "title": "ELF .text size",
+        "unit": "bytes"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "median_ratio": 1.0,
+            "pairs": 12,
+            "status": "practically-equivalent"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.9978540772532188,
+              0.9978540772532188
+            ],
+            "median_ratio": 0.9978540772532188,
+            "pairs": 12,
+            "status": "practically-equivalent"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  22320.0,
+                  22320.0
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  22320,
+                  22320
+                ],
+                "reason": null,
+                "value": 22320.0,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  22320.0,
+                  22320.0
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  22320,
+                  22320
+                ],
+                "reason": null,
+                "value": 22320.0,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  22368.0,
+                  22368.0
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  22368,
+                  22368
+                ],
+                "reason": null,
+                "value": 22368.0,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "bytes"
+    },
+    "clean-debug-time": {
+      "contract": {
+        "description": "Empty build workspace through link on a 64-unit C project with -O0 -g; OS cache not reset.",
+        "direction": "lower",
+        "group": "Clean builds",
+        "id": "clean-debug-time",
+        "metric": "wall_ms",
+        "scenario": "clean-debug",
+        "title": "Cold debug build",
+        "unit": "ms"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.9671965957424733,
+              1.139428636404091
+            ],
+            "median_ratio": 1.1032125577988663,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.8744904033068028,
+              1.0335468771531444
+            ],
+            "median_ratio": 0.9396255249916482,
+            "pairs": 12,
+            "status": "inconclusive"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  720.8790385,
+                  839.299325
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  664.810436,
+                  874.394917
+                ],
+                "reason": null,
+                "value": 797.9969695,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  652.816285,
+                  863.2850324999999
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  607.337029,
+                  932.644575
+                ],
+                "reason": null,
+                "value": 719.010314,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  720.066482,
+                  834.660828
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  679.016151,
+                  1005.752236
+                ],
+                "reason": null,
+                "value": 787.2545765,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "ms"
+    },
+    "clean-release-cpu": {
+      "contract": {
+        "description": "User plus system CPU waited by the native probe through the build and link.",
+        "direction": "lower",
+        "group": "Build resources",
+        "id": "clean-release-cpu",
+        "metric": "cpu_ms",
+        "scenario": "clean-release",
+        "title": "Cold optimized build CPU",
+        "unit": "ms"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.9765757007092327,
+              1.1342007775203122
+            ],
+            "median_ratio": 1.0799559846896587,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.8181341284120603,
+              0.9605075222707621
+            ],
+            "median_ratio": 0.9085772842215271,
+            "pairs": 12,
+            "status": "a-leads"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  910.5229999999999,
+                  1102.174
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  860.712,
+                  1241.964
+                ],
+                "reason": null,
+                "value": 1064.4245,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  897.6705,
+                  1009.2625
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  852.926,
+                  1107.567
+                ],
+                "reason": null,
+                "value": 951.75,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  1004.771,
+                  1174.2314999999999
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  882.7,
+                  1303.215
+                ],
+                "reason": null,
+                "value": 1038.524,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "ms"
+    },
+    "clean-release-memory": {
+      "contract": {
+        "description": "Largest waited process RSS; not the simultaneous sum or cgroup peak.",
+        "direction": "lower",
+        "group": "Build resources",
+        "id": "clean-release-memory",
+        "metric": "maxrss_mib",
+        "scenario": "clean-release",
+        "title": "Cold optimized build max RSS",
+        "unit": "MiB"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              1.2254823792058682,
+              1.2254823792058682
+            ],
+            "median_ratio": 1.2254823792058682,
+            "pairs": 12,
+            "status": "b-leads"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              1.3331207482993197,
+              1.3339715256076747
+            ],
+            "median_ratio": 1.3335459937156393,
+            "pairs": 12,
+            "status": "b-leads"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  30.01953125,
+                  30.01953125
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  29.98828125,
+                  30.01953125
+                ],
+                "reason": null,
+                "value": 30.01953125,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  24.49609375,
+                  24.49609375
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  24.49609375,
+                  24.49609375
+                ],
+                "reason": null,
+                "value": 24.49609375,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  18.36328125,
+                  18.375
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  18.25,
+                  18.375
+                ],
+                "reason": null,
+                "value": 18.369140625,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "MiB"
+    },
+    "clean-release-time": {
+      "contract": {
+        "description": "Empty build workspace through link on the same C project with -O2; OS cache not reset.",
+        "direction": "lower",
+        "group": "Clean builds",
+        "id": "clean-release-time",
+        "metric": "wall_ms",
+        "scenario": "clean-release",
+        "title": "Cold optimized build",
+        "unit": "ms"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.9765126628814602,
+              1.1259591591753728
+            ],
+            "median_ratio": 1.0893138061876275,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.8187546613373293,
+              0.9679393437777014
+            ],
+            "median_ratio": 0.9082053300879982,
+            "pairs": 12,
+            "status": "a-leads"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  917.4709614999999,
+                  1102.959395
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  861.724644,
+                  1242.732507
+                ],
+                "reason": null,
+                "value": 1071.9775335,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  900.2130975,
+                  1010.6598309999999
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  854.012414,
+                  1108.340503
+                ],
+                "reason": null,
+                "value": 956.8420189999999,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  1014.7683810000001,
+                  1175.0917425
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  883.030078,
+                  1303.542085
+                ],
+                "reason": null,
+                "value": 1038.811096,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "ms"
+    },
+    "command-startup": {
+      "contract": {
+        "description": "Fresh process from fork to exit including startup, a small checked computation and output; not an internal time-to-first-byte.",
+        "direction": "lower",
+        "group": "Runtime and latency",
+        "id": "command-startup",
+        "metric": "wall_ms",
+        "scenario": "startup",
+        "title": "Tiny command turnaround",
+        "unit": "ms"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.8008718322043532,
+              1.2429867635742815
+            ],
+            "median_ratio": 1.0209252270653841,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.9372286546993805,
+              1.0445638737917509
+            ],
+            "median_ratio": 0.9745682207952151,
+            "pairs": 12,
+            "status": "inconclusive"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  0.5323555,
+                  0.7021105
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  0.485865,
+                  1.486684
+                ],
+                "reason": null,
+                "value": 0.581052,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  0.5375034999999999,
+                  0.6831685000000001
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  0.488498,
+                  0.889278
+                ],
+                "reason": null,
+                "value": 0.603336,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  0.553601,
+                  0.6811315
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  0.494,
+                  2.193271
+                ],
+                "reason": null,
+                "value": 0.59937,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "ms"
+    },
+    "front-end-memory": {
+      "contract": {
+        "description": "Largest waited process RSS while syntax and semantic checking one valid C unit.",
+        "direction": "lower",
+        "group": "Front end",
+        "id": "front-end-memory",
+        "metric": "maxrss_mib",
+        "scenario": "front-end",
+        "title": "C front-end max RSS",
+        "unit": "MiB"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              1.6134074331365058,
+              1.6134074331365058
+            ],
+            "median_ratio": 1.6134074331365058,
+            "pairs": 12,
+            "status": "b-leads"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              1.40576171875,
+              1.40576171875
+            ],
+            "median_ratio": 1.40576171875,
+            "pairs": 12,
+            "status": "b-leads"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  18.14453125,
+                  18.14453125
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  18.14453125,
+                  18.14453125
+                ],
+                "reason": null,
+                "value": 18.14453125,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  11.24609375,
+                  11.24609375
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  11.24609375,
+                  11.24609375
+                ],
+                "reason": null,
+                "value": 11.24609375,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  8.0,
+                  8.0
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  8.0,
+                  8.0
+                ],
+                "reason": null,
+                "value": 8.0,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "MiB"
+    },
+    "front-end-time": {
+      "contract": {
+        "description": "Compiler invocation through syntax and semantic checking of one valid C translation unit; no code generation.",
+        "direction": "lower",
+        "group": "Front end",
+        "id": "front-end-time",
+        "metric": "wall_ms",
+        "scenario": "front-end",
+        "title": "C front-end latency",
+        "unit": "ms"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.9117214777802386,
+              1.2954801281971127
+            ],
+            "median_ratio": 1.0933701728609067,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.9548557078312149,
+              1.1947382698578806
+            ],
+            "median_ratio": 1.0631325181083484,
+            "pairs": 12,
+            "status": "inconclusive"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  8.7122205,
+                  10.328654499999999
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  7.927453,
+                  14.099894
+                ],
+                "reason": null,
+                "value": 9.4353825,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  7.6458645,
+                  9.3374195
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  7.377069,
+                  17.433702
+                ],
+                "reason": null,
+                "value": 8.500606,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  7.688798,
+                  8.441386999999999
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  7.413976,
+                  10.674212
+                ],
+                "reason": null,
+                "value": 8.0989015,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "ms"
+    },
+    "graph-memory": {
+      "contract": {
+        "description": "Maximum RSS of the checked graph program as reported by Linux wait4. Not heap size.",
+        "direction": "lower",
+        "group": "Memory behavior",
+        "id": "graph-memory",
+        "metric": "maxrss_mib",
+        "scenario": "run-graph",
+        "title": "Graph traversal max RSS",
+        "unit": "MiB"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "median_ratio": 1.0,
+            "pairs": 12,
+            "status": "practically-equivalent"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "median_ratio": 1.0,
+            "pairs": 12,
+            "status": "practically-equivalent"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  5.375,
+                  5.375
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  5.375,
+                  5.375
+                ],
+                "reason": null,
+                "value": 5.375,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  5.375,
+                  5.375
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  5.375,
+                  5.375
+                ],
+                "reason": null,
+                "value": 5.375,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  5.375,
+                  5.375
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  5.375,
+                  5.375
+                ],
+                "reason": null,
+                "value": 5.375,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "MiB"
+    },
+    "graph-throughput": {
+      "contract": {
+        "description": "Four traversals of a 1,048,576-vertex generated graph; checked traversal order.",
+        "direction": "higher",
+        "group": "Runtime and latency",
+        "id": "graph-throughput",
+        "metric": "work_per_s",
+        "scenario": "run-graph",
+        "title": "Graph traversal throughput",
+        "unit": "M visits/s"
+      },
+      "direction": "higher",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.9418994004035511,
+              1.1102089321010606
+            ],
+            "median_ratio": 1.0626572678883068,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.9095138377744898,
+              1.1191021096633311
+            ],
+            "median_ratio": 1.0050727437343663,
+            "pairs": 12,
+            "status": "inconclusive"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  86.73206680159223,
+                  99.3003842175898
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  78.99838215731808,
+                  105.66465873859599
+                ],
+                "reason": null,
+                "value": 94.72275006583658,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  84.02024777019767,
+                  95.70656103343089
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  68.1506010020012,
+                  99.5343841810937
+                ],
+                "reason": null,
+                "value": 92.10495433524557,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  80.6965331261579,
+                  94.42767101740432
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  60.92965523084143,
+                  104.17134522052349
+                ],
+                "reason": null,
+                "value": 87.89344626173059,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "M visits/s"
+    },
+    "integer-throughput": {
+      "contract": {
+        "description": "8 million defined wrapping arithmetic steps with a runtime seed and checked answer.",
+        "direction": "higher",
+        "group": "Runtime and latency",
+        "id": "integer-throughput",
+        "metric": "work_per_s",
+        "scenario": "run-mix",
+        "title": "Integer mixing throughput",
+        "unit": "M steps/s"
+      },
+      "direction": "higher",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.934119829546537,
+              1.0717013671811517
+            ],
+            "median_ratio": 0.9854180964644669,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.9344926581809024,
+              1.1738800249764356
+            ],
+            "median_ratio": 0.9909561892599525,
+            "pairs": 12,
+            "status": "inconclusive"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  452.50690291493436,
+                  489.5666758870368
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  289.1981839366242,
+                  511.21784487682396
+                ],
+                "reason": null,
+                "value": 474.0516522955101,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  446.63864610411053,
+                  498.3291717828
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  403.6523677188303,
+                  507.19654842604865
+                ],
+                "reason": null,
+                "value": 484.22083612618724,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  404.84389653160827,
+                  503.9541076100754
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  383.47322436558187,
+                  510.13956589546103
+                ],
+                "reason": null,
+                "value": 471.8877101461218,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "M steps/s"
+    },
+    "interface-edit": {
+      "contract": {
+        "description": "Change a header contract consumed by all 64 units. Requires correct rebuilt output.",
+        "direction": "lower",
+        "group": "Incremental builds",
+        "id": "interface-edit",
+        "metric": "wall_ms",
+        "scenario": "inc-interface",
+        "title": "Public header edit",
+        "unit": "ms"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.9610777525577501,
+              1.1103667263786805
+            ],
+            "median_ratio": 1.0209335663445482,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.807762587483242,
+              0.923089885096085
+            ],
+            "median_ratio": 0.8832010030549268,
+            "pairs": 12,
+            "status": "a-leads"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  929.6750979999999,
+                  1034.3929859999998
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  887.840071,
+                  1214.969963
+                ],
+                "reason": null,
+                "value": 989.460598,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  919.9302585,
+                  1020.2596805000001
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  888.661008,
+                  1100.775257
+                ],
+                "reason": null,
+                "value": 948.701557,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  1041.642613,
+                  1190.761976
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  904.990228,
+                  1490.853224
+                ],
+                "reason": null,
+                "value": 1090.064695,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "ms"
+    },
+    "negative-c": {
+      "contract": {
+        "description": "Reject invalid C syntax and incompatible struct types. Passing these two fixtures is not standards conformance.",
+        "direction": "check",
+        "group": "Correctness and diagnostics",
+        "id": "negative-c",
+        "metric": "check",
+        "scenario": "diagnostics",
+        "title": "Basic compiler rejection",
+        "unit": "checks"
+      },
+      "direction": "check",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  100.0,
+                  100.0
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  100.0,
+                  100.0
+                ],
+                "reason": null,
+                "value": 100.0,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  100.0,
+                  100.0
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  100.0,
+                  100.0
+                ],
+                "reason": null,
+                "value": 100.0,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  100.0,
+                  100.0
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  100.0,
+                  100.0
+                ],
+                "reason": null,
+                "value": 100.0,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "%"
+    },
+    "no-change": {
+      "contract": {
+        "description": "Copy the successful baseline then run make with no changes. Requires zero compiler/linker actions.",
+        "direction": "lower",
+        "group": "Incremental builds",
+        "id": "no-change",
+        "metric": "wall_ms",
+        "scenario": "inc-noop",
+        "title": "Build with no changes",
+        "unit": "ms"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.9252651460753922,
+              1.0164145108449583
+            ],
+            "median_ratio": 0.9630981909348192,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.9387469694612319,
+              1.058553472771298
+            ],
+            "median_ratio": 1.0031985969630484,
+            "pairs": 12,
+            "status": "inconclusive"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  5.811230500000001,
+                  6.134168
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  5.605141,
+                  6.749597
+                ],
+                "reason": null,
+                "value": 5.900467,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  5.8241415,
+                  6.6190915
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  5.525698,
+                  7.473539
+                ],
+                "reason": null,
+                "value": 6.0556665,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  5.960986500000001,
+                  6.773102
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  5.557475,
+                  8.062711
+                ],
+                "reason": null,
+                "value": 6.1925705,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "ms"
+    },
+    "parser-throughput": {
+      "contract": {
+        "description": "Generate and parse arithmetic inputs with known precedence; generation, formatting, and parsing all included.",
+        "direction": "higher",
+        "group": "Runtime and latency",
+        "id": "parser-throughput",
+        "metric": "work_per_s",
+        "scenario": "run-parse",
+        "title": "Arithmetic parsing throughput",
+        "unit": "M expr/s"
+      },
+      "direction": "higher",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.8746902902813682,
+              1.070554058602034
+            ],
+            "median_ratio": 0.9767524152643067,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.9492781167075075,
+              1.0464521388973214
+            ],
+            "median_ratio": 0.9727411367261256,
+            "pairs": 12,
+            "status": "inconclusive"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  12.200765643089674,
+                  13.273576738513793
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  8.97169576097885,
+                  14.137116458010906
+                ],
+                "reason": null,
+                "value": 12.744640852916188,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  12.217557829215876,
+                  13.882522840124519
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  11.204515150697368,
+                  14.328578960725242
+                ],
+                "reason": null,
+                "value": 12.861089586091232,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  12.030746026070414,
+                  13.766536750826136
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  10.914848959696391,
+                  14.891352268382672
+                ],
+                "reason": null,
+                "value": 12.881674235900693,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "M expr/s"
+    },
+    "private-edit": {
+      "contract": {
+        "description": "Change one leaf implementation. Requires one recompilation, one link and correct new output.",
+        "direction": "lower",
+        "group": "Incremental builds",
+        "id": "private-edit",
+        "metric": "wall_ms",
+        "scenario": "inc-private",
+        "title": "Private implementation edit",
+        "unit": "ms"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.9265253175117252,
+              1.0346758554003785
+            ],
+            "median_ratio": 0.9774882907828787,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.8553645844154256,
+              1.1317325243658565
+            ],
+            "median_ratio": 0.9630717195163886,
+            "pairs": 12,
+            "status": "inconclusive"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  37.1333235,
+                  42.530284
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  35.616477,
+                  48.051693
+                ],
+                "reason": null,
+                "value": 40.010402,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  37.3200145,
+                  43.318363500000004
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  35.867544,
+                  50.888683
+                ],
+                "reason": null,
+                "value": 39.8889485,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  37.889781,
+                  45.1306065
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  34.214664,
+                  47.127558
+                ],
+                "reason": null,
+                "value": 41.214003,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "ms"
+    },
+    "private-edit-cpu": {
+      "contract": {
+        "description": "CPU time for the validated edit, including build driver and link.",
+        "direction": "lower",
+        "group": "Incremental builds",
+        "id": "private-edit-cpu",
+        "metric": "cpu_ms",
+        "scenario": "inc-private",
+        "title": "Private edit CPU",
+        "unit": "ms"
+      },
+      "direction": "lower",
+      "panel": {
+        "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+        "id": "gcc-f19ec3061c4f4378",
+        "label": "GCC version history · same-host campaign",
+        "pairs": [
+          {
+            "a": "12.4.0+debian.5",
+            "b": "13.3.0+debian.16",
+            "ci95": [
+              0.9268136286184626,
+              1.0328813081727743
+            ],
+            "median_ratio": 0.9789517047699731,
+            "pairs": 12,
+            "status": "inconclusive"
+          },
+          {
+            "a": "13.3.0+debian.16",
+            "b": "14.2.0+debian.19",
+            "ci95": [
+              0.855872541879473,
+              1.1288204350691438
+            ],
+            "median_ratio": 0.9622236394786102,
+            "pairs": 12,
+            "status": "inconclusive"
+          }
+        ],
+        "series": [
+          {
+            "family": "GCC",
+            "id": "gcc-f19ec3061c4f4378:gcc",
+            "points": [
+              {
+                "ci95": [
+                  36.9705,
+                  42.286500000000004
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  35.445,
+                  47.897
+                ],
+                "reason": null,
+                "value": 39.807500000000005,
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "ci95": [
+                  37.1155,
+                  43.061
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  35.646,
+                  50.557
+                ],
+                "reason": null,
+                "value": 39.702,
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "ci95": [
+                  37.712,
+                  44.891
+                ],
+                "count": 12,
+                "family": "GCC",
+                "range": [
+                  34.077,
+                  46.918
+                ],
+                "reason": null,
+                "value": 40.943,
+                "version": "14.2.0+debian.19"
+              }
+            ]
+          }
+        ]
+      },
+      "unit": "ms"
+    }
+  },
+  "checks": {
+    "ok": 432
+  },
+  "cohort": "gcc-f19ec3061c4f4378",
+  "fingerprints": {
+    "bench.py": "67b5c282f9c709c985bcd89f8dfd86e08d1fb60cf31754757b458801bcf7475e",
+    "catalog.json": "3dd89894a3e086982e8bfdebb8d45c92adcb5345f2fee8310e6005bae1872882",
+    "compilerbench/ranking.py": "b86c1f86ac7216a7fbe021a1f3a77defdaa82adcaa4fa078bf1dd8b7fec9701f",
+    "compilerbench/runner.py": "08698bee2cf3ddc8f4ea20992362a6e41c0b6edb76d2924e6deb89cc0a56c9f1",
+    "workloads/bench.c": "b5be59aeae030f89d4a209080e7bee26c0745e18fe0cd5a7349b4194b1b9d89d",
+    "workloads/probe.c": "ac9fd502a079caab526dad3e53226dae0e2d68de8396a4273464bde7f9bc3d18",
+    "workloads/project.py": "c14e6aabda83770d01c99891549399180a017460c6a575bbf5003291e4989bc2"
+  },
+  "measured_versions": [
+    "12.4.0+debian.5",
+    "13.3.0+debian.16",
+    "14.2.0+debian.19"
+  ],
+  "method": "same-family-gcc-c-native-v1",
+  "raw_sha256": "04a3634a93eb98c43be1f09af6bc54d6f11c2a30bda89d2aabef74d99a69d6df",
+  "rounds": 12,
+  "schema": 1,
+  "source_commit": "18036dbbb335e350994aac82b86379325cdccc19",
+  "source_variants": {
+    "base": "0666ea7f32fbbf68576b5125b664c1186aa5899837149b4c6eee98aea974139c",
+    "interface": "04bf056f01d60cf9ca4464ee2253f354df2eaeb1a047ab83b05aa465184a6d60",
+    "private": "8dac8b7d853453f56510ee3eeddcd7c563ddf8925b38a64db4f7b5a13a8b8c7f"
+  },
+  "started_utc": "2026-12-16T07:28:49.302762+00:00",
+  "version_slots": [
+    "12.4.0+debian.5",
+    "13.3.0+debian.16",
+    "14.2.0+debian.19"
+  ]
+}

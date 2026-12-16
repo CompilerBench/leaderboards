@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 import re
 
-import history
-from compilerbench import charts, ranking, runner
+import admission
+from compilerbench import campaigns, charts, ranking, runner, versions
 
 CSS = """
 :root{color-scheme:dark;--bg:#0a131b;--card:#111f2a;--ink:#edf5f8;--muted:#aec2ce;
@@ -179,18 +179,38 @@ def build_index(report):
     options = "".join(f'<option value="{html(group)}">{html(group)}</option>' for group in group_order)
     machine = report["machine"]
     revs = " · ".join(html(x["version"]) for x in report["entries"].values())
-    hist = report.get("version_campaign")
+    timeline = report.get("version_campaigns", [])
     history_panel = ""
-    if hist:
-        versions_label = " · ".join(html(v.split("+", 1)[0]) for v in hist["versions"])
-        history_panel = (f'<aside class="cohort new-cohort" aria-label="GCC version campaign">'
-                         f'<p class="kicker">New · Verified compiler version history</p>'
-                         f'<p><strong>GCC {versions_label}</strong> · {hist["rounds"]} interleaved rounds per release. '
-                         f'Use each chart to inspect changes without mixing machines or build configurations.</p>'
-                         '<p class="inline-links"><a href="#clean-release-time">Explore a trend</a>'
-                         '<a href="data/gcc-versions.json">Version campaign evidence</a>'
-                         '<a href="https://github.com/CompilerBench/leaderboards/blob/main/CONTRIBUTING.md">'
-                         'Add a release or language</a></p></aside>')
+    if timeline:
+        entries=[]
+        for hist in reversed(timeline):
+            labels=" · ".join(html(v.split("+",1)[0]) for v in hist["versions"])
+            verification=("current oracle replay verified" if hist["verified_now"] else
+                          "archived protocol; hash verified")
+            source="https://github.com/CompilerBench/leaderboards/tree/"+hist["source_commit"]
+            evidence="data/"+hist["raw_file"]
+            entries.append(f'<li><strong>GCC {labels}</strong> · {hist["rounds"]} rounds · '
+                           f'{html(hist["cohort"])}<br><span class="meta">{verification}</span> · '
+                           f'<a href="{html(evidence)}">Raw data</a> · '
+                           f'<a href="{html(source)}">Pinned source</a></li>')
+        pending=report.get("registered_pending",[])
+        pending_html=""
+        if pending:
+            listing=" · ".join(html(p["adapter"]+" "+p["version"]) for p in pending)
+            pending_html=('<p class="meta"><strong>Registered; not in a measured cohort:</strong> '
+                          +listing+'. These do not change historical lines.</p>')
+        history_panel=('<aside class="cohort new-cohort" aria-label="Compiler version campaigns">'
+                       '<p class="kicker">Verified compiler version history</p><ul>'
+                       +"".join(entries)+'</ul>'+pending_html
+                       +'<p class="inline-links"><a href="#clean-release-time">Explore a trend</a>'
+                       '<a href="data/campaigns/index.json">Campaign hash index</a>'
+                       '<a href="https://github.com/CompilerBench/leaderboards/blob/main/CONTRIBUTING.md">'
+                       'Add a release or language</a></p></aside>')
+    pilot_note = ""
+    if report.get("original_pilot_verified_now") is False:
+        pin=report["original_pilot_source"]
+        pilot_note=('<p class="meta">Archived protocol. Hashes verified; the current oracle was not used. '
+                    '<a href="https://github.com/CompilerBench/leaderboards/tree/'+html(pin)+'">Pinned original source</a></p>')
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -221,8 +241,9 @@ def build_index(report):
     <p><strong>{revs}</strong><br>
       {html(machine["cpu_model"])} · Linux x86-64 · 1 pinned logical CPU · {report["checks"]["passed"]} verified observations</p>
     <p class="meta">Same-source C, same host. Shared cloud host, not an isolated reference machine. This pilot does not generalize to all programs.</p>
-    <p class="inline-links"><a href="data/c-native.json">Raw observations</a><a href="data/report.json">Computed results</a>
+    <p class="inline-links"><a href="data/{html(report.get('primary_raw_file','c-native.json'))}">Raw observations</a><a href="data/report.json">Computed results</a>
       <a href="https://github.com/CompilerBench/leaderboards/blob/main/docs/PROTOCOL.md">Reproduction protocol</a></p>
+{pilot_note}
   </aside></div>
   <section id="boards" aria-labelledby="boards-title">
     <h2 id="boards-title">Browse leaderboards</h2>
@@ -269,12 +290,13 @@ def readme_summary(report):
             cells.append(("Pass" if rows[e]["eligible"] else "Not qualified") if unit == "checks"
                          else ("—" if value is None else f"{format_value(value, unit)} {unit}"))
         lines.append(f"| {b['title']} | {cells[0]} | {cells[1]} | {comparison_label(b, report)} |")
-    if report.get("version_campaign"):
-        job=report["version_campaign"]
-        release=" / ".join(job["versions"])
-        lines += ["", f"**Version history:** GCC {release}; {job['rounds']} interleaved rounds per release. "
-                  "The chart cohort is separate from the GCC/Clang table above. "
-                  "[Raw version campaign](docs/data/gcc-versions.json)."]
+    if report.get("version_campaigns"):
+        lines += ["", "**Version history** (each campaign is separate from the GCC/Clang table):"]
+        for job in reversed(report["version_campaigns"]):
+            release=" / ".join(job["versions"])
+            lines += [f"- GCC {release}; {job['rounds']} interleaved rounds per release. "
+                      f"[Raw campaign](docs/data/{job['raw_file']})."]
+        lines += ["", "[Campaign index](docs/data/campaigns/index.json)"]
     lines += ["", "Raw observations: [c-native.json](docs/data/c-native.json) · "
               "Computed results: [report.json](docs/data/report.json)", "<!-- GENERATED: END -->"]
     return "\n".join(lines)
@@ -282,25 +304,64 @@ def readme_summary(report):
 
 def render_site(input_data, site, check, no_readme):
     catalog = runner.read_json(runner.ROOT / "catalog.json")
-    raw = runner.read_json(input_data)
-    report = ranking.board_results(raw, catalog)
-    report["raw_sha256"] = runner.digest_bytes(Path(input_data).read_bytes())
-    historical = runner.read_json(history.DATA) if history.DATA.is_file() else None
-    report["version_charts"] = charts.prepare(report, raw, historical)
-    if historical:
-        report["version_campaign"] = {
-            "cohort": historical["cohort"], "versions": sorted(historical["entries"], key=charts.versions.version_identity_key),
-            "rounds": historical["round_count"], "observations": len(historical["runs"]) * len(runner.SCENARIOS),
-            "raw_sha256": runner.digest_bytes(history.DATA.read_bytes()),
-        }
+    base=campaigns.directory(campaigns.INDEX)
+    loaded=campaigns.load(campaigns.INDEX)
+    published_pilot=campaigns.load_original(campaigns.INDEX)
+    if Path(input_data).resolve()==(runner.ROOT/"docs/data/c-native.json").resolve() or Path(input_data).resolve()==(base/"c-native.json").resolve():
+        baseline=published_pilot
+        root=baseline["snapshot"]
+        report=root["report"]
+        report["original_pilot_source"]=baseline["entry"]["source_commit"]
+        report["original_pilot_verified_now"]=baseline["verified_now"]
+        original=root["charts"]
+        if not baseline["verified_now"]:
+            for board in original.values():
+                for panel in board["cohorts"]:
+                    panel["label"]+=" · archived protocol"
+                    panel["description"]+=" Archive hashes verified; replay from the pinned source."
+        raw_path=base/baseline["entry"]["raw_file"]
+        primary="c-native.json"
+    else:
+        raw=runner.read_json(input_data)
+        report=ranking.board_results(raw,catalog)
+        report["raw_sha256"]=runner.digest_bytes(Path(input_data).read_bytes())
+        original=charts.prepare(report,raw)
+        raw_path=Path(input_data)
+        primary="c-preview.json"
+    report["primary_raw_file"]=primary
+    report["version_charts"]=charts.merge_archives(original,loaded)
+    timeline = []
+    mentioned = set()
+    for item in loaded:
+        frozen,entry = item["snapshot"],item["entry"]
+        mentioned.update((frozen["adapter"],v) for v in frozen["version_slots"])
+        timeline.append({
+            "cohort":entry["cohort"],"versions":frozen["measured_versions"],"version_slots":frozen["version_slots"],
+            "rounds":frozen["rounds"],"observations":sum(frozen["checks"].values()),
+            "raw_sha256":entry["raw_sha256"],"raw_file":entry["raw_file"],"source_commit":entry["source_commit"],
+            "verified_now":item["verified_now"],
+        })
+    report["version_campaigns"] = timeline
+    if timeline:
+        recent = timeline[-1]
+        report["version_campaign"] = {k:recent[k] for k in ("cohort","versions","rounds","observations","raw_sha256")}
+    registered = versions.read_versions(runner.ROOT,admission.load_adapters())
+    report["registered_pending"] = [{"adapter":a,"version":v} for a,v in
+        sorted(set(registered)-mentioned,key=lambda item:(item[0],versions.version_identity_key(item[1])))]
     site = Path(site)
     outputs = {site / "index.html": build_index(report),
                site / "data" / "report.json": json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n",
                site / ".nojekyll": ""}
-    if Path(input_data).resolve() != (site / "data" / "c-native.json").resolve():
-        outputs[site / "data" / "c-native.json"] = Path(input_data).read_text()
-    if historical and history.DATA.resolve() != (site / "data" / "gcc-versions.json").resolve():
-        outputs[site / "data" / "gcc-versions.json"] = history.DATA.read_text()
+    if raw_path.resolve() != (site / "data" / primary).resolve():
+        outputs[site / "data" / primary] = raw_path.read_text()
+    files={"campaigns/index.json",published_pilot["entry"]["raw_file"],published_pilot["entry"]["snapshot_file"]}
+    for item in loaded:
+        files.update((item["entry"]["raw_file"],item["entry"]["snapshot_file"]))
+    for name in files:
+        source=base/name
+        dest=site/"data"/name
+        if source.resolve()!=dest.resolve():
+            outputs[dest]=source.read_text()
     if not no_readme:
         README = runner.ROOT / "README.md"
         old = README.read_text()
