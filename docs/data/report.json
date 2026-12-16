@@ -1,0 +1,1506 @@
+{
+  "boards": [
+    {
+      "description": "Compiler invocation through syntax and semantic checking of one valid C translation unit; no code generation.",
+      "direction": "lower",
+      "group": "Front end",
+      "id": "front-end-time",
+      "leader": "gcc",
+      "metric": "wall_ms",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            2.9435433664217134,
+            3.90870394317331
+          ],
+          "median_ratio": 3.184061356209821,
+          "pairs": 10,
+          "status": "b-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 8.379782,
+          "range": [
+            7.526177,
+            9.489144
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 27.3748865,
+          "range": [
+            23.678016,
+            41.994136
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "front-end",
+      "status": "measured",
+      "title": "C front-end latency",
+      "unit": "ms"
+    },
+    {
+      "description": "Largest waited process RSS while syntax and semantic checking one valid C unit.",
+      "direction": "lower",
+      "group": "Front end",
+      "id": "front-end-memory",
+      "leader": "gcc",
+      "metric": "maxrss_mib",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            7.353515624999999,
+            7.353515624999999
+          ],
+          "median_ratio": 7.353515624999999,
+          "pairs": 10,
+          "status": "b-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 8.0,
+          "range": [
+            8.0,
+            8.0
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 58.828125,
+          "range": [
+            58.82421875,
+            58.828125
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "front-end",
+      "status": "measured",
+      "title": "C front-end max RSS",
+      "unit": "MiB"
+    },
+    {
+      "description": "Empty build workspace through link on a 64-unit C project with -O0 -g; OS cache not reset.",
+      "direction": "lower",
+      "group": "Clean builds",
+      "id": "clean-debug-time",
+      "leader": "gcc",
+      "metric": "wall_ms",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            2.026359439240641,
+            2.1787904429539777
+          ],
+          "median_ratio": 2.1025630750355666,
+          "pairs": 10,
+          "status": "b-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 817.594425,
+          "range": [
+            773.20895,
+            908.227695
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 1760.7184160000002,
+          "range": [
+            1619.789037,
+            1913.712262
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "clean-debug",
+      "status": "measured",
+      "title": "Cold debug build",
+      "unit": "ms"
+    },
+    {
+      "description": "Empty build workspace through link on the same C project with -O2; OS cache not reset.",
+      "direction": "lower",
+      "group": "Clean builds",
+      "id": "clean-release-time",
+      "leader": "gcc",
+      "metric": "wall_ms",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            1.80061269698557,
+            2.0084432477324397
+          ],
+          "median_ratio": 1.9043156502512222,
+          "pairs": 10,
+          "status": "b-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 1099.3256105,
+          "range": [
+            990.026357,
+            1201.805162
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 2120.4415435,
+          "range": [
+            1896.747259,
+            2191.753404
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "clean-release",
+      "status": "measured",
+      "title": "Cold optimized build",
+      "unit": "ms"
+    },
+    {
+      "description": "User plus system CPU waited by the native probe through the build and link.",
+      "direction": "lower",
+      "group": "Build resources",
+      "id": "clean-release-cpu",
+      "leader": "gcc",
+      "metric": "cpu_ms",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            1.8140408264212218,
+            2.0277042790720983
+          ],
+          "median_ratio": 1.9165941453523128,
+          "pairs": 10,
+          "status": "b-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 1080.8155000000002,
+          "range": [
+            989.71,
+            1180.657
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 2102.435,
+          "range": [
+            1896.551,
+            2174.394
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "clean-release",
+      "status": "measured",
+      "title": "Cold optimized build CPU",
+      "unit": "ms"
+    },
+    {
+      "description": "Largest waited process RSS; not the simultaneous sum or cgroup peak.",
+      "direction": "lower",
+      "group": "Build resources",
+      "id": "clean-release-memory",
+      "leader": "gcc",
+      "metric": "maxrss_mib",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            4.061224489795919,
+            4.078307307703248
+          ],
+          "median_ratio": 4.06781462585034,
+          "pairs": 10,
+          "status": "b-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 18.375,
+          "range": [
+            18.25,
+            18.375
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 74.685546875,
+          "range": [
+            74.61328125,
+            74.74609375
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "clean-release",
+      "status": "measured",
+      "title": "Cold optimized build max RSS",
+      "unit": "MiB"
+    },
+    {
+      "description": "Copy the successful baseline then run make with no changes. Requires zero compiler/linker actions.",
+      "direction": "lower",
+      "group": "Incremental builds",
+      "id": "no-change",
+      "leader": null,
+      "metric": "wall_ms",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            0.9279125680298257,
+            1.0759918913386883
+          ],
+          "median_ratio": 0.960103853190197,
+          "pairs": 10,
+          "status": "inconclusive"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 6.16447,
+          "range": [
+            5.720254,
+            6.93149
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 6.204871,
+          "range": [
+            5.646564,
+            7.908678
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "inc-noop",
+      "status": "measured",
+      "title": "Build with no changes",
+      "unit": "ms"
+    },
+    {
+      "description": "Change one leaf implementation. Requires one recompilation, one link and correct new output.",
+      "direction": "lower",
+      "group": "Incremental builds",
+      "id": "private-edit",
+      "leader": "gcc",
+      "metric": "wall_ms",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            1.9187087783131829,
+            2.246380400792416
+          ],
+          "median_ratio": 2.030415887514141,
+          "pairs": 10,
+          "status": "b-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 37.4027635,
+          "range": [
+            33.113336,
+            58.564586
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 75.82269500000001,
+          "range": [
+            70.921084,
+            100.098421
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "inc-private",
+      "status": "measured",
+      "title": "Private implementation edit",
+      "unit": "ms"
+    },
+    {
+      "description": "Change a header contract consumed by all 64 units. Requires correct rebuilt output.",
+      "direction": "lower",
+      "group": "Incremental builds",
+      "id": "interface-edit",
+      "leader": "gcc",
+      "metric": "wall_ms",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            1.7602198075415036,
+            2.0681030720780567
+          ],
+          "median_ratio": 1.9155360454674728,
+          "pairs": 10,
+          "status": "b-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 1097.933055,
+          "range": [
+            971.515992,
+            1280.764139
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 2088.4573904999997,
+          "range": [
+            1894.796966,
+            2242.732345
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "inc-interface",
+      "status": "measured",
+      "title": "Public header edit",
+      "unit": "ms"
+    },
+    {
+      "description": "CPU time for the validated edit, including build driver and link.",
+      "direction": "lower",
+      "group": "Incremental builds",
+      "id": "private-edit-cpu",
+      "leader": "gcc",
+      "metric": "cpu_ms",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            1.92136926697154,
+            2.2519876637523693
+          ],
+          "median_ratio": 2.0768114989326354,
+          "pairs": 10,
+          "status": "b-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 37.143,
+          "range": [
+            32.879,
+            58.356
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 75.5325,
+          "range": [
+            70.702,
+            97.67
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "inc-private",
+      "status": "measured",
+      "title": "Private edit CPU",
+      "unit": "ms"
+    },
+    {
+      "description": "Fresh process from fork to exit including startup, a small checked computation and output; not an internal time-to-first-byte.",
+      "direction": "lower",
+      "group": "Runtime and latency",
+      "id": "command-startup",
+      "leader": null,
+      "metric": "wall_ms",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            0.8166359826279377,
+            1.1489312196525774
+          ],
+          "median_ratio": 0.9926349705112124,
+          "pairs": 10,
+          "status": "inconclusive"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 0.5453835,
+          "range": [
+            0.489951,
+            1.175954
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 0.559099,
+          "range": [
+            0.480887,
+            0.623921
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "startup",
+      "status": "measured",
+      "title": "Tiny command turnaround",
+      "unit": "ms"
+    },
+    {
+      "description": "8 million defined wrapping arithmetic steps with a runtime seed and checked answer.",
+      "direction": "higher",
+      "group": "Runtime and latency",
+      "id": "integer-throughput",
+      "leader": null,
+      "metric": "work_per_s",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            0.922662074644243,
+            1.0521728038979121
+          ],
+          "median_ratio": 1.0108133383001132,
+          "pairs": 10,
+          "status": "inconclusive"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 501.82680730659985,
+          "range": [
+            421.21801507328667,
+            520.5297248824725
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 491.19456298916964,
+          "range": [
+            384.83026051180696,
+            514.0450604189288
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "run-mix",
+      "status": "measured",
+      "title": "Integer mixing throughput",
+      "unit": "M steps/s"
+    },
+    {
+      "description": "Four traversals of a 1,048,576-vertex generated graph; checked traversal order.",
+      "direction": "higher",
+      "group": "Runtime and latency",
+      "id": "graph-throughput",
+      "leader": "clang",
+      "metric": "work_per_s",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            1.1663780621240132,
+            1.4544195499370443
+          ],
+          "median_ratio": 1.3782163016814468,
+          "pairs": 10,
+          "status": "a-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 122.62662118451246,
+          "range": [
+            103.9780058577964,
+            132.35917226919727
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 92.74382002130821,
+          "range": [
+            72.80141894504504,
+            98.18277189061968
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "run-graph",
+      "status": "measured",
+      "title": "Graph traversal throughput",
+      "unit": "M visits/s"
+    },
+    {
+      "description": "Generate and parse arithmetic inputs with known precedence; generation, formatting, and parsing all included.",
+      "direction": "higher",
+      "group": "Runtime and latency",
+      "id": "parser-throughput",
+      "leader": null,
+      "metric": "work_per_s",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            0.969943004646686,
+            1.0942038169372554
+          ],
+          "median_ratio": 1.0049059891937349,
+          "pairs": 10,
+          "status": "inconclusive"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 13.642456889053697,
+          "range": [
+            12.694897046742575,
+            14.812588380895638
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 13.519751652743494,
+          "range": [
+            11.123254526981853,
+            14.435099298635643
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "run-parse",
+      "status": "measured",
+      "title": "Arithmetic parsing throughput",
+      "unit": "M expr/s"
+    },
+    {
+      "description": "Maximum RSS of the checked graph program as reported by Linux wait4. Not heap size.",
+      "direction": "lower",
+      "group": "Memory behavior",
+      "id": "graph-memory",
+      "leader": null,
+      "metric": "maxrss_mib",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "median_ratio": 1.0,
+          "pairs": 10,
+          "status": "practically-equivalent"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 5.375,
+          "range": [
+            5.375,
+            5.375
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 5.375,
+          "range": [
+            5.375,
+            5.375
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "run-graph",
+      "status": "measured",
+      "title": "Graph traversal max RSS",
+      "unit": "MiB"
+    },
+    {
+      "description": "Full unstripped release ELF file. Shared Linux runtime libraries are not bundled in this size.",
+      "direction": "lower",
+      "group": "Size and deployment",
+      "id": "artifact-file",
+      "leader": null,
+      "metric": "bytes",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            1.003523194362889,
+            1.003523194362889
+          ],
+          "median_ratio": 1.003523194362889,
+          "pairs": 10,
+          "status": "practically-equivalent"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 40872.0,
+          "range": [
+            40872,
+            40872
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 41016.0,
+          "range": [
+            41016,
+            41016
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "artifact",
+      "status": "measured",
+      "title": "Executable file size",
+      "unit": "bytes"
+    },
+    {
+      "description": "Size of .text in the linked release ELF; not the executable file or all executable sections.",
+      "direction": "lower",
+      "group": "Size and deployment",
+      "id": "artifact-text",
+      "leader": "gcc",
+      "metric": "text_bytes",
+      "pairwise": [
+        {
+          "a": "clang",
+          "b": "gcc",
+          "ci95": [
+            1.0314735336194563,
+            1.0314735336194563
+          ],
+          "median_ratio": 1.0314735336194563,
+          "pairs": 10,
+          "status": "b-leads"
+        }
+      ],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": 22368.0,
+          "range": [
+            22368,
+            22368
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": 23072.0,
+          "range": [
+            23072,
+            23072
+          ],
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "artifact",
+      "status": "measured",
+      "title": "ELF .text size",
+      "unit": "bytes"
+    },
+    {
+      "description": "Reject invalid C syntax and incompatible struct types. Passing these two fixtures is not standards conformance.",
+      "direction": "check",
+      "group": "Correctness and diagnostics",
+      "id": "negative-c",
+      "leader": null,
+      "metric": "check",
+      "pairwise": [],
+      "rows": [
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "clang",
+          "median": null,
+          "range": null,
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        },
+        {
+          "attempted": 10,
+          "eligible": true,
+          "entry": "gcc",
+          "median": null,
+          "range": null,
+          "reason": null,
+          "statuses": [
+            "ok"
+          ],
+          "verified": 10
+        }
+      ],
+      "scenario": "diagnostics",
+      "status": "checks",
+      "title": "Basic compiler rejection",
+      "unit": "checks"
+    },
+    {
+      "description": "Pinned syntax trees; separate lexing and parsing where stages are observable.",
+      "group": "Front end",
+      "id": "parse-only",
+      "status": "planned",
+      "title": "Parse-only scalability"
+    },
+    {
+      "description": "Equivalent typed results; show growth with dependency depth or polymorphism.",
+      "group": "Front end",
+      "id": "type-inference",
+      "status": "planned",
+      "title": "Type inference scalability"
+    },
+    {
+      "description": "High-fanout type constraints, peak memory and error location fidelity.",
+      "group": "Front end",
+      "id": "front-end-memory-dense",
+      "status": "planned",
+      "title": "Type-checker live set"
+    },
+    {
+      "description": "Same input IR or source contract, code-generation stages and internal instrumentation separated.",
+      "group": "Clean builds",
+      "id": "phase-codegen",
+      "status": "planned",
+      "title": "Backend and code generation"
+    },
+    {
+      "description": "Compare canonical optimization levels and separately declare PGO/LTO.",
+      "group": "Clean builds",
+      "id": "phase-optimizer",
+      "status": "planned",
+      "title": "Optimization cost"
+    },
+    {
+      "description": "Identical object sets, debug/symbol and runtime contract, supported linker settings.",
+      "group": "Clean builds",
+      "id": "phase-linker",
+      "status": "planned",
+      "title": "Linker latency"
+    },
+    {
+      "description": "Compare equivalent CPU and memory budgets with explicit scheduling.",
+      "group": "Clean builds",
+      "id": "parallel-build",
+      "status": "planned",
+      "title": "Parallel clean build"
+    },
+    {
+      "description": "Verified source through bootstrap stages, reproducible compiler output and source/runtime prerequisites.",
+      "group": "Clean builds",
+      "id": "bootstrap",
+      "status": "planned",
+      "title": "Toolchain bootstrap"
+    },
+    {
+      "description": "Different target ISA/OS only in declared target lanes, with required outputs executed or validated.",
+      "group": "Clean builds",
+      "id": "cross-compilation",
+      "status": "planned",
+      "title": "Cross-target build"
+    },
+    {
+      "description": "Delegated cgroup v2 memory.peak with accounting for child processes and file cache.",
+      "group": "Build resources",
+      "id": "aggregate-cgroup",
+      "status": "planned",
+      "title": "Process-tree peak memory"
+    },
+    {
+      "description": "Bytes read/written, peak build tree and pipeline overlap.",
+      "group": "Build resources",
+      "id": "disk-io",
+      "status": "planned",
+      "title": "Build I/O and working set"
+    },
+    {
+      "description": "Dedicated power instrument or RAPL with named domains and idle handling.",
+      "group": "Build resources",
+      "id": "energy",
+      "status": "planned",
+      "title": "Build energy"
+    },
+    {
+      "description": "Same toolchain, flags, object/archive layout and dependencies; reuse alone varies.",
+      "group": "Incremental builds",
+      "id": "cached-build",
+      "status": "planned",
+      "title": "Local/remote cache reuse"
+    },
+    {
+      "description": "Same graph, identical edit scope, actual rebuild count, independent clean answer.",
+      "group": "Incremental builds",
+      "id": "dependency-edit",
+      "status": "planned",
+      "title": "Transitive dependency invalidation"
+    },
+    {
+      "description": "Fully declared network, worker topology, transfer time and cold versus reused results.",
+      "group": "Incremental builds",
+      "id": "distributed-build",
+      "status": "planned",
+      "title": "Distributed builds"
+    },
+    {
+      "description": "Edit to verified changed behavior, keeping persistence benefits separate from growing resource use.",
+      "group": "Incremental builds",
+      "id": "hot-reload",
+      "status": "planned",
+      "title": "Hot reload and daemon restart"
+    },
+    {
+      "description": "Separate launch, first verified result and shutdown; use a request/response harness.",
+      "group": "Runtime and latency",
+      "id": "first-answer",
+      "status": "planned",
+      "title": "Time to first correct response"
+    },
+    {
+      "description": "Predeclared arrival process; p50/p95/p99 with enough observations, not a few process trials.",
+      "group": "Runtime and latency",
+      "id": "request-tails",
+      "status": "planned",
+      "title": "Request latency tails"
+    },
+    {
+      "description": "Transaction workload with correctness under a fixed resource and latency budget.",
+      "group": "Runtime and latency",
+      "id": "sustained-throughput",
+      "status": "planned",
+      "title": "Long-running throughput"
+    },
+    {
+      "description": "Core count, resource caps, parallelism and scaling efficiency in separate cohorts.",
+      "group": "Runtime and latency",
+      "id": "multicore-runtime",
+      "status": "planned",
+      "title": "Multicore speedup"
+    },
+    {
+      "description": "Same algorithm, inputs, numeric semantics and independently verified results.",
+      "group": "Runtime and latency",
+      "id": "cross-lang",
+      "status": "planned",
+      "title": "Cross-language controlled workloads"
+    },
+    {
+      "description": "Same task, allow standard libraries and language strengths in a separate comparison.",
+      "group": "Runtime and latency",
+      "id": "idiomatic-lang",
+      "status": "planned",
+      "title": "Idiomatic implementations"
+    },
+    {
+      "description": "Bytes or allocations per unit of work; runtime-specific counters remain diagnostic.",
+      "group": "Memory behavior",
+      "id": "allocations",
+      "status": "planned",
+      "title": "Allocation rate"
+    },
+    {
+      "description": "Show measured pause events, total work and latency under a fixed memory budget.",
+      "group": "Memory behavior",
+      "id": "gc-pauses",
+      "status": "planned",
+      "title": "Garbage collection latency"
+    },
+    {
+      "description": "Long-lived data, cycles, and independent liveness checks across GC, RC and manual models.",
+      "group": "Memory behavior",
+      "id": "release-lifetime",
+      "status": "planned",
+      "title": "Memory recovery and lifetime"
+    },
+    {
+      "description": "Throughput and correctness at fixed limits; distinguish OOM from timeout.",
+      "group": "Memory behavior",
+      "id": "memory-budget",
+      "status": "planned",
+      "title": "Memory-constrained runtime"
+    },
+    {
+      "description": "Include all necessary runtime libraries/assets; separate container and native packaging.",
+      "group": "Size and deployment",
+      "id": "package-size",
+      "status": "planned",
+      "title": "Full deployment footprint"
+    },
+    {
+      "description": "Apply the same strip policy and check execution remains correct.",
+      "group": "Size and deployment",
+      "id": "stripped-size",
+      "status": "planned",
+      "title": "Stripped binary size"
+    },
+    {
+      "description": "Native, embedded, Windows, macOS, Linux and supported architecture combinations.",
+      "group": "Size and deployment",
+      "id": "cross-platform",
+      "status": "planned",
+      "title": "Portability matrix"
+    },
+    {
+      "description": "Equivalent semantics with declared debug, sanitization, portability and runtime dependencies.",
+      "group": "Size and deployment",
+      "id": "compile-time-feature-cost",
+      "status": "planned",
+      "title": "Features vs artifact size"
+    },
+    {
+      "description": "Published valid and invalid cases, capabilities and known exclusions.",
+      "group": "Correctness and diagnostics",
+      "id": "conformance",
+      "status": "planned",
+      "title": "Specification conformance"
+    },
+    {
+      "description": "Seeded programs from a restricted semantics, independent reference and stable mismatch reporting.",
+      "group": "Correctness and diagnostics",
+      "id": "differential",
+      "status": "planned",
+      "title": "Differential correctness"
+    },
+    {
+      "description": "Pre-registered rubric for span, clarity, suggested fix and cascading errors.",
+      "group": "Correctness and diagnostics",
+      "id": "diagnostic-quality",
+      "status": "planned",
+      "title": "Diagnostic usefulness"
+    },
+    {
+      "description": "Independent rebuilt artifacts, equivalent absolute paths and deterministic flags disclosed.",
+      "group": "Correctness and diagnostics",
+      "id": "reproducible",
+      "status": "planned",
+      "title": "Reproducible builds"
+    },
+    {
+      "description": "Proof or translation-validation coverage, assumptions, and trusted checker boundary.",
+      "group": "Correctness and diagnostics",
+      "id": "verified-compiler",
+      "status": "planned",
+      "title": "Verified compilation"
+    },
+    {
+      "description": "Genuine edit \u2192 expected diagnostics; distinguish setup failures from measured requests.",
+      "group": "Editor and tooling",
+      "id": "lsp-first-diagnostic",
+      "status": "planned",
+      "title": "LSP diagnostic latency"
+    },
+    {
+      "description": "Correct completion at intended cursor with startup, cold-read and warm variants.",
+      "group": "Editor and tooling",
+      "id": "lsp-completion",
+      "status": "planned",
+      "title": "LSP completion latency"
+    },
+    {
+      "description": "Definition, references, semantic rename; validate that edit and source results match.",
+      "group": "Editor and tooling",
+      "id": "lsp-navigation",
+      "status": "planned",
+      "title": "Navigation and refactoring"
+    },
+    {
+      "description": "Bootstrap time, offline rebuild, dependency lock and predictable installation.",
+      "group": "Editor and tooling",
+      "id": "tool-packaging",
+      "status": "planned",
+      "title": "Toolchain and package UX"
+    },
+    {
+      "description": "Source mapping and expected variables, breakpoints and unwind information.",
+      "group": "Editor and tooling",
+      "id": "debug-info",
+      "status": "planned",
+      "title": "Debugging fidelity"
+    },
+    {
+      "description": "Fresh runtime with explicit cache and initial known-correct execution.",
+      "group": "JIT, interpreters and Wasm",
+      "id": "jit-startup",
+      "status": "planned",
+      "title": "JIT/interpreter startup"
+    },
+    {
+      "description": "Per-iteration execution; report fixed time checkpoints and no steady state if not attained.",
+      "group": "JIT, interpreters and Wasm",
+      "id": "jit-duration",
+      "status": "planned",
+      "title": "JIT warmup curve"
+    },
+    {
+      "description": "Same Wasm target/features and declared engine; separate compile, instantiate and first execution.",
+      "group": "JIT, interpreters and Wasm",
+      "id": "wasm-startup",
+      "status": "planned",
+      "title": "Wasm instantiation and startup"
+    },
+    {
+      "description": "Engine, bounds-check policy, binary size and throughput at a fixed resource budget.",
+      "group": "JIT, interpreters and Wasm",
+      "id": "wasm-code",
+      "status": "planned",
+      "title": "Wasm code quality"
+    },
+    {
+      "description": "Runtime and collector configurations named; separate default, tiered and specially tuned modes.",
+      "group": "JIT, interpreters and Wasm",
+      "id": "vm-gc",
+      "status": "planned",
+      "title": "VM modes and collectors"
+    },
+    {
+      "description": "Identical project source, dependencies, tooling and deliverable contract; compare within project.",
+      "group": "Real projects",
+      "id": "real-compile",
+      "status": "planned",
+      "title": "Pinned real-project builds"
+    },
+    {
+      "description": "Version-pinned representative task with validated output and permissions.",
+      "group": "Real projects",
+      "id": "real-runtime",
+      "status": "planned",
+      "title": "Real application workloads"
+    },
+    {
+      "description": "Fresh source and stage artifacts, no old target queries; report stage start and completion separately.",
+      "group": "Real projects",
+      "id": "real-self-host",
+      "status": "planned",
+      "title": "Compiler self-hosting"
+    },
+    {
+      "description": "Research lane only until full fixed Frozen inputs and complete verified target deliverables are comparable.",
+      "group": "Real projects",
+      "id": "mlf-frozen",
+      "status": "planned",
+      "title": "MLF Frozen bootstrap"
+    }
+  ],
+  "checks": {
+    "failures": 0,
+    "observations": 240,
+    "passed": 240
+  },
+  "cohort_grade": "same-host pilot",
+  "entries": {
+    "clang": {
+      "compile_flags": {
+        "debug": [
+          "-std=c11",
+          "-march=x86-64",
+          "-mtune=generic",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-O0",
+          "-g",
+          "-isystem",
+          "<system-headers>"
+        ],
+        "front": [
+          "-std=c11",
+          "-march=x86-64",
+          "-mtune=generic",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-isystem",
+          "<system-headers>"
+        ],
+        "release": [
+          "-std=c11",
+          "-march=x86-64",
+          "-mtune=generic",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-O2",
+          "-DNDEBUG",
+          "-isystem",
+          "<system-headers>"
+        ]
+      },
+      "components_sha256": {
+        "assembler": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+        "clang": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
+        "ld-linux-x86-64.so.2": "b2df024c2ba0a5885e975534a53531a4af5294a1427deb5518ceea2280e8fdd5",
+        "ld.bfd": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+        "libLLVM.so.19.1": "3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a",
+        "libbsd.so.0": "167e3fa2b6320ce61534a48002e6d0921f61d61eae88a669c117e23ed3de9f37",
+        "libc.so.6": "c66a84daaeb6dc9e981282f22685037ba36914860f749c45dff6ab4273f4ffde",
+        "libclang-cpp.so.19.1": "0108c687d2f500d77687984c46c9fad663782603f5c623e3c14224c155b4fd21",
+        "libedit.so.2": "4cde661dc336a1a835e605532086c629f6279a312374c91795215b8489ad4bcf",
+        "libffi.so.8": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2",
+        "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+        "liblzma.so.5": "7ca392e92ebb94b6f8ee094cbd5243185e4452377b94acc657f7ba8c8f9dda2c",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+        "libmd.so.0": "1c8c51474c0eb67dabd9f1605097eb58195cdabef64427ae17cfcd2053c37479",
+        "libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+        "libtinfo.so.6": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
+        "libxml2.so.2": "8f2643af68a9eba917929046806dabd1848867068d0eee0f6799288a8e886963",
+        "libz.so.1": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd",
+        "libz3.so.4": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0",
+        "libzstd.so.1": "2b6086dc619ad12d716a5a6a6cec162b7ff9a71bd772b1d07b51751c503afefd",
+        "make": "8a229baf64671988cfb5af43ba3070c6ce7214cf32bcf96155115559d1466fa7"
+      },
+      "label": "Clang",
+      "link_flags": [
+        "-fuse-ld=bfd",
+        "--ld-path=/usr/bin/ld.bfd"
+      ],
+      "shared_header_sha256": {
+        "float.h": "0924f0708449d918e3152d00087efdf18e3f26c92030c464a6b4a77da1439f57",
+        "limits.h": "bc572350077d8caa24f82d5439119aa2dc184e72cc4ea325b4cd0137db51580f",
+        "stddef.h": "c93f57f1538121cdbc27b59a47f1ed82b078d40e404b46481c83bafadd5deada",
+        "stdint.h": "86a7914ab7d6a18465a6fb9a7b54f945cad604fdbf3ca0d10e4e0254e0037911"
+      },
+      "target": "x86_64-pc-linux-gnu",
+      "version": "Debian clang version 19.1.7 (3+b1)"
+    },
+    "gcc": {
+      "compile_flags": {
+        "debug": [
+          "-std=c11",
+          "-march=x86-64",
+          "-mtune=generic",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-O0",
+          "-g"
+        ],
+        "front": [
+          "-std=c11",
+          "-march=x86-64",
+          "-mtune=generic",
+          "-Wall",
+          "-Wextra",
+          "-Werror"
+        ],
+        "release": [
+          "-std=c11",
+          "-march=x86-64",
+          "-mtune=generic",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-O2",
+          "-DNDEBUG"
+        ]
+      },
+      "components_sha256": {
+        "assembler": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+        "cc1": "02675980109a4a5496cddf67d5286de57942759edc830deaa525e36f9a2a0291",
+        "ld-linux-x86-64.so.2": "b2df024c2ba0a5885e975534a53531a4af5294a1427deb5518ceea2280e8fdd5",
+        "ld.bfd": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+        "libc.so.6": "c66a84daaeb6dc9e981282f22685037ba36914860f749c45dff6ab4273f4ffde",
+        "make": "8a229baf64671988cfb5af43ba3070c6ce7214cf32bcf96155115559d1466fa7",
+        "x86_64-linux-gnu-gcc-14": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+      },
+      "label": "GCC",
+      "link_flags": [
+        "-fuse-ld=bfd",
+        "-B/usr/bin/"
+      ],
+      "shared_header_sha256": null,
+      "target": "x86_64-linux-gnu",
+      "version": "gcc (Debian 14.2.0-19) 14.2.0"
+    }
+  },
+  "lane": "c-linux-x86_64-1cpu",
+  "machine": {
+    "architecture": "x86_64",
+    "build_cache": "new objects for clean; copied baseline for edits",
+    "concurrency": 1,
+    "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+    "distribution": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.18.64",
+    "logical_cpu": 6,
+    "os_page_cache": "not reset",
+    "physical_core_exclusivity": "not verified",
+    "process_memory": "Linux wait4 ru_maxrss; not aggregate",
+    "virtualization": "cloud shared host"
+  },
+  "measurement_utc": "2026-12-16T07:00:29.324935+00:00",
+  "minimum_paired_rounds": 8,
+  "raw_sha256": "a14d9cfbc2e69746ed9a39190a14e0c026b08841d0db84d55ecb832b015f4e32",
+  "rounds": 10,
+  "schema": 1,
+  "threshold_fraction": 0.02
+}
