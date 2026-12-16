@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "adapter": "gcc",
+  "version": "13.3.0+debian.16",
+  "tool": "gcc-13",
+  "lane": "c-linux-x86_64-1cpu",
+  "build_contains": "Debian 13.3.0-16",
+  "source": {
+    "url": "https://gcc.gnu.org/gcc-13/",
+    "revision": "Debian 13.3.0-16"
+  }
+}
