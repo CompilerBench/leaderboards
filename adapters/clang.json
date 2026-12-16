@@ -1,0 +1,11 @@
+{
+  "id": "clang",
+  "label": "Clang / C",
+  "pipeline": "c-native-v1",
+  "native_entry": "clang",
+  "unsupported_boards": [
+    "jit-startup",
+    "jit-duration",
+    "vm-gc"
+  ]
+}

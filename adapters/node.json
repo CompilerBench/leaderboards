@@ -1,0 +1,20 @@
+{
+  "id": "node",
+  "label": "Node.js / JavaScript",
+  "pipeline": "portable-process-v1",
+  "runtime": "node",
+  "entrypoint": "workloads/portable.mjs",
+  "unsupported_boards": [
+    "clean-debug-time",
+    "clean-release-time",
+    "clean-release-cpu",
+    "clean-release-memory",
+    "no-change",
+    "private-edit",
+    "interface-edit",
+    "private-edit-cpu",
+    "artifact-file",
+    "artifact-text",
+    "negative-c"
+  ]
+}

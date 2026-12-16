@@ -1,0 +1,11 @@
+{
+  "id": "gcc",
+  "label": "GCC / C",
+  "pipeline": "c-native-v1",
+  "native_entry": "gcc",
+  "unsupported_boards": [
+    "jit-startup",
+    "jit-duration",
+    "vm-gc"
+  ]
+}
