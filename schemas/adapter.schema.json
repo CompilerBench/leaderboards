@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CompilerBench adapter",
+  "type": "object",
+  "required": [
+    "id",
+    "label",
+    "pipeline"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pipeline": {
+      "enum": [
+        "c-native-v1",
+        "portable-process-v1",
+        null
+      ]
+    },
+    "native_entry": {
+      "enum": [
+        "gcc",
+        "clang"
+      ]
+    },
+    "runtime": {
+      "enum": [
+        "node",
+        "python3",
+        "ruby"
+      ]
+    },
+    "entrypoint": {
+      "type": "string",
+      "pattern": "^workloads/.+[.](js|mjs|py|rb)$"
+    },
+    "unsupported_boards": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "pipeline": {
+            "const": "c-native-v1"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "native_entry"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pipeline": {
+            "const": "portable-process-v1"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "runtime",
+          "entrypoint"
+        ]
+      }
+    }
+  ]
+}
