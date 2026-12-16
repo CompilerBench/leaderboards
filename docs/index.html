@@ -46,6 +46,35 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 @media(max-width:42rem){.container{width:calc(100% - 1.5rem)}.hero{padding:2.45rem 0 1rem}
 .cards{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}
 .filters label:first-child{grid-column:1/-1}.topnav{gap:.7rem}.card{padding:.9rem}h2{font-size:1.45rem}}
+
+:root{--trend:#8ee6bd;--other:#b6c8ff;--plot:#0d1923;--plot-axis:#9ab0bd}
+body{background:radial-gradient(ellipse at top right,#193348 0,transparent 38rem),var(--bg)}
+.hero .kicker{color:#b4ffdf}.hero h1{font-weight:820}
+.context-stack{display:grid;gap:.85rem;margin:0 0 1.5rem}
+.context-stack .cohort{margin:0}.context-stack .new-cohort{border-color:#457b68;
+background:linear-gradient(135deg,#142e35,#111f2a)}
+.card{border-radius:1.05rem;background:linear-gradient(188deg,#152734,#111f2a 42%)}
+.card-head{display:flex;gap:.45rem;flex-wrap:wrap}.trend-label{color:var(--trend)}
+.chart-stack{padding:.7rem 0 .25rem}.chart-stack label{font-size:.77rem}.chart-stack select{
+font-size:.82rem;min-height:2.75rem}.chart-panel{margin:.65rem 0 .8rem;padding:.66rem;
+background:var(--plot);border:1px solid #385264;border-radius:.77rem}
+.chart-panel figcaption{margin-bottom:.25rem;font-size:.82rem;color:var(--muted)}
+.chart-panel figcaption strong{color:var(--ink)}.chart-panel svg{width:100%;height:auto;display:block;
+overflow:visible}.chart-panel svg text{fill:var(--plot-axis);font:14px system-ui,sans-serif}
+.chart-panel svg .unit-label{fill:var(--ink);font-weight:650}
+.axis-grid{stroke:#364e61;stroke-width:1}.axis-baseline{stroke:#61798b;stroke-width:1}
+.trace-line{fill:none;stroke:var(--trend);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.trace-dot{fill:var(--trend);stroke:var(--plot);stroke-width:2.5}.trace-dot.other{fill:var(--other)}
+.chart-point{outline:none;cursor:pointer}.chart-point:focus .trace-dot,.chart-point:hover .trace-dot{
+stroke:white;stroke-width:3.5}.dot-hit{fill:transparent}.gap-label{fill:var(--amber)!important}
+.chart-meta{font-size:.78rem;color:var(--muted);margin:.22rem 0 .35rem}
+.chart-selected{font-variant-numeric:tabular-nums;font-size:.87rem;color:var(--ink);display:block;
+min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-panel summary{padding:.18rem 0}
+.chart-table{font-size:.83rem}.chart-table th,.chart-table td{padding:.3rem .18rem;vertical-align:top}
+.chart-version{font-size:.78rem;color:var(--muted)}.entry-label{font-weight:750}
+.trend-empty{font-size:.82rem;color:var(--muted);margin:.6rem 0 0}
+@media(max-width:42rem){.chart-panel{padding:.5rem}.chart-panel svg text{font-size:16px}
+.chart-table{font-size:.78rem}.chart-legend{font-size:.76rem}}
 </style>
 </head>
 <body>
@@ -56,21 +85,22 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 </header>
 <main class="container">
   <section class="hero" aria-labelledby="title">
-    <p class="kicker">v0.1 · Evidence before rank</p><h1 id="title">CompilerBench</h1>
+    <p class="kicker">v0.2 · Evidence before rank</p><h1 id="title">CompilerBench</h1>
     <p class="lede">Separate leaderboards for how compilers build, what they produce, and how the result runs.
     Find the trade-offs that fit your work. There is no overall winner.</p>
     <div class="stats"><span class="stat"><strong>67</strong> boards</span>
       <span class="stat"><strong>18</strong> with evidence</span>
       <span class="stat"><strong>49</strong> planned</span></div>
   </section>
-  <aside class="cohort" aria-label="Measured cohort">
-    <p class="kicker">Measured cohort · 10 paired rounds</p>
+  <div class="context-stack"><aside class="cohort new-cohort" aria-label="GCC version campaign"><p class="kicker">New · Verified compiler version history</p><p><strong>GCC 12.4.0 · 13.3.0 · 14.2.0</strong> · 12 interleaved rounds per release. Use each chart to inspect changes without mixing machines or build configurations.</p><p class="inline-links"><a href="#clean-release-time">Explore a trend</a><a href="data/gcc-versions.json">Version campaign evidence</a><a href="https://github.com/CompilerBench/leaderboards/blob/main/CONTRIBUTING.md">Add a release or language</a></p></aside>
+  <aside class="cohort" aria-label="Original head-to-head cohort">
+    <p class="kicker">Original head-to-head cohort · 10 paired rounds</p>
     <p><strong>Debian clang version 19.1.7 (3+b1) · gcc (Debian 14.2.0-19) 14.2.0</strong><br>
       AMD EPYC 9V45 96-Core Processor · Linux x86-64 · 1 pinned logical CPU · 240 verified observations</p>
     <p class="meta">Same-source C, same host. Shared cloud host, not an isolated reference machine. This pilot does not generalize to all programs.</p>
     <p class="inline-links"><a href="data/c-native.json">Raw observations</a><a href="data/report.json">Computed results</a>
       <a href="https://github.com/CompilerBench/leaderboards/blob/main/docs/PROTOCOL.md">Reproduction protocol</a></p>
-  </aside>
+  </aside></div>
   <section id="boards" aria-labelledby="boards-title">
     <h2 id="boards-title">Browse leaderboards</h2>
     <form class="filters" role="search" hidden>
@@ -85,6 +115,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#front-end-time">C front-end latency</a></h4>
 <p class="body">Compiler invocation through syntax and semantic checking of one valid C translation unit; no code generation.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">10.68</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">9.55</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">8.42</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">7.30</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,68.13 264.50,104.36 454.00,119.93"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="96.16" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 9.44 ms (12 verified). 95% interval 8.71–10.33 ms." aria-label="GCC 12.4.0+debian.5: 9.44 ms (12 verified). 95% interval 8.71–10.33 ms."><title>GCC 12.4.0+debian.5: 9.44 ms (12 verified). 95% interval 8.71–10.33 ms.</title><circle class="dot-hit" cx="75.00" cy="68.13" r="19"/><circle class="trace-dot" cx="75.00" cy="68.13" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="137.48" y2="71.93"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 8.50 ms (12 verified). 95% interval 7.65–9.34 ms." aria-label="GCC 13.3.0+debian.16: 8.50 ms (12 verified). 95% interval 7.65–9.34 ms."><title>GCC 13.3.0+debian.16: 8.50 ms (12 verified). 95% interval 7.65–9.34 ms.</title><circle class="dot-hit" cx="264.50" cy="104.36" r="19"/><circle class="trace-dot" cx="264.50" cy="104.36" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="135.82" y2="106.65"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 8.10 ms (12 verified). 95% interval 7.69–8.44 ms." aria-label="GCC 14.2.0+debian.19: 8.10 ms (12 verified). 95% interval 7.69–8.44 ms."><title>GCC 14.2.0+debian.19: 8.10 ms (12 verified). 95% interval 7.69–8.44 ms.</title><circle class="dot-hit" cx="454.00" cy="119.93" r="19"/><circle class="trace-dot" cx="454.00" cy="119.93" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>9.44 ms<br><span class="chart-version">95%: 8.71–10.33</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>8.50 ms<br><span class="chart-version">95%: 7.65–9.34</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>8.10 ms<br><span class="chart-version">95%: 7.69–8.44</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.093× (paired 95% 0.912–1.295×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 1.063× (paired 95% 0.955–1.195×); inconclusive.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">33.52</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">24.02</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">14.51</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">5.00</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="59.26" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 27.37 ms (10 verified). 95% interval 24.97–30.58 ms." aria-label="Clang 19.1.7: 27.37 ms (10 verified). 95% interval 24.97–30.58 ms."><title>Clang 19.1.7: 27.37 ms (10 verified). 95% interval 24.97–30.58 ms.</title><circle class="dot-hit" cx="75.00" cy="48.24" r="19"/><circle class="trace-dot other" cx="75.00" cy="48.24" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="132.18"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 8.38 ms (10 verified). 95% interval 7.95–9.10 ms." aria-label="GCC 14.2.0: 8.38 ms (10 verified). 95% interval 7.95–9.10 ms."><title>GCC 14.2.0: 8.38 ms (10 verified). 95% interval 7.95–9.10 ms.</title><circle class="dot-hit" cx="454.00" cy="135.49" r="19"/><circle class="trace-dot" cx="454.00" cy="135.49" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>27.37 ms<br><span class="chart-version">95%: 24.97–30.58</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>8.38 ms<br><span class="chart-version">95%: 7.95–9.10</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="C front-end latency"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">8.38</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">27.37</td><td class="right">10/10</td></tr>
@@ -98,6 +159,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#front-end-memory">C front-end max RSS</a></h4>
 <p class="body">Largest waited process RSS while syntax and semantic checking one valid C unit.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: MiB. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">19.46</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">15.20</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">10.94</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">6.68</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,33.52 264.50,104.22 454.00,137.48"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="33.52" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 18.14 MiB (12 verified). 95% interval 18.14–18.14 MiB." aria-label="GCC 12.4.0+debian.5: 18.14 MiB (12 verified). 95% interval 18.14–18.14 MiB."><title>GCC 12.4.0+debian.5: 18.14 MiB (12 verified). 95% interval 18.14–18.14 MiB.</title><circle class="dot-hit" cx="75.00" cy="33.52" r="19"/><circle class="trace-dot" cx="75.00" cy="33.52" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="104.22" y2="104.22"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 11.25 MiB (12 verified). 95% interval 11.25–11.25 MiB." aria-label="GCC 13.3.0+debian.16: 11.25 MiB (12 verified). 95% interval 11.25–11.25 MiB."><title>GCC 13.3.0+debian.16: 11.25 MiB (12 verified). 95% interval 11.25–11.25 MiB.</title><circle class="dot-hit" cx="264.50" cy="104.22" r="19"/><circle class="trace-dot" cx="264.50" cy="104.22" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="137.48"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 8.00 MiB (12 verified). 95% interval 8.00–8.00 MiB." aria-label="GCC 14.2.0+debian.19: 8.00 MiB (12 verified). 95% interval 8.00–8.00 MiB."><title>GCC 14.2.0+debian.19: 8.00 MiB (12 verified). 95% interval 8.00–8.00 MiB.</title><circle class="dot-hit" cx="454.00" cy="137.48" r="19"/><circle class="trace-dot" cx="454.00" cy="137.48" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>18.14 MiB<br><span class="chart-version">95%: 18.14–18.14</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>11.25 MiB<br><span class="chart-version">95%: 11.25–11.25</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>8.00 MiB<br><span class="chart-version">95%: 8.00–8.00</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.613× (paired 95% 1.613–1.613×); newer release leads.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 1.406× (paired 95% 1.406–1.406×); newer release leads.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: MiB. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">65.44</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">44.09</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">22.74</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">1.39</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="33.52" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 58.83 MiB (10 verified). 95% interval 58.83–58.83 MiB." aria-label="Clang 19.1.7: 58.83 MiB (10 verified). 95% interval 58.83–58.83 MiB."><title>Clang 19.1.7: 58.83 MiB (10 verified). 95% interval 58.83–58.83 MiB.</title><circle class="dot-hit" cx="75.00" cy="33.52" r="19"/><circle class="trace-dot other" cx="75.00" cy="33.52" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="137.48"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 8.00 MiB (10 verified). 95% interval 8.00–8.00 MiB." aria-label="GCC 14.2.0: 8.00 MiB (10 verified). 95% interval 8.00–8.00 MiB."><title>GCC 14.2.0: 8.00 MiB (10 verified). 95% interval 8.00–8.00 MiB.</title><circle class="dot-hit" cx="454.00" cy="137.48" r="19"/><circle class="trace-dot" cx="454.00" cy="137.48" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>58.83 MiB<br><span class="chart-version">95%: 58.83–58.83</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>8.00 MiB<br><span class="chart-version">95%: 8.00–8.00</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="C front-end max RSS"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (MiB)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">8.00</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">58.83</td><td class="right">10/10</td></tr>
@@ -111,22 +203,56 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#parse-only">Parse-only scalability</a></h4>
 <p class="body">Pinned syntax trees; separate lexing and parsing where stages are observable.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="type-inference" data-coverage="planned" data-group="Front end">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#type-inference">Type inference scalability</a></h4>
 <p class="body">Equivalent typed results; show growth with dependency depth or polymorphism.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="front-end-memory-dense" data-coverage="planned" data-group="Front end">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#front-end-memory-dense">Type-checker live set</a></h4>
 <p class="body">High-fanout type constraints, peak memory and error location fidelity.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section><section class="group" aria-labelledby="group-1"><h3 id="group-1">Clean builds</h3><div class="cards">
 <article class="card" id="clean-debug-time" data-coverage="evidence" data-group="Clean builds">
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#clean-debug-time">Cold debug build</a></h4>
 <p class="body">Empty build workspace through link on a 64-unit C project with -O0 -g; OS cache not reset.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">890.65</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">802.25</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">713.85</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">625.46</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,65.77 264.50,104.79 454.00,71.07"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="103.86" y2="45.36"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 798.00 ms (12 verified). 95% interval 720.88–839.30 ms." aria-label="GCC 12.4.0+debian.5: 798.00 ms (12 verified). 95% interval 720.88–839.30 ms."><title>GCC 12.4.0+debian.5: 798.00 ms (12 verified). 95% interval 720.88–839.30 ms.</title><circle class="dot-hit" cx="75.00" cy="65.77" r="19"/><circle class="trace-dot" cx="75.00" cy="65.77" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="137.48" y2="33.52"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 719.01 ms (12 verified). 95% interval 652.82–863.29 ms." aria-label="GCC 13.3.0+debian.16: 719.01 ms (12 verified). 95% interval 652.82–863.29 ms."><title>GCC 13.3.0+debian.16: 719.01 ms (12 verified). 95% interval 652.82–863.29 ms.</title><circle class="dot-hit" cx="264.50" cy="104.79" r="19"/><circle class="trace-dot" cx="264.50" cy="104.79" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="104.26" y2="47.66"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 787.25 ms (12 verified). 95% interval 720.07–834.66 ms." aria-label="GCC 14.2.0+debian.19: 787.25 ms (12 verified). 95% interval 720.07–834.66 ms."><title>GCC 14.2.0+debian.19: 787.25 ms (12 verified). 95% interval 720.07–834.66 ms.</title><circle class="dot-hit" cx="454.00" cy="71.07" r="19"/><circle class="trace-dot" cx="454.00" cy="71.07" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>798.00 ms<br><span class="chart-version">95%: 720.88–839.30</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>719.01 ms<br><span class="chart-version">95%: 652.82–863.29</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>787.25 ms<br><span class="chart-version">95%: 720.07–834.66</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.103× (paired 95% 0.967–1.139×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 0.940× (paired 95% 0.874–1.034×); inconclusive.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">1,982.8</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">1,539.8</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">1,096.8</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">653.73</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="51.73" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 1,760.7 ms (10 verified). 95% interval 1,660.9–1,845.7 ms." aria-label="Clang 19.1.7: 1,760.7 ms (10 verified). 95% interval 1,660.9–1,845.7 ms."><title>Clang 19.1.7: 1,760.7 ms (10 verified). 95% interval 1,660.9–1,845.7 ms.</title><circle class="dot-hit" cx="75.00" cy="41.89" r="19"/><circle class="trace-dot other" cx="75.00" cy="41.89" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="129.98"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 817.59 ms (10 verified). 95% interval 790.86–866.96 ms." aria-label="GCC 14.2.0: 817.59 ms (10 verified). 95% interval 790.86–866.96 ms."><title>GCC 14.2.0: 817.59 ms (10 verified). 95% interval 790.86–866.96 ms.</title><circle class="dot-hit" cx="454.00" cy="134.85" r="19"/><circle class="trace-dot" cx="454.00" cy="134.85" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>1,760.7 ms<br><span class="chart-version">95%: 1,660.9–1,845.7</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>817.59 ms<br><span class="chart-version">95%: 790.86–866.96</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Cold debug build"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">817.59</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">1,760.7</td><td class="right">10/10</td></tr>
@@ -140,6 +266,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#clean-release-time">Cold optimized build</a></h4>
 <p class="body">Empty build workspace through link on the same C project with -O2; OS cache not reset.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">1,210.8</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">1,095.4</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">979.93</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">864.48</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,72.52 264.50,116.07 454.00,85.06"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="130.96" y2="60.80"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 1,072.0 ms (12 verified). 95% interval 917.47–1,103.0 ms." aria-label="GCC 12.4.0+debian.5: 1,072.0 ms (12 verified). 95% interval 917.47–1,103.0 ms."><title>GCC 12.4.0+debian.5: 1,072.0 ms (12 verified). 95% interval 917.47–1,103.0 ms.</title><circle class="dot-hit" cx="75.00" cy="72.52" r="19"/><circle class="trace-dot" cx="75.00" cy="72.52" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="137.48" y2="95.71"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 956.84 ms (12 verified). 95% interval 900.21–1,010.7 ms." aria-label="GCC 13.3.0+debian.16: 956.84 ms (12 verified). 95% interval 900.21–1,010.7 ms."><title>GCC 13.3.0+debian.16: 956.84 ms (12 verified). 95% interval 900.21–1,010.7 ms.</title><circle class="dot-hit" cx="264.50" cy="116.07" r="19"/><circle class="trace-dot" cx="264.50" cy="116.07" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="94.16" y2="33.52"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 1,038.8 ms (12 verified). 95% interval 1,014.8–1,175.1 ms." aria-label="GCC 14.2.0+debian.19: 1,038.8 ms (12 verified). 95% interval 1,014.8–1,175.1 ms."><title>GCC 14.2.0+debian.19: 1,038.8 ms (12 verified). 95% interval 1,014.8–1,175.1 ms.</title><circle class="dot-hit" cx="454.00" cy="85.06" r="19"/><circle class="trace-dot" cx="454.00" cy="85.06" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>1,072.0 ms<br><span class="chart-version">95%: 917.47–1,103.0</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>956.84 ms<br><span class="chart-version">95%: 900.21–1,010.7</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>1,038.8 ms<br><span class="chart-version">95%: 1,014.8–1,175.1</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.089× (paired 95% 0.977–1.126×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 0.908× (paired 95% 0.819–0.968×); older release leads.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">2,307.7</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">1,843.4</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">1,379.2</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">914.97</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="43.22" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 2,120.4 ms (10 verified). 95% interval 2,060.8–2,164.0 ms." aria-label="Clang 19.1.7: 2,120.4 ms (10 verified). 95% interval 2,060.8–2,164.0 ms."><title>Clang 19.1.7: 2,120.4 ms (10 verified). 95% interval 2,060.8–2,164.0 ms.</title><circle class="dot-hit" cx="75.00" cy="37.61" r="19"/><circle class="trace-dot other" cx="75.00" cy="37.61" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="128.58"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 1,099.3 ms (10 verified). 95% interval 1,058.7–1,153.3 ms." aria-label="GCC 14.2.0: 1,099.3 ms (10 verified). 95% interval 1,058.7–1,153.3 ms."><title>GCC 14.2.0: 1,099.3 ms (10 verified). 95% interval 1,058.7–1,153.3 ms.</title><circle class="dot-hit" cx="454.00" cy="133.66" r="19"/><circle class="trace-dot" cx="454.00" cy="133.66" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>2,120.4 ms<br><span class="chart-version">95%: 2,060.8–2,164.0</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>1,099.3 ms<br><span class="chart-version">95%: 1,058.7–1,153.3</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Cold optimized build"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">1,099.3</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">2,120.4</td><td class="right">10/10</td></tr>
@@ -153,37 +310,74 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#phase-codegen">Backend and code generation</a></h4>
 <p class="body">Same input IR or source contract, code-generation stages and internal instrumentation separated.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="phase-optimizer" data-coverage="planned" data-group="Clean builds">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#phase-optimizer">Optimization cost</a></h4>
 <p class="body">Compare canonical optimization levels and separately declare PGO/LTO.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="phase-linker" data-coverage="planned" data-group="Clean builds">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#phase-linker">Linker latency</a></h4>
 <p class="body">Identical object sets, debug/symbol and runtime contract, supported linker settings.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="parallel-build" data-coverage="planned" data-group="Clean builds">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#parallel-build">Parallel clean build</a></h4>
 <p class="body">Compare equivalent CPU and memory budgets with explicit scheduling.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="bootstrap" data-coverage="planned" data-group="Clean builds">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#bootstrap">Toolchain bootstrap</a></h4>
 <p class="body">Verified source through bootstrap stages, reproducible compiler output and source/runtime prerequisites.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="cross-compilation" data-coverage="planned" data-group="Clean builds">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#cross-compilation">Cross-target build</a></h4>
 <p class="body">Different target ISA/OS only in declared target lanes, with required outputs executed or validated.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section><section class="group" aria-labelledby="group-2"><h3 id="group-2">Build resources</h3><div class="cards">
 <article class="card" id="clean-release-cpu" data-coverage="evidence" data-group="Build resources">
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#clean-release-cpu">Cold optimized build CPU</a></h4>
 <p class="body">User plus system CPU waited by the native probe through the build and link.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">1,210.2</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">1,094.0</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">977.87</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">861.72</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,74.80 264.50,117.15 454.00,84.53"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="132.65" y2="60.60"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 1,064.4 ms (12 verified). 95% interval 910.52–1,102.2 ms." aria-label="GCC 12.4.0+debian.5: 1,064.4 ms (12 verified). 95% interval 910.52–1,102.2 ms."><title>GCC 12.4.0+debian.5: 1,064.4 ms (12 verified). 95% interval 910.52–1,102.2 ms.</title><circle class="dot-hit" cx="75.00" cy="74.80" r="19"/><circle class="trace-dot" cx="75.00" cy="74.80" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="137.48" y2="95.53"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 951.75 ms (12 verified). 95% interval 897.67–1,009.3 ms." aria-label="GCC 13.3.0+debian.16: 951.75 ms (12 verified). 95% interval 897.67–1,009.3 ms."><title>GCC 13.3.0+debian.16: 951.75 ms (12 verified). 95% interval 897.67–1,009.3 ms.</title><circle class="dot-hit" cx="264.50" cy="117.15" r="19"/><circle class="trace-dot" cx="264.50" cy="117.15" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="97.22" y2="33.52"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 1,038.5 ms (12 verified). 95% interval 1,004.8–1,174.2 ms." aria-label="GCC 14.2.0+debian.19: 1,038.5 ms (12 verified). 95% interval 1,004.8–1,174.2 ms."><title>GCC 14.2.0+debian.19: 1,038.5 ms (12 verified). 95% interval 1,004.8–1,174.2 ms.</title><circle class="dot-hit" cx="454.00" cy="84.53" r="19"/><circle class="trace-dot" cx="454.00" cy="84.53" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>1,064.4 ms<br><span class="chart-version">95%: 910.52–1,102.2</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>951.75 ms<br><span class="chart-version">95%: 897.67–1,009.3</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>1,038.5 ms<br><span class="chart-version">95%: 1,004.8–1,174.2</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.080× (paired 95% 0.977–1.134×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 0.909× (paired 95% 0.818–0.961×); older release leads.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">2,284.5</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">1,823.4</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">1,362.4</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">901.30</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="42.87" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 2,102.4 ms (10 verified). 95% interval 2,043.0–2,141.8 ms." aria-label="Clang 19.1.7: 2,102.4 ms (10 verified). 95% interval 2,043.0–2,141.8 ms."><title>Clang 19.1.7: 2,102.4 ms (10 verified). 95% interval 2,043.0–2,141.8 ms.</title><circle class="dot-hit" cx="75.00" cy="37.24" r="19"/><circle class="trace-dot other" cx="75.00" cy="37.24" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="127.16"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 1,080.8 ms (10 verified). 95% interval 1,044.0–1,153.0 ms." aria-label="GCC 14.2.0: 1,080.8 ms (10 verified). 95% interval 1,044.0–1,153.0 ms."><title>GCC 14.2.0: 1,080.8 ms (10 verified). 95% interval 1,044.0–1,153.0 ms.</title><circle class="dot-hit" cx="454.00" cy="134.00" r="19"/><circle class="trace-dot" cx="454.00" cy="134.00" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>2,102.4 ms<br><span class="chart-version">95%: 2,043.0–2,141.8</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>1,080.8 ms<br><span class="chart-version">95%: 1,044.0–1,153.0</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Cold optimized build CPU"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">1,080.8</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">2,102.4</td><td class="right">10/10</td></tr>
@@ -197,6 +391,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#clean-release-memory">Cold optimized build max RSS</a></h4>
 <p class="body">Largest waited process RSS; not the simultaneous sum or cgroup peak.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: MiB. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">31.53</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">26.64</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">21.74</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">16.85</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,33.52 264.50,82.78 454.00,137.43"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="33.52" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 30.02 MiB (12 verified). 95% interval 30.02–30.02 MiB." aria-label="GCC 12.4.0+debian.5: 30.02 MiB (12 verified). 95% interval 30.02–30.02 MiB."><title>GCC 12.4.0+debian.5: 30.02 MiB (12 verified). 95% interval 30.02–30.02 MiB.</title><circle class="dot-hit" cx="75.00" cy="33.52" r="19"/><circle class="trace-dot" cx="75.00" cy="33.52" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="82.78" y2="82.78"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 24.50 MiB (12 verified). 95% interval 24.50–24.50 MiB." aria-label="GCC 13.3.0+debian.16: 24.50 MiB (12 verified). 95% interval 24.50–24.50 MiB."><title>GCC 13.3.0+debian.16: 24.50 MiB (12 verified). 95% interval 24.50–24.50 MiB.</title><circle class="dot-hit" cx="264.50" cy="82.78" r="19"/><circle class="trace-dot" cx="264.50" cy="82.78" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="137.38"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 18.37 MiB (12 verified). 95% interval 18.36–18.38 MiB." aria-label="GCC 14.2.0+debian.19: 18.37 MiB (12 verified). 95% interval 18.36–18.38 MiB."><title>GCC 14.2.0+debian.19: 18.37 MiB (12 verified). 95% interval 18.36–18.38 MiB.</title><circle class="dot-hit" cx="454.00" cy="137.43" r="19"/><circle class="trace-dot" cx="454.00" cy="137.43" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>30.02 MiB<br><span class="chart-version">95%: 30.02–30.02</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>24.50 MiB<br><span class="chart-version">95%: 24.50–24.50</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>18.37 MiB<br><span class="chart-version">95%: 18.36–18.38</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.225× (paired 95% 1.225–1.225×); newer release leads.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 1.334× (paired 95% 1.333–1.334×); newer release leads.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: MiB. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">82.08</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">58.38</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">34.68</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">10.98</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="33.75" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 74.69 MiB (10 verified). 95% interval 74.62–74.75 MiB." aria-label="Clang 19.1.7: 74.69 MiB (10 verified). 95% interval 74.62–74.75 MiB."><title>Clang 19.1.7: 74.69 MiB (10 verified). 95% interval 74.62–74.75 MiB.</title><circle class="dot-hit" cx="75.00" cy="33.63" r="19"/><circle class="trace-dot other" cx="75.00" cy="33.63" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="137.37"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 18.38 MiB (10 verified). 95% interval 18.31–18.38 MiB." aria-label="GCC 14.2.0: 18.38 MiB (10 verified). 95% interval 18.31–18.38 MiB."><title>GCC 14.2.0: 18.38 MiB (10 verified). 95% interval 18.31–18.38 MiB.</title><circle class="dot-hit" cx="454.00" cy="137.37" r="19"/><circle class="trace-dot" cx="454.00" cy="137.37" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>74.69 MiB<br><span class="chart-version">95%: 74.62–74.75</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>18.38 MiB<br><span class="chart-version">95%: 18.31–18.38</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Cold optimized build max RSS"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (MiB)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">18.38</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">74.69</td><td class="right">10/10</td></tr>
@@ -210,22 +435,56 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#aggregate-cgroup">Process-tree peak memory</a></h4>
 <p class="body">Delegated cgroup v2 memory.peak with accounting for child processes and file cache.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="disk-io" data-coverage="planned" data-group="Build resources">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#disk-io">Build I/O and working set</a></h4>
 <p class="body">Bytes read/written, peak build tree and pipeline overlap.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="energy" data-coverage="planned" data-group="Build resources">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#energy">Build energy</a></h4>
 <p class="body">Dedicated power instrument or RAPL with named domains and idle handling.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section><section class="group" aria-labelledby="group-3"><h3 id="group-3">Incremental builds</h3><div class="cards">
 <article class="card" id="no-change" data-coverage="evidence" data-group="Incremental builds">
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#no-change">Build with no changes</a></h4>
 <p class="body">Copy the successful baseline then run make with no changes. Requires zero compiler/linker actions.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">6.90</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">6.49</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">6.09</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">5.69</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,127.84 264.50,111.06 454.00,96.27"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="137.48" y2="102.58"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 5.90 ms (12 verified). 95% interval 5.81–6.13 ms." aria-label="GCC 12.4.0+debian.5: 5.90 ms (12 verified). 95% interval 5.81–6.13 ms."><title>GCC 12.4.0+debian.5: 5.90 ms (12 verified). 95% interval 5.81–6.13 ms.</title><circle class="dot-hit" cx="75.00" cy="127.84" r="19"/><circle class="trace-dot" cx="75.00" cy="127.84" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="136.09" y2="50.16"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 6.06 ms (12 verified). 95% interval 5.82–6.62 ms." aria-label="GCC 13.3.0+debian.16: 6.06 ms (12 verified). 95% interval 5.82–6.62 ms."><title>GCC 13.3.0+debian.16: 6.06 ms (12 verified). 95% interval 5.82–6.62 ms.</title><circle class="dot-hit" cx="264.50" cy="111.06" r="19"/><circle class="trace-dot" cx="264.50" cy="111.06" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="121.30" y2="33.52"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 6.19 ms (12 verified). 95% interval 5.96–6.77 ms." aria-label="GCC 14.2.0+debian.19: 6.19 ms (12 verified). 95% interval 5.96–6.77 ms."><title>GCC 14.2.0+debian.19: 6.19 ms (12 verified). 95% interval 5.96–6.77 ms.</title><circle class="dot-hit" cx="454.00" cy="96.27" r="19"/><circle class="trace-dot" cx="454.00" cy="96.27" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>5.90 ms<br><span class="chart-version">95%: 5.81–6.13</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>6.06 ms<br><span class="chart-version">95%: 5.82–6.62</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>6.19 ms<br><span class="chart-version">95%: 5.96–6.77</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 0.963× (paired 95% 0.925–1.016×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 1.003× (paired 95% 0.939–1.059×); inconclusive.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">6.73</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">6.41</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">6.09</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">5.77</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="134.83" y2="42.54"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 6.20 ms (10 verified). 95% interval 5.89–6.57 ms." aria-label="Clang 19.1.7: 6.20 ms (10 verified). 95% interval 5.89–6.57 ms."><title>Clang 19.1.7: 6.20 ms (10 verified). 95% interval 5.89–6.57 ms.</title><circle class="dot-hit" cx="75.00" cy="91.85" r="19"/><circle class="trace-dot other" cx="75.00" cy="91.85" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="133.88" y2="36.17"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 6.16 ms (10 verified). 95% interval 5.90–6.61 ms." aria-label="GCC 14.2.0: 6.16 ms (10 verified). 95% interval 5.90–6.61 ms."><title>GCC 14.2.0: 6.16 ms (10 verified). 95% interval 5.90–6.61 ms.</title><circle class="dot-hit" cx="454.00" cy="97.33" r="19"/><circle class="trace-dot" cx="454.00" cy="97.33" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>6.20 ms<br><span class="chart-version">95%: 5.89–6.57</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>6.16 ms<br><span class="chart-version">95%: 5.90–6.61</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Build with no changes"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">6.16</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">6.20</td><td class="right">10/10</td></tr>
@@ -239,6 +498,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#private-edit">Private implementation edit</a></h4>
 <p class="body">Change one leaf implementation. Requires one recompilation, one link and correct new output.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">46.17</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">42.81</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">39.45</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">36.09</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,100.08 264.50,101.66 454.00,84.43"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="137.48" y2="67.32"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 40.01 ms (12 verified). 95% interval 37.13–42.53 ms." aria-label="GCC 12.4.0+debian.5: 40.01 ms (12 verified). 95% interval 37.13–42.53 ms."><title>GCC 12.4.0+debian.5: 40.01 ms (12 verified). 95% interval 37.13–42.53 ms.</title><circle class="dot-hit" cx="75.00" cy="100.08" r="19"/><circle class="trace-dot" cx="75.00" cy="100.08" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="135.06" y2="57.08"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 39.89 ms (12 verified). 95% interval 37.32–43.32 ms." aria-label="GCC 13.3.0+debian.16: 39.89 ms (12 verified). 95% interval 37.32–43.32 ms."><title>GCC 13.3.0+debian.16: 39.89 ms (12 verified). 95% interval 37.32–43.32 ms.</title><circle class="dot-hit" cx="264.50" cy="101.66" r="19"/><circle class="trace-dot" cx="264.50" cy="101.66" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="127.65" y2="33.52"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 41.21 ms (12 verified). 95% interval 37.89–45.13 ms." aria-label="GCC 14.2.0+debian.19: 41.21 ms (12 verified). 95% interval 37.89–45.13 ms."><title>GCC 14.2.0+debian.19: 41.21 ms (12 verified). 95% interval 37.89–45.13 ms.</title><circle class="dot-hit" cx="454.00" cy="84.43" r="19"/><circle class="trace-dot" cx="454.00" cy="84.43" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>40.01 ms<br><span class="chart-version">95%: 37.13–42.53</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>39.89 ms<br><span class="chart-version">95%: 37.32–43.32</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>41.21 ms<br><span class="chart-version">95%: 37.89–45.13</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 0.977× (paired 95% 0.927–1.035×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 0.963× (paired 95% 0.855–1.132×); inconclusive.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">87.47</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">68.16</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">48.86</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">29.55</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="54.40" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 75.82 ms (10 verified). 95% interval 72.26–81.50 ms." aria-label="Clang 19.1.7: 75.82 ms (10 verified). 95% interval 72.26–81.50 ms."><title>Clang 19.1.7: 75.82 ms (10 verified). 95% interval 72.26–81.50 ms.</title><circle class="dot-hit" cx="75.00" cy="46.35" r="19"/><circle class="trace-dot other" cx="75.00" cy="46.35" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="127.70"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 37.40 ms (10 verified). 95% interval 35.53–39.85 ms." aria-label="GCC 14.2.0: 37.40 ms (10 verified). 95% interval 35.53–39.85 ms."><title>GCC 14.2.0: 37.40 ms (10 verified). 95% interval 35.53–39.85 ms.</title><circle class="dot-hit" cx="454.00" cy="133.24" r="19"/><circle class="trace-dot" cx="454.00" cy="133.24" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>75.82 ms<br><span class="chart-version">95%: 72.26–81.50</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>37.40 ms<br><span class="chart-version">95%: 35.53–39.85</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Private implementation edit"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">37.40</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">75.82</td><td class="right">10/10</td></tr>
@@ -252,6 +542,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#interface-edit">Public header edit</a></h4>
 <p class="body">Change a header contract consumed by all 64 units. Requires correct rebuilt output.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">1,226.0</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">1,112.2</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">998.47</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">884.72</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,110.79 264.50,126.44 454.00,72.17"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="133.74" y2="93.54"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 989.46 ms (12 verified). 95% interval 929.68–1,034.4 ms." aria-label="GCC 12.4.0+debian.5: 989.46 ms (12 verified). 95% interval 929.68–1,034.4 ms."><title>GCC 12.4.0+debian.5: 989.46 ms (12 verified). 95% interval 929.68–1,034.4 ms.</title><circle class="dot-hit" cx="75.00" cy="110.79" r="19"/><circle class="trace-dot" cx="75.00" cy="110.79" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="137.48" y2="98.97"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 948.70 ms (12 verified). 95% interval 919.93–1,020.3 ms." aria-label="GCC 13.3.0+debian.16: 948.70 ms (12 verified). 95% interval 919.93–1,020.3 ms."><title>GCC 13.3.0+debian.16: 948.70 ms (12 verified). 95% interval 919.93–1,020.3 ms.</title><circle class="dot-hit" cx="264.50" cy="126.44" r="19"/><circle class="trace-dot" cx="264.50" cy="126.44" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="90.76" y2="33.52"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 1,090.1 ms (12 verified). 95% interval 1,041.6–1,190.8 ms." aria-label="GCC 14.2.0+debian.19: 1,090.1 ms (12 verified). 95% interval 1,041.6–1,190.8 ms."><title>GCC 14.2.0+debian.19: 1,090.1 ms (12 verified). 95% interval 1,041.6–1,190.8 ms.</title><circle class="dot-hit" cx="454.00" cy="72.17" r="19"/><circle class="trace-dot" cx="454.00" cy="72.17" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>989.46 ms<br><span class="chart-version">95%: 929.68–1,034.4</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>948.70 ms<br><span class="chart-version">95%: 919.93–1,020.3</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>1,090.1 ms<br><span class="chart-version">95%: 1,041.6–1,190.8</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.021× (paired 95% 0.961–1.110×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 0.883× (paired 95% 0.808–0.923×); older release leads.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">2,322.2</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">1,841.2</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">1,360.2</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">879.13</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="51.19" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 2,088.5 ms (10 verified). 95% interval 1,978.6–2,173.4 ms." aria-label="Clang 19.1.7: 2,088.5 ms (10 verified). 95% interval 1,978.6–2,173.4 ms."><title>Clang 19.1.7: 2,088.5 ms (10 verified). 95% interval 1,978.6–2,173.4 ms.</title><circle class="dot-hit" cx="75.00" cy="41.22" r="19"/><circle class="trace-dot other" cx="75.00" cy="41.22" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="127.23"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 1,097.9 ms (10 verified). 95% interval 1,028.0–1,141.0 ms." aria-label="GCC 14.2.0: 1,097.9 ms (10 verified). 95% interval 1,028.0–1,141.0 ms."><title>GCC 14.2.0: 1,097.9 ms (10 verified). 95% interval 1,028.0–1,141.0 ms.</title><circle class="dot-hit" cx="454.00" cy="131.14" r="19"/><circle class="trace-dot" cx="454.00" cy="131.14" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>2,088.5 ms<br><span class="chart-version">95%: 1,978.6–2,173.4</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>1,097.9 ms<br><span class="chart-version">95%: 1,028.0–1,141.0</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Public header edit"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">1,097.9</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">2,088.5</td><td class="right">10/10</td></tr>
@@ -265,6 +586,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#private-edit-cpu">Private edit CPU</a></h4>
 <p class="body">CPU time for the validated edit, including build driver and link.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">45.92</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">42.59</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">39.27</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">35.94</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,100.24 264.50,101.63 454.00,85.34"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="137.48" y2="67.70"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 39.81 ms (12 verified). 95% interval 36.97–42.29 ms." aria-label="GCC 12.4.0+debian.5: 39.81 ms (12 verified). 95% interval 36.97–42.29 ms."><title>GCC 12.4.0+debian.5: 39.81 ms (12 verified). 95% interval 36.97–42.29 ms.</title><circle class="dot-hit" cx="75.00" cy="100.24" r="19"/><circle class="trace-dot" cx="75.00" cy="100.24" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="135.58" y2="57.54"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 39.70 ms (12 verified). 95% interval 37.12–43.06 ms." aria-label="GCC 13.3.0+debian.16: 39.70 ms (12 verified). 95% interval 37.12–43.06 ms."><title>GCC 13.3.0+debian.16: 39.70 ms (12 verified). 95% interval 37.12–43.06 ms.</title><circle class="dot-hit" cx="264.50" cy="101.63" r="19"/><circle class="trace-dot" cx="264.50" cy="101.63" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="127.75" y2="33.52"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 40.94 ms (12 verified). 95% interval 37.71–44.89 ms." aria-label="GCC 14.2.0+debian.19: 40.94 ms (12 verified). 95% interval 37.71–44.89 ms."><title>GCC 14.2.0+debian.19: 40.94 ms (12 verified). 95% interval 37.71–44.89 ms.</title><circle class="dot-hit" cx="454.00" cy="85.34" r="19"/><circle class="trace-dot" cx="454.00" cy="85.34" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>39.81 ms<br><span class="chart-version">95%: 36.97–42.29</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>39.70 ms<br><span class="chart-version">95%: 37.12–43.06</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>40.94 ms<br><span class="chart-version">95%: 37.71–44.89</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 0.979× (paired 95% 0.927–1.033×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 0.962× (paired 95% 0.856–1.129×); inconclusive.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">87.19</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">67.92</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">48.65</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">29.38</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="55.06" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 75.53 ms (10 verified). 95% interval 71.72–81.23 ms." aria-label="Clang 19.1.7: 75.53 ms (10 verified). 95% interval 71.72–81.23 ms."><title>Clang 19.1.7: 75.53 ms (10 verified). 95% interval 71.72–81.23 ms.</title><circle class="dot-hit" cx="75.00" cy="46.42" r="19"/><circle class="trace-dot other" cx="75.00" cy="46.42" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="123.59"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 37.14 ms (10 verified). 95% interval 35.34–41.48 ms." aria-label="GCC 14.2.0: 37.14 ms (10 verified). 95% interval 35.34–41.48 ms."><title>GCC 14.2.0: 37.14 ms (10 verified). 95% interval 35.34–41.48 ms.</title><circle class="dot-hit" cx="454.00" cy="133.41" r="19"/><circle class="trace-dot" cx="454.00" cy="133.41" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>75.53 ms<br><span class="chart-version">95%: 71.72–81.23</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>37.14 ms<br><span class="chart-version">95%: 35.34–41.48</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Private edit CPU"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">37.14</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">75.53</td><td class="right">10/10</td></tr>
@@ -278,27 +630,62 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#cached-build">Local/remote cache reuse</a></h4>
 <p class="body">Same toolchain, flags, object/archive layout and dependencies; reuse alone varies.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="dependency-edit" data-coverage="planned" data-group="Incremental builds">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#dependency-edit">Transitive dependency invalidation</a></h4>
 <p class="body">Same graph, identical edit scope, actual rebuild count, independent clean answer.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="distributed-build" data-coverage="planned" data-group="Incremental builds">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#distributed-build">Distributed builds</a></h4>
 <p class="body">Fully declared network, worker topology, transfer time and cold versus reused results.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="hot-reload" data-coverage="planned" data-group="Incremental builds">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#hot-reload">Hot reload and daemon restart</a></h4>
 <p class="body">Edit to verified changed behavior, keeping persistence benefits separate from growing resource use.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section><section class="group" aria-labelledby="group-4"><h3 id="group-4">Runtime and latency</h3><div class="cards">
 <article class="card" id="command-startup" data-coverage="evidence" data-group="Runtime and latency">
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#command-startup">Tiny command turnaround</a></h4>
 <p class="body">Fresh process from fork to exit including startup, a small checked computation and output; not an internal time-to-first-byte.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">0.724</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">0.653</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">0.582</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">0.510</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,107.66 264.50,94.01 454.00,96.44"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="137.48" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 0.581 ms (12 verified). 95% interval 0.532–0.702 ms." aria-label="GCC 12.4.0+debian.5: 0.581 ms (12 verified). 95% interval 0.532–0.702 ms."><title>GCC 12.4.0+debian.5: 0.581 ms (12 verified). 95% interval 0.532–0.702 ms.</title><circle class="dot-hit" cx="75.00" cy="107.66" r="19"/><circle class="trace-dot" cx="75.00" cy="107.66" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="134.33" y2="45.12"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 0.603 ms (12 verified). 95% interval 0.538–0.683 ms." aria-label="GCC 13.3.0+debian.16: 0.603 ms (12 verified). 95% interval 0.538–0.683 ms."><title>GCC 13.3.0+debian.16: 0.603 ms (12 verified). 95% interval 0.538–0.683 ms.</title><circle class="dot-hit" cx="264.50" cy="94.01" r="19"/><circle class="trace-dot" cx="264.50" cy="94.01" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="124.47" y2="46.36"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 0.599 ms (12 verified). 95% interval 0.554–0.681 ms." aria-label="GCC 14.2.0+debian.19: 0.599 ms (12 verified). 95% interval 0.554–0.681 ms."><title>GCC 14.2.0+debian.19: 0.599 ms (12 verified). 95% interval 0.554–0.681 ms.</title><circle class="dot-hit" cx="454.00" cy="96.44" r="19"/><circle class="trace-dot" cx="454.00" cy="96.44" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>0.581 ms<br><span class="chart-version">95%: 0.532–0.702</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>0.603 ms<br><span class="chart-version">95%: 0.538–0.683</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>0.599 ms<br><span class="chart-version">95%: 0.554–0.681</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.021× (paired 95% 0.801–1.243×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 0.975× (paired 95% 0.937–1.045×); inconclusive.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">0.736</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">0.648</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">0.560</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">0.472</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="130.77" y2="93.33"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 0.559 ms (10 verified). 95% interval 0.513–0.588 ms." aria-label="Clang 19.1.7: 0.559 ms (10 verified). 95% interval 0.513–0.588 ms."><title>Clang 19.1.7: 0.559 ms (10 verified). 95% interval 0.513–0.588 ms.</title><circle class="dot-hit" cx="75.00" cy="107.82" r="19"/><circle class="trace-dot other" cx="75.00" cy="107.82" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="33.52"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 0.545 ms (10 verified). 95% interval 0.499–0.709 ms." aria-label="GCC 14.2.0: 0.545 ms (10 verified). 95% interval 0.499–0.709 ms."><title>GCC 14.2.0: 0.545 ms (10 verified). 95% interval 0.499–0.709 ms.</title><circle class="dot-hit" cx="454.00" cy="114.63" r="19"/><circle class="trace-dot" cx="454.00" cy="114.63" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>0.559 ms<br><span class="chart-version">95%: 0.513–0.588</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>0.545 ms<br><span class="chart-version">95%: 0.499–0.709</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Tiny command turnaround"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">0.545</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">0.559</td><td class="right">10/10</td></tr>
@@ -312,6 +699,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#integer-throughput">Integer mixing throughput</a></h4>
 <p class="body">8 million defined wrapping arithmetic steps with a runtime seed and checked answer.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: M steps/s. Higher is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">516.84</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">475.21</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">433.59</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">391.96</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,64.88 264.50,54.22 454.00,67.15"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="87.48" y2="48.61"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 474.05 M steps/s (12 verified). 95% interval 452.51–489.57 M steps/s." aria-label="GCC 12.4.0+debian.5: 474.05 M steps/s (12 verified). 95% interval 452.51–489.57 M steps/s."><title>GCC 12.4.0+debian.5: 474.05 M steps/s (12 verified). 95% interval 452.51–489.57 M steps/s.</title><circle class="dot-hit" cx="75.00" cy="64.88" r="19"/><circle class="trace-dot" cx="75.00" cy="64.88" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="93.64" y2="39.42"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 484.22 M steps/s (12 verified). 95% interval 446.64–498.33 M steps/s." aria-label="GCC 13.3.0+debian.16: 484.22 M steps/s (12 verified). 95% interval 446.64–498.33 M steps/s."><title>GCC 13.3.0+debian.16: 484.22 M steps/s (12 verified). 95% interval 446.64–498.33 M steps/s.</title><circle class="dot-hit" cx="264.50" cy="54.22" r="19"/><circle class="trace-dot" cx="264.50" cy="54.22" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="33.52"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 471.89 M steps/s (12 verified). 95% interval 404.84–503.95 M steps/s." aria-label="GCC 14.2.0+debian.19: 471.89 M steps/s (12 verified). 95% interval 404.84–503.95 M steps/s."><title>GCC 14.2.0+debian.19: 471.89 M steps/s (12 verified). 95% interval 404.84–503.95 M steps/s.</title><circle class="dot-hit" cx="454.00" cy="67.15" r="19"/><circle class="trace-dot" cx="454.00" cy="67.15" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>474.05 M steps/s<br><span class="chart-version">95%: 452.51–489.57</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>484.22 M steps/s<br><span class="chart-version">95%: 446.64–498.33</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>471.89 M steps/s<br><span class="chart-version">95%: 404.84–503.95</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 0.985× (paired 95% 0.934–1.072×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 0.991× (paired 95% 0.934–1.174×); inconclusive.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: M steps/s. Higher is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">523.96</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">500.11</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">476.27</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">452.42</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="134.04" y2="36.96"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 501.83 M steps/s (10 verified). 95% interval 461.68–514.70 M steps/s." aria-label="Clang 19.1.7: 501.83 M steps/s (10 verified). 95% interval 461.68–514.70 M steps/s."><title>Clang 19.1.7: 501.83 M steps/s (10 verified). 95% interval 461.68–514.70 M steps/s.</title><circle class="dot-hit" cx="75.00" cy="60.53" r="19"/><circle class="trace-dot other" cx="75.00" cy="60.53" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="109.45" y2="59.65"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 491.19 M steps/s (10 verified). 95% interval 475.11–502.31 M steps/s." aria-label="GCC 14.2.0: 491.19 M steps/s (10 verified). 95% interval 475.11–502.31 M steps/s."><title>GCC 14.2.0: 491.19 M steps/s (10 verified). 95% interval 475.11–502.31 M steps/s.</title><circle class="dot-hit" cx="454.00" cy="80.00" r="19"/><circle class="trace-dot" cx="454.00" cy="80.00" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>501.83 M steps/s<br><span class="chart-version">95%: 461.68–514.70</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>491.19 M steps/s<br><span class="chart-version">95%: 475.11–502.31</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Integer mixing throughput"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (M steps/s)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">Clang</th><td class="mono right">501.83</td><td class="right">10/10</td></tr>
 <tr><th scope="row">GCC</th><td class="mono right">491.19</td><td class="right">10/10</td></tr>
@@ -325,6 +743,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#graph-throughput">Graph traversal throughput</a></h4>
 <p class="body">Four traversals of a 1,048,576-vertex generated graph; checked traversal order.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: M visits/s. Higher is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">101.72</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">93.91</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">86.09</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">78.28</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,59.10 264.50,73.73 454.00,97.26"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="103.75" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 94.72 M visits/s (12 verified). 95% interval 86.73–99.30 M visits/s." aria-label="GCC 12.4.0+debian.5: 94.72 M visits/s (12 verified). 95% interval 86.73–99.30 M visits/s."><title>GCC 12.4.0+debian.5: 94.72 M visits/s (12 verified). 95% interval 86.73–99.30 M visits/s.</title><circle class="dot-hit" cx="75.00" cy="59.10" r="19"/><circle class="trace-dot" cx="75.00" cy="59.10" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="118.91" y2="53.60"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 92.10 M visits/s (12 verified). 95% interval 84.02–95.71 M visits/s." aria-label="GCC 13.3.0+debian.16: 92.10 M visits/s (12 verified). 95% interval 84.02–95.71 M visits/s."><title>GCC 13.3.0+debian.16: 92.10 M visits/s (12 verified). 95% interval 84.02–95.71 M visits/s.</title><circle class="dot-hit" cx="264.50" cy="73.73" r="19"/><circle class="trace-dot" cx="264.50" cy="73.73" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="60.75"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 87.89 M visits/s (12 verified). 95% interval 80.70–94.43 M visits/s." aria-label="GCC 14.2.0+debian.19: 87.89 M visits/s (12 verified). 95% interval 80.70–94.43 M visits/s."><title>GCC 14.2.0+debian.19: 87.89 M visits/s (12 verified). 95% interval 80.70–94.43 M visits/s.</title><circle class="dot-hit" cx="454.00" cy="97.26" r="19"/><circle class="trace-dot" cx="454.00" cy="97.26" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>94.72 M visits/s<br><span class="chart-version">95%: 86.73–99.30</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>92.10 M visits/s<br><span class="chart-version">95%: 84.02–95.71</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>87.89 M visits/s<br><span class="chart-version">95%: 80.70–94.43</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.063× (paired 95% 0.942–1.110×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 1.005× (paired 95% 0.910–1.119×); inconclusive.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: M visits/s. Higher is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">135.52</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">118.86</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">102.21</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">85.56</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="84.30" y2="33.52"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 122.63 M visits/s (10 verified). 95% interval 111.00–130.36 M visits/s." aria-label="Clang 19.1.7: 122.63 M visits/s (10 verified). 95% interval 111.00–130.36 M visits/s."><title>Clang 19.1.7: 122.63 M visits/s (10 verified). 95% interval 111.00–130.36 M visits/s.</title><circle class="dot-hit" cx="75.00" cy="53.80" r="19"/><circle class="trace-dot other" cx="75.00" cy="53.80" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.48" y2="128.47"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 92.74 M visits/s (10 verified). 95% interval 90.71–94.15 M visits/s." aria-label="GCC 14.2.0: 92.74 M visits/s (10 verified). 95% interval 90.71–94.15 M visits/s."><title>GCC 14.2.0: 92.74 M visits/s (10 verified). 95% interval 90.71–94.15 M visits/s.</title><circle class="dot-hit" cx="454.00" cy="132.16" r="19"/><circle class="trace-dot" cx="454.00" cy="132.16" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>122.63 M visits/s<br><span class="chart-version">95%: 111.00–130.36</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>92.74 M visits/s<br><span class="chart-version">95%: 90.71–94.15</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Graph traversal throughput"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (M visits/s)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">Clang</th><td class="mono right">122.63</td><td class="right">10/10</td></tr>
 <tr><th scope="row">GCC</th><td class="mono right">92.74</td><td class="right">10/10</td></tr>
@@ -338,6 +787,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#parser-throughput">Arithmetic parsing throughput</a></h4>
 <p class="body">Generate and parse arithmetic inputs with known precedence; generation, formatting, and parsing all included.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: M expr/s. Higher is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">14.13</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">13.35</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">12.56</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">11.78</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,97.31 264.50,90.82 454.00,89.68"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="127.61" y2="67.84"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 12.74 M expr/s (12 verified). 95% interval 12.20–13.27 M expr/s." aria-label="GCC 12.4.0+debian.5: 12.74 M expr/s (12 verified). 95% interval 12.20–13.27 M expr/s."><title>GCC 12.4.0+debian.5: 12.74 M expr/s (12 verified). 95% interval 12.20–13.27 M expr/s.</title><circle class="dot-hit" cx="75.00" cy="97.31" r="19"/><circle class="trace-dot" cx="75.00" cy="97.31" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="126.67" y2="33.92"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 12.86 M expr/s (12 verified). 95% interval 12.22–13.88 M expr/s." aria-label="GCC 13.3.0+debian.16: 12.86 M expr/s (12 verified). 95% interval 12.22–13.88 M expr/s."><title>GCC 13.3.0+debian.16: 12.86 M expr/s (12 verified). 95% interval 12.22–13.88 M expr/s.</title><circle class="dot-hit" cx="264.50" cy="90.82" r="19"/><circle class="trace-dot" cx="264.50" cy="90.82" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="137.08" y2="40.38"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 12.88 M expr/s (12 verified). 95% interval 12.03–13.77 M expr/s." aria-label="GCC 14.2.0+debian.19: 12.88 M expr/s (12 verified). 95% interval 12.03–13.77 M expr/s."><title>GCC 14.2.0+debian.19: 12.88 M expr/s (12 verified). 95% interval 12.03–13.77 M expr/s.</title><circle class="dot-hit" cx="454.00" cy="89.68" r="19"/><circle class="trace-dot" cx="454.00" cy="89.68" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>12.74 M expr/s<br><span class="chart-version">95%: 12.20–13.27</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>12.86 M expr/s<br><span class="chart-version">95%: 12.22–13.88</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>12.88 M expr/s<br><span class="chart-version">95%: 12.03–13.77</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 0.977× (paired 95% 0.875–1.071×); inconclusive.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 0.973× (paired 95% 0.949–1.046×); inconclusive.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: M expr/s. Higher is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">14.58</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">14.01</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">13.44</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">12.87</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="131.25" y2="39.75"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 13.64 M expr/s (10 verified). 95% interval 13.13–14.33 M expr/s." aria-label="Clang 19.1.7: 13.64 M expr/s (10 verified). 95% interval 13.13–14.33 M expr/s."><title>Clang 19.1.7: 13.64 M expr/s (10 verified). 95% interval 13.13–14.33 M expr/s.</title><circle class="dot-hit" cx="75.00" cy="92.09" r="19"/><circle class="trace-dot other" cx="75.00" cy="92.09" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="115.66" y2="56.85"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 13.52 M expr/s (10 verified). 95% interval 13.33–14.10 M expr/s." aria-label="GCC 14.2.0: 13.52 M expr/s (10 verified). 95% interval 13.33–14.10 M expr/s."><title>GCC 14.2.0: 13.52 M expr/s (10 verified). 95% interval 13.33–14.10 M expr/s.</title><circle class="dot-hit" cx="454.00" cy="101.49" r="19"/><circle class="trace-dot" cx="454.00" cy="101.49" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>13.64 M expr/s<br><span class="chart-version">95%: 13.13–14.33</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>13.52 M expr/s<br><span class="chart-version">95%: 13.33–14.10</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Arithmetic parsing throughput"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (M expr/s)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">Clang</th><td class="mono right">13.64</td><td class="right">10/10</td></tr>
 <tr><th scope="row">GCC</th><td class="mono right">13.52</td><td class="right">10/10</td></tr>
@@ -351,37 +831,74 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#first-answer">Time to first correct response</a></h4>
 <p class="body">Separate launch, first verified result and shutdown; use a request/response harness.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="request-tails" data-coverage="planned" data-group="Runtime and latency">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#request-tails">Request latency tails</a></h4>
 <p class="body">Predeclared arrival process; p50/p95/p99 with enough observations, not a few process trials.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="sustained-throughput" data-coverage="planned" data-group="Runtime and latency">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#sustained-throughput">Long-running throughput</a></h4>
 <p class="body">Transaction workload with correctness under a fixed resource and latency budget.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="multicore-runtime" data-coverage="planned" data-group="Runtime and latency">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#multicore-runtime">Multicore speedup</a></h4>
 <p class="body">Core count, resource caps, parallelism and scaling efficiency in separate cohorts.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="cross-lang" data-coverage="planned" data-group="Runtime and latency">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#cross-lang">Cross-language controlled workloads</a></h4>
 <p class="body">Same algorithm, inputs, numeric semantics and independently verified results.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="idiomatic-lang" data-coverage="planned" data-group="Runtime and latency">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#idiomatic-lang">Idiomatic implementations</a></h4>
 <p class="body">Same task, allow standard libraries and language strengths in a separate comparison.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section><section class="group" aria-labelledby="group-5"><h3 id="group-5">Memory behavior</h3><div class="cards">
 <article class="card" id="graph-memory" data-coverage="evidence" data-group="Memory behavior">
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#graph-memory">Graph traversal max RSS</a></h4>
 <p class="body">Maximum RSS of the checked graph program as reported by Linux wait4. Not heap size.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: MiB. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">5.47</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">5.41</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">5.34</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">5.28</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,85.50 264.50,85.50 454.00,85.50"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="85.50" y2="85.50"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 5.38 MiB (12 verified). 95% interval 5.38–5.38 MiB." aria-label="GCC 12.4.0+debian.5: 5.38 MiB (12 verified). 95% interval 5.38–5.38 MiB."><title>GCC 12.4.0+debian.5: 5.38 MiB (12 verified). 95% interval 5.38–5.38 MiB.</title><circle class="dot-hit" cx="75.00" cy="85.50" r="19"/><circle class="trace-dot" cx="75.00" cy="85.50" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="85.50" y2="85.50"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 5.38 MiB (12 verified). 95% interval 5.38–5.38 MiB." aria-label="GCC 13.3.0+debian.16: 5.38 MiB (12 verified). 95% interval 5.38–5.38 MiB."><title>GCC 13.3.0+debian.16: 5.38 MiB (12 verified). 95% interval 5.38–5.38 MiB.</title><circle class="dot-hit" cx="264.50" cy="85.50" r="19"/><circle class="trace-dot" cx="264.50" cy="85.50" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="85.50" y2="85.50"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 5.38 MiB (12 verified). 95% interval 5.38–5.38 MiB." aria-label="GCC 14.2.0+debian.19: 5.38 MiB (12 verified). 95% interval 5.38–5.38 MiB."><title>GCC 14.2.0+debian.19: 5.38 MiB (12 verified). 95% interval 5.38–5.38 MiB.</title><circle class="dot-hit" cx="454.00" cy="85.50" r="19"/><circle class="trace-dot" cx="454.00" cy="85.50" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>5.38 MiB<br><span class="chart-version">95%: 5.38–5.38</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>5.38 MiB<br><span class="chart-version">95%: 5.38–5.38</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>5.38 MiB<br><span class="chart-version">95%: 5.38–5.38</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.000× (paired 95% 1.000–1.000×); practically equivalent.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 1.000× (paired 95% 1.000–1.000×); practically equivalent.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: MiB. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">5.47</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">5.41</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">5.34</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">5.28</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="85.50" y2="85.50"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 5.38 MiB (10 verified). 95% interval 5.38–5.38 MiB." aria-label="Clang 19.1.7: 5.38 MiB (10 verified). 95% interval 5.38–5.38 MiB."><title>Clang 19.1.7: 5.38 MiB (10 verified). 95% interval 5.38–5.38 MiB.</title><circle class="dot-hit" cx="75.00" cy="85.50" r="19"/><circle class="trace-dot other" cx="75.00" cy="85.50" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="85.50" y2="85.50"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 5.38 MiB (10 verified). 95% interval 5.38–5.38 MiB." aria-label="GCC 14.2.0: 5.38 MiB (10 verified). 95% interval 5.38–5.38 MiB."><title>GCC 14.2.0: 5.38 MiB (10 verified). 95% interval 5.38–5.38 MiB.</title><circle class="dot-hit" cx="454.00" cy="85.50" r="19"/><circle class="trace-dot" cx="454.00" cy="85.50" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>5.38 MiB<br><span class="chart-version">95%: 5.38–5.38</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>5.38 MiB<br><span class="chart-version">95%: 5.38–5.38</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Graph traversal max RSS"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (MiB)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">Clang</th><td class="mono right">5.38</td><td class="right">10/10</td></tr>
 <tr><th scope="row">GCC</th><td class="mono right">5.38</td><td class="right">10/10</td></tr>
@@ -395,27 +912,62 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#allocations">Allocation rate</a></h4>
 <p class="body">Bytes or allocations per unit of work; runtime-specific counters remain diagnostic.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="gc-pauses" data-coverage="planned" data-group="Memory behavior">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#gc-pauses">Garbage collection latency</a></h4>
 <p class="body">Show measured pause events, total work and latency under a fixed memory budget.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="release-lifetime" data-coverage="planned" data-group="Memory behavior">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#release-lifetime">Memory recovery and lifetime</a></h4>
 <p class="body">Long-lived data, cycles, and independent liveness checks across GC, RC and manual models.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="memory-budget" data-coverage="planned" data-group="Memory behavior">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#memory-budget">Memory-constrained runtime</a></h4>
 <p class="body">Throughput and correctness at fixed limits; distinguish OOM from timeout.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section><section class="group" aria-labelledby="group-6"><h3 id="group-6">Size and deployment</h3><div class="cards">
 <article class="card" id="artifact-file" data-coverage="evidence" data-group="Size and deployment">
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#artifact-file">Executable file size</a></h4>
 <p class="body">Full unstripped release ELF file. Shared Linux runtime libraries are not bundled in this size.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: bytes. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">41,608</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">41,117</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">40,627</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">40,136</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,85.50 264.50,85.50 454.00,85.50"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="85.50" y2="85.50"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 40,872 bytes (12 verified). 95% interval 40,872–40,872 bytes." aria-label="GCC 12.4.0+debian.5: 40,872 bytes (12 verified). 95% interval 40,872–40,872 bytes."><title>GCC 12.4.0+debian.5: 40,872 bytes (12 verified). 95% interval 40,872–40,872 bytes.</title><circle class="dot-hit" cx="75.00" cy="85.50" r="19"/><circle class="trace-dot" cx="75.00" cy="85.50" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="85.50" y2="85.50"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 40,872 bytes (12 verified). 95% interval 40,872–40,872 bytes." aria-label="GCC 13.3.0+debian.16: 40,872 bytes (12 verified). 95% interval 40,872–40,872 bytes."><title>GCC 13.3.0+debian.16: 40,872 bytes (12 verified). 95% interval 40,872–40,872 bytes.</title><circle class="dot-hit" cx="264.50" cy="85.50" r="19"/><circle class="trace-dot" cx="264.50" cy="85.50" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="85.50" y2="85.50"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 40,872 bytes (12 verified). 95% interval 40,872–40,872 bytes." aria-label="GCC 14.2.0+debian.19: 40,872 bytes (12 verified). 95% interval 40,872–40,872 bytes."><title>GCC 14.2.0+debian.19: 40,872 bytes (12 verified). 95% interval 40,872–40,872 bytes.</title><circle class="dot-hit" cx="454.00" cy="85.50" r="19"/><circle class="trace-dot" cx="454.00" cy="85.50" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>40,872 bytes<br><span class="chart-version">95%: 40,872–40,872</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>40,872 bytes<br><span class="chart-version">95%: 40,872–40,872</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>40,872 bytes<br><span class="chart-version">95%: 40,872–40,872</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.000× (paired 95% 1.000–1.000×); practically equivalent.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 1.000× (paired 95% 1.000–1.000×); practically equivalent.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: bytes. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">41,754</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">41,214</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">40,674</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">40,134</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="79.68" y2="79.68"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 41,016 bytes (10 verified). 95% interval 41,016–41,016 bytes." aria-label="Clang 19.1.7: 41,016 bytes (10 verified). 95% interval 41,016–41,016 bytes."><title>Clang 19.1.7: 41,016 bytes (10 verified). 95% interval 41,016–41,016 bytes.</title><circle class="dot-hit" cx="75.00" cy="79.68" r="19"/><circle class="trace-dot other" cx="75.00" cy="79.68" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="91.32" y2="91.32"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 40,872 bytes (10 verified). 95% interval 40,872–40,872 bytes." aria-label="GCC 14.2.0: 40,872 bytes (10 verified). 95% interval 40,872–40,872 bytes."><title>GCC 14.2.0: 40,872 bytes (10 verified). 95% interval 40,872–40,872 bytes.</title><circle class="dot-hit" cx="454.00" cy="91.32" r="19"/><circle class="trace-dot" cx="454.00" cy="91.32" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>41,016 bytes<br><span class="chart-version">95%: 41,016–41,016</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>40,872 bytes<br><span class="chart-version">95%: 40,872–40,872</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Executable file size"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (bytes)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">40,872</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">41,016</td><td class="right">10/10</td></tr>
@@ -429,6 +981,37 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#artifact-text">ELF .text size</a></h4>
 <p class="body">Size of .text in the linked release ELF; not the executable file or all executable sections.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: bytes. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">22,771</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">22,486</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">22,202</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">21,917</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,89.18 264.50,89.18 454.00,81.82"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="89.18" y2="89.18"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 22,320 bytes (12 verified). 95% interval 22,320–22,320 bytes." aria-label="GCC 12.4.0+debian.5: 22,320 bytes (12 verified). 95% interval 22,320–22,320 bytes."><title>GCC 12.4.0+debian.5: 22,320 bytes (12 verified). 95% interval 22,320–22,320 bytes.</title><circle class="dot-hit" cx="75.00" cy="89.18" r="19"/><circle class="trace-dot" cx="75.00" cy="89.18" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="89.18" y2="89.18"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 22,320 bytes (12 verified). 95% interval 22,320–22,320 bytes." aria-label="GCC 13.3.0+debian.16: 22,320 bytes (12 verified). 95% interval 22,320–22,320 bytes."><title>GCC 13.3.0+debian.16: 22,320 bytes (12 verified). 95% interval 22,320–22,320 bytes.</title><circle class="dot-hit" cx="264.50" cy="89.18" r="19"/><circle class="trace-dot" cx="264.50" cy="89.18" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="81.82" y2="81.82"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 22,368 bytes (12 verified). 95% interval 22,368–22,368 bytes." aria-label="GCC 14.2.0+debian.19: 22,368 bytes (12 verified). 95% interval 22,368–22,368 bytes."><title>GCC 14.2.0+debian.19: 22,368 bytes (12 verified). 95% interval 22,368–22,368 bytes.</title><circle class="dot-hit" cx="454.00" cy="81.82" r="19"/><circle class="trace-dot" cx="454.00" cy="81.82" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>22,320 bytes<br><span class="chart-version">95%: 22,320–22,320</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>22,320 bytes<br><span class="chart-version">95%: 22,320–22,320</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>22,368 bytes<br><span class="chart-version">95%: 22,368–22,368</span></td><td>12</td></tr></tbody></table><p class="chart-meta">12.4.0+debian.5 ÷ 13.3.0+debian.16: 1.000× (paired 95% 1.000–1.000×); practically equivalent.</p><p class="chart-meta">13.3.0+debian.16 ÷ 14.2.0+debian.19: 0.998× (paired 95% 0.998–0.998×); practically equivalent.</p></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: bytes. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">23,487</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">22,976</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">22,464</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">21,953</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="55.45" y2="55.45"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 23,072 bytes (10 verified). 95% interval 23,072–23,072 bytes." aria-label="Clang 19.1.7: 23,072 bytes (10 verified). 95% interval 23,072–23,072 bytes."><title>Clang 19.1.7: 23,072 bytes (10 verified). 95% interval 23,072–23,072 bytes.</title><circle class="dot-hit" cx="75.00" cy="55.45" r="19"/><circle class="trace-dot other" cx="75.00" cy="55.45" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="115.55" y2="115.55"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 22,368 bytes (10 verified). 95% interval 22,368–22,368 bytes." aria-label="GCC 14.2.0: 22,368 bytes (10 verified). 95% interval 22,368–22,368 bytes."><title>GCC 14.2.0: 22,368 bytes (10 verified). 95% interval 22,368–22,368 bytes.</title><circle class="dot-hit" cx="454.00" cy="115.55" r="19"/><circle class="trace-dot" cx="454.00" cy="115.55" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>23,072 bytes<br><span class="chart-version">95%: 23,072–23,072</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>22,368 bytes<br><span class="chart-version">95%: 22,368–22,368</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="ELF .text size"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (bytes)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">GCC</th><td class="mono right">22,368</td><td class="right">10/10</td></tr>
 <tr><th scope="row">Clang</th><td class="mono right">23,072</td><td class="right">10/10</td></tr>
@@ -442,27 +1025,62 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#package-size">Full deployment footprint</a></h4>
 <p class="body">Include all necessary runtime libraries/assets; separate container and native packaging.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="stripped-size" data-coverage="planned" data-group="Size and deployment">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#stripped-size">Stripped binary size</a></h4>
 <p class="body">Apply the same strip policy and check execution remains correct.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="cross-platform" data-coverage="planned" data-group="Size and deployment">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#cross-platform">Portability matrix</a></h4>
 <p class="body">Native, embedded, Windows, macOS, Linux and supported architecture combinations.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="compile-time-feature-cost" data-coverage="planned" data-group="Size and deployment">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#compile-time-feature-cost">Features vs artifact size</a></h4>
 <p class="body">Equivalent semantics with declared debug, sanitization, portability and runtime dependencies.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section><section class="group" aria-labelledby="group-7"><h3 id="group-7">Correctness and diagnostics</h3><div class="cards">
 <article class="card" id="negative-c" data-coverage="evidence" data-group="Correctness and diagnostics">
 <span class="pill pilot">Verified fixture</span>
 <h4><a href="#negative-c">Basic compiler rejection</a></h4>
 <p class="body">Reject invalid C syntax and incompatible struct types. Passing these two fixtures is not standards conformance.</p>
+<section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: %. Independent check coverage, not a speed rank.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
+<title>GCC version history · same-host campaign</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">100</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">99.4</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">98.8</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">98.2</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<polyline class="trace-line" points="75.00,20.00 264.50,20.00 454.00,20.00"/>
+<text x="75.00" y="174" text-anchor="middle">12.4.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="20.00" y2="20.00"/>
+<g class="chart-point" data-chart-point="0" data-tip="GCC 12.4.0+debian.5: 100 % (12 verified). 95% interval 100–100 %." aria-label="GCC 12.4.0+debian.5: 100 % (12 verified). 95% interval 100–100 %."><title>GCC 12.4.0+debian.5: 100 % (12 verified). 95% interval 100–100 %.</title><circle class="dot-hit" cx="75.00" cy="20.00" r="19"/><circle class="trace-dot" cx="75.00" cy="20.00" r="6"/></g>
+<text x="264.50" y="174" text-anchor="middle">13.3.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="264.50" x2="264.50" y1="20.00" y2="20.00"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 13.3.0+debian.16: 100 % (12 verified). 95% interval 100–100 %." aria-label="GCC 13.3.0+debian.16: 100 % (12 verified). 95% interval 100–100 %."><title>GCC 13.3.0+debian.16: 100 % (12 verified). 95% interval 100–100 %.</title><circle class="dot-hit" cx="264.50" cy="20.00" r="19"/><circle class="trace-dot" cx="264.50" cy="20.00" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="20.00" y2="20.00"/>
+<g class="chart-point" data-chart-point="2" data-tip="GCC 14.2.0+debian.19: 100 % (12 verified). 95% interval 100–100 %." aria-label="GCC 14.2.0+debian.19: 100 % (12 verified). 95% interval 100–100 %."><title>GCC 14.2.0+debian.19: 100 % (12 verified). 95% interval 100–100 %.</title><circle class="dot-hit" cx="454.00" cy="20.00" r="19"/><circle class="trace-dot" cx="454.00" cy="20.00" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">GCC 12.4.0+debian.5</option><option value="1">GCC 13.3.0+debian.16</option><option value="2">GCC 14.2.0+debian.19</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">12.4.0+debian.5</span></th><td>100 %<br><span class="chart-version">95%: 100–100</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">13.3.0+debian.16</span></th><td>100 %<br><span class="chart-version">95%: 100–100</span></td><td>12</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0+debian.19</span></th><td>100 %<br><span class="chart-version">95%: 100–100</span></td><td>12</td></tr></tbody></table></details></figure><figure class="chart-panel" data-chart-panel="pilot-a14d9cfbc2e6"><figcaption><strong>Original GCC / Clang cross-compiler pilot</strong><br>Same-source C, independent capture. Different compilers never share a line. Vertical axis: %. Independent check coverage, not a speed rank.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="Original GCC / Clang cross-compiler pilot">
+<title>Original GCC / Clang cross-compiler pilot</title>
+<line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">100</text>
+<line class="axis-grid" x1="75" x2="454" y1="63.67" y2="63.67"/><text x="68" y="67.67" text-anchor="end">99.4</text>
+<line class="axis-grid" x1="75" x2="454" y1="107.33" y2="107.33"/><text x="68" y="111.33" text-anchor="end">98.8</text>
+<line class="axis-grid" x1="75" x2="454" y1="151.00" y2="151.00"/><text x="68" y="155.00" text-anchor="end">98.2</text>
+<line class="axis-baseline" x1="75" x2="454" y1="151" y2="151"/>
+<text x="75.00" y="174" text-anchor="middle">Clang 19.1.7</text>
+<line stroke="var(--trend)" opacity=".6" x1="75.00" x2="75.00" y1="20.00" y2="20.00"/>
+<g class="chart-point" data-chart-point="0" data-tip="Clang 19.1.7: 100 % (10 verified). 95% interval 100–100 %." aria-label="Clang 19.1.7: 100 % (10 verified). 95% interval 100–100 %."><title>Clang 19.1.7: 100 % (10 verified). 95% interval 100–100 %.</title><circle class="dot-hit" cx="75.00" cy="20.00" r="19"/><circle class="trace-dot other" cx="75.00" cy="20.00" r="6"/></g>
+<text x="454.00" y="174" text-anchor="middle">GCC 14.2.0</text>
+<line stroke="var(--trend)" opacity=".6" x1="454.00" x2="454.00" y1="20.00" y2="20.00"/>
+<g class="chart-point" data-chart-point="1" data-tip="GCC 14.2.0: 100 % (10 verified). 95% interval 100–100 %." aria-label="GCC 14.2.0: 100 % (10 verified). 95% interval 100–100 %."><title>GCC 14.2.0: 100 % (10 verified). 95% interval 100–100 %.</title><circle class="dot-hit" cx="454.00" cy="20.00" r="19"/><circle class="trace-dot" cx="454.00" cy="20.00" r="6"/></g>
+</svg><label hidden>Inspect a release<select data-choose-release><option value="">Select a measured release</option><option value="0">Clang 19.1.7</option><option value="1">GCC 14.2.0</option></select></label><output class="chart-selected" data-chart-output aria-live="polite"></output><details><summary>Values and evidence</summary><table class="chart-table"><thead><tr><th scope="col">Release</th><th scope="col">Median</th><th scope="col">Verified</th></tr></thead><tbody><tr><th scope="row"><span class="entry-label">Clang</span><br><span class="chart-version">19.1.7</span></th><td>100 %<br><span class="chart-version">95%: 100–100</span></td><td>10</td></tr><tr><th scope="row"><span class="entry-label">GCC</span><br><span class="chart-version">14.2.0</span></th><td>100 %<br><span class="chart-version">95%: 100–100</span></td><td>10</td></tr></tbody></table></details></figure></section>
 <table aria-label="Basic compiler rejection"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Validation</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
 <tr><th scope="row">Clang</th><td class="mono right">Pass</td><td class="right">10/10</td></tr>
 <tr><th scope="row">GCC</th><td class="mono right">Pass</td><td class="right">10/10</td></tr>
@@ -473,99 +1091,118 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#conformance">Specification conformance</a></h4>
 <p class="body">Published valid and invalid cases, capabilities and known exclusions.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="differential" data-coverage="planned" data-group="Correctness and diagnostics">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#differential">Differential correctness</a></h4>
 <p class="body">Seeded programs from a restricted semantics, independent reference and stable mismatch reporting.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="diagnostic-quality" data-coverage="planned" data-group="Correctness and diagnostics">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#diagnostic-quality">Diagnostic usefulness</a></h4>
 <p class="body">Pre-registered rubric for span, clarity, suggested fix and cascading errors.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="reproducible" data-coverage="planned" data-group="Correctness and diagnostics">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#reproducible">Reproducible builds</a></h4>
 <p class="body">Independent rebuilt artifacts, equivalent absolute paths and deterministic flags disclosed.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="verified-compiler" data-coverage="planned" data-group="Correctness and diagnostics">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#verified-compiler">Verified compilation</a></h4>
 <p class="body">Proof or translation-validation coverage, assumptions, and trusted checker boundary.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section><section class="group" aria-labelledby="group-8"><h3 id="group-8">Editor and tooling</h3><div class="cards">
 <article class="card" id="lsp-first-diagnostic" data-coverage="planned" data-group="Editor and tooling">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#lsp-first-diagnostic">LSP diagnostic latency</a></h4>
 <p class="body">Genuine edit → expected diagnostics; distinguish setup failures from measured requests.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="lsp-completion" data-coverage="planned" data-group="Editor and tooling">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#lsp-completion">LSP completion latency</a></h4>
 <p class="body">Correct completion at intended cursor with startup, cold-read and warm variants.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="lsp-navigation" data-coverage="planned" data-group="Editor and tooling">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#lsp-navigation">Navigation and refactoring</a></h4>
 <p class="body">Definition, references, semantic rename; validate that edit and source results match.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="tool-packaging" data-coverage="planned" data-group="Editor and tooling">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#tool-packaging">Toolchain and package UX</a></h4>
 <p class="body">Bootstrap time, offline rebuild, dependency lock and predictable installation.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="debug-info" data-coverage="planned" data-group="Editor and tooling">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#debug-info">Debugging fidelity</a></h4>
 <p class="body">Source mapping and expected variables, breakpoints and unwind information.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section><section class="group" aria-labelledby="group-9"><h3 id="group-9">JIT, interpreters and Wasm</h3><div class="cards">
 <article class="card" id="jit-startup" data-coverage="planned" data-group="JIT, interpreters and Wasm">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#jit-startup">JIT/interpreter startup</a></h4>
 <p class="body">Fresh runtime with explicit cache and initial known-correct execution.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="jit-duration" data-coverage="planned" data-group="JIT, interpreters and Wasm">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#jit-duration">JIT warmup curve</a></h4>
 <p class="body">Per-iteration execution; report fixed time checkpoints and no steady state if not attained.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="wasm-startup" data-coverage="planned" data-group="JIT, interpreters and Wasm">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#wasm-startup">Wasm instantiation and startup</a></h4>
 <p class="body">Same Wasm target/features and declared engine; separate compile, instantiate and first execution.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="wasm-code" data-coverage="planned" data-group="JIT, interpreters and Wasm">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#wasm-code">Wasm code quality</a></h4>
 <p class="body">Engine, bounds-check policy, binary size and throughput at a fixed resource budget.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="vm-gc" data-coverage="planned" data-group="JIT, interpreters and Wasm">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#vm-gc">VM modes and collectors</a></h4>
 <p class="body">Runtime and collector configurations named; separate default, tiered and specially tuned modes.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section><section class="group" aria-labelledby="group-10"><h3 id="group-10">Real projects</h3><div class="cards">
 <article class="card" id="real-compile" data-coverage="planned" data-group="Real projects">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#real-compile">Pinned real-project builds</a></h4>
 <p class="body">Identical project source, dependencies, tooling and deliverable contract; compare within project.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="real-runtime" data-coverage="planned" data-group="Real projects">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#real-runtime">Real application workloads</a></h4>
 <p class="body">Version-pinned representative task with validated output and permissions.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="real-self-host" data-coverage="planned" data-group="Real projects">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#real-self-host">Compiler self-hosting</a></h4>
 <p class="body">Fresh source and stage artifacts, no old target queries; report stage start and completion separately.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 <article class="card" id="mlf-frozen" data-coverage="planned" data-group="Real projects">
 <span class="pill planned">Not yet measured</span>
 <h4><a href="#mlf-frozen">MLF Frozen bootstrap</a></h4>
 <p class="body">Research lane only until full fixed Frozen inputs and complete verified target deliverables are comparable.</p>
+<p class="trend-empty">No version history. This benchmark has not been run.</p>
 </article>
 </div></section>
   </section>
@@ -575,10 +1212,12 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
     edited builds must match an independent fresh build. Wrong results, failures and gaps do not get a score.</p>
     <p>Cards display median measurements in a stable order. A leader needs at least 8
     paired rounds and a confidence interval beyond the 2% practical band. Inconclusive and practically equivalent are distinct.</p>
+    <p>Version curves use absolute units. Each line connects only releases from the same comparison cohort.
+    A missing or failed intermediate release breaks the line. A single result is one point.</p>
     <p>Raw capture SHA-256: <span class="mono">a14d9cfbc2e69746ed9a39190a14e0c026b08841d0db84d55ecb832b015f4e32</span></p>
   </section>
 </main>
-<footer class="container">CompilerBench v0.1 · GitHub Pages static output · Captured 2026-12-16 UTC</footer>
+<footer class="container">CompilerBench v0.2 · GitHub Pages static output · Captured 2026-12-16 UTC</footer>
 <script>
 (function () {
   "use strict";
@@ -621,6 +1260,47 @@ footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var
   window.addEventListener('hashchange', revealAnchor);
   filter();
   revealAnchor();
+}());
+
+(function () {
+  "use strict";
+  for (const stack of document.querySelectorAll('.chart-stack')) {
+    const cohort = stack.querySelector('[data-choose-cohort]');
+    const panels = Array.from(stack.querySelectorAll('[data-chart-panel]'));
+    if (cohort) {
+      cohort.parentElement.hidden = false;
+      const reveal = () => {
+        for (const panel of panels) panel.hidden = panel.dataset.chartPanel !== cohort.value;
+      };
+      cohort.addEventListener('change', reveal);
+      reveal();
+    }
+    for (const panel of panels) {
+      const release = panel.querySelector('[data-choose-release]');
+      const message = panel.querySelector('[data-chart-output]');
+      const points = Array.from(panel.querySelectorAll('[data-chart-point]'));
+      if (release) release.parentElement.hidden = false;
+      function select(point) {
+        if (!point) return;
+        message.textContent = point.dataset.tip;
+        if (release) release.value = point.dataset.chartPoint;
+      }
+      for (const point of points) {
+        point.setAttribute('tabindex', '0');
+        point.setAttribute('role', 'button');
+        point.addEventListener('focus', () => select(point));
+        point.addEventListener('click', () => select(point));
+        point.addEventListener('pointerenter', () => select(point));
+        point.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            select(point);
+          }
+        });
+      }
+      if (release) release.addEventListener('change', () => select(points.find(x => x.dataset.chartPoint === release.value)));
+    }
+  }
 }());
 </script>
 </body>

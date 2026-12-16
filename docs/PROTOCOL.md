@@ -123,3 +123,39 @@ inference over diverse hardware.
 - The initial Pages artifact is generated from the vetted, checked-in
   same-host pilot, not automatically from pull-request artifact contents.
 
+
+## v0.2 version trends
+
+A release ID is a full SemVer plus optional build metadata. Pre-release
+identifiers use SemVer numeric and lexical precedence; rc.2 precedes rc.10
+and both precede the final release. Build metadata distinguishes artifacts
+at the same precedence. Do not draw a line between two different package
+builds at that release position. Commit hashes and source revisions are
+provenance, not a substitute for release order.
+
+A version curve connects only points verified in one campaign, with the
+same language, compiler family, target, runtime, workload, optimization
+profile, baseline flags, cache rules and hardware. The v0.1 GCC/Clang pilot
+is a separate selectable cohort; it is not an extra historical data point
+on the v0.2 GCC curve. The same version in two captures is shown separately.
+A point shows an absolute median in the board's units, with its valid count,
+observed range and, where available, a bootstrap 95% interval for the
+median. Adjacent within-cohort comparisons retain their original paired
+ratio intervals and practical-band status. One valid measurement is a
+dot, no measurements are an empty state, and a missing intermediate
+release breaks a line rather than interpolating it.
+
+The initial v0.2 campaign uses Debian GCC 12.4.0-5, 13.3.0-16 and
+14.2.0-19, same original source and build policies as the native C pilot,
+12 complete fresh rounds each on one pinned logical CPU. The six compiler
+orders are balanced twice. The three distinct compiler builds share the
+same GNU linker, assembler, target runtime, build driver and compile
+flag vectors. Artifact bytes, diagnostics, cold/edited controls and runtime
+outputs are independently checked. See docs/data/gcc-versions.json for raw
+results, and toolchains/debian-gcc.json for public package fingerprints.
+
+GitHub version previews are keyed by adapter and exact release and record
+the tools actually executed. They qualify a contribution's coverage, not
+a point on the published curve. Reviewed official campaigns are regenerated
+separately; a provenance file or green Actions summary alone is not a
+performance observation.
