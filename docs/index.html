@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CompilerBench | Independent compiler leaderboards</title>
+<meta name="description" content="A catalog of independent, reproducible compiler leaderboards. No universal score.">
+<style>
+:root{color-scheme:dark;--bg:#0a131b;--card:#111f2a;--ink:#edf5f8;--muted:#aec2ce;
+--border:#324b59;--teal:#9ae8cf;--amber:#ffd8a5;--code:#c4d9f0;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}a{color:var(--teal);text-underline-offset:.22em}
+a:hover{color:white}a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{
+outline:3px solid var(--teal);outline-offset:4px}h1,h2,h3,h4,p{margin-top:0}
+h1{font-size:clamp(2.7rem,8vw,5.4rem);line-height:1;letter-spacing:-.065em;margin-bottom:1.15rem}
+h2{font-size:1.72rem;line-height:1.2;letter-spacing:-.025em}
+h3{margin-bottom:.35rem}h4{font-size:1.12rem;line-height:1.3;margin:.35rem 0 .45rem}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--code)}
+.container{width:min(100% - 2.2rem,72rem);margin:auto}.top{display:flex;justify-content:space-between;
+align-items:center;gap:.9rem;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid var(--border)}
+.topnav{display:flex;gap:1.1rem;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:.015em}
+.hero{padding:3.5rem 0 1.5rem}.kicker{text-transform:uppercase;color:var(--teal);
+letter-spacing:.13em;font-weight:800;font-size:.77rem}.lede{font-size:1.17rem;max-width:46rem;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.4rem 0}
+.stat,.pill{border:1px solid var(--border);border-radius:999px;padding:.3rem .75rem;color:var(--muted)}
+.stat strong{color:var(--ink)}.cohort,.method{padding:1.1rem 1.2rem;border:1px solid var(--border);
+border-radius:1rem;background:var(--card);margin-bottom:1.6rem;overflow-wrap:anywhere}
+.cohort p:last-child,.method p:last-child{margin-bottom:0}
+.filters{margin-bottom:1.1rem;display:grid;grid-template-columns:minmax(0,2fr) 1fr 1fr;gap:.7rem}
+label{display:block;color:var(--muted);font-size:.9rem}input,select{width:100%;
+margin-top:.2rem;background:var(--card);border:1px solid var(--border);color:var(--ink);
+padding:.65rem;border-radius:.55rem;font:inherit;min-height:2.65rem}
+#results-count{color:var(--muted);min-height:1.55rem;font-size:.9rem}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.group{margin:1.6rem 0}.card{background:var(--card);border:1px solid var(--border);border-radius:1rem;
+padding:1rem 1.1rem;min-width:0;overflow-wrap:anywhere}.card:target{outline:2px solid var(--teal);outline-offset:3px}
+.card h4 a{text-decoration:none;color:var(--ink)}.card h4 a:hover{text-decoration:underline}.pill{display:inline-block;
+font-size:.72rem;text-transform:uppercase;font-weight:750;letter-spacing:.035em}
+.pilot{color:var(--teal)}.planned{color:var(--amber)}.body,.meta{color:var(--muted);font-size:.91rem}.body{margin-bottom:.7rem}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:.7rem 0}th,td{
+text-align:left;padding:.44rem .3rem;border-bottom:1px solid var(--border)}
+td.right,th.right{text-align:right}thead th{font-size:.78rem;color:var(--muted)}.decision{font-size:.91rem;margin:.8rem 0 .4rem}
+.inline-links{display:flex;gap:.55rem 1.1rem;flex-wrap:wrap}.caps{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em}
+details summary{cursor:pointer;color:var(--teal)}details p{margin:.4rem 0}
+footer{margin:2rem 0;padding:1rem 0;border-top:1px solid var(--border);color:var(--muted)}
+@media(max-width:42rem){.container{width:calc(100% - 1.5rem)}.hero{padding:2.45rem 0 1rem}
+.cards{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.filters label:first-child{grid-column:1/-1}.topnav{gap:.7rem}.card{padding:.9rem}h2{font-size:1.45rem}}
+</style>
+</head>
+<body>
+<header class="container top">
+  <a class="brand" href="index.html">CompilerBench</a>
+  <nav class="topnav" aria-label="Primary navigation"><a href="#boards">Boards</a>
+  <a href="#method">Method</a><a href="https://github.com/CompilerBench/leaderboards">Repository</a></nav>
+</header>
+<main class="container">
+  <section class="hero" aria-labelledby="title">
+    <p class="kicker">v0.1 · Evidence before rank</p><h1 id="title">CompilerBench</h1>
+    <p class="lede">Separate leaderboards for how compilers build, what they produce, and how the result runs.
+    Find the trade-offs that fit your work. There is no overall winner.</p>
+    <div class="stats"><span class="stat"><strong>67</strong> boards</span>
+      <span class="stat"><strong>18</strong> with evidence</span>
+      <span class="stat"><strong>49</strong> planned</span></div>
+  </section>
+  <aside class="cohort" aria-label="Measured cohort">
+    <p class="kicker">Measured cohort · 10 paired rounds</p>
+    <p><strong>Debian clang version 19.1.7 (3+b1) · gcc (Debian 14.2.0-19) 14.2.0</strong><br>
+      AMD EPYC 9V45 96-Core Processor · Linux x86-64 · 1 pinned logical CPU · 240 verified observations</p>
+    <p class="meta">Same-source C, same host. Shared cloud host, not an isolated reference machine. This pilot does not generalize to all programs.</p>
+    <p class="inline-links"><a href="data/c-native.json">Raw observations</a><a href="data/report.json">Computed results</a>
+      <a href="https://github.com/CompilerBench/leaderboards/blob/main/docs/PROTOCOL.md">Reproduction protocol</a></p>
+  </aside>
+  <section id="boards" aria-labelledby="boards-title">
+    <h2 id="boards-title">Browse leaderboards</h2>
+    <form class="filters" role="search" hidden>
+      <label>Search boards<input id="find-board" type="search" placeholder="Try: edit, startup, Wasm"></label>
+      <label>Coverage<select id="coverage-filter"><option value="all">All boards</option>
+        <option value="evidence">With evidence</option><option value="planned">Planned</option></select></label>
+      <label>Category<select id="category-filter"><option value="">All categories</option><option value="Front end">Front end</option><option value="Clean builds">Clean builds</option><option value="Build resources">Build resources</option><option value="Incremental builds">Incremental builds</option><option value="Runtime and latency">Runtime and latency</option><option value="Memory behavior">Memory behavior</option><option value="Size and deployment">Size and deployment</option><option value="Correctness and diagnostics">Correctness and diagnostics</option><option value="Editor and tooling">Editor and tooling</option><option value="JIT, interpreters and Wasm">JIT, interpreters and Wasm</option><option value="Real projects">Real projects</option></select></label>
+    </form>
+    <p id="results-count" role="status" aria-live="polite"></p>
+    <section class="group" aria-labelledby="group-0"><h3 id="group-0">Front end</h3><div class="cards">
+<article class="card" id="front-end-time" data-coverage="evidence" data-group="Front end">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#front-end-time">C front-end latency</a></h4>
+<p class="body">Compiler invocation through syntax and semantic checking of one valid C translation unit; no code generation.</p>
+<table aria-label="C front-end latency"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">8.38</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">27.37</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>GCC leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 3.184×, paired 95% interval 2.944–3.909× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="front-end-memory" data-coverage="evidence" data-group="Front end">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#front-end-memory">C front-end max RSS</a></h4>
+<p class="body">Largest waited process RSS while syntax and semantic checking one valid C unit.</p>
+<table aria-label="C front-end max RSS"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (MiB)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">8.00</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">58.83</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>GCC leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 7.354×, paired 95% interval 7.354–7.354× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="parse-only" data-coverage="planned" data-group="Front end">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#parse-only">Parse-only scalability</a></h4>
+<p class="body">Pinned syntax trees; separate lexing and parsing where stages are observable.</p>
+</article>
+<article class="card" id="type-inference" data-coverage="planned" data-group="Front end">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#type-inference">Type inference scalability</a></h4>
+<p class="body">Equivalent typed results; show growth with dependency depth or polymorphism.</p>
+</article>
+<article class="card" id="front-end-memory-dense" data-coverage="planned" data-group="Front end">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#front-end-memory-dense">Type-checker live set</a></h4>
+<p class="body">High-fanout type constraints, peak memory and error location fidelity.</p>
+</article>
+</div></section><section class="group" aria-labelledby="group-1"><h3 id="group-1">Clean builds</h3><div class="cards">
+<article class="card" id="clean-debug-time" data-coverage="evidence" data-group="Clean builds">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#clean-debug-time">Cold debug build</a></h4>
+<p class="body">Empty build workspace through link on a 64-unit C project with -O0 -g; OS cache not reset.</p>
+<table aria-label="Cold debug build"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">817.59</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">1,760.7</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>GCC leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 2.103×, paired 95% interval 2.026–2.179× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="clean-release-time" data-coverage="evidence" data-group="Clean builds">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#clean-release-time">Cold optimized build</a></h4>
+<p class="body">Empty build workspace through link on the same C project with -O2; OS cache not reset.</p>
+<table aria-label="Cold optimized build"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">1,099.3</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">2,120.4</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>GCC leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 1.904×, paired 95% interval 1.801–2.008× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="phase-codegen" data-coverage="planned" data-group="Clean builds">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#phase-codegen">Backend and code generation</a></h4>
+<p class="body">Same input IR or source contract, code-generation stages and internal instrumentation separated.</p>
+</article>
+<article class="card" id="phase-optimizer" data-coverage="planned" data-group="Clean builds">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#phase-optimizer">Optimization cost</a></h4>
+<p class="body">Compare canonical optimization levels and separately declare PGO/LTO.</p>
+</article>
+<article class="card" id="phase-linker" data-coverage="planned" data-group="Clean builds">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#phase-linker">Linker latency</a></h4>
+<p class="body">Identical object sets, debug/symbol and runtime contract, supported linker settings.</p>
+</article>
+<article class="card" id="parallel-build" data-coverage="planned" data-group="Clean builds">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#parallel-build">Parallel clean build</a></h4>
+<p class="body">Compare equivalent CPU and memory budgets with explicit scheduling.</p>
+</article>
+<article class="card" id="bootstrap" data-coverage="planned" data-group="Clean builds">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#bootstrap">Toolchain bootstrap</a></h4>
+<p class="body">Verified source through bootstrap stages, reproducible compiler output and source/runtime prerequisites.</p>
+</article>
+<article class="card" id="cross-compilation" data-coverage="planned" data-group="Clean builds">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#cross-compilation">Cross-target build</a></h4>
+<p class="body">Different target ISA/OS only in declared target lanes, with required outputs executed or validated.</p>
+</article>
+</div></section><section class="group" aria-labelledby="group-2"><h3 id="group-2">Build resources</h3><div class="cards">
+<article class="card" id="clean-release-cpu" data-coverage="evidence" data-group="Build resources">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#clean-release-cpu">Cold optimized build CPU</a></h4>
+<p class="body">User plus system CPU waited by the native probe through the build and link.</p>
+<table aria-label="Cold optimized build CPU"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">1,080.8</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">2,102.4</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>GCC leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 1.917×, paired 95% interval 1.814–2.028× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="clean-release-memory" data-coverage="evidence" data-group="Build resources">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#clean-release-memory">Cold optimized build max RSS</a></h4>
+<p class="body">Largest waited process RSS; not the simultaneous sum or cgroup peak.</p>
+<table aria-label="Cold optimized build max RSS"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (MiB)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">18.38</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">74.69</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>GCC leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 4.068×, paired 95% interval 4.061–4.078× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="aggregate-cgroup" data-coverage="planned" data-group="Build resources">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#aggregate-cgroup">Process-tree peak memory</a></h4>
+<p class="body">Delegated cgroup v2 memory.peak with accounting for child processes and file cache.</p>
+</article>
+<article class="card" id="disk-io" data-coverage="planned" data-group="Build resources">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#disk-io">Build I/O and working set</a></h4>
+<p class="body">Bytes read/written, peak build tree and pipeline overlap.</p>
+</article>
+<article class="card" id="energy" data-coverage="planned" data-group="Build resources">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#energy">Build energy</a></h4>
+<p class="body">Dedicated power instrument or RAPL with named domains and idle handling.</p>
+</article>
+</div></section><section class="group" aria-labelledby="group-3"><h3 id="group-3">Incremental builds</h3><div class="cards">
+<article class="card" id="no-change" data-coverage="evidence" data-group="Incremental builds">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#no-change">Build with no changes</a></h4>
+<p class="body">Copy the successful baseline then run make with no changes. Requires zero compiler/linker actions.</p>
+<table aria-label="Build with no changes"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">6.16</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">6.20</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>No separated leader: evidence is inconclusive.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 0.960×, paired 95% interval 0.928–1.076× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="private-edit" data-coverage="evidence" data-group="Incremental builds">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#private-edit">Private implementation edit</a></h4>
+<p class="body">Change one leaf implementation. Requires one recompilation, one link and correct new output.</p>
+<table aria-label="Private implementation edit"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">37.40</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">75.82</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>GCC leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 2.030×, paired 95% interval 1.919–2.246× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="interface-edit" data-coverage="evidence" data-group="Incremental builds">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#interface-edit">Public header edit</a></h4>
+<p class="body">Change a header contract consumed by all 64 units. Requires correct rebuilt output.</p>
+<table aria-label="Public header edit"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">1,097.9</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">2,088.5</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>GCC leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 1.916×, paired 95% interval 1.760–2.068× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="private-edit-cpu" data-coverage="evidence" data-group="Incremental builds">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#private-edit-cpu">Private edit CPU</a></h4>
+<p class="body">CPU time for the validated edit, including build driver and link.</p>
+<table aria-label="Private edit CPU"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">37.14</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">75.53</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>GCC leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 2.077×, paired 95% interval 1.921–2.252× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="cached-build" data-coverage="planned" data-group="Incremental builds">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#cached-build">Local/remote cache reuse</a></h4>
+<p class="body">Same toolchain, flags, object/archive layout and dependencies; reuse alone varies.</p>
+</article>
+<article class="card" id="dependency-edit" data-coverage="planned" data-group="Incremental builds">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#dependency-edit">Transitive dependency invalidation</a></h4>
+<p class="body">Same graph, identical edit scope, actual rebuild count, independent clean answer.</p>
+</article>
+<article class="card" id="distributed-build" data-coverage="planned" data-group="Incremental builds">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#distributed-build">Distributed builds</a></h4>
+<p class="body">Fully declared network, worker topology, transfer time and cold versus reused results.</p>
+</article>
+<article class="card" id="hot-reload" data-coverage="planned" data-group="Incremental builds">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#hot-reload">Hot reload and daemon restart</a></h4>
+<p class="body">Edit to verified changed behavior, keeping persistence benefits separate from growing resource use.</p>
+</article>
+</div></section><section class="group" aria-labelledby="group-4"><h3 id="group-4">Runtime and latency</h3><div class="cards">
+<article class="card" id="command-startup" data-coverage="evidence" data-group="Runtime and latency">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#command-startup">Tiny command turnaround</a></h4>
+<p class="body">Fresh process from fork to exit including startup, a small checked computation and output; not an internal time-to-first-byte.</p>
+<table aria-label="Tiny command turnaround"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (ms)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">0.545</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">0.559</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>No separated leader: evidence is inconclusive.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 0.993×, paired 95% interval 0.817–1.149× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="integer-throughput" data-coverage="evidence" data-group="Runtime and latency">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#integer-throughput">Integer mixing throughput</a></h4>
+<p class="body">8 million defined wrapping arithmetic steps with a runtime seed and checked answer.</p>
+<table aria-label="Integer mixing throughput"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (M steps/s)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">Clang</th><td class="mono right">501.83</td><td class="right">10/10</td></tr>
+<tr><th scope="row">GCC</th><td class="mono right">491.19</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>No separated leader: evidence is inconclusive.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 1.011×, paired 95% interval 0.923–1.052× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="graph-throughput" data-coverage="evidence" data-group="Runtime and latency">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#graph-throughput">Graph traversal throughput</a></h4>
+<p class="body">Four traversals of a 1,048,576-vertex generated graph; checked traversal order.</p>
+<table aria-label="Graph traversal throughput"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (M visits/s)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">Clang</th><td class="mono right">122.63</td><td class="right">10/10</td></tr>
+<tr><th scope="row">GCC</th><td class="mono right">92.74</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>Clang leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 1.378×, paired 95% interval 1.166–1.454× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="parser-throughput" data-coverage="evidence" data-group="Runtime and latency">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#parser-throughput">Arithmetic parsing throughput</a></h4>
+<p class="body">Generate and parse arithmetic inputs with known precedence; generation, formatting, and parsing all included.</p>
+<table aria-label="Arithmetic parsing throughput"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (M expr/s)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">Clang</th><td class="mono right">13.64</td><td class="right">10/10</td></tr>
+<tr><th scope="row">GCC</th><td class="mono right">13.52</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>No separated leader: evidence is inconclusive.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 1.005×, paired 95% interval 0.970–1.094× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="first-answer" data-coverage="planned" data-group="Runtime and latency">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#first-answer">Time to first correct response</a></h4>
+<p class="body">Separate launch, first verified result and shutdown; use a request/response harness.</p>
+</article>
+<article class="card" id="request-tails" data-coverage="planned" data-group="Runtime and latency">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#request-tails">Request latency tails</a></h4>
+<p class="body">Predeclared arrival process; p50/p95/p99 with enough observations, not a few process trials.</p>
+</article>
+<article class="card" id="sustained-throughput" data-coverage="planned" data-group="Runtime and latency">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#sustained-throughput">Long-running throughput</a></h4>
+<p class="body">Transaction workload with correctness under a fixed resource and latency budget.</p>
+</article>
+<article class="card" id="multicore-runtime" data-coverage="planned" data-group="Runtime and latency">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#multicore-runtime">Multicore speedup</a></h4>
+<p class="body">Core count, resource caps, parallelism and scaling efficiency in separate cohorts.</p>
+</article>
+<article class="card" id="cross-lang" data-coverage="planned" data-group="Runtime and latency">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#cross-lang">Cross-language controlled workloads</a></h4>
+<p class="body">Same algorithm, inputs, numeric semantics and independently verified results.</p>
+</article>
+<article class="card" id="idiomatic-lang" data-coverage="planned" data-group="Runtime and latency">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#idiomatic-lang">Idiomatic implementations</a></h4>
+<p class="body">Same task, allow standard libraries and language strengths in a separate comparison.</p>
+</article>
+</div></section><section class="group" aria-labelledby="group-5"><h3 id="group-5">Memory behavior</h3><div class="cards">
+<article class="card" id="graph-memory" data-coverage="evidence" data-group="Memory behavior">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#graph-memory">Graph traversal max RSS</a></h4>
+<p class="body">Maximum RSS of the checked graph program as reported by Linux wait4. Not heap size.</p>
+<table aria-label="Graph traversal max RSS"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (MiB)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">Clang</th><td class="mono right">5.38</td><td class="right">10/10</td></tr>
+<tr><th scope="row">GCC</th><td class="mono right">5.38</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>Practically equivalent within 2%.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 1.000×, paired 95% interval 1.000–1.000× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="allocations" data-coverage="planned" data-group="Memory behavior">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#allocations">Allocation rate</a></h4>
+<p class="body">Bytes or allocations per unit of work; runtime-specific counters remain diagnostic.</p>
+</article>
+<article class="card" id="gc-pauses" data-coverage="planned" data-group="Memory behavior">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#gc-pauses">Garbage collection latency</a></h4>
+<p class="body">Show measured pause events, total work and latency under a fixed memory budget.</p>
+</article>
+<article class="card" id="release-lifetime" data-coverage="planned" data-group="Memory behavior">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#release-lifetime">Memory recovery and lifetime</a></h4>
+<p class="body">Long-lived data, cycles, and independent liveness checks across GC, RC and manual models.</p>
+</article>
+<article class="card" id="memory-budget" data-coverage="planned" data-group="Memory behavior">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#memory-budget">Memory-constrained runtime</a></h4>
+<p class="body">Throughput and correctness at fixed limits; distinguish OOM from timeout.</p>
+</article>
+</div></section><section class="group" aria-labelledby="group-6"><h3 id="group-6">Size and deployment</h3><div class="cards">
+<article class="card" id="artifact-file" data-coverage="evidence" data-group="Size and deployment">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#artifact-file">Executable file size</a></h4>
+<p class="body">Full unstripped release ELF file. Shared Linux runtime libraries are not bundled in this size.</p>
+<table aria-label="Executable file size"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (bytes)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">40,872</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">41,016</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>Practically equivalent within 2%.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 1.004×, paired 95% interval 1.004–1.004× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="artifact-text" data-coverage="evidence" data-group="Size and deployment">
+<span class="pill pilot">Same-host pilot</span>
+<h4><a href="#artifact-text">ELF .text size</a></h4>
+<p class="body">Size of .text in the linked release ELF; not the executable file or all executable sections.</p>
+<table aria-label="ELF .text size"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Median (bytes)</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">GCC</th><td class="mono right">22,368</td><td class="right">10/10</td></tr>
+<tr><th scope="row">Clang</th><td class="mono right">23,072</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>GCC leads in this pilot.</strong></p>
+<details><summary>Paired evidence</summary>
+<p class="meta">Clang ÷ GCC: 1.031×, paired 95% interval 1.031–1.031× (10 rounds).</p>
+</details>
+</article>
+<article class="card" id="package-size" data-coverage="planned" data-group="Size and deployment">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#package-size">Full deployment footprint</a></h4>
+<p class="body">Include all necessary runtime libraries/assets; separate container and native packaging.</p>
+</article>
+<article class="card" id="stripped-size" data-coverage="planned" data-group="Size and deployment">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#stripped-size">Stripped binary size</a></h4>
+<p class="body">Apply the same strip policy and check execution remains correct.</p>
+</article>
+<article class="card" id="cross-platform" data-coverage="planned" data-group="Size and deployment">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#cross-platform">Portability matrix</a></h4>
+<p class="body">Native, embedded, Windows, macOS, Linux and supported architecture combinations.</p>
+</article>
+<article class="card" id="compile-time-feature-cost" data-coverage="planned" data-group="Size and deployment">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#compile-time-feature-cost">Features vs artifact size</a></h4>
+<p class="body">Equivalent semantics with declared debug, sanitization, portability and runtime dependencies.</p>
+</article>
+</div></section><section class="group" aria-labelledby="group-7"><h3 id="group-7">Correctness and diagnostics</h3><div class="cards">
+<article class="card" id="negative-c" data-coverage="evidence" data-group="Correctness and diagnostics">
+<span class="pill pilot">Verified fixture</span>
+<h4><a href="#negative-c">Basic compiler rejection</a></h4>
+<p class="body">Reject invalid C syntax and incompatible struct types. Passing these two fixtures is not standards conformance.</p>
+<table aria-label="Basic compiler rejection"><thead><tr><th scope="col">Toolchain</th><th scope="col" class="right">Validation</th><th scope="col" class="right">Valid</th></tr></thead><tbody>
+<tr><th scope="row">Clang</th><td class="mono right">Pass</td><td class="right">10/10</td></tr>
+<tr><th scope="row">GCC</th><td class="mono right">Pass</td><td class="right">10/10</td></tr>
+</tbody></table>
+<p class="decision"><strong>Verified check; not a performance ranking.</strong></p>
+</article>
+<article class="card" id="conformance" data-coverage="planned" data-group="Correctness and diagnostics">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#conformance">Specification conformance</a></h4>
+<p class="body">Published valid and invalid cases, capabilities and known exclusions.</p>
+</article>
+<article class="card" id="differential" data-coverage="planned" data-group="Correctness and diagnostics">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#differential">Differential correctness</a></h4>
+<p class="body">Seeded programs from a restricted semantics, independent reference and stable mismatch reporting.</p>
+</article>
+<article class="card" id="diagnostic-quality" data-coverage="planned" data-group="Correctness and diagnostics">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#diagnostic-quality">Diagnostic usefulness</a></h4>
+<p class="body">Pre-registered rubric for span, clarity, suggested fix and cascading errors.</p>
+</article>
+<article class="card" id="reproducible" data-coverage="planned" data-group="Correctness and diagnostics">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#reproducible">Reproducible builds</a></h4>
+<p class="body">Independent rebuilt artifacts, equivalent absolute paths and deterministic flags disclosed.</p>
+</article>
+<article class="card" id="verified-compiler" data-coverage="planned" data-group="Correctness and diagnostics">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#verified-compiler">Verified compilation</a></h4>
+<p class="body">Proof or translation-validation coverage, assumptions, and trusted checker boundary.</p>
+</article>
+</div></section><section class="group" aria-labelledby="group-8"><h3 id="group-8">Editor and tooling</h3><div class="cards">
+<article class="card" id="lsp-first-diagnostic" data-coverage="planned" data-group="Editor and tooling">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#lsp-first-diagnostic">LSP diagnostic latency</a></h4>
+<p class="body">Genuine edit → expected diagnostics; distinguish setup failures from measured requests.</p>
+</article>
+<article class="card" id="lsp-completion" data-coverage="planned" data-group="Editor and tooling">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#lsp-completion">LSP completion latency</a></h4>
+<p class="body">Correct completion at intended cursor with startup, cold-read and warm variants.</p>
+</article>
+<article class="card" id="lsp-navigation" data-coverage="planned" data-group="Editor and tooling">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#lsp-navigation">Navigation and refactoring</a></h4>
+<p class="body">Definition, references, semantic rename; validate that edit and source results match.</p>
+</article>
+<article class="card" id="tool-packaging" data-coverage="planned" data-group="Editor and tooling">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#tool-packaging">Toolchain and package UX</a></h4>
+<p class="body">Bootstrap time, offline rebuild, dependency lock and predictable installation.</p>
+</article>
+<article class="card" id="debug-info" data-coverage="planned" data-group="Editor and tooling">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#debug-info">Debugging fidelity</a></h4>
+<p class="body">Source mapping and expected variables, breakpoints and unwind information.</p>
+</article>
+</div></section><section class="group" aria-labelledby="group-9"><h3 id="group-9">JIT, interpreters and Wasm</h3><div class="cards">
+<article class="card" id="jit-startup" data-coverage="planned" data-group="JIT, interpreters and Wasm">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#jit-startup">JIT/interpreter startup</a></h4>
+<p class="body">Fresh runtime with explicit cache and initial known-correct execution.</p>
+</article>
+<article class="card" id="jit-duration" data-coverage="planned" data-group="JIT, interpreters and Wasm">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#jit-duration">JIT warmup curve</a></h4>
+<p class="body">Per-iteration execution; report fixed time checkpoints and no steady state if not attained.</p>
+</article>
+<article class="card" id="wasm-startup" data-coverage="planned" data-group="JIT, interpreters and Wasm">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#wasm-startup">Wasm instantiation and startup</a></h4>
+<p class="body">Same Wasm target/features and declared engine; separate compile, instantiate and first execution.</p>
+</article>
+<article class="card" id="wasm-code" data-coverage="planned" data-group="JIT, interpreters and Wasm">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#wasm-code">Wasm code quality</a></h4>
+<p class="body">Engine, bounds-check policy, binary size and throughput at a fixed resource budget.</p>
+</article>
+<article class="card" id="vm-gc" data-coverage="planned" data-group="JIT, interpreters and Wasm">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#vm-gc">VM modes and collectors</a></h4>
+<p class="body">Runtime and collector configurations named; separate default, tiered and specially tuned modes.</p>
+</article>
+</div></section><section class="group" aria-labelledby="group-10"><h3 id="group-10">Real projects</h3><div class="cards">
+<article class="card" id="real-compile" data-coverage="planned" data-group="Real projects">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#real-compile">Pinned real-project builds</a></h4>
+<p class="body">Identical project source, dependencies, tooling and deliverable contract; compare within project.</p>
+</article>
+<article class="card" id="real-runtime" data-coverage="planned" data-group="Real projects">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#real-runtime">Real application workloads</a></h4>
+<p class="body">Version-pinned representative task with validated output and permissions.</p>
+</article>
+<article class="card" id="real-self-host" data-coverage="planned" data-group="Real projects">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#real-self-host">Compiler self-hosting</a></h4>
+<p class="body">Fresh source and stage artifacts, no old target queries; report stage start and completion separately.</p>
+</article>
+<article class="card" id="mlf-frozen" data-coverage="planned" data-group="Real projects">
+<span class="pill planned">Not yet measured</span>
+<h4><a href="#mlf-frozen">MLF Frozen bootstrap</a></h4>
+<p class="body">Research lane only until full fixed Frozen inputs and complete verified target deliverables are comparable.</p>
+</article>
+</div></section>
+  </section>
+  <section id="method" class="method">
+    <h2>Read the evidence</h2>
+    <p><strong>Correctness gates every comparison.</strong> Valid inputs are checked independently;
+    edited builds must match an independent fresh build. Wrong results, failures and gaps do not get a score.</p>
+    <p>Cards display median measurements in a stable order. A leader needs at least 8
+    paired rounds and a confidence interval beyond the 2% practical band. Inconclusive and practically equivalent are distinct.</p>
+    <p>Raw capture SHA-256: <span class="mono">a14d9cfbc2e69746ed9a39190a14e0c026b08841d0db84d55ecb832b015f4e32</span></p>
+  </section>
+</main>
+<footer class="container">CompilerBench v0.1 · GitHub Pages static output · Captured 2026-12-16 UTC</footer>
+<script>
+(function () {
+  "use strict";
+  const form = document.querySelector('.filters');
+  const search = document.getElementById('find-board');
+  const scope = document.getElementById('coverage-filter');
+  const group = document.getElementById('category-filter');
+  const cards = Array.from(document.querySelectorAll('article[data-coverage]'));
+  const groups = Array.from(document.querySelectorAll('.group'));
+  const live = document.getElementById('results-count');
+  form.hidden = false;
+  function filter() {
+    const q = search.value.trim().toLowerCase();
+    let visible = 0;
+    for (const item of cards) {
+      const show = (!q || item.textContent.toLowerCase().includes(q))
+        && (scope.value === 'all' || item.dataset.coverage === scope.value)
+        && (!group.value || item.dataset.group === group.value);
+      item.hidden = !show;
+      if (show) visible++;
+    }
+    for (const item of groups) item.hidden = !item.querySelector('article:not([hidden])');
+    live.textContent = visible ? 'Showing ' + visible + ' of ' + cards.length + ' boards.'
+      : 'No matching board. Try another query or reset the filters.';
+  }
+  form.addEventListener('input', filter);
+  form.addEventListener('change', filter);
+  form.addEventListener('submit', (event) => event.preventDefault());
+  function revealAnchor() {
+    const raw = window.location.hash.substring(1);
+    const target = document.getElementById(raw);
+    if (target && target.matches('article') && target.hidden) {
+      search.value = '';
+      group.value = '';
+      scope.value = 'all';
+      filter();
+      target.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', revealAnchor);
+  filter();
+  revealAnchor();
+}());
+</script>
+</body>
+</html>
