@@ -17,10 +17,9 @@ on:
         type: string
         default: all
       rounds:
-        description: 'Paired rounds for the native pilot'
-        type: choice
-        choices: ['2', '10']
-        default: '10'
+        description: 'Paired rounds for the native pilot (2 or 10)'
+        type: string
+        default: '2'
 permissions:
   contents: read
 env:
@@ -66,7 +65,12 @@ jobs:
         env:
           ADAPTER: ${{ matrix.adapter }}
           ROUNDS: ${{ inputs.rounds || '2' }}
-        run: python3 admission.py run --adapter "$ADAPTER" --rounds "$ROUNDS" --out "admission-result/$ADAPTER"
+        run: |
+          case "$ROUNDS" in
+            2|10) ;;
+            *) echo 'Rounds must be 2 or 10.' >&2; exit 2 ;;
+          esac
+          python3 admission.py run --adapter "$ADAPTER" --rounds "$ROUNDS" --out "admission-result/$ADAPTER"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
