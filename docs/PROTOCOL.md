@@ -182,3 +182,36 @@ both the independent oracle and the frozen visual evidence. Otherwise the
 site checks only the archive hashes and provenance and labels the result
 archived. Running the original oracle requires checking out the indexed
 source commit and verifying the saved raw capture there.
+
+### Date comparisons and carry-forward
+
+The official date axis uses the recorded success time of the first verified
+GitHub Pages deployment containing that exact raw capture. The receipts in
+docs/data/publications.json bind the raw SHA-256, deployed commit, and Pages
+deployment/run/status. They can be checked with python3 -m compilerbench.publication (add --github to verify public GitHub metadata).
+Deploying archival or UI changes does not reset publication dates. An archive
+without a receipt is shown in tables with an unknown publication date and
+can still be viewed on the compiler version boards; measurement dates are
+never substituted on the publication axis.
+
+Choose several language/compiler versions for one benchmark. Independently
+collected or incompatible cohorts remain separate y-axis panels even when
+plotted at matching UTC times. A filled dot is verified data at the marked
+publication event. A dashed horizontal span carries the
+most recent valid value without creating a sample, interval, or ranking.
+There is no estimate before a first observation, across an explicit failed
+or unqualified point, or between incompatible cohorts. When several releases
+arrive at exactly the same time, the evidence table lists each one. A family
+track uses updates across unambiguous accepted releases within a cohort;
+simultaneous releases pause carry, rather than selecting an arbitrary winner.
+Exact-version tracks remain separately selectable. Hover,
+keyboard focus, and the evidence table show the original dates separately.
+
+A separate C/GCC and JavaScript/Node.js preview runs the same 8M-step wrapping
+integer mix on one pinned logical CPU with an independent Python oracle.
+It measures fork through exit, including startup, and uses the local
+recording clock, not the official publication clock. It intentionally has
+two single-implementation follow-up recordings to demonstrate data absence.
+Recheck with python3 preview_compare.py verify or capture new preview data
+at a new local path with python3 preview_compare.py run --out PATH. Preview
+numbers are neither an official match across languages nor leaderboard scores.

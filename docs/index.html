@@ -75,12 +75,58 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 .trend-empty{font-size:.82rem;color:var(--muted);margin:.6rem 0 0}
 @media(max-width:42rem){.chart-panel{padding:.5rem}.chart-panel svg text{font-size:16px}
 .chart-table{font-size:.78rem}.chart-legend{font-size:.76rem}}
+
+.timeline{margin:1.8rem 0 2.4rem;padding:clamp(.85rem,3.3vw,1.55rem);border:1px solid #426c70;
+  border-radius:1.16rem;background:linear-gradient(145deg,#162d35,#0b1822 68%);min-width:0}
+.timeline .timeline-head{max-width:49rem}.timeline-head p:not(.kicker){color:var(--muted)}
+.timeline-controls{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1fr);gap:.75rem;margin:.9rem 0}
+#timeline-series{min-width:0;margin:.85rem 0;padding:.65rem .8rem .8rem;border:1px solid var(--border);border-radius:.7rem}
+#timeline-series legend{font-weight:700;padding:0 .35rem}
+#timeline-choices{display:flex;flex-wrap:wrap;gap:.55rem 1.1rem}
+.timeline-language{display:flex;gap:.35rem .52rem;flex-wrap:wrap;align-items:center}
+.timeline-family{display:flex;align-items:center;gap:.34rem;flex-wrap:wrap}
+.timeline-language label{display:inline-flex;align-items:center;gap:.3rem;min-height:2.7rem;padding:.18rem .48rem;
+  border:1px solid #375765;border-radius:.45rem;background:var(--card)}
+.timeline-language .timeline-language-label{font-weight:760;color:var(--ink);border-color:#5c8990}
+.timeline-language input{width:1.05rem;min-height:0;margin:0;accent-color:#73d9bb;flex-shrink:0}
+.timeline-share{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+.timeline-share button{font:inherit;background:#183944;color:var(--ink);border:1px solid #638c93;
+  border-radius:.45rem;padding:.45rem .65rem;min-height:2.75rem;cursor:pointer}
+.timeline-share button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.timeline-link{flex:1 1 16rem}.timeline-link input{max-width:100%}
+.timeline-legend{display:flex;align-items:center;gap:.45rem .55rem;flex-wrap:wrap;margin-top:.9rem;color:var(--muted);font-size:.86rem}
+.timeline-solid,.timeline-dash{display:inline-block;width:1.2rem;flex:0 0 1.2rem;border-top:3px solid var(--teal)}
+.timeline-solid{width:.64rem;height:.64rem;flex-basis:.64rem;border:0;border-radius:50%;background:var(--teal)}
+.timeline-dash{border-top-style:dashed;margin-inline-start:.6rem}
+.timeline-lane{margin:.75rem 0;padding:.85rem;background:#0d1923;border:1px solid #395766;border-radius:.72rem;min-width:0}
+.timeline-lane figcaption{line-height:1.3}.timeline-lane figcaption span{color:var(--muted);font-size:.88rem}
+.timeline-lane svg{width:100%;height:auto;max-height:17rem;display:block}
+.timeline-lane svg text{fill:#b6c8d6;font:13px system-ui,sans-serif}
+.timeline-grid{stroke:#34505c;stroke-width:1}.timeline-hit{stroke:transparent;stroke-width:17}
+.timeline-dot-hit{fill:transparent}.timeline-carry-line{stroke-width:2.5;stroke-dasharray:7 6}
+.timeline-gap-dot{stroke:#ffc480;stroke-width:2.2}
+.timeline-measured-dot{stroke:#0d1923;stroke-width:2}
+.timeline-interactive{outline:none;cursor:pointer}.timeline-interactive:focus .timeline-measured-dot,
+.timeline-interactive:hover .timeline-measured-dot{stroke:white;stroke-width:3px}
+.timeline-interactive:focus .timeline-carry-line{stroke-width:5}
+.timeline-track-legend{list-style:none;display:flex;flex-wrap:wrap;gap:.2rem .7rem;padding:0;margin:.38rem 0;font-size:.83rem}
+.timeline-swatch{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-inline-end:.3rem}
+.timeline-axis-label{text-align:center;margin:0 0 .35rem;font-size:.76rem;color:var(--muted)}
+.timeline-lane output{display:block;background:#162735;padding:.46rem .58rem;
+  border-radius:.42rem;margin:.4rem 0;color:var(--ink);font-size:.87rem;overflow-wrap:anywhere}
+.timeline-scroll{max-width:100%;overflow-x:auto}.timeline-scroll table{min-width:36rem}
+.timeline-table summary{color:var(--teal);cursor:pointer}
+.timeline-empty{color:var(--muted);margin:.45rem 0}
+.timeline-board-link{font-size:.82rem;margin:.25rem 0 .45rem}
+@media(max-width:38rem){.timeline-controls{grid-template-columns:1fr}.timeline-lane{padding:.6rem}
+.timeline-track-legend{font-size:.77rem}.timeline .kicker{font-size:.76rem}.timeline-lane svg text{font-size:12px}}
+
 </style>
 </head>
 <body>
 <header class="container top">
   <a class="brand" href="index.html">CompilerBench</a>
-  <nav class="topnav" aria-label="Primary navigation"><a href="#boards">Boards</a>
+  <nav class="topnav" aria-label="Primary navigation"><a href="#compare">Compare by date</a><a href="#boards">Version boards</a>
   <a href="#method">Method</a><a href="https://github.com/CompilerBench/leaderboards">Repository</a></nav>
 </header>
 <main class="container">
@@ -102,6 +148,38 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
       <a href="https://github.com/CompilerBench/leaderboards/blob/main/docs/PROTOCOL.md">Reproduction protocol</a></p>
 
   </aside></div>
+  <section id="compare" class="timeline" aria-labelledby="timeline-title">
+  <div class="timeline-head">
+    <p class="kicker">Trend explorer</p><h2 id="timeline-title">Compare over time</h2>
+    <p>Pick several languages and toolchains. The official clock is the first verified public Pages deployment.
+    Each panel keeps independent benchmark cohorts separate.</p>
+    <p class="inline-links"><a href="#boards">Browse by compiler version instead</a>
+      <a href="data/publications.json">Publication receipts</a></p>
+  </div>
+
+  <div id="timeline-controls" hidden>
+    <div class="timeline-controls">
+      <label>Evidence source<select id="timeline-scope"><option value="official">Official publication timeline</option>
+        <option value="preview">C + JavaScript preview (not ranked)</option></select></label>
+      <label>Benchmark<select id="timeline-benchmark"></select></label>
+      <label>Time tracks<select id="timeline-track-mode"><option value="family">Compiler families</option>
+        <option value="version">Exact compiler versions</option></select></label>
+    </div>
+    <fieldset id="timeline-series"><legend>Languages and toolchains</legend>
+      <div id="timeline-choices"></div>
+    </fieldset>
+    <p id="timeline-description" class="meta"></p>
+    <div class="timeline-share"><button type="button" id="timeline-copy">Copy comparison link</button>
+      <label class="timeline-link" hidden>Comparison link<input id="timeline-link" readonly type="url"></label>
+      <span id="timeline-share-status" role="status"></span></div>
+    <p class="timeline-legend"><span class="timeline-solid"></span> Measured
+      <span class="timeline-dash"></span> Last measured value carried forward (not a new result)</p>
+    <div id="timeline-display"></div>
+  </div>
+  <noscript><p>JavaScript enables filtering and plots. The measured tables and the version boards remain available.</p>
+    <h3>Cold optimized build</h3><div class="timeline-scroll"><table><thead><tr><th scope="col">Language / tool</th><th scope="col">Cohort</th><th scope="col">Measured value</th><th scope="col">Published (UTC)</th><th scope="col">Measurement began</th><th scope="col">Evidence</th></tr></thead><tbody><tr><th scope="row">C · GCC 12.4.0+debian.5</th><td>GCC version history · same-host campaign</td><td>1.07e+03 ms</td><td>2026-12-16T07:48:06Z</td><td>2026-12-16T07:28:49.302762+00:00</td><td><a href="data/gcc-versions.json">Raw</a> · <a href="https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403">Pages receipt</a></td></tr><tr><th scope="row">C · GCC 13.3.0+debian.16</th><td>GCC version history · same-host campaign</td><td>957 ms</td><td>2026-12-16T07:48:06Z</td><td>2026-12-16T07:28:49.302762+00:00</td><td><a href="data/gcc-versions.json">Raw</a> · <a href="https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403">Pages receipt</a></td></tr><tr><th scope="row">C · GCC 14.2.0+debian.19</th><td>GCC version history · same-host campaign</td><td>1.04e+03 ms</td><td>2026-12-16T07:48:06Z</td><td>2026-12-16T07:28:49.302762+00:00</td><td><a href="data/gcc-versions.json">Raw</a> · <a href="https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403">Pages receipt</a></td></tr><tr><th scope="row">C · Clang 19.1.7</th><td>Original GCC / Clang cross-compiler pilot</td><td>2.12e+03 ms</td><td>2026-12-16T07:17:05Z</td><td>2026-12-16T07:00:29.324935+00:00</td><td><a href="data/c-native.json">Raw</a> · <a href="https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206">Pages receipt</a></td></tr><tr><th scope="row">C · GCC 14.2.0</th><td>Original GCC / Clang cross-compiler pilot</td><td>1.1e+03 ms</td><td>2026-12-16T07:17:05Z</td><td>2026-12-16T07:00:29.324935+00:00</td><td><a href="data/c-native.json">Raw</a> · <a href="https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206">Pages receipt</a></td></tr></tbody></table></div><h3>Preview only: Same 8M-step integer mixer · process turnaround</h3><div class="timeline-scroll"><table><thead><tr><th scope="col">Language / tool</th><th scope="col">Cohort</th><th scope="col">Measured value</th><th scope="col">Recorded locally (UTC)</th><th scope="col">Measurement began</th><th scope="col">Evidence</th></tr></thead><tbody><tr><th scope="row">C · GCC 14.2.0</th><td>Matched single-host preview</td><td>16.2 ms</td><td>2026-12-16T12:47:43.883Z</td><td>2026-12-16T12:47:43.374330+00:00</td><td><a href="data/comparison-preview.json">Raw</a></td></tr><tr><th scope="row">JavaScript · Node.js v24.24.0</th><td>Matched single-host preview</td><td>45.6 ms</td><td>2026-12-16T12:47:43.883Z</td><td>2026-12-16T12:47:43.374330+00:00</td><td><a href="data/comparison-preview.json">Raw</a></td></tr><tr><th scope="row">C · GCC 14.2.0</th><td>Matched single-host preview</td><td>16.2 ms</td><td>2026-12-16T12:47:44.020Z</td><td>2026-12-16T12:47:43.883687+00:00</td><td><a href="data/comparison-preview.json">Raw</a></td></tr><tr><th scope="row">JavaScript · Node.js v24.24.0</th><td>Matched single-host preview</td><td>45.5 ms</td><td>2026-12-16T12:47:44.391Z</td><td>2026-12-16T12:47:44.020903+00:00</td><td><a href="data/comparison-preview.json">Raw</a></td></tr></tbody></table></div></noscript>
+  <script id="timeline-payload" type="application/json">{"official":[{"id":"front-end-time","title":"C front-end latency","description":"Compiler invocation through syntax and semantic checking of one valid C translation unit; no code generation.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"ms","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":9.4353825,"n":12,"ci95":[8.7122205,10.328654499999999],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":8.500606,"n":12,"ci95":[7.6458645,9.3374195],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":8.0989015,"n":12,"ci95":[7.688798,8.441386999999999],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"ms","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":27.3748865,"n":10,"ci95":[24.974824,30.579134],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":8.379782,"n":10,"ci95":[7.94616,9.101771],"reason":null}]}]},{"id":"front-end-memory","title":"C front-end max RSS","description":"Largest waited process RSS while syntax and semantic checking one valid C unit.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"MiB","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":18.14453125,"n":12,"ci95":[18.14453125,18.14453125],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":11.24609375,"n":12,"ci95":[11.24609375,11.24609375],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":8.0,"n":12,"ci95":[8.0,8.0],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"MiB","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":58.828125,"n":10,"ci95":[58.828125,58.828125],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":8.0,"n":10,"ci95":[8.0,8.0],"reason":null}]}]},{"id":"clean-debug-time","title":"Cold debug build","description":"Empty build workspace through link on a 64-unit C project with -O0 -g; OS cache not reset.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"ms","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":797.9969695,"n":12,"ci95":[720.8790385,839.299325],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":719.010314,"n":12,"ci95":[652.816285,863.2850324999999],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":787.2545765,"n":12,"ci95":[720.066482,834.660828],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"ms","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":1760.7184160000002,"n":10,"ci95":[1660.915698,1845.710767],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":817.594425,"n":10,"ci95":[790.86369,866.957737],"reason":null}]}]},{"id":"clean-release-time","title":"Cold optimized build","description":"Empty build workspace through link on the same C project with -O2; OS cache not reset.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"ms","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":1071.9775335,"n":12,"ci95":[917.4709614999999,1102.959395],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":956.8420189999999,"n":12,"ci95":[900.2130975,1010.6598309999999],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":1038.811096,"n":12,"ci95":[1014.7683810000001,1175.0917425],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"ms","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":2120.4415435,"n":10,"ci95":[2060.8423885,2163.985634],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":1099.3256105,"n":10,"ci95":[1058.665144,1153.337697],"reason":null}]}]},{"id":"clean-release-cpu","title":"Cold optimized build CPU","description":"User plus system CPU waited by the native probe through the build and link.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"ms","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":1064.4245,"n":12,"ci95":[910.5229999999999,1102.174],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":951.75,"n":12,"ci95":[897.6705,1009.2625],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":1038.524,"n":12,"ci95":[1004.771,1174.2314999999999],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"ms","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":2102.435,"n":10,"ci95":[2043.002,2141.76],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":1080.8155000000002,"n":10,"ci95":[1044.0075,1152.995],"reason":null}]}]},{"id":"clean-release-memory","title":"Cold optimized build max RSS","description":"Largest waited process RSS; not the simultaneous sum or cgroup peak.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"MiB","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":30.01953125,"n":12,"ci95":[30.01953125,30.01953125],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":24.49609375,"n":12,"ci95":[24.49609375,24.49609375],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":18.369140625,"n":12,"ci95":[18.36328125,18.375],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"MiB","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":74.685546875,"n":10,"ci95":[74.62109375,74.74609375],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":18.375,"n":10,"ci95":[18.3125,18.375],"reason":null}]}]},{"id":"no-change","title":"Build with no changes","description":"Copy the successful baseline then run make with no changes. Requires zero compiler/linker actions.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"ms","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":5.900467,"n":12,"ci95":[5.811230500000001,6.134168],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":6.0556665,"n":12,"ci95":[5.8241415,6.6190915],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":6.1925705,"n":12,"ci95":[5.960986500000001,6.773102],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"ms","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":6.204871,"n":10,"ci95":[5.888404,6.5679235],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":6.16447,"n":10,"ci95":[5.895367,6.614808],"reason":null}]}]},{"id":"private-edit","title":"Private implementation edit","description":"Change one leaf implementation. Requires one recompilation, one link and correct new output.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"ms","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":40.010402,"n":12,"ci95":[37.1333235,42.530284],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":39.8889485,"n":12,"ci95":[37.3200145,43.318363500000004],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":41.214003,"n":12,"ci95":[37.889781,45.1306065],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"ms","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":75.82269500000001,"n":10,"ci95":[72.259598,81.49548150000001],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":37.4027635,"n":10,"ci95":[35.525273,39.851837],"reason":null}]}]},{"id":"interface-edit","title":"Public header edit","description":"Change a header contract consumed by all 64 units. Requires correct rebuilt output.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"ms","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":989.460598,"n":12,"ci95":[929.6750979999999,1034.3929859999998],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":948.701557,"n":12,"ci95":[919.9302585,1020.2596805000001],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":1090.064695,"n":12,"ci95":[1041.642613,1190.761976],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"ms","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":2088.4573904999997,"n":10,"ci95":[1978.603979,2173.350454],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":1097.933055,"n":10,"ci95":[1028.0264895,1141.039467],"reason":null}]}]},{"id":"private-edit-cpu","title":"Private edit CPU","description":"CPU time for the validated edit, including build driver and link.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"ms","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":39.807500000000005,"n":12,"ci95":[36.9705,42.286500000000004],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":39.702,"n":12,"ci95":[37.1155,43.061],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":40.943,"n":12,"ci95":[37.712,44.891],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"ms","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":75.5325,"n":10,"ci95":[71.719,81.2265],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":37.143,"n":10,"ci95":[35.343,41.475],"reason":null}]}]},{"id":"command-startup","title":"Tiny command turnaround","description":"Fresh process from fork to exit including startup, a small checked computation and output; not an internal time-to-first-byte.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"ms","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":0.581052,"n":12,"ci95":[0.5323555,0.7021105],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":0.603336,"n":12,"ci95":[0.5375034999999999,0.6831685000000001],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":0.59937,"n":12,"ci95":[0.553601,0.6811315],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"ms","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":0.559099,"n":10,"ci95":[0.512876,0.588277],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":0.5453835,"n":10,"ci95":[0.499345,0.708743],"reason":null}]}]},{"id":"integer-throughput","title":"Integer mixing throughput","description":"8 million defined wrapping arithmetic steps with a runtime seed and checked answer.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"M steps/s","direction":"higher","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":474.0516522955101,"n":12,"ci95":[452.50690291493436,489.5666758870368],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":484.22083612618724,"n":12,"ci95":[446.63864610411053,498.3291717828],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":471.8877101461218,"n":12,"ci95":[404.84389653160827,503.9541076100754],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"M steps/s","direction":"higher","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":501.82680730659985,"n":10,"ci95":[461.68456694680145,514.6962838349274],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":491.19456298916964,"n":10,"ci95":[475.1103250240489,502.30803755709667],"reason":null}]}]},{"id":"graph-throughput","title":"Graph traversal throughput","description":"Four traversals of a 1,048,576-vertex generated graph; checked traversal order.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"M visits/s","direction":"higher","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":94.72275006583658,"n":12,"ci95":[86.73206680159223,99.3003842175898],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":92.10495433524557,"n":12,"ci95":[84.02024777019767,95.70656103343089],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":87.89344626173059,"n":12,"ci95":[80.6965331261579,94.42767101740432],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"M visits/s","direction":"higher","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":122.62662118451246,"n":10,"ci95":[110.99689956313156,130.36341006661755],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":92.74382002130821,"n":10,"ci95":[90.71231211217025,94.15160309152137],"reason":null}]}]},{"id":"parser-throughput","title":"Arithmetic parsing throughput","description":"Generate and parse arithmetic inputs with known precedence; generation, formatting, and parsing all included.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"M expr/s","direction":"higher","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":12.744640852916188,"n":12,"ci95":[12.200765643089674,13.273576738513793],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":12.861089586091232,"n":12,"ci95":[12.217557829215876,13.882522840124519],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":12.881674235900693,"n":12,"ci95":[12.030746026070414,13.766536750826136],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"M expr/s","direction":"higher","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":13.642456889053697,"n":10,"ci95":[13.131357546756263,14.325625085719622],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":13.519751652743494,"n":10,"ci95":[13.334786190038228,14.102440693293714],"reason":null}]}]},{"id":"graph-memory","title":"Graph traversal max RSS","description":"Maximum RSS of the checked graph program as reported by Linux wait4. Not heap size.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"MiB","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":5.375,"n":12,"ci95":[5.375,5.375],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":5.375,"n":12,"ci95":[5.375,5.375],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":5.375,"n":12,"ci95":[5.375,5.375],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"MiB","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":5.375,"n":10,"ci95":[5.375,5.375],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":5.375,"n":10,"ci95":[5.375,5.375],"reason":null}]}]},{"id":"artifact-file","title":"Executable file size","description":"Full unstripped release ELF file. Shared Linux runtime libraries are not bundled in this size.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"bytes","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":40872.0,"n":12,"ci95":[40872.0,40872.0],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":40872.0,"n":12,"ci95":[40872.0,40872.0],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":40872.0,"n":12,"ci95":[40872.0,40872.0],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"bytes","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":41016.0,"n":10,"ci95":[41016.0,41016.0],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":40872.0,"n":10,"ci95":[40872.0,40872.0],"reason":null}]}]},{"id":"artifact-text","title":"ELF .text size","description":"Size of .text in the linked release ELF; not the executable file or all executable sections.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"bytes","direction":"lower","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":22320.0,"n":12,"ci95":[22320.0,22320.0],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":22320.0,"n":12,"ci95":[22320.0,22320.0],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":22368.0,"n":12,"ci95":[22368.0,22368.0],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"bytes","direction":"lower","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":23072.0,"n":10,"ci95":[23072.0,23072.0],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":22368.0,"n":10,"ci95":[22368.0,22368.0],"reason":null}]}]},{"id":"negative-c","title":"Basic compiler rejection","description":"Reject invalid C syntax and incompatible struct types. Passing these two fixtures is not standards conformance.","axis_events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"},{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"groups":[{"id":"gcc-f19ec3061c4f4378","title":"GCC version history · same-host campaign","unit":"%","direction":"check","events":[{"key":"04a3634a93eb98c4","date":"2026-12-16T07:48:06Z","measured_at":"2026-12-16T07:28:49.302762+00:00","raw":"data/gcc-versions.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403"}],"series":[{"id":"f7e1dfdb0512","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"12.4.0+debian.5","label":"GCC 12.4.0+debian.5"},{"id":"3ab513e9cf75","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"13.3.0+debian.16","label":"GCC 13.3.0+debian.16"},{"id":"580c46530379","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0+debian.19","label":"GCC 14.2.0+debian.19"}],"observations":[{"series":"f7e1dfdb0512","event":"04a3634a93eb98c4","state":"measured","value":100.0,"n":12,"ci95":[100.0,100.0],"reason":null},{"series":"3ab513e9cf75","event":"04a3634a93eb98c4","state":"measured","value":100.0,"n":12,"ci95":[100.0,100.0],"reason":null},{"series":"580c46530379","event":"04a3634a93eb98c4","state":"measured","value":100.0,"n":12,"ci95":[100.0,100.0],"reason":null}]},{"id":"pilot-a14d9cfbc2e6","title":"Original GCC / Clang cross-compiler pilot","unit":"%","direction":"check","events":[{"key":"a14d9cfbc2e69746","date":"2026-12-16T07:17:05Z","measured_at":"2026-12-16T07:00:29.324935+00:00","raw":"data/c-native.json","proof":"https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206"}],"series":[{"id":"17acb70bfb55","family_id":"cc0631fed79f","language":"C","compiler":"Clang","version":"19.1.7","label":"Clang 19.1.7"},{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"}],"observations":[{"series":"17acb70bfb55","event":"a14d9cfbc2e69746","state":"measured","value":100.0,"n":10,"ci95":[100.0,100.0],"reason":null},{"series":"cf6dee389cc9","event":"a14d9cfbc2e69746","state":"measured","value":100.0,"n":10,"ci95":[100.0,100.0],"reason":null}]}]}],"preview":[{"id":"preview-process-mix","title":"Same 8M-step integer mixer · process turnaround","description":"C/GCC and JavaScript/Node.js on one pinned CPU. Fork through exit, including startup. Two later captures each measured just one implementation to demonstrate honest carry-forward.","groups":[{"id":"local-preview","title":"Matched single-host preview","unit":"ms","direction":"lower","events":[{"key":"preview-1","date":"2026-12-16T12:47:43.883Z","measured_at":"2026-12-16T12:47:43.374330+00:00","raw":"data/comparison-preview.json","proof":null},{"key":"preview-2","date":"2026-12-16T12:47:44.020Z","measured_at":"2026-12-16T12:47:43.883687+00:00","raw":"data/comparison-preview.json","proof":null},{"key":"preview-3","date":"2026-12-16T12:47:44.391Z","measured_at":"2026-12-16T12:47:44.020903+00:00","raw":"data/comparison-preview.json","proof":null}],"series":[{"id":"cf6dee389cc9","family_id":"4fbdec973c8d","language":"C","compiler":"GCC","version":"14.2.0","label":"GCC 14.2.0"},{"id":"3f972555c689","family_id":"995d20f0b109","language":"JavaScript","compiler":"Node.js","version":"v24.24.0","label":"Node.js v24.24.0"}],"observations":[{"series":"cf6dee389cc9","event":"preview-1","state":"measured","value":16.189394,"n":8,"ci95":[15.598845,16.612754],"reason":null},{"series":"3f972555c689","event":"preview-1","state":"measured","value":45.561711,"n":8,"ci95":[40.338319,49.133814],"reason":null},{"series":"cf6dee389cc9","event":"preview-2","state":"measured","value":16.1520225,"n":8,"ci95":[15.900254,16.805362],"reason":null},{"series":"3f972555c689","event":"preview-3","state":"measured","value":45.479448500000004,"n":8,"ci95":[43.076987,47.41509],"reason":null}]}]}],"preview_stale":false,"default":"clean-release-time"}</script>
+</section>
   <section id="boards" aria-labelledby="boards-title">
     <h2 id="boards-title">Browse leaderboards</h2>
     <form class="filters" role="search" hidden>
@@ -116,6 +194,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#front-end-time">C front-end latency</a></h4>
 <p class="body">Compiler invocation through syntax and semantic checking of one valid C translation unit; no code generation.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=front-end-time#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">10.68</text>
@@ -160,6 +239,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#front-end-memory">C front-end max RSS</a></h4>
 <p class="body">Largest waited process RSS while syntax and semantic checking one valid C unit.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=front-end-memory#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: MiB. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">19.46</text>
@@ -223,6 +303,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#clean-debug-time">Cold debug build</a></h4>
 <p class="body">Empty build workspace through link on a 64-unit C project with -O0 -g; OS cache not reset.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=clean-debug-time#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">890.65</text>
@@ -267,6 +348,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#clean-release-time">Cold optimized build</a></h4>
 <p class="body">Empty build workspace through link on the same C project with -O2; OS cache not reset.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=clean-release-time#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">1,210.8</text>
@@ -348,6 +430,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#clean-release-cpu">Cold optimized build CPU</a></h4>
 <p class="body">User plus system CPU waited by the native probe through the build and link.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=clean-release-cpu#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">1,210.2</text>
@@ -392,6 +475,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#clean-release-memory">Cold optimized build max RSS</a></h4>
 <p class="body">Largest waited process RSS; not the simultaneous sum or cgroup peak.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=clean-release-memory#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: MiB. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">31.53</text>
@@ -455,6 +539,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#no-change">Build with no changes</a></h4>
 <p class="body">Copy the successful baseline then run make with no changes. Requires zero compiler/linker actions.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=no-change#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">6.90</text>
@@ -499,6 +584,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#private-edit">Private implementation edit</a></h4>
 <p class="body">Change one leaf implementation. Requires one recompilation, one link and correct new output.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=private-edit#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">46.17</text>
@@ -543,6 +629,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#interface-edit">Public header edit</a></h4>
 <p class="body">Change a header contract consumed by all 64 units. Requires correct rebuilt output.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=interface-edit#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">1,226.0</text>
@@ -587,6 +674,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#private-edit-cpu">Private edit CPU</a></h4>
 <p class="body">CPU time for the validated edit, including build driver and link.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=private-edit-cpu#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">45.92</text>
@@ -656,6 +744,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#command-startup">Tiny command turnaround</a></h4>
 <p class="body">Fresh process from fork to exit including startup, a small checked computation and output; not an internal time-to-first-byte.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=command-startup#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: ms. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">0.724</text>
@@ -700,6 +789,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#integer-throughput">Integer mixing throughput</a></h4>
 <p class="body">8 million defined wrapping arithmetic steps with a runtime seed and checked answer.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=integer-throughput#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: M steps/s. Higher is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">516.84</text>
@@ -744,6 +834,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#graph-throughput">Graph traversal throughput</a></h4>
 <p class="body">Four traversals of a 1,048,576-vertex generated graph; checked traversal order.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=graph-throughput#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: M visits/s. Higher is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">101.72</text>
@@ -788,6 +879,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#parser-throughput">Arithmetic parsing throughput</a></h4>
 <p class="body">Generate and parse arithmetic inputs with known precedence; generation, formatting, and parsing all included.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=parser-throughput#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: M expr/s. Higher is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">14.13</text>
@@ -869,6 +961,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#graph-memory">Graph traversal max RSS</a></h4>
 <p class="body">Maximum RSS of the checked graph program as reported by Linux wait4. Not heap size.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=graph-memory#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: MiB. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">5.47</text>
@@ -938,6 +1031,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#artifact-file">Executable file size</a></h4>
 <p class="body">Full unstripped release ELF file. Shared Linux runtime libraries are not bundled in this size.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=artifact-file#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: bytes. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">41,608</text>
@@ -982,6 +1076,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Same-host pilot</span>
 <h4><a href="#artifact-text">ELF .text size</a></h4>
 <p class="body">Size of .text in the linked release ELF; not the executable file or all executable sections.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=artifact-text#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: bytes. Lower is better.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">22,771</text>
@@ -1051,6 +1146,7 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
 <span class="pill pilot">Verified fixture</span>
 <h4><a href="#negative-c">Basic compiler rejection</a></h4>
 <p class="body">Reject invalid C syntax and incompatible struct types. Passing these two fixtures is not standards conformance.</p>
+<p class="timeline-board-link"><a href="?ct=official&amp;cb=negative-c#compare">Compare by publication time</a></p>
 <section class="chart-stack" aria-label="Version history"><label hidden>Evidence cohort<select data-choose-cohort><option value="gcc-f19ec3061c4f4378">GCC version history · same-host campaign</option><option value="pilot-a14d9cfbc2e6">Original GCC / Clang cross-compiler pilot</option></select></label><figure class="chart-panel" data-chart-panel="gcc-f19ec3061c4f4378"><figcaption><strong>GCC version history · same-host campaign</strong><br>12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime. Vertical axis: %. Independent check coverage, not a speed rank.</figcaption><svg viewBox="0 0 480 190" role="group" aria-label="GCC version history · same-host campaign">
 <title>GCC version history · same-host campaign</title>
 <line class="axis-grid" x1="75" x2="454" y1="20.00" y2="20.00"/><text x="68" y="24.00" text-anchor="end">100</text>
@@ -1303,6 +1399,429 @@ min-height:2rem;margin:.24rem 0}.chart-panel details{font-size:.83rem}.chart-pan
     }
   }
 }());
+/* Publication/date view. Missing observations are never numerical samples. */
+(function () {
+  "use strict";
+  function dateOf(e) {
+    return typeof e.date === "string" && Number.isFinite(Date.parse(e.date)) ? Date.parse(e.date) : null;
+  }
+  function timelineFor(events, records, timelineDates) {
+    const byId = new Map(events.map(e => [e.key, e]));
+    const byTime = new Map();
+    const unknown = [];
+    for (const record of records) {
+      const event = byId.get(record.event);
+      if (!event) continue;
+      const t = dateOf(event);
+      const node = {event, record, time:t};
+      if (t === null) unknown.push(node);
+      else {
+        if (!byTime.has(t)) byTime.set(t, []);
+        byTime.get(t).push(node);
+      }
+    }
+    const dates = [...new Set([...timelineDates, ...byTime.keys()])].sort((a,b) => a-b);
+    const nodes = [], lines = [];
+    let last = null, prev = null;
+    for (const t of dates) {
+      const batch = byTime.get(t) || [];
+      const measured = batch.filter(n => n.record.state === "measured" && Number.isFinite(n.record.value));
+      const gaps = batch.filter(n => !measured.includes(n));
+      // A gap (or conflicting simultaneous batches for the same series) stops
+      // the carried series. It never creates a fake 0 or a line across a failure.
+      const breakHere = gaps.length > 0 || measured.length > 1;
+      if (last && prev !== null && prev < t && !breakHere) {
+        lines.push({from:prev, to:t, value:last.record.value, original:last});
+      }
+      for (const n of measured) nodes.push({...n, kind:"measured"});
+      for (const n of gaps) nodes.push({...n, kind:"gap"});
+      if (breakHere) {
+        last = null;
+      } else if (measured.length === 1) {
+        last = measured[0];
+      } else if (!batch.length && last) {
+        nodes.push({time:t, kind:"carried", original:last, event:last.event, record:last.record});
+      }
+      prev = t;
+    }
+    return {nodes, lines, unknown};
+  }
+
+  function tracksFor(series, mode) {
+    const tracks = new Map();
+    for (const release of series) {
+      const key = mode === "version" ? release.id : release.family_id;
+      if (!tracks.has(key)) tracks.set(key, {id:key, language:release.language, compiler:release.compiler, members:[]});
+      tracks.get(key).members.push(release);
+    }
+    return [...tracks.values()];
+  }
+
+  if (typeof module !== "undefined" && module.exports) module.exports = {dateOf, timelineFor, tracksFor};
+  if (typeof document === "undefined") return;
+  const payload = document.getElementById("timeline-payload");
+  if (!payload) return;
+  const model = JSON.parse(payload.textContent);
+  const controls = document.getElementById("timeline-controls");
+  const scopeEl = document.getElementById("timeline-scope");
+  const benchEl = document.getElementById("timeline-benchmark");
+  const modeEl = document.getElementById("timeline-track-mode");
+  const choices = document.getElementById("timeline-choices");
+  const description = document.getElementById("timeline-description");
+  const display = document.getElementById("timeline-display");
+  const link = document.getElementById("timeline-link");
+  const shareStatus = document.getElementById("timeline-share-status");
+  const params = new URLSearchParams(location.search);
+  const palette = ["#76e2bc","#aebdff","#ffc480","#f2a8c8","#97d9ff","#d1e18a"];
+  const remembered = new Map();
+  let scope = params.get("ct") === "preview" && model.preview.length ? "preview" : "official";
+  let trackMode = params.get("cf") === "version" ? "version" : "family";
+  let board = null;
+  let selected = new Set();
+  const $ = (tag, text, attrs={}) => {
+    const node = document.createElement(tag);
+    if (text !== null) node.textContent = text;
+    for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,String(v));
+    return node;
+  };
+  const svgNode = (tag, attrs={}, text=null) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,String(v));
+    if (text !== null) node.textContent = text;
+    return node;
+  };
+  const fmt = (n) => Number(n).toLocaleString("en-US",{maximumFractionDigits:3});
+  const fullDate = t => new Date(t).toISOString().replace(".000Z","Z").replace("T"," ");
+  const stateName = s => ({measured:"Measured",carried:"Carried, not measured",gap:"No qualified result"}[s] || s);
+  const languageName = s => s.language+" · "+s.label;
+  const age = ms => ms >= 3_600_000 ? fmt(ms/3_600_000)+" h" : ms >= 60_000 ? fmt(ms/60_000)+" min" : fmt(ms/1000)+" s";
+  const currentKey = () => scope+":"+board.id;
+
+  function shareURL() {
+    const url = new URL(location.href);
+    url.searchParams.set("ct",scope);
+    url.searchParams.set("cb",board.id);
+    url.searchParams.set("cf",trackMode);
+    url.searchParams.set("cs",[...selected].sort().join(","));
+    url.hash = "compare";
+    return url;
+  }
+  function syncURL() {
+    const url = shareURL();
+    // Don't jump from a different deep link when the page first initializes.
+    url.hash = location.hash;
+    history.replaceState(null,"",url);
+  }
+  function axes(figure, group, results, dates, colors, seriesMap, details) {
+    const small = matchMedia("(max-width: 600px)").matches;
+    const W = small ? 350 : 705;
+    const H = 208, L = small ? 55 : 70, R = W-17, T = 16, B = 165;
+    const start = dates[0], end = dates[dates.length-1];
+    const real = results.flatMap(result => result.track.nodes.filter(n => n.kind !== "gap"));
+    if (!real.length) return null;
+    const vals = real.map(n => n.record.value);
+    const min = Math.min(...vals), max = Math.max(...vals);
+    const pad = Math.max((max-min)*.17,Math.abs(max)*.02,0.0001);
+    const lo = Math.max(0,min-pad), hi = group.unit === "%" ? Math.min(100,max+pad) : max+pad;
+    const x = t => L+(R-L)*(start === end ? .5 : (t-start)/(end-start));
+    const y = v => B-(B-T)*(v-lo)/(hi-lo);
+    const graphic = svgNode("svg",{viewBox:"0 0 "+W+" "+H,role:"group","aria-label":group.title+" time plot"});
+    graphic.appendChild(svgNode("title",{},group.title+" time plot"));
+    for (let i=0;i<4;i++) {
+      const sy=T+(B-T)*i/3;
+      const value=hi-(hi-lo)*i/3;
+      graphic.append(svgNode("line",{x1:L,x2:R,y1:sy,y2:sy,class:"timeline-grid"}),
+                     svgNode("text",{x:L-5,y:sy+4,"text-anchor":"end"},fmt(value)));
+    }
+    const ticks = dates.length <= (small?2:5) ? dates :
+      [...new Set([start, ...(small?[]:dates.filter((_,i) => i && i % Math.ceil(dates.length/4) === 0)),end])];
+    const compact = end-start < 24*3600000;
+    for (const t of ticks) {
+      const iso=new Date(t).toISOString();
+      const value=compact ? (end-start < 10000 ? iso.slice(11,23) : iso.slice(11,19)) : iso.slice(0,10);
+      const tx=x(t);
+      graphic.append(svgNode("line",{x1:tx,x2:tx,y1:T,y2:B,class:"timeline-grid"}),
+                     svgNode("text",{x:tx,y:B+20,"text-anchor":start===end?"middle":t===start?"start":t===end?"end":"middle"},value));
+    }
+    function interact(g, tip) {
+      g.setAttribute("tabindex","0");
+      g.setAttribute("role","button");
+      g.setAttribute("aria-label",tip);
+      g.appendChild(svgNode("title",{},tip));
+      const select=() => { details.textContent=tip; };
+      for (const evt of ["focus","pointerenter","click"]) g.addEventListener(evt,select);
+      g.addEventListener("keydown",event => {
+        if (event.key==="Enter" || event.key===" ") {
+          event.preventDefault();
+          select();
+        }
+      });
+    }
+    for (const result of results) {
+      const color=colors.get(result.id);
+      for (const span of result.track.lines) {
+        const s=seriesMap.get(span.original.record.series);
+        const p={x1:x(span.from),x2:x(span.to),y1:y(span.value),y2:y(span.value)};
+        const g=svgNode("g",{class:"timeline-interactive timeline-span"});
+        g.append(svgNode("line",{...p,class:"timeline-hit"}),
+                 svgNode("line",{...p,stroke:color,class:"timeline-carry-line"}));
+        interact(g,languageName(s)+": "+fmt(span.value)+" "+group.unit+
+          " carried; no new result. Original "+(scope==="official"?"publication ":"local capture ")+fullDate(span.original.time)+
+          ". Measurement began "+span.original.event.measured_at+". Carried for "+age(span.to-span.original.time)+" to this tick.");
+        graphic.appendChild(g);
+      }
+    }
+    for (const result of results) {
+      const color=colors.get(result.id);
+      for (const n of result.track.nodes) {
+        if (n.kind==="carried") continue; // The line and table suffice: no synthetic dot.
+        const s=seriesMap.get(n.record.series);
+        const tx=x(n.time);
+        const actual=n.kind==="measured";
+        const gap=n.kind==="gap";
+        const ty=gap ? B : y(n.record.value);
+        const g=svgNode("g",{class:"timeline-interactive timeline-point", "data-observation":n.kind});
+        g.appendChild(svgNode("circle",{cx:tx,cy:ty,r:14,class:"timeline-dot-hit"}));
+        if (actual) {
+          g.appendChild(svgNode("circle",{cx:tx,cy:ty,r:6.4,fill:color,class:"timeline-measured-dot"}));
+        } else if (gap) {
+          g.appendChild(svgNode("path",{d:"M "+(tx-4)+" "+(ty-4)+" l 8 8 m -8 0 l 8 -8",class:"timeline-gap-dot"}));
+        }
+        const original=n.time;
+        const hz=scope==="official"?"publication":"local capture";
+        const ci=n.record.ci95;
+        const tip=gap ? languageName(s)+": no qualified result at "+fullDate(n.time)+". "+(n.record.reason || "Gap.")
+          : languageName(s)+": "+fmt(n.record.value)+" "+group.unit+". "+stateName(n.kind)+" at "+fullDate(n.time)
+            +". Original "+hz+" "+fullDate(original)+". Measurement began "+n.event.measured_at
+            +". "+n.record.n+" verified samples."+(ci?" 95% interval "+fmt(ci[0])+"–"+fmt(ci[1])+" "+group.unit+".":"");
+        interact(g,tip);
+        graphic.appendChild(g);
+      }
+    }
+    return graphic;
+  }
+
+  function dataTable(group, results, seriesMap) {
+    const details=$("details",null,{class:"timeline-table"});
+    details.appendChild($("summary","Points and original evidence"));
+    const table=$("table",null,{"aria-label":group.title+" evidence"});
+    const header=$("tr",null);
+    for(const name of ["Language / tool","Value","State","Axis date (UTC)","Original date (UTC)","Measurement and source"]) {
+      header.appendChild($("th",name,{scope:"col"}));
+    }
+    const head=$("thead",null);
+    head.appendChild(header);
+    table.appendChild(head);
+    const body=$("tbody",null);
+    for(const result of results) {
+      for(const n of [...result.track.nodes,...result.track.unknown.map(x=>({...x,kind:"unknown"}))]) {
+        const s=seriesMap.get(n.record.series);
+        const tr=$("tr",null,{"data-timeline-row":n.kind});
+        const axis=n.time===null?"Publication time unknown":fullDate(n.time);
+        const original=n.original?fullDate(n.original.time):n.time===null?"Unknown":axis;
+        const val=Number.isFinite(n.record.value)?fmt(n.record.value)+" "+group.unit:(n.record.reason||"No qualified measurement");
+        const label=n.kind==="unknown"?"Not shown on the time axis":stateName(n.kind);
+        tr.append($("th",languageName(s),{scope:"row"}),$("td",val),$("td",label),$("td",axis),$("td",original));
+        const td=$("td",n.event.measured_at+" · ");
+        td.appendChild($("a","Raw",{href:n.event.raw}));
+        if(n.event.proof) {
+          td.appendChild(document.createTextNode(" · "));
+          td.appendChild($("a","Pages receipt",{href:n.event.proof}));
+        }
+        tr.appendChild(td);
+        body.appendChild(tr);
+      }
+    }
+    table.appendChild(body);
+    const scroller=$("div",null,{class:"timeline-scroll"});
+    scroller.appendChild(table);
+    details.appendChild(scroller);
+    return details;
+  }
+
+  function seriesFor(b) {
+    const m = new Map();
+    for (const g of b.groups) for (const s of g.series) m.set(s.id,s);
+    return [...m.values()].sort((a,b) => languageName(a).localeCompare(languageName(b),"en"));
+  }
+  function show() {
+    display.replaceChildren();
+    const all=seriesFor(board), map=new Map(all.map(x=>[x.id,x]));
+    const colors=new Map(tracksFor(all,trackMode).map((s,i)=>[s.id,palette[i%palette.length]]));
+    description.textContent=board.description+(scope==="preview"
+      ?" This local recording is not publicly timed or ranked."
+      :" Panels use their own scale and may differ in workload or hardware. The date aligns uploads, not rank.")+
+      (trackMode==="family"?" A family can advance to a newer release inside one cohort. When several releases share a tick, all are shown and its carry pauses.":"");
+    if(!selected.size) {
+      display.appendChild($("p","Choose one or more toolchains to compare.",{class:"timeline-empty",role:"status"}));
+      return;
+    }
+    const events=board.axis_events || board.groups.flatMap(g=>g.events);
+    const dates=[...new Set(events.map(dateOf).filter(t=>t!==null))].sort((a,b)=>a-b);
+    let shown=0;
+    for(const g of board.groups) {
+      const choices=g.series.filter(s=>selected.has(s.id));
+      if(!choices.length) continue;
+      shown++;
+      const tracks=tracksFor(choices,trackMode).map(t=>{
+        const ids=new Set(t.members.map(s=>s.id));
+        return {...t,track:timelineFor(g.events,g.observations.filter(p=>ids.has(p.series)),dates)};
+      });
+      const panel=$("figure",null,{class:"timeline-lane","data-timeline-lane":g.id});
+      const title=$("figcaption",null);
+      title.append($("strong",g.title),$("span"," · "+g.unit+
+        (g.direction==="lower"?" · lower is better":g.direction==="higher"?" · higher is better":" · checks only")));
+      panel.appendChild(title);
+      const legend=$("ul",null,{class:"timeline-track-legend","aria-label":"Toolchains shown"});
+      for (const track of tracks) {
+        const dot=$("span",null,{class:"timeline-swatch","aria-hidden":"true"});
+        dot.style.backgroundColor=colors.get(track.id);
+        const item=$("li",null);
+        const label=track.members.length===1?languageName(track.members[0]):
+          track.language+" · "+track.compiler+" ("+track.members.length+" selected releases)";
+        item.append(dot,document.createTextNode(label));
+        legend.appendChild(item);
+      }
+      panel.appendChild(legend);
+      const details=$("output","Focus or tap a point or dashed line for its original evidence.",{"aria-live":"polite"});
+      const graphic=axes(panel,g,tracks,dates,colors,map,details);
+      if (graphic) {
+        panel.appendChild(graphic);
+        panel.appendChild($("p",scope==="official"?"GitHub Pages publication time (UTC)":"Local evidence recording time (UTC, not published)",
+                           {class:"timeline-axis-label"}));
+        panel.appendChild(details);
+      } else {
+        panel.appendChild($("p","No selected measured point has a verified date. See the evidence below; no date is inferred.",{class:"timeline-empty"}));
+      }
+      panel.appendChild(dataTable(g,tracks,map));
+      display.appendChild(panel);
+    }
+    if (!shown) display.appendChild($("p","No cohort contains the selected toolchains.",{class:"timeline-empty"}));
+  }
+
+  function drawChoices() {
+    choices.replaceChildren();
+    const all=seriesFor(board);
+    const groups=new Map();
+    for(const item of all) {
+      if(!groups.has(item.language)) groups.set(item.language,[]);
+      groups.get(item.language).push(item);
+    }
+    for(const [language,list] of groups) {
+      const cluster=$("div",null,{class:"timeline-language"});
+      const heading=$("label",null,{class:"timeline-language-label"});
+      const parent=$("input",null,{type:"checkbox","aria-label":"Select all "+language+" toolchains","data-language":language});
+      heading.append(parent,document.createTextNode(" "+language));
+      cluster.appendChild(heading);
+      const buttons=new Map(), families=[];
+      function updateControls(){
+        const count=list.filter(s=>selected.has(s.id)).length;
+        parent.checked=count===list.length;
+        parent.indeterminate=count>0&&count<list.length;
+        for(const {parent:group, ids} of families){
+          const n=ids.filter(id=>selected.has(id)).length;
+          group.checked=n===ids.length;
+          group.indeterminate=n>0&&n<ids.length;
+        }
+      }
+      function batch(ids,checked){
+        for(const id of ids) {
+          buttons.get(id).checked=checked;
+          if(checked) selected.add(id); else selected.delete(id);
+        }
+        updateControls();
+        changed();
+      }
+      for(const family of tracksFor(list,"family")){
+        const row=$("div",null,{class:"timeline-family"});
+        const ids=family.members.map(s=>s.id);
+        if(ids.length>1){
+          const label=$("label",null,{class:"timeline-family-label"});
+          const group=$("input",null,{type:"checkbox","aria-label":"Select all "+language+" "+family.compiler+" releases"});
+          label.append(group,document.createTextNode(" "+family.compiler+" family"));
+          row.appendChild(label);
+          families.push({parent:group,ids});
+          group.addEventListener("change",()=>batch(ids,group.checked));
+        }
+        for(const item of family.members){
+          const label=$("label",null,{class:"timeline-choice"});
+          const input=$("input",null,{type:"checkbox","aria-label":languageName(item),"data-series":item.id});
+          input.checked=selected.has(item.id);
+          buttons.set(item.id,input);
+          label.append(input,document.createTextNode(" "+item.label));
+          row.appendChild(label);
+          input.addEventListener("change",()=>{
+            if(input.checked) selected.add(item.id); else selected.delete(item.id);
+            updateControls();
+            changed();
+          });
+        }
+        cluster.appendChild(row);
+      }
+      parent.addEventListener("change",()=>batch(list.map(s=>s.id),parent.checked));
+      updateControls();
+      choices.appendChild(cluster);
+    }
+  }
+
+  function changed() {
+    remembered.set(currentKey(),new Set(selected));
+    show();
+    syncURL();
+    shareStatus.textContent="";
+    link.parentElement.hidden=true;
+  }
+  function chooseBenchmark(preferred, shared=null) {
+    const candidates=model[scope];
+    board=candidates.find(b=>b.id===preferred) || candidates.find(b=>b.id===model.default) || candidates[0];
+    benchEl.replaceChildren();
+    if (!board) {
+      choices.replaceChildren();
+      display.replaceChildren($("p","No timestamped publication is available in this view.",{class:"timeline-empty"}));
+      return;
+    }
+    for(const b of candidates) benchEl.appendChild($("option",b.title,{value:b.id}));
+    benchEl.value=board.id;
+    const actual=new Set(seriesFor(board).map(s=>s.id));
+    const before=shared===null?remembered.get(currentKey()):shared;
+    selected=before===undefined?actual:new Set([...before].filter(id=>actual.has(id)));
+    drawChoices();
+    show();
+  }
+  scopeEl.value=scope;
+  modeEl.value=trackMode;
+  modeEl.addEventListener("change",()=>{ trackMode=modeEl.value; if(board) changed(); });
+  if(!model.preview.length) scopeEl.querySelector('[value="preview"]').disabled=true;
+  controls.hidden=false;
+  chooseBenchmark(params.get("cb"),params.has("cs")?params.get("cs").split(",").filter(Boolean):null);
+  scopeEl.addEventListener("change",()=>{
+    if(board) remembered.set(currentKey(),new Set(selected));
+    scope=scopeEl.value;
+    chooseBenchmark(model.default);
+    if(board) changed();
+  });
+  benchEl.addEventListener("change",()=>{
+    if(board) remembered.set(currentKey(),new Set(selected));
+    chooseBenchmark(benchEl.value);
+    if(board) changed();
+  });
+  document.getElementById("timeline-copy").addEventListener("click",async()=>{
+    if(!board) return;
+    const url=shareURL().href;
+    try {
+      await navigator.clipboard.writeText(url);
+      shareStatus.textContent="Comparison link copied.";
+    } catch (_) {
+      link.parentElement.hidden=false;
+      link.value=url;
+      link.focus();
+      link.select();
+      shareStatus.textContent="Copy the selected comparison link.";
+    }
+  });
+  matchMedia("(max-width: 600px)").addEventListener("change",()=>{ if(board) show(); });
+})();
+
 </script>
 </body>
 </html>
