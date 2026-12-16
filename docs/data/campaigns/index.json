@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "raw_file": "c-native.json",
+    "raw_sha256": "a14d9cfbc2e69746ed9a39190a14e0c026b08841d0db84d55ecb832b015f4e32",
+    "snapshot_file": "campaigns/original-pilot.snapshot.json",
+    "snapshot_sha256": "a21e41944aeaf6e2289794be297f9b1366379bcb1d02fe433237c137b10741f7",
+    "source_commit": "18036dbbb335e350994aac82b86379325cdccc19"
+  },
+  "campaigns": [
+    {
+      "adapter": "gcc",
+      "cohort": "gcc-f19ec3061c4f4378",
+      "previous": null,
+      "raw_file": "gcc-versions.json",
+      "raw_sha256": "04a3634a93eb98c43be1f09af6bc54d6f11c2a30bda89d2aabef74d99a69d6df",
+      "snapshot_file": "campaigns/gcc-f19ec3061c4f4378.snapshot.json",
+      "snapshot_sha256": "b7e0c1409397e94feee95d0448813c9e22f7c17cdd2d5bb778ee7343c57c7bd6",
+      "source_commit": "18036dbbb335e350994aac82b86379325cdccc19"
+    }
+  ],
+  "schema": 1
+}
