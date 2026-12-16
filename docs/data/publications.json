@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "axis": "first-verified-pages-success",
+  "publications": [
+    {
+      "raw_sha256": "a14d9cfbc2e69746ed9a39190a14e0c026b08841d0db84d55ecb832b015f4e32",
+      "raw_file": "c-native.json",
+      "commit": "7d9677de91ad2406cc1bd9447a6ecf1c612a982c",
+      "published_at": "2026-12-16T07:17:05Z",
+      "deployment_id": 8592535903,
+      "status_id": 24959697333,
+      "run_id": 49742255685,
+      "job_id": 153233556206
+    },
+    {
+      "raw_sha256": "04a3634a93eb98c43be1f09af6bc54d6f11c2a30bda89d2aabef74d99a69d6df",
+      "raw_file": "gcc-versions.json",
+      "commit": "18036dbbb335e350994aac82b86379325cdccc19",
+      "published_at": "2026-12-16T07:48:06Z",
+      "deployment_id": 8593110443,
+      "status_id": 24961592673,
+      "run_id": 49746998389,
+      "job_id": 153249009403
+    }
+  ]
+}

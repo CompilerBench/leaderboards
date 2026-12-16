@@ -6,7 +6,8 @@ from pathlib import Path
 import re
 
 import admission
-from compilerbench import campaigns, charts, ranking, runner, versions
+import preview_compare
+from compilerbench import campaigns, charts, publication, ranking, runner, versions
 
 CSS = """
 :root{color-scheme:dark;--bg:#0a131b;--card:#111f2a;--ink:#edf5f8;--muted:#aec2ce;
@@ -136,6 +137,8 @@ def board_card(board, report):
            f'<span class="pill {"planned" if planned else "pilot"}">{pill}</span>',
            f'<h4><a href="#{ident}">{html(board["title"])}</a></h4>',
            f'<p class="body">{html(board["description"])}</p>']
+    if board["id"] in {b["id"] for b in report.get("publication_timeline",{}).get("official",[])}:
+        out.append(f'<p class="timeline-board-link"><a href="?ct=official&amp;cb={ident}#compare">Compare by publication time</a></p>')
     out.append(charts.render(board, report.get("version_charts", {}).get(board["id"])))
     if planned:
         return "\n".join([*out, "</article>"])
@@ -211,6 +214,9 @@ def build_index(report):
         pin=report["original_pilot_source"]
         pilot_note=('<p class="meta">Archived protocol. Hashes verified; the current oracle was not used. '
                     '<a href="https://github.com/CompilerBench/leaderboards/tree/'+html(pin)+'">Pinned original source</a></p>')
+    pub=report.get("publication_timeline")
+    pub_css,pub_js=publication.assets() if pub else ("","")
+    timeline_ui=publication.markup(pub)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -218,12 +224,12 @@ def build_index(report):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CompilerBench | Independent compiler leaderboards</title>
 <meta name="description" content="A catalog of independent, reproducible compiler leaderboards. No universal score.">
-<style>{CSS}{charts.CSS}</style>
+<style>{CSS}{charts.CSS}{pub_css}</style>
 </head>
 <body>
 <header class="container top">
   <a class="brand" href="index.html">CompilerBench</a>
-  <nav class="topnav" aria-label="Primary navigation"><a href="#boards">Boards</a>
+  <nav class="topnav" aria-label="Primary navigation">{'<a href="#compare">Compare by date</a>' if pub else ""}<a href="#boards">Version boards</a>
   <a href="#method">Method</a><a href="https://github.com/CompilerBench/leaderboards">Repository</a></nav>
 </header>
 <main class="container">
@@ -245,6 +251,7 @@ def build_index(report):
       <a href="https://github.com/CompilerBench/leaderboards/blob/main/docs/PROTOCOL.md">Reproduction protocol</a></p>
 {pilot_note}
   </aside></div>
+  {timeline_ui}
   <section id="boards" aria-labelledby="boards-title">
     <h2 id="boards-title">Browse leaderboards</h2>
     <form class="filters" role="search" hidden>
@@ -268,7 +275,7 @@ def build_index(report):
   </section>
 </main>
 <footer class="container">CompilerBench v0.2 · GitHub Pages static output · Captured {html(report["measurement_utc"][:10])} UTC</footer>
-<script>{JS}{charts.JS}</script>
+<script>{JS}{charts.JS}{pub_js}</script>
 </body>
 </html>
 """
@@ -348,6 +355,9 @@ def render_site(input_data, site, check, no_readme):
     registered = versions.read_versions(runner.ROOT,admission.load_adapters())
     report["registered_pending"] = [{"adapter":a,"version":v} for a,v in
         sorted(set(registered)-mentioned,key=lambda item:(item[0],versions.version_identity_key(item[1])))]
+    publications=publication.load()
+    preview_capture=runner.read_json(preview_compare.DATA) if preview_compare.DATA.is_file() else None
+    report["publication_timeline"]=publication.prepare(report,loaded,publications,preview_capture)
     site = Path(site)
     outputs = {site / "index.html": build_index(report),
                site / "data" / "report.json": json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n",
@@ -357,6 +367,9 @@ def render_site(input_data, site, check, no_readme):
     files={"campaigns/index.json",published_pilot["entry"]["raw_file"],published_pilot["entry"]["snapshot_file"]}
     for item in loaded:
         files.update((item["entry"]["raw_file"],item["entry"]["snapshot_file"]))
+    files.add("publications.json")
+    if preview_capture is not None:
+        files.add("comparison-preview.json")
     for name in files:
         source=base/name
         dest=site/"data"/name

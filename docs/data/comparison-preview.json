@@ -1,0 +1,645 @@
+{
+  "events": [
+    {
+      "begun_utc": "2026-12-16T12:47:43.374330+00:00",
+      "recorded_utc": "2026-12-16T12:47:43.883669+00:00",
+      "runs": {
+        "c-gcc": [
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 16525000,
+              "wall_ns": 16612754
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 16161000,
+              "wall_ns": 16276283
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 16057000,
+              "wall_ns": 16144597
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 15244000,
+              "wall_ns": 15715749
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 15512000,
+              "wall_ns": 15598845
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 17020000,
+              "wall_ns": 17225466
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 16060000,
+              "wall_ns": 16234191
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 15382000,
+              "wall_ns": 15466328
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          }
+        ],
+        "js-node": [
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 33259520,
+              "sys_ns": 15981000,
+              "user_ns": 35089000,
+              "wall_ns": 51303574
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 34308096,
+              "sys_ns": 11420000,
+              "user_ns": 34363000,
+              "wall_ns": 47252418
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 34435072,
+              "sys_ns": 11865000,
+              "user_ns": 32147000,
+              "wall_ns": 44218897
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 34177024,
+              "sys_ns": 6952000,
+              "user_ns": 32672000,
+              "wall_ns": 40338319
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 33390592,
+              "sys_ns": 7169000,
+              "user_ns": 32348000,
+              "wall_ns": 39719217
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 34308096,
+              "sys_ns": 15364000,
+              "user_ns": 27838000,
+              "wall_ns": 44251525
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 35356672,
+              "sys_ns": 11870000,
+              "user_ns": 34844000,
+              "wall_ns": 46871897
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 34172928,
+              "sys_ns": 8098000,
+              "user_ns": 39980000,
+              "wall_ns": 49133814
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          }
+        ]
+      }
+    },
+    {
+      "begun_utc": "2026-12-16T12:47:43.883687+00:00",
+      "recorded_utc": "2026-12-16T12:47:44.020885+00:00",
+      "runs": {
+        "c-gcc": [
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 15795000,
+              "wall_ns": 15900254
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 16123000,
+              "wall_ns": 16165087
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 16061000,
+              "wall_ns": 16104718
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 14962000,
+              "wall_ns": 15003698
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 16764000,
+              "wall_ns": 16805362
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 16057000,
+              "wall_ns": 16138958
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 17133000,
+              "wall_ns": 17175462
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 524288,
+              "sys_ns": 0,
+              "user_ns": 15891000,
+              "wall_ns": 16467688
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          }
+        ]
+      }
+    },
+    {
+      "begun_utc": "2026-12-16T12:47:44.020903+00:00",
+      "recorded_utc": "2026-12-16T12:47:44.391920+00:00",
+      "runs": {
+        "js-node": [
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 35356672,
+              "sys_ns": 8132000,
+              "user_ns": 35853000,
+              "wall_ns": 44132108
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 35225600,
+              "sys_ns": 0,
+              "user_ns": 48122000,
+              "wall_ns": 49228485
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 33779712,
+              "sys_ns": 12163000,
+              "user_ns": 28274000,
+              "wall_ns": 40677233
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 33517568,
+              "sys_ns": 7779000,
+              "user_ns": 35293000,
+              "wall_ns": 44300298
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 34439168,
+              "sys_ns": 4098000,
+              "user_ns": 41685000,
+              "wall_ns": 46658599
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 33648640,
+              "sys_ns": 4153000,
+              "user_ns": 37641000,
+              "wall_ns": 42021866
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "2782153139",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 34570240,
+              "sys_ns": 4273000,
+              "user_ns": 41597000,
+              "wall_ns": 46962491
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "b8671143\n"
+          },
+          {
+            "argv": [
+              "mix",
+              "294835141",
+              "8000000"
+            ],
+            "exit": 0,
+            "measurement": {
+              "maxrss_bytes": 34435072,
+              "sys_ns": 8303000,
+              "user_ns": 39268000,
+              "wall_ns": 47867689
+            },
+            "signal": 0,
+            "status": "ok",
+            "stderr": "",
+            "stdout": "8f452244\n"
+          }
+        ]
+      }
+    }
+  ],
+  "experiment": "Same wrapping integer mix, runtime seeds, and subprocess boundary. Includes process startup.",
+  "fingerprints": {
+    "workloads/bench.c": "b5be59aeae030f89d4a209080e7bee26c0745e18fe0cd5a7349b4194b1b9d89d",
+    "workloads/portable.mjs": "42501d310ae197d0cde20148414ebac8254691ef4c103c769b01b24ee3213ee8",
+    "workloads/probe.c": "ac9fd502a079caab526dad3e53226dae0e2d68de8396a4273464bde7f9bc3d18",
+    "workloads/project.py": "c14e6aabda83770d01c99891549399180a017460c6a575bbf5003291e4989bc2"
+  },
+  "machine": {
+    "architecture": "x86_64",
+    "build_cache": "new objects for clean; copied baseline for edits",
+    "concurrency": 1,
+    "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+    "distribution": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.18.64",
+    "logical_cpu": 6,
+    "os_page_cache": "not reset",
+    "physical_core_exclusivity": "not verified",
+    "process_memory": "Linux wait4 ru_maxrss; not aggregate",
+    "virtualization": "cloud shared host"
+  },
+  "metric": "fork-to-exit-wall-ms",
+  "rounds": 8,
+  "schema": 1,
+  "scope": "local-preview",
+  "series": {
+    "c-gcc": {
+      "binary_sha256": "cd297b87218a68334032e8bca47e99ab1da9ddd9071b70fa55603b18cdbd5d5b",
+      "compiler": "GCC",
+      "language": "C",
+      "version": "14.2.0"
+    },
+    "js-node": {
+      "binary_sha256": "564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd",
+      "compiler": "Node.js",
+      "language": "JavaScript",
+      "version": "v24.24.0"
+    }
+  },
+  "work_steps": 8000000
+}

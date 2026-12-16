@@ -5,6 +5,7 @@ runtime and latency, artifacts, memory, diagnostics, tools, JIT and Wasm, and
 real projects are separate comparisons. No universal compiler or language score.
 
 - [Browsable leaderboard](https://compilerbench.github.io/leaderboards/) (GitHub Pages from docs/)
+- [Compare by publication date](https://compilerbench.github.io/leaderboards/#compare) or [browse compiler versions](https://compilerbench.github.io/leaderboards/#boards).
 - [Full board catalog](catalog.json)
 - [Contribute a language or exact version](CONTRIBUTING.md)
 - [Method, scope and reproduction](docs/PROTOCOL.md)
@@ -96,3 +97,7 @@ Local CI equivalents:
 The site is HTML rendered from checked-in evidence, with no hosted dependency
 besides GitHub Pages. To publish it, configure GitHub Pages to serve main:/docs.
 
+
+The date explorer distinguishes verified Pages publication from measurement time. A dashed
+carry is the most recent valid value, not a sample or ranking. The separately selectable
+C/JavaScript preview uses actual local capture dates and never enters the official boards.

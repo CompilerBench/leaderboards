@@ -1502,6 +1502,3016 @@
   "original_pilot_source": "18036dbbb335e350994aac82b86379325cdccc19",
   "original_pilot_verified_now": true,
   "primary_raw_file": "c-native.json",
+  "publication_timeline": {
+    "default": "clean-release-time",
+    "official": [
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Compiler invocation through syntax and semantic checking of one valid C translation unit; no code generation.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  8.7122205,
+                  10.328654499999999
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 9.4353825
+              },
+              {
+                "ci95": [
+                  7.6458645,
+                  9.3374195
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 8.500606
+              },
+              {
+                "ci95": [
+                  7.688798,
+                  8.441386999999999
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 8.0989015
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "ms"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  24.974824,
+                  30.579134
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 27.3748865
+              },
+              {
+                "ci95": [
+                  7.94616,
+                  9.101771
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 8.379782
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "ms"
+          }
+        ],
+        "id": "front-end-time",
+        "title": "C front-end latency"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Largest waited process RSS while syntax and semantic checking one valid C unit.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  18.14453125,
+                  18.14453125
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 18.14453125
+              },
+              {
+                "ci95": [
+                  11.24609375,
+                  11.24609375
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 11.24609375
+              },
+              {
+                "ci95": [
+                  8.0,
+                  8.0
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 8.0
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "MiB"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  58.828125,
+                  58.828125
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 58.828125
+              },
+              {
+                "ci95": [
+                  8.0,
+                  8.0
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 8.0
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "MiB"
+          }
+        ],
+        "id": "front-end-memory",
+        "title": "C front-end max RSS"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Empty build workspace through link on a 64-unit C project with -O0 -g; OS cache not reset.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  720.8790385,
+                  839.299325
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 797.9969695
+              },
+              {
+                "ci95": [
+                  652.816285,
+                  863.2850324999999
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 719.010314
+              },
+              {
+                "ci95": [
+                  720.066482,
+                  834.660828
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 787.2545765
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "ms"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  1660.915698,
+                  1845.710767
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 1760.7184160000002
+              },
+              {
+                "ci95": [
+                  790.86369,
+                  866.957737
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 817.594425
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "ms"
+          }
+        ],
+        "id": "clean-debug-time",
+        "title": "Cold debug build"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Empty build workspace through link on the same C project with -O2; OS cache not reset.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  917.4709614999999,
+                  1102.959395
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 1071.9775335
+              },
+              {
+                "ci95": [
+                  900.2130975,
+                  1010.6598309999999
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 956.8420189999999
+              },
+              {
+                "ci95": [
+                  1014.7683810000001,
+                  1175.0917425
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 1038.811096
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "ms"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  2060.8423885,
+                  2163.985634
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 2120.4415435
+              },
+              {
+                "ci95": [
+                  1058.665144,
+                  1153.337697
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 1099.3256105
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "ms"
+          }
+        ],
+        "id": "clean-release-time",
+        "title": "Cold optimized build"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "User plus system CPU waited by the native probe through the build and link.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  910.5229999999999,
+                  1102.174
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 1064.4245
+              },
+              {
+                "ci95": [
+                  897.6705,
+                  1009.2625
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 951.75
+              },
+              {
+                "ci95": [
+                  1004.771,
+                  1174.2314999999999
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 1038.524
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "ms"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  2043.002,
+                  2141.76
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 2102.435
+              },
+              {
+                "ci95": [
+                  1044.0075,
+                  1152.995
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 1080.8155000000002
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "ms"
+          }
+        ],
+        "id": "clean-release-cpu",
+        "title": "Cold optimized build CPU"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Largest waited process RSS; not the simultaneous sum or cgroup peak.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  30.01953125,
+                  30.01953125
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 30.01953125
+              },
+              {
+                "ci95": [
+                  24.49609375,
+                  24.49609375
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 24.49609375
+              },
+              {
+                "ci95": [
+                  18.36328125,
+                  18.375
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 18.369140625
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "MiB"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  74.62109375,
+                  74.74609375
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 74.685546875
+              },
+              {
+                "ci95": [
+                  18.3125,
+                  18.375
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 18.375
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "MiB"
+          }
+        ],
+        "id": "clean-release-memory",
+        "title": "Cold optimized build max RSS"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Copy the successful baseline then run make with no changes. Requires zero compiler/linker actions.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  5.811230500000001,
+                  6.134168
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 5.900467
+              },
+              {
+                "ci95": [
+                  5.8241415,
+                  6.6190915
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 6.0556665
+              },
+              {
+                "ci95": [
+                  5.960986500000001,
+                  6.773102
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 6.1925705
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "ms"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  5.888404,
+                  6.5679235
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 6.204871
+              },
+              {
+                "ci95": [
+                  5.895367,
+                  6.614808
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 6.16447
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "ms"
+          }
+        ],
+        "id": "no-change",
+        "title": "Build with no changes"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Change one leaf implementation. Requires one recompilation, one link and correct new output.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  37.1333235,
+                  42.530284
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 40.010402
+              },
+              {
+                "ci95": [
+                  37.3200145,
+                  43.318363500000004
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 39.8889485
+              },
+              {
+                "ci95": [
+                  37.889781,
+                  45.1306065
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 41.214003
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "ms"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  72.259598,
+                  81.49548150000001
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 75.82269500000001
+              },
+              {
+                "ci95": [
+                  35.525273,
+                  39.851837
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 37.4027635
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "ms"
+          }
+        ],
+        "id": "private-edit",
+        "title": "Private implementation edit"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Change a header contract consumed by all 64 units. Requires correct rebuilt output.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  929.6750979999999,
+                  1034.3929859999998
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 989.460598
+              },
+              {
+                "ci95": [
+                  919.9302585,
+                  1020.2596805000001
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 948.701557
+              },
+              {
+                "ci95": [
+                  1041.642613,
+                  1190.761976
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 1090.064695
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "ms"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  1978.603979,
+                  2173.350454
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 2088.4573904999997
+              },
+              {
+                "ci95": [
+                  1028.0264895,
+                  1141.039467
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 1097.933055
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "ms"
+          }
+        ],
+        "id": "interface-edit",
+        "title": "Public header edit"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "CPU time for the validated edit, including build driver and link.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  36.9705,
+                  42.286500000000004
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 39.807500000000005
+              },
+              {
+                "ci95": [
+                  37.1155,
+                  43.061
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 39.702
+              },
+              {
+                "ci95": [
+                  37.712,
+                  44.891
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 40.943
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "ms"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  71.719,
+                  81.2265
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 75.5325
+              },
+              {
+                "ci95": [
+                  35.343,
+                  41.475
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 37.143
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "ms"
+          }
+        ],
+        "id": "private-edit-cpu",
+        "title": "Private edit CPU"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Fresh process from fork to exit including startup, a small checked computation and output; not an internal time-to-first-byte.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  0.5323555,
+                  0.7021105
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 0.581052
+              },
+              {
+                "ci95": [
+                  0.5375034999999999,
+                  0.6831685000000001
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 0.603336
+              },
+              {
+                "ci95": [
+                  0.553601,
+                  0.6811315
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 0.59937
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "ms"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  0.512876,
+                  0.588277
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 0.559099
+              },
+              {
+                "ci95": [
+                  0.499345,
+                  0.708743
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 0.5453835
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "ms"
+          }
+        ],
+        "id": "command-startup",
+        "title": "Tiny command turnaround"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "8 million defined wrapping arithmetic steps with a runtime seed and checked answer.",
+        "groups": [
+          {
+            "direction": "higher",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  452.50690291493436,
+                  489.5666758870368
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 474.0516522955101
+              },
+              {
+                "ci95": [
+                  446.63864610411053,
+                  498.3291717828
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 484.22083612618724
+              },
+              {
+                "ci95": [
+                  404.84389653160827,
+                  503.9541076100754
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 471.8877101461218
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "M steps/s"
+          },
+          {
+            "direction": "higher",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  461.68456694680145,
+                  514.6962838349274
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 501.82680730659985
+              },
+              {
+                "ci95": [
+                  475.1103250240489,
+                  502.30803755709667
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 491.19456298916964
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "M steps/s"
+          }
+        ],
+        "id": "integer-throughput",
+        "title": "Integer mixing throughput"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Four traversals of a 1,048,576-vertex generated graph; checked traversal order.",
+        "groups": [
+          {
+            "direction": "higher",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  86.73206680159223,
+                  99.3003842175898
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 94.72275006583658
+              },
+              {
+                "ci95": [
+                  84.02024777019767,
+                  95.70656103343089
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 92.10495433524557
+              },
+              {
+                "ci95": [
+                  80.6965331261579,
+                  94.42767101740432
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 87.89344626173059
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "M visits/s"
+          },
+          {
+            "direction": "higher",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  110.99689956313156,
+                  130.36341006661755
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 122.62662118451246
+              },
+              {
+                "ci95": [
+                  90.71231211217025,
+                  94.15160309152137
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 92.74382002130821
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "M visits/s"
+          }
+        ],
+        "id": "graph-throughput",
+        "title": "Graph traversal throughput"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Generate and parse arithmetic inputs with known precedence; generation, formatting, and parsing all included.",
+        "groups": [
+          {
+            "direction": "higher",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  12.200765643089674,
+                  13.273576738513793
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 12.744640852916188
+              },
+              {
+                "ci95": [
+                  12.217557829215876,
+                  13.882522840124519
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 12.861089586091232
+              },
+              {
+                "ci95": [
+                  12.030746026070414,
+                  13.766536750826136
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 12.881674235900693
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "M expr/s"
+          },
+          {
+            "direction": "higher",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  13.131357546756263,
+                  14.325625085719622
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 13.642456889053697
+              },
+              {
+                "ci95": [
+                  13.334786190038228,
+                  14.102440693293714
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 13.519751652743494
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "M expr/s"
+          }
+        ],
+        "id": "parser-throughput",
+        "title": "Arithmetic parsing throughput"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Maximum RSS of the checked graph program as reported by Linux wait4. Not heap size.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  5.375,
+                  5.375
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 5.375
+              },
+              {
+                "ci95": [
+                  5.375,
+                  5.375
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 5.375
+              },
+              {
+                "ci95": [
+                  5.375,
+                  5.375
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 5.375
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "MiB"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  5.375,
+                  5.375
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 5.375
+              },
+              {
+                "ci95": [
+                  5.375,
+                  5.375
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 5.375
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "MiB"
+          }
+        ],
+        "id": "graph-memory",
+        "title": "Graph traversal max RSS"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Full unstripped release ELF file. Shared Linux runtime libraries are not bundled in this size.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  40872.0,
+                  40872.0
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 40872.0
+              },
+              {
+                "ci95": [
+                  40872.0,
+                  40872.0
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 40872.0
+              },
+              {
+                "ci95": [
+                  40872.0,
+                  40872.0
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 40872.0
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "bytes"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  41016.0,
+                  41016.0
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 41016.0
+              },
+              {
+                "ci95": [
+                  40872.0,
+                  40872.0
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 40872.0
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "bytes"
+          }
+        ],
+        "id": "artifact-file",
+        "title": "Executable file size"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Size of .text in the linked release ELF; not the executable file or all executable sections.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  22320.0,
+                  22320.0
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 22320.0
+              },
+              {
+                "ci95": [
+                  22320.0,
+                  22320.0
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 22320.0
+              },
+              {
+                "ci95": [
+                  22368.0,
+                  22368.0
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 22368.0
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "bytes"
+          },
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  23072.0,
+                  23072.0
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 23072.0
+              },
+              {
+                "ci95": [
+                  22368.0,
+                  22368.0
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 22368.0
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "bytes"
+          }
+        ],
+        "id": "artifact-text",
+        "title": "ELF .text size"
+      },
+      {
+        "axis_events": [
+          {
+            "date": "2026-12-16T07:17:05Z",
+            "key": "a14d9cfbc2e69746",
+            "measured_at": "2026-12-16T07:00:29.324935+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+            "raw": "data/c-native.json"
+          },
+          {
+            "date": "2026-12-16T07:48:06Z",
+            "key": "04a3634a93eb98c4",
+            "measured_at": "2026-12-16T07:28:49.302762+00:00",
+            "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+            "raw": "data/gcc-versions.json"
+          }
+        ],
+        "description": "Reject invalid C syntax and incompatible struct types. Passing these two fixtures is not standards conformance.",
+        "groups": [
+          {
+            "direction": "check",
+            "events": [
+              {
+                "date": "2026-12-16T07:48:06Z",
+                "key": "04a3634a93eb98c4",
+                "measured_at": "2026-12-16T07:28:49.302762+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49746998389/job/153249009403",
+                "raw": "data/gcc-versions.json"
+              }
+            ],
+            "id": "gcc-f19ec3061c4f4378",
+            "observations": [
+              {
+                "ci95": [
+                  100.0,
+                  100.0
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "f7e1dfdb0512",
+                "state": "measured",
+                "value": 100.0
+              },
+              {
+                "ci95": [
+                  100.0,
+                  100.0
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "3ab513e9cf75",
+                "state": "measured",
+                "value": 100.0
+              },
+              {
+                "ci95": [
+                  100.0,
+                  100.0
+                ],
+                "event": "04a3634a93eb98c4",
+                "n": 12,
+                "reason": null,
+                "series": "580c46530379",
+                "state": "measured",
+                "value": 100.0
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "f7e1dfdb0512",
+                "label": "GCC 12.4.0+debian.5",
+                "language": "C",
+                "version": "12.4.0+debian.5"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "3ab513e9cf75",
+                "label": "GCC 13.3.0+debian.16",
+                "language": "C",
+                "version": "13.3.0+debian.16"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "580c46530379",
+                "label": "GCC 14.2.0+debian.19",
+                "language": "C",
+                "version": "14.2.0+debian.19"
+              }
+            ],
+            "title": "GCC version history \u00b7 same-host campaign",
+            "unit": "%"
+          },
+          {
+            "direction": "check",
+            "events": [
+              {
+                "date": "2026-12-16T07:17:05Z",
+                "key": "a14d9cfbc2e69746",
+                "measured_at": "2026-12-16T07:00:29.324935+00:00",
+                "proof": "https://github.com/CompilerBench/leaderboards/actions/runs/49742255685/job/153233556206",
+                "raw": "data/c-native.json"
+              }
+            ],
+            "id": "pilot-a14d9cfbc2e6",
+            "observations": [
+              {
+                "ci95": [
+                  100.0,
+                  100.0
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "17acb70bfb55",
+                "state": "measured",
+                "value": 100.0
+              },
+              {
+                "ci95": [
+                  100.0,
+                  100.0
+                ],
+                "event": "a14d9cfbc2e69746",
+                "n": 10,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 100.0
+              }
+            ],
+            "series": [
+              {
+                "compiler": "Clang",
+                "family_id": "cc0631fed79f",
+                "id": "17acb70bfb55",
+                "label": "Clang 19.1.7",
+                "language": "C",
+                "version": "19.1.7"
+              },
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              }
+            ],
+            "title": "Original GCC / Clang cross-compiler pilot",
+            "unit": "%"
+          }
+        ],
+        "id": "negative-c",
+        "title": "Basic compiler rejection"
+      }
+    ],
+    "preview": [
+      {
+        "description": "C/GCC and JavaScript/Node.js on one pinned CPU. Fork through exit, including startup. Two later captures each measured just one implementation to demonstrate honest carry-forward.",
+        "groups": [
+          {
+            "direction": "lower",
+            "events": [
+              {
+                "date": "2026-12-16T12:47:43.883Z",
+                "key": "preview-1",
+                "measured_at": "2026-12-16T12:47:43.374330+00:00",
+                "proof": null,
+                "raw": "data/comparison-preview.json"
+              },
+              {
+                "date": "2026-12-16T12:47:44.020Z",
+                "key": "preview-2",
+                "measured_at": "2026-12-16T12:47:43.883687+00:00",
+                "proof": null,
+                "raw": "data/comparison-preview.json"
+              },
+              {
+                "date": "2026-12-16T12:47:44.391Z",
+                "key": "preview-3",
+                "measured_at": "2026-12-16T12:47:44.020903+00:00",
+                "proof": null,
+                "raw": "data/comparison-preview.json"
+              }
+            ],
+            "id": "local-preview",
+            "observations": [
+              {
+                "ci95": [
+                  15.598845,
+                  16.612754
+                ],
+                "event": "preview-1",
+                "n": 8,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 16.189394
+              },
+              {
+                "ci95": [
+                  40.338319,
+                  49.133814
+                ],
+                "event": "preview-1",
+                "n": 8,
+                "reason": null,
+                "series": "3f972555c689",
+                "state": "measured",
+                "value": 45.561711
+              },
+              {
+                "ci95": [
+                  15.900254,
+                  16.805362
+                ],
+                "event": "preview-2",
+                "n": 8,
+                "reason": null,
+                "series": "cf6dee389cc9",
+                "state": "measured",
+                "value": 16.1520225
+              },
+              {
+                "ci95": [
+                  43.076987,
+                  47.41509
+                ],
+                "event": "preview-3",
+                "n": 8,
+                "reason": null,
+                "series": "3f972555c689",
+                "state": "measured",
+                "value": 45.479448500000004
+              }
+            ],
+            "series": [
+              {
+                "compiler": "GCC",
+                "family_id": "4fbdec973c8d",
+                "id": "cf6dee389cc9",
+                "label": "GCC 14.2.0",
+                "language": "C",
+                "version": "14.2.0"
+              },
+              {
+                "compiler": "Node.js",
+                "family_id": "995d20f0b109",
+                "id": "3f972555c689",
+                "label": "Node.js v24.24.0",
+                "language": "JavaScript",
+                "version": "v24.24.0"
+              }
+            ],
+            "title": "Matched single-host preview",
+            "unit": "ms"
+          }
+        ],
+        "id": "preview-process-mix",
+        "title": "Same 8M-step integer mixer \u00b7 process turnaround"
+      }
+    ],
+    "preview_stale": false
+  },
   "raw_sha256": "a14d9cfbc2e69746ed9a39190a14e0c026b08841d0db84d55ecb832b015f4e32",
   "registered_pending": [],
   "rounds": 10,
