@@ -100,10 +100,12 @@ portable correctness preview is not a ranked dot.
 
 For the native GCC reference cohort:
 
-    python3 history.py run --rounds 12 \
+    python3 history.py run --rounds 12 --out .work/gcc-new-campaign.json \
       --tool '12.4.0+debian.5=/trusted/bin/gcc-12' \
       --tool '13.3.0+debian.16=/trusted/bin/gcc-13' \
       --tool '14.2.0+debian.19=/trusted/bin/gcc-14'
+    python3 history.py verify --data .work/gcc-new-campaign.json
+    python3 history.py append --data .work/gcc-new-campaign.json --source-commit "$(git rev-parse HEAD)"
     python3 history.py verify
     python3 bench.py verify
     python3 bench.py render
@@ -113,3 +115,24 @@ Keep the cohort evidence and generated output together. The official
 maintainer can review a different native or runtime configuration under a
 separate documented lane rather than combining incompatible points.
 
+
+Give every new measurement an unused local output filename. A capture never
+overwrites a previous file. Include --planned-version once for each registered
+release deliberately in the campaign plan but not measured. These version
+slots are frozen with the evidence and can leave a gap. A later manifest-only
+addition is shown separately as pending and cannot change a published line.
+
+Append only after review, using the exact Git commit that generated the
+workload and checker. The archive index binds the original raw bytes, frozen
+chart evidence and source commit. Duplicate cohorts, package identity
+conflicts and hash mismatches are errors; do not replace or delete an
+existing archive member when adding results. Benchmarks started on another
+runner or with a different contract belong to another separately selectable
+campaign, not in a line with cached history.
+
+To replay an old oracle after a protocol change, download its raw JSON from
+the archive into a separate location, check out the source commit named in
+the index, and run history.py verify --data /path/to/campaign.json. For the
+original cross-compiler pilot use bench.py verify --data instead. The current
+site can still display old frozen data, but reports only hash verification
+when it does not have the matching oracle.
