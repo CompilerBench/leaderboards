@@ -1499,7 +1499,11 @@
   },
   "measurement_utc": "2026-12-16T07:00:29.324935+00:00",
   "minimum_paired_rounds": 8,
+  "original_pilot_source": "18036dbbb335e350994aac82b86379325cdccc19",
+  "original_pilot_verified_now": true,
+  "primary_raw_file": "c-native.json",
   "raw_sha256": "a14d9cfbc2e69746ed9a39190a14e0c026b08841d0db84d55ecb832b015f4e32",
+  "registered_pending": [],
   "rounds": 10,
   "schema": 1,
   "threshold_fraction": 0.02,
@@ -1514,11 +1518,33 @@
       "14.2.0+debian.19"
     ]
   },
+  "version_campaigns": [
+    {
+      "cohort": "gcc-f19ec3061c4f4378",
+      "observations": 432,
+      "raw_file": "gcc-versions.json",
+      "raw_sha256": "04a3634a93eb98c43be1f09af6bc54d6f11c2a30bda89d2aabef74d99a69d6df",
+      "rounds": 12,
+      "source_commit": "18036dbbb335e350994aac82b86379325cdccc19",
+      "verified_now": true,
+      "version_slots": [
+        "12.4.0+debian.5",
+        "13.3.0+debian.16",
+        "14.2.0+debian.19"
+      ],
+      "versions": [
+        "12.4.0+debian.5",
+        "13.3.0+debian.16",
+        "14.2.0+debian.19"
+      ]
+    }
+  ],
   "version_charts": {
     "artifact-file": {
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -1597,7 +1623,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "bytes"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -1655,6 +1682,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -1733,7 +1761,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "bytes"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -1791,6 +1820,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -1869,7 +1899,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "ms"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -1927,6 +1958,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -2005,7 +2037,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "ms"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -2063,6 +2096,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -2141,7 +2175,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "MiB"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -2199,6 +2234,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -2277,7 +2313,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "ms"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -2335,6 +2372,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -2413,7 +2451,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "ms"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -2471,6 +2510,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -2549,7 +2589,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "MiB"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -2607,6 +2648,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -2685,7 +2727,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "ms"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -2743,6 +2786,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -2821,7 +2865,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "MiB"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -2879,6 +2924,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "higher",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -2957,7 +3003,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "M visits/s"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -3015,6 +3062,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "higher",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -3093,7 +3141,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "M steps/s"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -3151,6 +3200,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -3229,7 +3279,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "ms"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -3287,6 +3338,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "check",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [],
@@ -3342,7 +3394,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "%"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -3400,6 +3453,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -3478,7 +3532,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "ms"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -3536,6 +3591,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "higher",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -3614,7 +3670,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "M expr/s"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -3672,6 +3729,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -3750,7 +3808,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "ms"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
@@ -3808,6 +3867,7 @@
       "cohorts": [
         {
           "description": "12 interleaved rounds on one pinned logical CPU; same source, optimization flags, linker and target runtime.",
+          "direction": "lower",
           "id": "gcc-f19ec3061c4f4378",
           "label": "GCC version history \u00b7 same-host campaign",
           "pairs": [
@@ -3886,7 +3946,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "unit": "ms"
         },
         {
           "description": "Same-source C, independent capture. Different compilers never share a line.",
