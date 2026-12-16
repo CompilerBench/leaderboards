@@ -1,0 +1,528 @@
+{
+  "version": "catalog-v0.1",
+  "boards": [
+    {
+      "id": "front-end-time",
+      "group": "Front end",
+      "title": "C front-end latency",
+      "scenario": "front-end",
+      "metric": "wall_ms",
+      "unit": "ms",
+      "description": "Compiler invocation through syntax and semantic checking of one valid C translation unit; no code generation.",
+      "direction": "lower"
+    },
+    {
+      "id": "front-end-memory",
+      "group": "Front end",
+      "title": "C front-end max RSS",
+      "scenario": "front-end",
+      "metric": "maxrss_mib",
+      "unit": "MiB",
+      "description": "Largest waited process RSS while syntax and semantic checking one valid C unit.",
+      "direction": "lower"
+    },
+    {
+      "id": "clean-debug-time",
+      "group": "Clean builds",
+      "title": "Cold debug build",
+      "scenario": "clean-debug",
+      "metric": "wall_ms",
+      "unit": "ms",
+      "description": "Empty build workspace through link on a 64-unit C project with -O0 -g; OS cache not reset.",
+      "direction": "lower"
+    },
+    {
+      "id": "clean-release-time",
+      "group": "Clean builds",
+      "title": "Cold optimized build",
+      "scenario": "clean-release",
+      "metric": "wall_ms",
+      "unit": "ms",
+      "description": "Empty build workspace through link on the same C project with -O2; OS cache not reset.",
+      "direction": "lower"
+    },
+    {
+      "id": "clean-release-cpu",
+      "group": "Build resources",
+      "title": "Cold optimized build CPU",
+      "scenario": "clean-release",
+      "metric": "cpu_ms",
+      "unit": "ms",
+      "description": "User plus system CPU waited by the native probe through the build and link.",
+      "direction": "lower"
+    },
+    {
+      "id": "clean-release-memory",
+      "group": "Build resources",
+      "title": "Cold optimized build max RSS",
+      "scenario": "clean-release",
+      "metric": "maxrss_mib",
+      "unit": "MiB",
+      "description": "Largest waited process RSS; not the simultaneous sum or cgroup peak.",
+      "direction": "lower"
+    },
+    {
+      "id": "no-change",
+      "group": "Incremental builds",
+      "title": "Build with no changes",
+      "scenario": "inc-noop",
+      "metric": "wall_ms",
+      "unit": "ms",
+      "description": "Copy the successful baseline then run make with no changes. Requires zero compiler/linker actions.",
+      "direction": "lower"
+    },
+    {
+      "id": "private-edit",
+      "group": "Incremental builds",
+      "title": "Private implementation edit",
+      "scenario": "inc-private",
+      "metric": "wall_ms",
+      "unit": "ms",
+      "description": "Change one leaf implementation. Requires one recompilation, one link and correct new output.",
+      "direction": "lower"
+    },
+    {
+      "id": "interface-edit",
+      "group": "Incremental builds",
+      "title": "Public header edit",
+      "scenario": "inc-interface",
+      "metric": "wall_ms",
+      "unit": "ms",
+      "description": "Change a header contract consumed by all 64 units. Requires correct rebuilt output.",
+      "direction": "lower"
+    },
+    {
+      "id": "private-edit-cpu",
+      "group": "Incremental builds",
+      "title": "Private edit CPU",
+      "scenario": "inc-private",
+      "metric": "cpu_ms",
+      "unit": "ms",
+      "description": "CPU time for the validated edit, including build driver and link.",
+      "direction": "lower"
+    },
+    {
+      "id": "command-startup",
+      "group": "Runtime and latency",
+      "title": "Tiny command turnaround",
+      "scenario": "startup",
+      "metric": "wall_ms",
+      "unit": "ms",
+      "description": "Fresh process from fork to exit including startup, a small checked computation and output; not an internal time-to-first-byte.",
+      "direction": "lower"
+    },
+    {
+      "id": "integer-throughput",
+      "group": "Runtime and latency",
+      "title": "Integer mixing throughput",
+      "scenario": "run-mix",
+      "metric": "work_per_s",
+      "unit": "M steps/s",
+      "description": "8 million defined wrapping arithmetic steps with a runtime seed and checked answer.",
+      "direction": "higher"
+    },
+    {
+      "id": "graph-throughput",
+      "group": "Runtime and latency",
+      "title": "Graph traversal throughput",
+      "scenario": "run-graph",
+      "metric": "work_per_s",
+      "unit": "M visits/s",
+      "description": "Four traversals of a 1,048,576-vertex generated graph; checked traversal order.",
+      "direction": "higher"
+    },
+    {
+      "id": "parser-throughput",
+      "group": "Runtime and latency",
+      "title": "Arithmetic parsing throughput",
+      "scenario": "run-parse",
+      "metric": "work_per_s",
+      "unit": "M expr/s",
+      "description": "Generate and parse arithmetic inputs with known precedence; generation, formatting, and parsing all included.",
+      "direction": "higher"
+    },
+    {
+      "id": "graph-memory",
+      "group": "Memory behavior",
+      "title": "Graph traversal max RSS",
+      "scenario": "run-graph",
+      "metric": "maxrss_mib",
+      "unit": "MiB",
+      "description": "Maximum RSS of the checked graph program as reported by Linux wait4. Not heap size.",
+      "direction": "lower"
+    },
+    {
+      "id": "artifact-file",
+      "group": "Size and deployment",
+      "title": "Executable file size",
+      "scenario": "artifact",
+      "metric": "bytes",
+      "unit": "bytes",
+      "description": "Full unstripped release ELF file. Shared Linux runtime libraries are not bundled in this size.",
+      "direction": "lower"
+    },
+    {
+      "id": "artifact-text",
+      "group": "Size and deployment",
+      "title": "ELF .text size",
+      "scenario": "artifact",
+      "metric": "text_bytes",
+      "unit": "bytes",
+      "description": "Size of .text in the linked release ELF; not the executable file or all executable sections.",
+      "direction": "lower"
+    },
+    {
+      "id": "negative-c",
+      "group": "Correctness and diagnostics",
+      "title": "Basic compiler rejection",
+      "scenario": "diagnostics",
+      "metric": "check",
+      "unit": "checks",
+      "description": "Reject invalid C syntax and incompatible struct types. Passing these two fixtures is not standards conformance.",
+      "direction": "check"
+    },
+    {
+      "id": "parse-only",
+      "group": "Front end",
+      "title": "Parse-only scalability",
+      "description": "Pinned syntax trees; separate lexing and parsing where stages are observable.",
+      "status": "planned"
+    },
+    {
+      "id": "type-inference",
+      "group": "Front end",
+      "title": "Type inference scalability",
+      "description": "Equivalent typed results; show growth with dependency depth or polymorphism.",
+      "status": "planned"
+    },
+    {
+      "id": "front-end-memory-dense",
+      "group": "Front end",
+      "title": "Type-checker live set",
+      "description": "High-fanout type constraints, peak memory and error location fidelity.",
+      "status": "planned"
+    },
+    {
+      "id": "phase-codegen",
+      "group": "Clean builds",
+      "title": "Backend and code generation",
+      "description": "Same input IR or source contract, code-generation stages and internal instrumentation separated.",
+      "status": "planned"
+    },
+    {
+      "id": "phase-optimizer",
+      "group": "Clean builds",
+      "title": "Optimization cost",
+      "description": "Compare canonical optimization levels and separately declare PGO/LTO.",
+      "status": "planned"
+    },
+    {
+      "id": "phase-linker",
+      "group": "Clean builds",
+      "title": "Linker latency",
+      "description": "Identical object sets, debug/symbol and runtime contract, supported linker settings.",
+      "status": "planned"
+    },
+    {
+      "id": "parallel-build",
+      "group": "Clean builds",
+      "title": "Parallel clean build",
+      "description": "Compare equivalent CPU and memory budgets with explicit scheduling.",
+      "status": "planned"
+    },
+    {
+      "id": "bootstrap",
+      "group": "Clean builds",
+      "title": "Toolchain bootstrap",
+      "description": "Verified source through bootstrap stages, reproducible compiler output and source/runtime prerequisites.",
+      "status": "planned"
+    },
+    {
+      "id": "cross-compilation",
+      "group": "Clean builds",
+      "title": "Cross-target build",
+      "description": "Different target ISA/OS only in declared target lanes, with required outputs executed or validated.",
+      "status": "planned"
+    },
+    {
+      "id": "aggregate-cgroup",
+      "group": "Build resources",
+      "title": "Process-tree peak memory",
+      "description": "Delegated cgroup v2 memory.peak with accounting for child processes and file cache.",
+      "status": "planned"
+    },
+    {
+      "id": "disk-io",
+      "group": "Build resources",
+      "title": "Build I/O and working set",
+      "description": "Bytes read/written, peak build tree and pipeline overlap.",
+      "status": "planned"
+    },
+    {
+      "id": "energy",
+      "group": "Build resources",
+      "title": "Build energy",
+      "description": "Dedicated power instrument or RAPL with named domains and idle handling.",
+      "status": "planned"
+    },
+    {
+      "id": "cached-build",
+      "group": "Incremental builds",
+      "title": "Local/remote cache reuse",
+      "description": "Same toolchain, flags, object/archive layout and dependencies; reuse alone varies.",
+      "status": "planned"
+    },
+    {
+      "id": "dependency-edit",
+      "group": "Incremental builds",
+      "title": "Transitive dependency invalidation",
+      "description": "Same graph, identical edit scope, actual rebuild count, independent clean answer.",
+      "status": "planned"
+    },
+    {
+      "id": "distributed-build",
+      "group": "Incremental builds",
+      "title": "Distributed builds",
+      "description": "Fully declared network, worker topology, transfer time and cold versus reused results.",
+      "status": "planned"
+    },
+    {
+      "id": "hot-reload",
+      "group": "Incremental builds",
+      "title": "Hot reload and daemon restart",
+      "description": "Edit to verified changed behavior, keeping persistence benefits separate from growing resource use.",
+      "status": "planned"
+    },
+    {
+      "id": "first-answer",
+      "group": "Runtime and latency",
+      "title": "Time to first correct response",
+      "description": "Separate launch, first verified result and shutdown; use a request/response harness.",
+      "status": "planned"
+    },
+    {
+      "id": "request-tails",
+      "group": "Runtime and latency",
+      "title": "Request latency tails",
+      "description": "Predeclared arrival process; p50/p95/p99 with enough observations, not a few process trials.",
+      "status": "planned"
+    },
+    {
+      "id": "sustained-throughput",
+      "group": "Runtime and latency",
+      "title": "Long-running throughput",
+      "description": "Transaction workload with correctness under a fixed resource and latency budget.",
+      "status": "planned"
+    },
+    {
+      "id": "multicore-runtime",
+      "group": "Runtime and latency",
+      "title": "Multicore speedup",
+      "description": "Core count, resource caps, parallelism and scaling efficiency in separate cohorts.",
+      "status": "planned"
+    },
+    {
+      "id": "cross-lang",
+      "group": "Runtime and latency",
+      "title": "Cross-language controlled workloads",
+      "description": "Same algorithm, inputs, numeric semantics and independently verified results.",
+      "status": "planned"
+    },
+    {
+      "id": "idiomatic-lang",
+      "group": "Runtime and latency",
+      "title": "Idiomatic implementations",
+      "description": "Same task, allow standard libraries and language strengths in a separate comparison.",
+      "status": "planned"
+    },
+    {
+      "id": "allocations",
+      "group": "Memory behavior",
+      "title": "Allocation rate",
+      "description": "Bytes or allocations per unit of work; runtime-specific counters remain diagnostic.",
+      "status": "planned"
+    },
+    {
+      "id": "gc-pauses",
+      "group": "Memory behavior",
+      "title": "Garbage collection latency",
+      "description": "Show measured pause events, total work and latency under a fixed memory budget.",
+      "status": "planned"
+    },
+    {
+      "id": "release-lifetime",
+      "group": "Memory behavior",
+      "title": "Memory recovery and lifetime",
+      "description": "Long-lived data, cycles, and independent liveness checks across GC, RC and manual models.",
+      "status": "planned"
+    },
+    {
+      "id": "memory-budget",
+      "group": "Memory behavior",
+      "title": "Memory-constrained runtime",
+      "description": "Throughput and correctness at fixed limits; distinguish OOM from timeout.",
+      "status": "planned"
+    },
+    {
+      "id": "package-size",
+      "group": "Size and deployment",
+      "title": "Full deployment footprint",
+      "description": "Include all necessary runtime libraries/assets; separate container and native packaging.",
+      "status": "planned"
+    },
+    {
+      "id": "stripped-size",
+      "group": "Size and deployment",
+      "title": "Stripped binary size",
+      "description": "Apply the same strip policy and check execution remains correct.",
+      "status": "planned"
+    },
+    {
+      "id": "cross-platform",
+      "group": "Size and deployment",
+      "title": "Portability matrix",
+      "description": "Native, embedded, Windows, macOS, Linux and supported architecture combinations.",
+      "status": "planned"
+    },
+    {
+      "id": "compile-time-feature-cost",
+      "group": "Size and deployment",
+      "title": "Features vs artifact size",
+      "description": "Equivalent semantics with declared debug, sanitization, portability and runtime dependencies.",
+      "status": "planned"
+    },
+    {
+      "id": "conformance",
+      "group": "Correctness and diagnostics",
+      "title": "Specification conformance",
+      "description": "Published valid and invalid cases, capabilities and known exclusions.",
+      "status": "planned"
+    },
+    {
+      "id": "differential",
+      "group": "Correctness and diagnostics",
+      "title": "Differential correctness",
+      "description": "Seeded programs from a restricted semantics, independent reference and stable mismatch reporting.",
+      "status": "planned"
+    },
+    {
+      "id": "diagnostic-quality",
+      "group": "Correctness and diagnostics",
+      "title": "Diagnostic usefulness",
+      "description": "Pre-registered rubric for span, clarity, suggested fix and cascading errors.",
+      "status": "planned"
+    },
+    {
+      "id": "reproducible",
+      "group": "Correctness and diagnostics",
+      "title": "Reproducible builds",
+      "description": "Independent rebuilt artifacts, equivalent absolute paths and deterministic flags disclosed.",
+      "status": "planned"
+    },
+    {
+      "id": "verified-compiler",
+      "group": "Correctness and diagnostics",
+      "title": "Verified compilation",
+      "description": "Proof or translation-validation coverage, assumptions, and trusted checker boundary.",
+      "status": "planned"
+    },
+    {
+      "id": "lsp-first-diagnostic",
+      "group": "Editor and tooling",
+      "title": "LSP diagnostic latency",
+      "description": "Genuine edit → expected diagnostics; distinguish setup failures from measured requests.",
+      "status": "planned"
+    },
+    {
+      "id": "lsp-completion",
+      "group": "Editor and tooling",
+      "title": "LSP completion latency",
+      "description": "Correct completion at intended cursor with startup, cold-read and warm variants.",
+      "status": "planned"
+    },
+    {
+      "id": "lsp-navigation",
+      "group": "Editor and tooling",
+      "title": "Navigation and refactoring",
+      "description": "Definition, references, semantic rename; validate that edit and source results match.",
+      "status": "planned"
+    },
+    {
+      "id": "tool-packaging",
+      "group": "Editor and tooling",
+      "title": "Toolchain and package UX",
+      "description": "Bootstrap time, offline rebuild, dependency lock and predictable installation.",
+      "status": "planned"
+    },
+    {
+      "id": "debug-info",
+      "group": "Editor and tooling",
+      "title": "Debugging fidelity",
+      "description": "Source mapping and expected variables, breakpoints and unwind information.",
+      "status": "planned"
+    },
+    {
+      "id": "jit-startup",
+      "group": "JIT, interpreters and Wasm",
+      "title": "JIT/interpreter startup",
+      "description": "Fresh runtime with explicit cache and initial known-correct execution.",
+      "status": "planned"
+    },
+    {
+      "id": "jit-duration",
+      "group": "JIT, interpreters and Wasm",
+      "title": "JIT warmup curve",
+      "description": "Per-iteration execution; report fixed time checkpoints and no steady state if not attained.",
+      "status": "planned"
+    },
+    {
+      "id": "wasm-startup",
+      "group": "JIT, interpreters and Wasm",
+      "title": "Wasm instantiation and startup",
+      "description": "Same Wasm target/features and declared engine; separate compile, instantiate and first execution.",
+      "status": "planned"
+    },
+    {
+      "id": "wasm-code",
+      "group": "JIT, interpreters and Wasm",
+      "title": "Wasm code quality",
+      "description": "Engine, bounds-check policy, binary size and throughput at a fixed resource budget.",
+      "status": "planned"
+    },
+    {
+      "id": "vm-gc",
+      "group": "JIT, interpreters and Wasm",
+      "title": "VM modes and collectors",
+      "description": "Runtime and collector configurations named; separate default, tiered and specially tuned modes.",
+      "status": "planned"
+    },
+    {
+      "id": "real-compile",
+      "group": "Real projects",
+      "title": "Pinned real-project builds",
+      "description": "Identical project source, dependencies, tooling and deliverable contract; compare within project.",
+      "status": "planned"
+    },
+    {
+      "id": "real-runtime",
+      "group": "Real projects",
+      "title": "Real application workloads",
+      "description": "Version-pinned representative task with validated output and permissions.",
+      "status": "planned"
+    },
+    {
+      "id": "real-self-host",
+      "group": "Real projects",
+      "title": "Compiler self-hosting",
+      "description": "Fresh source and stage artifacts, no old target queries; report stage start and completion separately.",
+      "status": "planned"
+    },
+    {
+      "id": "mlf-frozen",
+      "group": "Real projects",
+      "title": "MLF Frozen bootstrap",
+      "description": "Research lane only until full fixed Frozen inputs and complete verified target deliverables are comparable.",
+      "status": "planned"
+    }
+  ]
+}
