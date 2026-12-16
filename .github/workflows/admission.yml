@@ -1,0 +1,77 @@
+name: Adapter admission (disposable runners)
+on:
+  pull_request:
+    paths:
+      - 'adapters/**'
+      - 'workloads/**'
+      - 'compilerbench/**'
+      - 'tests/**'
+      - 'bench.py'
+      - 'admission.py'
+      - 'catalog.json'
+      - '.github/workflows/admission.yml'
+  workflow_dispatch:
+    inputs:
+      adapter:
+        description: 'Registered adapter id, or all'
+        type: string
+        default: all
+      rounds:
+        description: 'Paired rounds for the native pilot'
+        type: choice
+        choices: ['2', '10']
+        default: '10'
+permissions:
+  contents: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  matrix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      has_adapters: ${{ steps.select.outputs.has_adapters }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          ADAPTER: ${{ inputs.adapter }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            python3 admission.py matrix --event "$GITHUB_EVENT_PATH" --github-output "$GITHUB_OUTPUT"
+          else
+            python3 admission.py matrix --adapter "$ADAPTER" --github-output "$GITHUB_OUTPUT"
+          fi
+  admission:
+    needs: matrix
+    if: needs.matrix.outputs.has_adapters == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Validate fixtures and coverage logic
+        run: python3 -m unittest discover -s tests -v
+      - name: Run registered cases
+        env:
+          ADAPTER: ${{ matrix.adapter }}
+          ROUNDS: ${{ inputs.rounds || '2' }}
+        run: python3 admission.py run --adapter "$ADAPTER" --rounds "$ROUNDS" --out "admission-result/$ADAPTER"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: admission-${{ matrix.adapter }}
+          path: admission-result/
+          if-no-files-found: warn
+          retention-days: 14
+
