@@ -6,10 +6,11 @@ real projects are separate comparisons. No universal compiler or language score.
 
 - [Browsable leaderboard](https://compilerbench.github.io/leaderboards/) (GitHub Pages from docs/)
 - [Full board catalog](catalog.json)
+- [Contribute a language or exact version](CONTRIBUTING.md)
 - [Method, scope and reproduction](docs/PROTOCOL.md)
 - [GitHub-hosted adapter workflow](.github/workflows/admission.yml)
 
-## v0.1 same-host pilot
+## Evidence and version curves
 
 <!-- GENERATED: START -->
 **18 boards with evidence · 49 planned · 10 paired rounds.**
@@ -37,6 +38,8 @@ real projects are separate comparisons. No universal compiler or language score.
 | ELF .text size | 22,368 bytes | 23,072 bytes | GCC leads in this pilot. |
 | Basic compiler rejection | Pass | Pass | Verified check; not a performance ranking. |
 
+**Version history:** GCC 12.4.0+debian.5 / 13.3.0+debian.16 / 14.2.0+debian.19; 12 interleaved rounds per release. The chart cohort is separate from the GCC/Clang table above. [Raw version campaign](docs/data/gcc-versions.json).
+
 Raw observations: [c-native.json](docs/data/c-native.json) · Computed results: [report.json](docs/data/report.json)
 <!-- GENERATED: END -->
 
@@ -61,6 +64,9 @@ selected compiler binaries. It does not download dependencies or discover paths
 from a submitted program.
 
 ## Add a language or compiler
+
+See [the contribution walkthrough](CONTRIBUTING.md) for exact version records,
+scaffolding, preview checks, and when a PR can update an official curve.
 
 Place a JSON descriptor in adapters/ and add its self-contained fixture under
 workloads/. For a portable interpreter use portable-process-v1, with a Node,
