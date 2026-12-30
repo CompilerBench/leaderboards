@@ -63,6 +63,25 @@ class VersionTests(unittest.TestCase):
         self.assertNotIn("pull_request_target",source)
         self.assertNotIn("self-hosted",source)
 
+    def test_sidra_portable_aot_manifest_lock_and_matrix(self):
+        self.assertIn("sidra",self.adapters)
+        self.assertEqual(self.adapters["sidra"]["pipeline"],"portable-aot-v1")
+        row=self.registry[("sidra","0.10.0")]
+        self.assertTrue(versions.matches(row,"sidra 0.10.0"))
+        self.assertFalse(versions.matches(row,"sidra 0.9.0"))
+        sidra_locks=stage.load_sidra(self.registry)
+        self.assertIn("0.10.0",sidra_locks)
+        tasks=contribute.select(self.adapters,self.registry,changed=["versions/sidra/0.10.0.json"])
+        self.assertEqual([(t["adapter"],t["version"]) for t in tasks],[("sidra","0.10.0")])
+        lock_tasks=contribute.select(self.adapters,self.registry,changed=["toolchains/sidra.json"])
+        self.assertEqual([(t["adapter"],t["version"]) for t in lock_tasks],[("sidra","0.10.0")])
+        unavail=contribute.unavailable(self.adapters["sidra"],row,"not installed")
+        self.assertFalse(unavail["eligible_for_preview"])
+        self.assertEqual(unavail["cases"]["portable.mix"]["status"],"unsupported")
+        self.assertEqual(unavail["cases"]["clean-release"]["status"],"unsupported")
+        self.assertEqual(unavail["cases"]["future.jit-duration"]["status"],"unsupported")
+        self.assertEqual(sum(unavail["counts"].values()),len(admission.case_registry()))
+
 
 class TrendTests(unittest.TestCase):
     def load(self):

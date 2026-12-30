@@ -24,6 +24,7 @@
       "enum": [
         "c-native-v1",
         "portable-process-v1",
+        "portable-aot-v1",
         null
       ]
     },
@@ -40,9 +41,14 @@
         "ruby"
       ]
     },
+    "compiler": {
+      "enum": [
+        "sidra"
+      ]
+    },
     "entrypoint": {
       "type": "string",
-      "pattern": "^workloads/.+[.](js|mjs|py|rb)$"
+      "pattern": "^workloads/.+[.](js|mjs|py|rb|sdr)$"
     },
     "unsupported_boards": {
       "type": "array",
@@ -78,6 +84,21 @@
       "then": {
         "required": [
           "runtime",
+          "entrypoint"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pipeline": {
+            "const": "portable-aot-v1"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "compiler",
           "entrypoint"
         ]
       }

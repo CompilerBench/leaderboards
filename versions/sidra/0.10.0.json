@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "adapter": "sidra",
+  "version": "0.10.0",
+  "tool": "sidra",
+  "lane": "portable-semantics-v1",
+  "build_contains": "sidra 0.10.0",
+  "source": {
+    "url": "https://github.com/sidra-lang/sidra.sdr/releases/tag/v0.10.0",
+    "revision": "v0.10.0"
+  }
+}

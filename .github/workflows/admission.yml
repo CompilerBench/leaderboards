@@ -108,7 +108,7 @@ jobs:
             if [ -n "$PYTHON_RELEASE" ]; then flags+=(--tool-path "$PYTHON_RELEASE"); fi
             "$CONTROLLER" contribute.py run --adapter "$ADAPTER" --version "$VERSION" --rounds "$ROUNDS" --provision --out "admission-result/$ARTIFACT" "${flags[@]}"
           else
-            python3 admission.py run --adapter "$ADAPTER" --rounds "$ROUNDS" --out "admission-result/$ARTIFACT"
+            python3 admission.py run --adapter "$ADAPTER" --rounds "$ROUNDS" --provision --out "admission-result/$ARTIFACT"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()

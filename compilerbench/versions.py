@@ -11,6 +11,7 @@ IDENT = r"[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*"
 SEMVER = re.compile(rf"{CORE}(?:-({IDENT}))?(?:\+({IDENT}))?")
 ADAPTER = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 PORTABLE = {"node", "python3", "ruby"}
+PORTABLE_AOT = {"sidra"}
 
 def version_key(version):
     if not isinstance(version,str) or len(version)>100:
@@ -61,6 +62,11 @@ def validate_version(row,name,adapter):
         if runtime not in PORTABLE or not re.fullmatch(re.escape(runtime)+r"(?:[.-][0-9]+(?:\.[0-9]+)*)?",row["tool"]) \
                 or row["lane"]!="portable-semantics-v1":
             raise ValueError("portable version needs the registered executable family and semantic lane")
+    elif kind=="portable-aot-v1":
+        compiler=adapter["compiler"]
+        if compiler not in PORTABLE_AOT or not re.fullmatch(re.escape(compiler)+r"(?:[.-][0-9]+(?:\.[0-9]+)*)?",row["tool"]) \
+                or row["lane"]!="portable-semantics-v1":
+            raise ValueError("portable AOT version needs the registered compiler family and semantic lane")
     else:
         raise ValueError("an adapter without an implementation cannot register executable versions")
     return row

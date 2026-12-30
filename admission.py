@@ -10,9 +10,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from functools import lru_cache
 
-from compilerbench import ranking, runner
+from compilerbench import ranking, runner, stage, versions
 from workloads import project as w
 
 ROOT = runner.ROOT
@@ -20,7 +21,8 @@ ID = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 STATUS = {"ok": "pass", "incorrect": "wrong", "timeout": "timeout",
           "command_failed": "error", "blocked": "blocked"}
 EXTENSIONS = {"node": {".js", ".mjs"}, "python3": {".py"}, "ruby": {".rb"}}
-SCOPES = {"c-native-v1", "portable-process-v1", None}
+AOT_EXTENSIONS = {"sidra": {".sdr"}}
+SCOPES = {"c-native-v1", "portable-process-v1", "portable-aot-v1", None}
 PORTABLE = {
     "portable.mix": ["mix", "4294967295", "50"],
     "portable.graph": ["walk", "7", "32", "2"],
@@ -56,6 +58,15 @@ def load_adapters():
                 raise ValueError(f"{name}: portable entrypoint must be a workload source")
             if not source.is_file():
                 raise ValueError(f"{name}: portable entrypoint not found")
+        if row["pipeline"] == "portable-aot-v1":
+            compiler, entry = row.get("compiler"), row.get("entrypoint")
+            if compiler not in AOT_EXTENSIONS or not isinstance(entry, str):
+                raise ValueError(f"{name}: portable AOT pipeline configuration")
+            source = ROOT / entry
+            if not source.resolve().is_relative_to(ROOT / "workloads") or source.suffix not in AOT_EXTENSIONS[compiler]:
+                raise ValueError(f"{name}: portable AOT entrypoint must be a workload source")
+            if not source.is_file():
+                raise ValueError(f"{name}: portable AOT entrypoint not found")
         adapters[name] = row
     if not adapters:
         raise ValueError("no adapters registered")
@@ -133,6 +144,65 @@ def process_portable(adapter):
     return result
 
 
+def process_portable_aot(adapter):
+    path = ROOT / adapter["entrypoint"]
+    executable = shutil.which(adapter["compiler"])
+    if not executable:
+        raise ValueError(f"{adapter['compiler']} executable missing")
+    result = {"source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+              "engine_sha256": runner.digest_file(executable), "observations": {}}
+    with tempfile.TemporaryDirectory(prefix="compilerbench-admission-") as tmp:
+        directory = Path(tmp)
+        env = runner.base_env(directory)
+        env["SIDRA_TARGET_CPU"] = "portable"
+        for candidate in ("clang", "clang-19", "clang-18", "clang-20"):
+            cc = shutil.which(candidate, path=env["PATH"])
+            if cc:
+                env["CC"] = cc
+                break
+        ver = runner.call([executable, "--version"], cwd=directory, env=env)
+        result["version"] = (ver.stdout or ver.stderr).splitlines()[0].strip()
+        binary = directory / "program"
+        build_cmd = [executable, "build", "--release", "--no-cache", "--no-project", "-o", str(binary), str(path)]
+        t0 = time.monotonic_ns()
+        try:
+            compiled = runner.call(build_cmd, cwd=directory, env=env, check=False)
+        except subprocess.TimeoutExpired:
+            result["compile_status"] = "timeout"
+            for name, argv in PORTABLE.items():
+                result["observations"][name] = {"status": "timeout", "input": argv,
+                                                "expected_stdout": w.expected(argv, "base")}
+            return result
+        result["compile_ms"] = round((time.monotonic_ns() - t0) / 1_000_000, 3)
+        if compiled.returncode != 0 or not binary.is_file():
+            result["compile_status"] = "error"
+            result["compile_exit"] = compiled.returncode
+            result["compile_stderr"] = compiled.stderr.replace(str(ROOT), "<checkout>")[:1000]
+            for name, argv in PORTABLE.items():
+                result["observations"][name] = {"status": "error", "input": argv,
+                                                "expected_stdout": w.expected(argv, "base"),
+                                                "stdout": "", "stderr": result["compile_stderr"],
+                                                "exit": compiled.returncode}
+            return result
+        result["compile_status"] = "ok"
+        result["binary_bytes"] = binary.stat().st_size
+        result["binary_sha256"] = runner.digest_file(binary)
+        run_env = runner.base_env(directory)
+        for name, argv in PORTABLE.items():
+            expected = w.expected(argv, "base")
+            r0 = time.monotonic_ns()
+            try:
+                row = runner.call([str(binary), *argv], cwd=directory, env=run_env, check=False)
+                wall_ms = round((time.monotonic_ns() - r0) / 1_000_000, 3)
+                status = "error" if row.returncode else "pass" if (row.stdout, row.stderr) == (expected, "") else "wrong"
+                result["observations"][name] = {"status": status, "input": argv, "expected_stdout": expected,
+                                                "stdout": row.stdout, "stderr": row.stderr.replace(str(ROOT), "<checkout>"),
+                                                "exit": row.returncode, "wall_ms": wall_ms}
+            except subprocess.TimeoutExpired:
+                result["observations"][name] = {"status": "timeout", "input": argv, "expected_stdout": expected}
+    return result
+
+
 def merge_status(statuses):
     for label in ("timeout", "wrong", "error", "blocked", "pass"):
         if label in statuses:
@@ -165,7 +235,7 @@ def full_coverage(adapter, raw=None, portable=None, error=None):
             else:
                 label = "error" if error else "not-implemented"
         elif kind != "c-native-v1":
-            label = "unsupported" if kind == "portable-process-v1" else "not-implemented"
+            label = "unsupported" if kind in ("portable-process-v1", "portable-aot-v1") else "not-implemented"
         elif not rounds:
             label = "error"
         elif case.startswith("diagnostics."):
@@ -211,6 +281,8 @@ def main(argv=None):
     run.add_argument("--clang")
     run.add_argument("--clang-include")
     run.add_argument("--clang-library")
+    run.add_argument("--tool-path", help="trusted local executable override for portable AOT adapters")
+    run.add_argument("--provision", action="store_true", help="extract a checksum-locked release if not installed")
     run.add_argument("--native-data", type=Path, help="verify an existing paired capture for local replay")
     args = parser.parse_args(argv)
     try:
@@ -241,6 +313,23 @@ def main(argv=None):
                     runner.write_json(args.out / "raw.json", raw)
             elif adapter["pipeline"] == "portable-process-v1":
                 portable = process_portable(adapter)
+                runner.write_json(args.out / "portable.json", portable)
+            elif adapter["pipeline"] == "portable-aot-v1":
+                if args.tool_path:
+                    portable = process_portable_aot(dict(adapter, compiler=runner.trusted_binary(args.tool_path)))
+                elif shutil.which(adapter["compiler"]):
+                    portable = process_portable_aot(adapter)
+                elif args.provision and adapter["id"] == "sidra":
+                    registry = versions.read_versions(ROOT, adapters)
+                    sidra_locks = stage.load_sidra(registry)
+                    if not sidra_locks:
+                        raise ValueError("no checksum-locked Sidra release configured")
+                    latest = max(sidra_locks, key=versions.version_identity_key)
+                    with tempfile.TemporaryDirectory(prefix="compilerbench-toolchain-") as t:
+                        staged = stage.unpack_sidra(sidra_locks[latest], Path(t))
+                        portable = process_portable_aot(dict(adapter, compiler=staged))
+                else:
+                    portable = process_portable_aot(adapter)
                 runner.write_json(args.out / "portable.json", portable)
         except (ValueError, KeyError, OSError, RuntimeError, subprocess.SubprocessError) as e:
             raw = portable = None

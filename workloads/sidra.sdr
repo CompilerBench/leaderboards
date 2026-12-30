@@ -1,0 +1,155 @@
+// Independent Sidra implementation for portable AOT semantic admission.
+use std.bytes.{
+    Bytes, bytesClear, bytesGet, bytesLen, bytesPushByte, bytesPushInt,
+    bytesSet, bytesToString, bytesWithCap, bytesZeroed,
+}
+use sys.env.{argAt, argCount}
+use sys.proc.{exit}
+
+def MASK: Int = 4294967295
+
+def parseU32(text: String): Option Int = {
+    let n = strLen(text);
+    if (n == 0) None
+    else for (i = 0, acc = 0) {
+        if (i < n) {
+            let b = strByteAt(text, i);
+            if (b < 48 || b > 57) None
+            else {
+                let next = acc * 10 + (b - 48);
+                if (next > MASK) None
+                else continue(i + 1, next)
+            }
+        } else Some(acc)
+    }
+}
+
+def mix(seed: Int, count: Int): Int =
+    for (i = 0, x = seed) {
+        if (i < count) {
+            let x1 = ((x ^ (x >> 13)) * 1597334677) & MASK;
+            let x2 = ((x1 ^ (x1 >> 15)) + (i ^ 2654435761)) & MASK;
+            continue(i + 1, x2)
+        } else x
+    }
+
+def walk(seed: Int, n: Int, rounds: Int): Option Int = {
+    if (n < 2 || n > 1048576 || (n & (n - 1)) != 0 || rounds > 32) None
+    else {
+        let queue = arrayNew(n, 0);
+        let seen = bytesZeroed(n);
+        let mask = n - 1;
+        for (pass = 0, sum = seed) {
+            if (pass < rounds) {
+                let mark = pass + 1;
+                let start = (seed + pass) & mask;
+                bytesSet(seen, start, mark);
+                arraySet(queue, 0, start);
+                let (nextSum, tail) = for (head = 0, tail = 1, acc = sum) {
+                    if (head < tail) {
+                        let u = arrayGet(queue, head);
+                        let acc1 = ((acc ^ u) * 16777619) & MASK;
+                        let e0 = (u + 1) & mask;
+                        let tail1 = if (bytesGet(seen, e0) != mark) {
+                            bytesSet(seen, e0, mark);
+                            arraySet(queue, tail, e0);
+                            tail + 1
+                        } else tail;
+                        let e1 = (u * 131 + seed) & mask;
+                        let tail2 = if (bytesGet(seen, e1) != mark) {
+                            bytesSet(seen, e1, mark);
+                            arraySet(queue, tail1, e1);
+                            tail1 + 1
+                        } else tail1;
+                        let e2 = (u ^ (u >> 3) ^ seed) & mask;
+                        let tail3 = if (bytesGet(seen, e2) != mark) {
+                            bytesSet(seen, e2, mark);
+                            arraySet(queue, tail2, e2);
+                            tail2 + 1
+                        } else tail2;
+                        continue(head + 1, tail3, acc1)
+                    } else (acc, tail)
+                };
+                if (tail != n) None
+                else continue(pass + 1, nextSum)
+            } else Some(sum)
+        }
+    }
+}
+
+def parseDigits(buf: Bytes, len: Int, start: Int): (Int, Int) =
+    for (p = start, acc = 0) {
+        if (p < len) {
+            let b = bytesGet(buf, p);
+            if (b >= 48 && b <= 57) continue(p + 1, (acc * 10 + (b - 48)) & MASK)
+            else (acc, p)
+        } else (acc, p)
+    }
+
+def evaluateExpr(buf: Bytes): Int = {
+    let len = bytesLen(buf);
+    for (p = 0, total = 0) {
+        let (first, p1) = parseDigits(buf, len, p);
+        let (term, p2) = for (q = p1, prod = first) {
+            if (q < len && bytesGet(buf, q) == 42) {
+                let (rhs, q1) = parseDigits(buf, len, q + 1);
+                continue(q1, (prod * rhs) & MASK)
+            } else (prod, q)
+        };
+        let nextTotal = (total + term) & MASK;
+        if (p2 < len && bytesGet(buf, p2) == 43) continue(p2 + 1, nextTotal)
+        else nextTotal
+    }
+}
+
+def parsePipeline(seed: Int, count: Int): Int = {
+    let buf = bytesWithCap(64);
+    for (i = 0, total = 0) {
+        if (i < count) {
+            let x = (seed ^ ((i * 1664525) & MASK)) & MASK;
+            bytesClear(buf);
+            bytesPushInt(buf, x & 1023);
+            bytesPushByte(buf, 43);
+            bytesPushInt(buf, (x >> 10) & 1023);
+            bytesPushByte(buf, 42);
+            bytesPushInt(buf, (x >> 20) & 1023);
+            bytesPushByte(buf, 43);
+            bytesPushInt(buf, i & 1023);
+            let evaluated = evaluateExpr(buf);
+            continue(i + 1, (total + (evaluated ^ i)) & MASK)
+        } else total
+    }
+}
+
+def formatHex8(value: Int): String = {
+    let out = bytesWithCap(8);
+    for (shift = 28) {
+        if (shift >= 0) {
+            let nib = (value >> shift) & 15;
+            bytesPushByte(out, if (nib < 10) 48 + nib else 87 + nib);
+            continue(shift - 4)
+        } else ()
+    };
+    bytesToString(out)
+}
+
+def main(): Void = {
+    let argc = argCount();
+    if (argc < 4) exit(2);
+    let mode = argAt(1);
+    let seed = match parseU32(argAt(2)) { Some(v) -> v, None -> { exit(2); 0 } };
+    let count = match parseU32(argAt(3)) { Some(v) -> v, None -> { exit(2); 0 } };
+    if (count > 10000000) exit(2);
+    let result = if (mode == "mix" && argc == 4) {
+        mix(seed, count)
+    } else if (mode == "parse" && argc == 4) {
+        parsePipeline(seed, count)
+    } else if (mode == "walk" && argc == 5) {
+        let rounds = match parseU32(argAt(4)) { Some(v) -> v, None -> { exit(2); 0 } };
+        match walk(seed, count, rounds) { Some(v) -> v, None -> { exit(2); 0 } }
+    } else {
+        exit(2);
+        0
+    };
+    printLn(formatHex8(result))
+}

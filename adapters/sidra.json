@@ -1,0 +1,14 @@
+{
+  "id": "sidra",
+  "label": "Sidra",
+  "language": "Sidra",
+  "pipeline": "portable-aot-v1",
+  "compiler": "sidra",
+  "entrypoint": "workloads/sidra.sdr",
+  "unsupported_boards": [
+    "jit-startup",
+    "jit-duration",
+    "vm-gc",
+    "negative-c"
+  ]
+}

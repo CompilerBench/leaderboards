@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "sidra": {
+    "0.10.0": {
+      "url": "https://github.com/sidra-lang/sidra.sdr/releases/download/v0.10.0/sidra-v0.10.0-linux-x86_64.tar.gz",
+      "bytes": 7662020,
+      "sha256": "fea200b2966165838c0fc0a21f7053f7cb77439ffe7c1d80ff949f45de12e604",
+      "binary": "sidra-v0.10.0-linux-x86_64/bin/sidra"
+    }
+  }
+}

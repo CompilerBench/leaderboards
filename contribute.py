@@ -29,7 +29,7 @@ def write_new(p,data):
             out.write("\n")
 
 def version_spec(adapter,version,tool,source,revision,build_contains=""):
-    lane="portable-semantics-v1" if adapter["pipeline"]=="portable-process-v1" else "c-linux-x86_64-1cpu"
+    lane="portable-semantics-v1" if adapter["pipeline"] in ("portable-process-v1","portable-aot-v1") else "c-linux-x86_64-1cpu"
     row={"schema":1,"adapter":adapter["id"],"version":version,"tool":tool,"source":{"url":source,"revision":revision},
          "lane":lane,"build_contains":build_contains}
     return versions.validate_version(row,version,adapter)
@@ -108,6 +108,8 @@ def select(adapters,registry,args=None,changed=None,specific="all",version=""):
             proposed_versions.update(k for k in registry if k[0]==match[1])
     if "toolchains/debian-gcc.json" in changed:
         proposed_versions.update(k for k in registry if k[0]=="gcc")
+    if "toolchains/sidra.json" in changed:
+        proposed_versions.update(k for k in registry if k[0]=="sidra")
     return [matrix_entry(a) for a in ids]+[
         matrix_entry(a,v,registry[(a,v)]) for a,v in sorted(proposed_versions,key=lambda key:(key[0],versions.version_identity_key(key[1])))]
 
@@ -150,6 +152,12 @@ def execute_version(args,adapter,manifest):
             portable=admission.process_portable(dict(adapter,runtime=binary))
             if not versions.matches(manifest,portable["version"]):
                 raise RuntimeError("measured interpreter does not match requested release")
+            runner.write_json(args.out/"portable.json",portable)
+            evidence=admission.full_coverage(adapter,portable=portable)
+        elif executor=="portable-aot-v1":
+            portable=admission.process_portable_aot(dict(adapter,compiler=binary))
+            if not versions.matches(manifest,portable["version"]):
+                raise RuntimeError("measured compiler does not match requested release")
             runner.write_json(args.out/"portable.json",portable)
             evidence=admission.full_coverage(adapter,portable=portable)
         elif executor=="c-native-v1":
@@ -220,6 +228,7 @@ def main(argv=None):
         adapters=admission.load_adapters()
         registry=versions.read_versions(ROOT,adapters)
         locks=stage.load(registry)
+        sidra_locks=stage.load_sidra(registry)
         if args.action=="validate":
             count=len(admission.case_registry())
             print(f"Validated {len(adapters)} adapters, {len(registry)} registered releases and {count} cases.")
@@ -245,6 +254,16 @@ def main(argv=None):
                 with tempfile.TemporaryDirectory(prefix="compilerbench-toolchain-") as t:
                     try:
                         args.tool_path=stage.unpack(locks[args.version],Path(t))
+                    except (ValueError,OSError,subprocess.SubprocessError) as issue:
+                        evidence=unavailable(adapter,manifest,f"Toolchain provisioning: {issue}")
+                        runner.write_json(args.out/"coverage.json",evidence)
+                        print(evidence["runner_error"],file=sys.stderr)
+                        return 1
+                    return execute_version(args,adapter,manifest)
+            if args.provision and not args.tool_path and args.adapter=="sidra" and args.version in sidra_locks:
+                with tempfile.TemporaryDirectory(prefix="compilerbench-toolchain-") as t:
+                    try:
+                        args.tool_path=stage.unpack_sidra(sidra_locks[args.version],Path(t))
                     except (ValueError,OSError,subprocess.SubprocessError) as issue:
                         evidence=unavailable(adapter,manifest,f"Toolchain provisioning: {issue}")
                         runner.write_json(args.out/"coverage.json",evidence)
