@@ -1,0 +1,5 @@
+test "dates" {
+  assert(job_dates(1U, 20U) == 0xcf77366d, "dates 1 20")
+  assert(job_dates(9U, 20U) == 0x10e41e19, "dates 9 20")
+  assert(job_dates(2026U, 20U) == 0x02a64521, "dates 2026 20")
+}

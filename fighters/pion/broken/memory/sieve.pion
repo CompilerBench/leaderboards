@@ -1,0 +1,18 @@
+fn job_sieve(seed : UInt, n : UInt) -> UInt {
+  let top = (n + seed % 1000U).to_int()
+  let crossed = Bytes::new(top + 1)
+  let mut total = 0U
+  for i in 2..(top + 2) {
+    if crossed.read_u8(i) == 0 {
+      total = total * 31U + i.to_uint()
+      if i <= top / i {
+        let mut k = i * i
+        while k <= top {
+          crossed.write_u8(k, 1)
+          k = k + i
+        }
+      }
+    }
+  }
+  total
+}

@@ -1,0 +1,12 @@
+use std.bytes.{bytesZeroed, bytesSet, bytesGet}
+use std.sha256.{sha256DigestBytes}
+use jobs.kit.{M, Rng, withRng}
+
+pub def run(seed: Int, n: Int, rounds: Int): Int = withRng(seed, () -> {
+  let buf = bytesZeroed(n);
+  for i in range(0, n) { bytesSet(buf, i, Rng.roll() >>> 24) };
+  let dig = cell sha256DigestBytes(buf);
+  for _ in range(0, rounds) { dig <- sha256DigestBytes(@dig) };
+  let d = @dig;
+  ((bytesGet(d, 0) << 24) | (bytesGet(d, 1) << 16) | (bytesGet(d, 2) << 8) | bytesGet(d, 3)) & M()
+})

@@ -1,0 +1,72 @@
+trait Shape {
+  hit(self : Self, x : UInt) -> UInt
+}
+
+struct Adder {
+  mut state : UInt
+}
+
+impl Shape for Adder {
+  fn hit(self : Adder, x : UInt) -> UInt {
+    self.state = self.state + x
+    self.state >> 3
+  }
+}
+
+struct Scaler {
+  mut state : UInt
+}
+
+impl Shape for Scaler {
+  fn hit(self : Scaler, x : UInt) -> UInt {
+    self.state = (self.state ^ x) * 31U
+    self.state >> 5
+  }
+}
+
+struct Turner {
+  mut state : UInt
+}
+
+impl Shape for Turner {
+  fn hit(self : Turner, x : UInt) -> UInt {
+    self.state = ((self.state << 5) | (self.state >> 27)) + x
+    self.state
+  }
+}
+
+struct Counter {
+  mut state : UInt
+}
+
+impl Shape for Counter {
+  fn hit(self : Counter, x : UInt) -> UInt {
+    self.state = self.state + 1U
+    self.state * x
+  }
+}
+
+fn new_shape(x : UInt) -> dyn Shape {
+  match x >> 30 {
+    0U => Adder::{ state: x } as dyn Shape
+    1U => Scaler::{ state: x } as dyn Shape
+    2U => Turner::{ state: x } as dyn Shape
+    _ => Counter::{ state: x } as dyn Shape
+  }
+}
+
+fn job_shapes(seed : UInt, steps : UInt) -> UInt {
+  let mut x = seed
+  let all : Array[dyn Shape] = []
+  for _ in 0..1024 {
+    x = next(x)
+    all.push(new_shape(x))
+  }
+  for _ in 0..steps.to_int() {
+    x = next(x) ^ all[((x >> 12) & 1023U).to_int()].hit(x)
+  }
+  for i in 0..all.length() {
+    x = x * 33U + all[i].hit(1U)
+  }
+  x
+}

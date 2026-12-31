@@ -1,0 +1,40 @@
+import "json"
+
+#derive(Json)
+struct Person {
+  id : Int
+  name : String
+  score : Int
+  good : Bool
+  tags : Array[String]
+}
+
+fn job_json(seed : UInt, n : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let people : Array[Person] = []
+  for i in 0..n.to_int() {
+    let name = word(d)
+    let score = (roll(d) >> 12).to_int()
+    let good = (roll(d) >> 31) == 1U
+    let tn = (roll(d) >> 30).to_int()
+    let tags : Array[String] = []
+    for _ in 0..tn {
+      tags.push(word(d))
+    }
+    people.push(Person::{ id: i, name: name, score: score, good: good, tags: tags })
+  }
+  let text = json::array_to_string(people)
+  let back : Array[Person] = match json::array_from_str(text) {
+    Ok(xs) => xs
+    Err(_) => return 0U
+  }
+  let mut total = 0U
+  for i in 0..back.length() {
+    let p = back[i]
+    total = total * 31U + p.id.to_uint() + p.name.length().to_uint() + p.tags.length().to_uint()
+    if p.good {
+      total = total + p.score.to_uint()
+    }
+  }
+  total
+}

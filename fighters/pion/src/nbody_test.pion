@@ -1,0 +1,5 @@
+test "nbody" {
+  assert(job_nbody(1U, 10U) == 0x00347cb1, "nbody 1 10")
+  assert(job_nbody(9U, 10U) == 0x0034cda5, "nbody 9 10")
+  assert(job_nbody(2026U, 10U) == 0x0037d10c, "nbody 2026 10")
+}

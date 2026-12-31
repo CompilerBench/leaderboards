@@ -1,0 +1,115 @@
+import "slices"
+
+struct Twig {
+  count : UInt
+  id : UInt
+  left : Option[Twig]
+  right : Option[Twig]
+}
+
+val struct Code {
+  bits : UInt
+  size : Int
+}
+
+fn huff_build(data : Bytes) -> Twig {
+  let counts = Array::make(256, 0U)
+  for i in 0..data.length() {
+    let b = data.read_u8(i)
+    counts[b] = counts[b] + 1U
+  }
+  let open : Array[Twig] = []
+  for id in 0..256 {
+    if counts[id] > 0U {
+      open.push(Twig::{ count: counts[id], id: id.to_uint(), left: None, right: None })
+    }
+  }
+  let mut id = 256U
+  while open.length() > 1 {
+    slices::sort_by(open, fn(a : Twig, b : Twig) -> Int {
+      if a.count != b.count {
+        if b.count < a.count { -1 } else { 1 }
+      } else if b.id < a.id { -1 } else if b.id > a.id { 1 } else { 0 }
+    })
+    let left = match open.pop() {
+      Some(x) => x
+      None => break
+    }
+    let right = match open.pop() {
+      Some(x) => x
+      None => break
+    }
+    open.push(Twig::{ count: left.count + right.count, id: id, left: Some(left), right: Some(right) })
+    id = id + 1U
+  }
+  open[0]
+}
+
+fn huff_codes(t : Twig, bits : UInt, size : Int, table : Array[Code]) -> Unit {
+  match (t.left, t.right) {
+    (Some(l), Some(r)) => {
+      huff_codes(l, bits << 1, size + 1, table)
+      huff_codes(r, (bits << 1) | 1U, size + 1, table)
+    }
+    _ => table[t.id.to_int()] = Code::{ bits: bits, size: size }
+  }
+}
+
+fn job_squeeze(seed : UInt, n_u : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let n = n_u.to_int()
+  let data = Bytes::new(n)
+  for i in 0..n {
+    let a = roll(d)
+    let b = roll(d)
+    data.write_u8(i, ((a & b) >> 28).to_int())
+  }
+  let tree = huff_build(data)
+  let table = Array::make(256, Code::{ bits: 0U, size: 0 })
+  huff_codes(tree, 0U, 0, table)
+  let packed_arr : Array[Int] = []
+  let mut hold = 0U
+  let mut held = 0
+  let mut total = 0U
+  for i in 0..n {
+    let c = table[data.read_u8(i)]
+    hold = (hold << c.size) | c.bits
+    held = held + c.size
+    total = total + c.size.to_uint()
+    while held >= 8 {
+      held = held - 8
+      packed_arr.push(((hold >> held) & 255U).to_int())
+    }
+  }
+  if held > 0 {
+    packed_arr.push(((hold << (8 - held)) & 255U).to_int())
+  }
+  let packed = Bytes::new(packed_arr.length())
+  for i in 0..packed_arr.length() {
+    packed.write_u8(i, packed_arr[i])
+  }
+  let mut at = tree
+  let mut out_i = 0
+  for i in 0..total.to_int() {
+    let bit = (packed.read_u8(i >> 3) >> (7 - (i & 7))) & 1
+    let next_at = if bit == 1 { at.right } else { at.left }
+    at = match next_at {
+      Some(c) => c
+      None => return 0U
+    }
+    match at.left {
+      None => {
+        if out_i >= n || data.read_u8(out_i) != at.id.to_int() {
+          return 0U
+        }
+        out_i = out_i + 1
+        at = tree
+      }
+      Some(_) => ()
+    }
+  }
+  if out_i != n {
+    return 0U
+  }
+  fnv_bytes(packed) ^ total
+}

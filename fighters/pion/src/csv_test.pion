@@ -1,0 +1,5 @@
+test "csv" {
+  assert(job_csv(1U, 20U) == 0x1ab336bb, "csv 1 20")
+  assert(job_csv(9U, 20U) == 0x0bbafe57, "csv 9 20")
+  assert(job_csv(2026U, 20U) == 0x17b9509d, "csv 2026 20")
+}

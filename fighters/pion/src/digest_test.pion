@@ -1,0 +1,5 @@
+test "digest" {
+  assert(job_digest(1U, 100U, 3U) == 0x096af1d8, "digest 1 100 3")
+  assert(job_digest(9U, 100U, 3U) == 0x26031f4c, "digest 9 100 3")
+  assert(job_digest(2026U, 100U, 3U) == 0xe3742221, "digest 2026 100 3")
+}

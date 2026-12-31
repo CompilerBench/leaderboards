@@ -1,0 +1,49 @@
+struct Version {
+  key : UInt
+  left : Option[Version]
+  right : Option[Version]
+}
+
+fn ver_insert(v : Option[Version], key : UInt) -> Version {
+  match v {
+    None => Version::{ key: key, left: None, right: None }
+    Some(n) => {
+      if key < n.key {
+        Version::{ key: n.key, left: Some(ver_insert(n.left, key)), right: n.right }
+      } else if key > n.key {
+        Version::{ key: n.key, left: n.left, right: Some(ver_insert(n.right, key)) }
+      } else {
+        n
+      }
+    }
+  }
+}
+
+fn job_snapshots(seed : UInt, n_u : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let n = n_u.to_int()
+  let versions : Array[Version] = []
+  let mut tree : Option[Version] = None
+  for _ in 0..n {
+    let next_tree = ver_insert(tree, roll(d) >> 12)
+    versions.push(next_tree)
+    tree = Some(next_tree)
+  }
+  let mut total = 0U
+  for _ in 0..n {
+    let mut at : Option[Version] = Some(versions[(roll(d) % n_u).to_int()])
+    let key = roll(d) >> 12
+    let mut last = 0U
+    while last != key {
+      match at {
+        None => break
+        Some(node) => {
+          last = node.key
+          at = if key < last { node.left } else { node.right }
+        }
+      }
+    }
+    total = total * 31U + last
+  }
+  total
+}

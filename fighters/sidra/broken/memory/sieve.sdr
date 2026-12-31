@@ -1,0 +1,25 @@
+use jobs.kit.{fold}
+
+pub verified def sieveTop(seed: Int, n: Int): Int
+  requires n >= 2 && n <= 10000000
+  ensures t -> t >= n && t < n + 1000
+= n + ((seed & 4294967295) % 1000)
+
+pub def run(seed: Int, n: Int): Int = {
+  let top = sieveTop(seed, n);
+  let crossed = arrayNew(top, false);
+  for (i = 2, total = 0) {
+    if (i <= top) {
+      if (!arrayGet(crossed, i)) {
+        let nextTotal = fold(total, i);
+        for (k = i * i) {
+          if (k <= top) {
+            arraySet(crossed, k, true);
+            continue(k + i)
+          } else ()
+        };
+        continue(i + 1, nextTotal)
+      } else continue(i + 1, total)
+    } else total
+  }
+}

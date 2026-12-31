@@ -1,0 +1,67 @@
+{
+  "color": "#8e8eff",
+  "tile": "#1e1b4b",
+  "paint": "tile",
+  "entrance": "assemble",
+  "victory": "levitate",
+  "moves": {
+    "cirru-tree": {
+      "name": "Cirru Tree",
+      "feature": "Code stored as indentation trees",
+      "icon": "tree",
+      "script": "ponder dash uppercut|axekick hopback",
+      "fx": ["scroll text=cirru color=void", "drop shape=tree size=1.8 > quake + shatter"]
+    },
+    "perceus-rc": {
+      "name": "Perceus RC",
+      "feature": "Reuse-in-place reference counting",
+      "icon": "count",
+      "script": "charge pull",
+      "fx": ["orbit shape=gem n=6 color=void", "implode > shockwave + bubbles"]
+    },
+    "wasi-component": {
+      "name": "WASI Component",
+      "feature": "Compiles to WASI components",
+      "icon": "cube",
+      "script": "whistle aim",
+      "fx": ["spotlight at=them color=sky", "drop shape=crate size=1.9 color=own > $boom"]
+    },
+    "nominal-struct": {
+      "name": "Nominal Struct",
+      "feature": "Static structs, enums and traits",
+      "icon": "shield",
+      "script": "crouch leap hammer backflip",
+      "fx": ["shell shape=shield color=own", "stamp text=defstruct + $crush"]
+    },
+    "structural-edit": {
+      "name": "Structural Edit",
+      "feature": "Edit AST nodes, never raw text",
+      "icon": "patch",
+      "script": "flourish blink flurry blinkback",
+      "fx": ["runes text=tree color=sky", "slash n=4 color=own > fireworks"]
+    }
+  },
+  "lines": {
+    "enter": [
+      "No parens to lose. Just clean syntax trees.",
+      "My source code is already a parsed tree."
+    ],
+    "taunt": [
+      "Still editing raw text files? How quaint.",
+      "My AST edits itself. Yours breaks on a missing brace."
+    ],
+    "hit": [
+      "Pruned right off the syntax tree.",
+      "Refcount dropped to zero. You are freed."
+    ],
+    "hurt": [
+      "Hey, that node was immutable!"
+    ],
+    "win": [
+      "Clean tree. Clean types. Clean sweep."
+    ],
+    "lose": [
+      "Rollback the snapshot and pretend this never happened."
+    ]
+  }
+}

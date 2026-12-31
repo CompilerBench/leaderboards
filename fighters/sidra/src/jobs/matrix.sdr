@@ -1,0 +1,37 @@
+use std.vec.{Vec, vecWithCap, vecPush, vecAt}
+use jobs.kit.{M, Rng, withRng, fold}
+
+def readMatrix(n: Int): Vec (Vec Float) / Rng = {
+  let m = vecWithCap(n);
+  for _ in range(0, n) {
+    let row = vecWithCap(n);
+    for _ in range(0, n) { row.vecPush(intToFloat((Rng.roll() >>> 8) % 1000)) };
+    m.vecPush(row)
+  };
+  m
+}
+
+def transpose(m: Vec (Vec Float), n: Int): Vec (Vec Float) = {
+  let t = vecWithCap(n);
+  for c in range(0, n) {
+    let col = vecWithCap(n);
+    for r in range(0, n) { col.vecPush(m.vecAt(r).vecAt(c)) };
+    t.vecPush(col)
+  };
+  t
+}
+
+pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
+  let a = readMatrix(n);
+  let bt = transpose(readMatrix(n), n);
+  let total = cell 0;
+  for row in a {
+    for col in bt {
+      let sum = for (k = 0, s = 0.0) {
+        if (k < n) continue(k + 1, s + row.vecAt(k) * col.vecAt(k)) else s
+      };
+      total <- fold(@total, floatToInt(sum) & M())
+    }
+  };
+  @total
+})

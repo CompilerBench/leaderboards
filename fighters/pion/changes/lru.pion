@@ -1,0 +1,30 @@
+import "ordered_collections"
+
+fn job_lru(seed : UInt, room : UInt, steps : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let cache : ordered_collections::LruCache[UInt, (UInt, UInt)] = ordered_collections::LruCache::new(room.to_int())
+  let mod_n = room * 2U
+  let mut total = 0U
+  for now in 0..steps.to_int() {
+    let x = roll(d)
+    let key = (x >> 8) % mod_n
+    let now_u = now.to_uint()
+    let value = match cache.get(key) {
+      Some((v, since)) => {
+        if now_u - since >= room {
+          let _ = cache.pop(key)
+          let _ = cache.put(key, (x, now_u))
+          1U
+        } else {
+          v
+        }
+      }
+      None => {
+        let _ = cache.put(key, (x, now_u))
+        1U
+      }
+    }
+    total = total * 31U + value
+  }
+  total
+}

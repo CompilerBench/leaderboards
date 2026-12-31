@@ -1,0 +1,25 @@
+use jobs.kit.{M, next}
+
+data Tree { Leaf(Int), Branch(Int, Tree, Tree) }
+
+def build(depth: Int, x: Int): Tree =
+  if (depth == 0) Leaf(x)
+  else {
+    let n = next(x);
+    Branch(x, build(depth - 1, n), build(depth - 1, (n + 1) & M()))
+  }
+
+def sumTree(t: Tree): Int = match t {
+  Leaf(v) -> v,
+  Branch(v, l, r) -> (((sumTree(l) * 31) ^ sumTree(r)) + v) & M(),
+}
+
+pub def run(seed: Int, depth: Int, rounds: Int): Int = {
+  let s = seed & M();
+  let kept = build(depth, s);
+  let total = cell 0;
+  for r in range(0, rounds) {
+    total <- (@total * 33 + sumTree(build(depth, (s + r) & M()))) & M()
+  };
+  (@total ^ sumTree(kept)) & M()
+}

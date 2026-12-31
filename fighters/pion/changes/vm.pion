@@ -1,0 +1,128 @@
+let VM_PROGRAM : String = "get 0 push 1664525 mul push 1013904223 add set 0 get 0 push 13 shr push 255 and set 2 get 2 load get 0 xor push 5 rot get 2 store get 1 get 2 load add set 1 get 3 push 4294967295 add set 3 get 3 jump 0 halt"
+
+enum Op {
+  OP_PUSH
+  OP_GET
+  OP_SET
+  OP_LOAD
+  OP_STORE
+  OP_ADD
+  OP_MUL
+  OP_XOR
+  OP_AND
+  OP_SHR
+  OP_ROT
+  OP_JUMP
+  OP_HALT
+}
+
+val struct Inst {
+  op : Op
+  arg : UInt
+}
+
+fn parse_op(tok : String) -> Option[Op] {
+  match tok {
+    "push" => Some(Op::OP_PUSH)
+    "get" => Some(Op::OP_GET)
+    "set" => Some(Op::OP_SET)
+    "load" => Some(Op::OP_LOAD)
+    "store" => Some(Op::OP_STORE)
+    "add" => Some(Op::OP_ADD)
+    "mul" => Some(Op::OP_MUL)
+    "xor" => Some(Op::OP_XOR)
+    "and" => Some(Op::OP_AND)
+    "shr" => Some(Op::OP_SHR)
+    "rot" => Some(Op::OP_ROT)
+    "jump" => Some(Op::OP_JUMP)
+    "halt" => Some(Op::OP_HALT)
+    _ => None
+  }
+}
+
+fn assemble(text : String) -> Array[Inst] {
+  let code : Array[Inst] = []
+  let toks = text.split(" ")
+  for i in 0..toks.length() {
+    let tok = toks[i]
+    if tok.length() == 0 {
+      continue
+    }
+    match parse_op(tok) {
+      Some(op) => code.push(Inst::{ op: op, arg: 0U })
+      None => {
+        let last = code.length() - 1
+        code[last] = Inst::{ op: code[last].op, arg: parse_uint(tok) }
+      }
+    }
+  }
+  code
+}
+
+fn execute(code : Array[Inst], slots : Array[UInt]) -> UInt {
+  let mem = Array::make(256, 0U)
+  let stack = Array::make(64, 0U)
+  let mut sp = 0
+  let mut at = 0
+  while true {
+    let inst = code[at]
+    at = at + 1
+    match inst.op {
+      Op::OP_PUSH => {
+        stack[sp] = inst.arg
+        sp = sp + 1
+      }
+      Op::OP_GET => {
+        stack[sp] = slots[inst.arg.to_int()]
+        sp = sp + 1
+      }
+      Op::OP_SET => {
+        sp = sp - 1
+        slots[inst.arg.to_int()] = stack[sp]
+      }
+      Op::OP_LOAD => {
+        stack[sp - 1] = mem[stack[sp - 1].to_int()]
+      }
+      Op::OP_STORE => {
+        sp = sp - 2
+        mem[stack[sp + 1].to_int()] = stack[sp]
+      }
+      Op::OP_ADD => {
+        sp = sp - 1
+        stack[sp - 1] = stack[sp - 1] + stack[sp]
+      }
+      Op::OP_MUL => {
+        sp = sp - 1
+        stack[sp - 1] = stack[sp - 1] * stack[sp]
+      }
+      Op::OP_XOR => {
+        sp = sp - 1
+        stack[sp - 1] = stack[sp - 1] ^ stack[sp]
+      }
+      Op::OP_AND => {
+        sp = sp - 1
+        stack[sp - 1] = stack[sp - 1] & stack[sp]
+      }
+      Op::OP_SHR => {
+        sp = sp - 1
+        stack[sp - 1] = stack[sp - 1] >> stack[sp].to_int()
+      }
+      Op::OP_ROT => {
+        sp = sp - 1
+        stack[sp - 1] = stack[sp - 1].rotate_left(stack[sp].to_int())
+      }
+      Op::OP_JUMP => {
+        sp = sp - 1
+        if stack[sp] != 0U {
+          at = inst.arg.to_int()
+        }
+      }
+      Op::OP_HALT => return slots[1]
+    }
+  }
+  0U
+}
+
+fn job_vm(seed : UInt, loops : UInt) -> UInt {
+  execute(assemble(VM_PROGRAM), [seed, 0U, 0U, loops])
+}

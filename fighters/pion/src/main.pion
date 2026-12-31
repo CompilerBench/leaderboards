@@ -1,0 +1,78 @@
+fn parse_uint(s : String) -> UInt {
+  let mut v = 0U
+  for i in 0..s.length() {
+    let c = s.code_unit_at(i)
+    if c >= 48 && c <= 57 {
+      v = v * 10U + (c - 48).to_uint()
+    }
+  }
+  v
+}
+
+fn hex8(v : UInt) -> String {
+  let digits = "0123456789abcdef"
+  let sb = StringBuilder::with_capacity(8)
+  let mut i = 28
+  while i >= 0 {
+    sb.write_byte(digits.code_unit_at(((v >> i) & 15U).to_int()).to_byte())
+    i = i - 4
+  }
+  sb.to_string()
+}
+
+fn dispatch(world : World, line : String) -> Option[UInt] {
+  let parts = line.trim().split(" ")
+  if parts.length() < 3 {
+    return None
+  }
+  let job = parts[0]
+  let seed = parse_uint(parts[1])
+  let a = parse_uint(parts[2])
+  let b = if parts.length() >= 4 { parse_uint(parts[3]) } else { 0U }
+  match job {
+    "mix" => Some(job_mix(seed, a))
+    "nbody" => Some(job_nbody(seed, a))
+    "matrix" => Some(job_matrix(seed, a))
+    "sieve" => Some(job_sieve(seed, a))
+    "sort" => Some(job_sort(seed, a))
+    "words" => Some(job_words(seed, a))
+    "route" => Some(job_route(seed, a))
+    "life" => Some(job_life(seed, a, b))
+    "trees" => Some(job_trees(seed, a, b))
+    "shapes" => Some(job_shapes(seed, a))
+    "lru" => Some(job_lru(seed, a, b))
+    "snapshots" => Some(job_snapshots(seed, a))
+    "parse" => Some(job_parse(seed, a, b))
+    "vm" => Some(job_vm(seed, a))
+    "markdown" => Some(job_markdown(seed, a))
+    "squeeze" => Some(job_squeeze(seed, a))
+    "regex" => Some(job_regex(seed, a))
+    "bigint" => Some(job_bigint(seed, a, b))
+    "json" => Some(job_json(seed, a))
+    "digest" => Some(job_digest(seed, a, b))
+    "csv" => Some(job_csv(seed, a))
+    "base64" => Some(job_base64(seed, a))
+    "dates" => Some(job_dates(seed, a))
+    "files" => Some(job_files(world, seed, a))
+    _ => None
+  }
+}
+
+pub fn main(world : World) -> Int {
+  while true {
+    match io_read_line(world) {
+      None => break
+      Some(line) => {
+        let t = line.trim()
+        if t.length() == 0 {
+          continue
+        }
+        match dispatch(world, t) {
+          Some(ans) => io_println(world, hex8(ans))
+          None => return 2
+        }
+      }
+    }
+  }
+  0
+}

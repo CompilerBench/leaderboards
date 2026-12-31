@@ -1,0 +1,5 @@
+test "sort" {
+  assert(job_sort(1U, 100U) == 0x4469fb69, "sort 1 100")
+  assert(job_sort(9U, 100U) == 0xf1ab87d8, "sort 9 100")
+  assert(job_sort(2026U, 100U) == 0xd0eca2f6, "sort 2026 100")
+}

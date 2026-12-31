@@ -1,0 +1,76 @@
+use std.str.{parseInt, strTrim, strSplitChar}
+use sys.io.{readLine}
+use jobs.mix
+use jobs.nbody
+use jobs.matrix
+use jobs.sieve
+use jobs.sort
+use jobs.words
+use jobs.route
+use jobs.life
+use jobs.trees
+use jobs.shapes
+use jobs.lru
+use jobs.snapshots
+use jobs.parse
+use jobs.vm
+use jobs.markdown
+use jobs.squeeze
+use jobs.regex
+use jobs.bigint
+use jobs.json
+use jobs.digest
+use jobs.csv
+use jobs.base64
+use jobs.dates
+use jobs.files
+
+def u32(s: String): Int = match parseInt(s) { Ok(v) -> v & 4294967295, Err(_) -> 0 }
+
+def dispatch(job: String, seed: Int, a: Int, b: Int): Int = match job {
+  "mix" -> mix.run(seed, a),
+  "nbody" -> nbody.run(seed, a),
+  "matrix" -> matrix.run(seed, a),
+  "sieve" -> sieve.run(seed, a),
+  "sort" -> sort.run(seed, a),
+  "words" -> words.run(seed, a),
+  "route" -> route.run(seed, a),
+  "life" -> life.run(seed, a, b),
+  "trees" -> trees.run(seed, a, b),
+  "shapes" -> shapes.run(seed, a),
+  "lru" -> lru.run(seed, a, b),
+  "snapshots" -> snapshots.run(seed, a),
+  "parse" -> parse.run(seed, a, b),
+  "vm" -> vm.run(seed, a),
+  "markdown" -> markdown.run(seed, a),
+  "squeeze" -> squeeze.run(seed, a),
+  "regex" -> regex.run(seed, a),
+  "bigint" -> bigint.run(seed, a, b),
+  "json" -> json.run(seed, a),
+  "digest" -> digest.run(seed, a, b),
+  "csv" -> csv.run(seed, a),
+  "base64" -> base64.run(seed, a),
+  "dates" -> dates.run(seed, a),
+  "files" -> files.run(seed, a),
+  _ -> panic(f"unknown job: {job}"),
+}
+
+def main(): Void =
+  for () {
+    match readLine() {
+      None -> (),
+      Some(raw) -> {
+        let line = strTrim(raw);
+        if (strLen(line) > 0) {
+          let (job, seed, a, b) = match strSplitChar(line, ' ') {
+            Cons(j, Cons(s, Cons(x, Cons(y, _)))) -> (j, u32(s), u32(x), u32(y)),
+            Cons(j, Cons(s, Cons(x, _))) -> (j, u32(s), u32(x), 0),
+            _ -> panic(f"bad question: {line}"),
+          };
+          let ans = dispatch(job, seed, a, b) & 4294967295;
+          printLn(f"{ans:08x}")
+        };
+        continue()
+      },
+    }
+  }

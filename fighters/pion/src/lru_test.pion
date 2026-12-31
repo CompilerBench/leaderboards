@@ -1,0 +1,5 @@
+test "lru" {
+  assert(job_lru(1U, 10U, 200U) == 0xf352ff62, "lru 1 10 200")
+  assert(job_lru(9U, 10U, 200U) == 0x8b90ff8e, "lru 9 10 200")
+  assert(job_lru(2026U, 10U, 200U) == 0x72c6d165, "lru 2026 10 200")
+}

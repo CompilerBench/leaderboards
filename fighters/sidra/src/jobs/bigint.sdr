@@ -1,0 +1,72 @@
+use std.bytes.{Bytes, bytesWithCap, bytesPushStr, bytesPushInt}
+use std.vec.{Vec, vecWithCap, vecLen, vecPush, vecAt, vecSet, vecPop}
+use jobs.kit.{Rng, withRng, fnvBytes, fold}
+
+// Base 10^9 big integers, smallest limb first; products fit in 64-bit Int.
+def BASE(): Int = 1000000000
+
+data Big { limbs: Vec Int }
+
+def scale(b: Big, by: Int, add: Int): Void = {
+  let carry = cell add;
+  for i in range(0, b.limbs.vecLen()) {
+    let v = b.limbs.vecAt(i) * by + @carry;
+    b.limbs.vecSet(i, v % BASE());
+    carry <- v / BASE()
+  };
+  for (c = @carry) { if (c > 0) { b.limbs.vecPush(c % BASE()); continue(c / BASE()) } else () }
+}
+
+def mulBig(a: Big, b: Big): Big = {
+  let (na, nb) = (a.limbs.vecLen(), b.limbs.vecLen());
+  let out = vecWithCap(na + nb + 1);
+  for _ in range(0, na + nb + 1) { out.vecPush(0) };
+  for i in range(0, na) {
+    let ai = a.limbs.vecAt(i);
+    let carry = for (j = 0, c = 0) {
+      if (j < nb) {
+        let v = out.vecAt(i + j) + ai * b.limbs.vecAt(j) + c;
+        out.vecSet(i + j, v % BASE());
+        continue(j + 1, v / BASE())
+      } else c
+    };
+    if (carry > 0) {
+      let v = out.vecAt(i + nb) + carry;
+      out.vecSet(i + nb, v % BASE());
+      if (v >= BASE()) out.vecSet(i + nb + 1, out.vecAt(i + nb + 1) + v / BASE())
+    }
+  };
+  for () {
+    if (out.vecLen() > 1 && out.vecAt(out.vecLen() - 1) == 0) { let _ = out.vecPop(); continue() } else ()
+  };
+  Big { limbs: out }
+}
+
+def toDecimal(b: Big): Bytes = {
+  let n = b.limbs.vecLen();
+  let out = bytesWithCap(n * 9);
+  out.bytesPushInt(b.limbs.vecAt(n - 1));
+  for k in range(1, n) {
+    let limb = b.limbs.vecAt(n - 1 - k);
+    out.bytesPushStr(f"{limb:09}")
+  };
+  out
+}
+
+def product(n: Int): Big / Rng = {
+  let limbs = vecWithCap(n * 2);
+  limbs.vecPush(1);
+  let b = Big { limbs: limbs };
+  for _ in range(0, n) { scale(b, Rng.roll() | 1, 0) };
+  b
+}
+
+pub def run(seed: Int, n: Int, rounds: Int): Int = withRng(seed, () -> {
+  let total = cell 0;
+  for _ in range(0, rounds) {
+    let (a, b) = (product(n), product(n));
+    scale(b, 1, 1);
+    total <- fold(@total, fnvBytes(toDecimal(mulBig(a, b))))
+  };
+  @total
+})

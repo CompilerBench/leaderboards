@@ -1,0 +1,10 @@
+use jobs.nbody
+
+def main(): Void = {
+  let d0 = nbody.run(1, 10) - 0x00347cb1;
+  assert(d0 >= -1 && d0 <= 1);
+  let d1 = nbody.run(9, 10) - 0x0034cda5;
+  assert(d1 >= -1 && d1 <= 1);
+  let d2 = nbody.run(2026, 10) - 0x0037d10c;
+  assert(d2 >= -1 && d2 <= 1)
+}

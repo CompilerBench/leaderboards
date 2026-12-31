@@ -1,0 +1,17 @@
+[package]
+name = "arena"
+version = "0.1.0"
+
+[dependencies]
+json = { std = true }
+base64 = { git = "https://github.com/AFK-surf/pion-packages.git", branch = "main", subdir = "packages/base64" }
+bigint = { git = "https://github.com/AFK-surf/pion-packages.git", branch = "main", subdir = "packages/bigint" }
+crypto_accel = { git = "https://github.com/AFK-surf/pion-packages.git", branch = "main", subdir = "packages/crypto_accel" }
+csv = { git = "https://github.com/AFK-surf/pion-packages.git", branch = "main", subdir = "packages/csv" }
+ordered_collections = { git = "https://github.com/AFK-surf/pion-packages.git", branch = "main", subdir = "packages/ordered_collections" }
+regex = { git = "https://github.com/AFK-surf/pion-packages.git", branch = "main", subdir = "packages/regex" }
+slices = { git = "https://github.com/AFK-surf/pion-packages.git", branch = "main", subdir = "packages/slices" }
+time = { git = "https://github.com/AFK-surf/pion-packages.git", branch = "main", subdir = "packages/time" }
+
+[native]
+allow_deps = ["crypto_accel"]

@@ -1,0 +1,24 @@
+import "time"
+
+fn job_dates(seed : UInt, n : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let mut total = 0U
+  for _ in 0..n.to_int() {
+    let days = (roll(d) % 40000U).to_int()
+    let day = match time::Date::from_epoch_days(days) {
+      Ok(dt) => dt
+      Err(_) => return 0U
+    }
+    let text = day.to_string()
+    let back = match time::Date::parse(text) {
+      Ok(dt) => dt
+      Err(_) => return 0U
+    }
+    if back.to_epoch_days() != days {
+      return 0U
+    }
+    let wd = time::weekday_to_monday_one_offset(day.weekday())
+    total = total * 31U + fnv(text + " " + wd.to_string())
+  }
+  total
+}

@@ -1,0 +1,43 @@
+use std.bytes.{Bytes, bytesWithCap, bytesLen, bytesGet, bytesPushByte, bytesToString}
+
+pub def M(): Int = 0xFFFFFFFF
+
+pub verified def next(x: Int): Int
+  ensures r -> r >= 0 && r <= 0xFFFFFFFF
+= (x * 1664525 + 1013904223) & 0xFFFFFFFF
+
+pub verified def fold(total: Int, v: Int): Int
+  ensures r -> r >= 0 && r <= 0xFFFFFFFF
+= (total * 31 + v) & 0xFFFFFFFF
+
+pub effect Rng {
+  def roll(): Int,
+  def peek(): Int,
+}
+
+pub def withRng(seed: Int, body: () -> a / { Rng | e }): a / e = {
+  let state = cell (seed & M());
+  match body() {
+    effect Rng.roll() -> { let v = next(@state); state <- v; resume(v) },
+    effect Rng.peek() -> resume(@state),
+  }
+}
+
+pub def word(): String / Rng = {
+  let n = 3 + (Rng.roll() >>> 30);
+  let b = bytesWithCap(6);
+  for _ in range(0, n) { b.bytesPushByte(97 + ((Rng.roll() >>> 24) & 15)) };
+  b.bytesToString()
+}
+
+pub def fnvStr(s: String): Int = {
+  let h = cell 2166136261;
+  for i in range(0, strLen(s)) { h <- ((@h ^ strByteAt(s, i)) * 16777619) & M() };
+  @h
+}
+
+pub def fnvBytes(b: Bytes): Int = {
+  let h = cell 2166136261;
+  for x in b { h <- ((@h ^ x) * 16777619) & M() };
+  @h
+}

@@ -1,0 +1,5 @@
+test "files" (w : World) {
+  assert(job_files(w, 1U, 20U) == 0x8540c784, "files 1 20")
+  assert(job_files(w, 9U, 20U) == 0x49280aa7, "files 9 20")
+  assert(job_files(w, 2026U, 20U) == 0xf8275eee, "files 2026 20")
+}

@@ -1,0 +1,101 @@
+fn make_sheet(d : Dice, terms : UInt) -> String {
+  let ops = [" + ", " - ", " * ", " + "]
+  let sb = StringBuilder::with_capacity(terms.to_int() * 8)
+  let mut open = 0
+  for i in 0..terms.to_int() {
+    if i > 0 {
+      sb.write_string(ops[((roll(d) >> 28) & 3U).to_int()])
+    }
+    if (roll(d) >> 30) == 0U && open < 8 {
+      sb.write_byte(b'(')
+      open = open + 1
+    }
+    let v = roll(d)
+    if (v >> 28) == 0U {
+      sb.write_byte(b'x')
+    } else {
+      sb.write_string(((v >> 8) & 65535U).to_string())
+    }
+    if (roll(d) >> 30) == 0U && open > 0 {
+      sb.write_byte(b')')
+      open = open - 1
+    }
+  }
+  for _ in 0..open {
+    sb.write_byte(b')')
+  }
+  sb.to_string()
+}
+
+struct Parser {
+  text : String
+  mut at : Int
+  x : UInt
+}
+
+fn p_peek(p : Parser) -> Int {
+  while p.at < p.text.length() && p.text.code_unit_at(p.at) == 32 {
+    p.at = p.at + 1
+  }
+  if p.at < p.text.length() { p.text.code_unit_at(p.at) } else { 0 }
+}
+
+fn p_factor(p : Parser) -> UInt {
+  let c = p_peek(p)
+  if c == 120 {
+    p.at = p.at + 1
+    return p.x
+  }
+  if c == 40 {
+    p.at = p.at + 1
+    let v = p_expr(p)
+    let _ = p_peek(p)
+    p.at = p.at + 1
+    return v
+  }
+  let mut v = 0U
+  while p.at < p.text.length() {
+    let ch = p.text.code_unit_at(p.at)
+    if ch < 48 || ch > 57 {
+      break
+    }
+    v = v * 10U + (ch - 48).to_uint()
+    p.at = p.at + 1
+  }
+  v
+}
+
+fn p_term(p : Parser) -> UInt {
+  let mut v = p_factor(p)
+  while p_peek(p) == 42 {
+    p.at = p.at + 1
+    v = v * p_factor(p)
+  }
+  v
+}
+
+fn p_expr(p : Parser) -> UInt {
+  let mut v = p_term(p)
+  while true {
+    let c = p_peek(p)
+    if c == 43 {
+      p.at = p.at + 1
+      v = v + p_term(p)
+    } else if c == 45 {
+      p.at = p.at + 1
+      v = v - p_term(p)
+    } else {
+      break
+    }
+  }
+  v
+}
+
+fn job_parse(seed : UInt, terms : UInt, rounds : UInt) -> UInt {
+  let text = make_sheet(Dice::{ x: seed }, terms)
+  let mut total = 0U
+  for r in 0..rounds.to_int() {
+    total = total * 33U + p_expr(Parser::{ text: text, at: 0, x: seed + r.to_uint() })
+  }
+  total
+}

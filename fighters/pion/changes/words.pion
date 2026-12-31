@@ -1,0 +1,27 @@
+import "slices"
+
+fn job_words(seed : UInt, n : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let counts : Map[String, UInt] = Map::new()
+  for _ in 0..n.to_int() {
+    let w = word(d)
+    counts.set(w, counts.get(w).unwrap_or(0U) + 1U)
+  }
+  let keys = counts.keys()
+  slices::sort_by(keys, fn(a : String, b : String) -> Int {
+    let ca = counts.get(a).unwrap_or(0U)
+    let cb = counts.get(b).unwrap_or(0U)
+    if ca != cb {
+      if cb < ca { -1 } else { 1 }
+    } else {
+      a.cmp(b)
+    }
+  })
+  let mut total = 0U
+  let limit = if keys.length() < 10 { keys.length() } else { 10 }
+  for i in 0..limit {
+    let w = keys[i]
+    total = total * 31U + fnv(w) + counts.get(w).unwrap_or(0U)
+  }
+  total
+}

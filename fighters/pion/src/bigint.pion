@@ -1,0 +1,20 @@
+import "bigint"
+
+fn big_product(d : Dice, n : UInt) -> bigint::BigInt {
+  let mut buf = bigint::BigIntBuf::from_int(1, n.to_int() + 1)
+  for _ in 0..n.to_int() {
+    buf.mul_uint_in_place(roll(d) | 1U)
+  }
+  buf.to_bigint()
+}
+
+fn job_bigint(seed : UInt, n : UInt, rounds : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let mut total = 0U
+  for _ in 0..rounds.to_int() {
+    let a = big_product(d, n)
+    let b = big_product(d, n).add_int(1)
+    total = total * 31U + fnv(a.mul(b).to_string())
+  }
+  total
+}

@@ -1,0 +1,27 @@
+use std.bytes.{bytesWithCap, bytesPushStr, bytesPushChar, bytesToString}
+use std.str.{strSplitChar}
+use sys.fs.{writeFile, readFile, removeFile}
+use jobs.kit.{withRng, word, fnvStr, fold}
+
+pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
+  let out = bytesWithCap(n * 8);
+  for _ in range(0, n) { out.bytesPushStr(word()); out.bytesPushChar('\n') };
+  let path = "chore.txt";
+  match writeFile(path, out.bytesToString()) {
+    Err(_) -> 0,
+    Ok(_) -> {
+      let res = match readFile(path) {
+        Err(_) -> 0,
+        Ok(content) -> {
+          let total = cell 0;
+          for line in strSplitChar(content, '\n') {
+            if (strLen(line) > 0) total <- fold(@total, fnvStr(line))
+          };
+          @total
+        },
+      };
+      let _ = removeFile(path);
+      res
+    },
+  }
+})

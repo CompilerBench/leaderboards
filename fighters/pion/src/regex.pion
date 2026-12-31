@@ -1,0 +1,55 @@
+import "regex"
+
+fn write_word_into(d : Dice, sb : StringBuilder) -> Unit {
+  let n = 3 + (roll(d) >> 30).to_int()
+  for _ in 0..n {
+    sb.write_byte((97U + ((roll(d) >> 24) & 15U)).to_int().to_byte())
+  }
+}
+
+fn make_letter_bytes(d : Dice, n : UInt) -> Bytes {
+  let tlds = ["com", "org", "net"]
+  let sb = StringBuilder::with_capacity(n.to_int() * 14)
+  for i in 0..n.to_int() {
+    if i > 0 {
+      sb.write_byte(b' ')
+    }
+    let kind = roll(d) >> 30
+    write_word_into(d, sb)
+    if kind == 0U || kind == 2U {
+      sb.write_string(((roll(d) >> 20) & 255U).to_string())
+    }
+    if kind < 3U {
+      sb.write_byte(b'@')
+      write_word_into(d, sb)
+      sb.write_byte(b'.')
+      if kind == 2U {
+        sb.write_string("xyz")
+      } else {
+        sb.write_string(tlds[(roll(d) % 3U).to_int()])
+      }
+    }
+  }
+  sb.take_bytes()
+}
+
+fn job_regex(seed : UInt, n : UInt) -> UInt {
+  let re = match regex::compile("[a-z]+[0-9]+@[a-z]+\\.(?:com|org|net)") {
+    Ok(r) => r
+    Err(_) => return 0U
+  }
+  let text = make_letter_bytes(Dice::{ x: seed }, n)
+  let len = text.length()
+  let mut pos = 0
+  let mut total = 0U
+  while pos <= len {
+    match re.find_bytes_span(text, pos, len) {
+      Some((start, end)) => {
+        total = total * 31U + end.to_uint()
+        pos = if end > start { end } else { start + 1 }
+      }
+      None => break
+    }
+  }
+  total
+}

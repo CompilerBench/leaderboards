@@ -1,0 +1,5 @@
+test "squeeze" {
+  assert(job_squeeze(1U, 200U) == 0x49bb9b88, "squeeze 1 200")
+  assert(job_squeeze(9U, 200U) == 0x5bc7375a, "squeeze 9 200")
+  assert(job_squeeze(2026U, 200U) == 0x42df79ba, "squeeze 2026 200")
+}

@@ -1,0 +1,8 @@
+fn job_mix(seed : UInt, steps : UInt) -> UInt {
+  let mut x = seed
+  for i in 0..steps.to_int() {
+    x = (x ^ (x >> 13)) * 1597334677U
+    x = (x ^ (x >> 15)) + (i.to_uint() ^ 2654435761U)
+  }
+  x
+}

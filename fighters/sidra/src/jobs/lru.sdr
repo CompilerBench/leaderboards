@@ -1,0 +1,46 @@
+use std.map.{Map, mapNew, mapGet, mapInsert, mapRemove, mapLen}
+use jobs.kit.{Rng, withRng, fold}
+
+data Entry { key: Int, val: Int, prev: Cell (Option Entry), next: Cell (Option Entry) }
+
+data Cache { room: Int, index: Map Int Entry, head: Cell (Option Entry), tail: Cell (Option Entry) }
+
+def detach(c: Cache, e: Entry): Void = {
+  let (p, n) = (@e.prev, @e.next);
+  match p { Some(pe) -> pe.next <- n, None -> c.head <- n };
+  match n { Some(ne) -> ne.prev <- p, None -> c.tail <- p };
+  e.prev <- None; e.next <- None
+}
+
+def pushBack(c: Cache, e: Entry): Void = {
+  let t = @c.tail;
+  e.prev <- t; e.next <- None;
+  match t { Some(te) -> te.next <- Some(e), None -> c.head <- Some(e) };
+  c.tail <- Some(e)
+}
+
+def get(c: Cache, key: Int): Option Int = match mapGet(c.index, key) {
+  None -> None,
+  Some(e) -> { detach(c, e); pushBack(c, e); Some(e.val) },
+}
+
+def put(c: Cache, key: Int, val: Int): Void = {
+  if (mapLen(c.index) == c.room) {
+    match @c.head { Some(old) -> { detach(c, old); let _ = mapRemove(c.index, old.key) }, None -> () }
+  };
+  let e = Entry { key: key, val: val, prev: cell None, next: cell None };
+  mapInsert(c.index, key, e);
+  pushBack(c, e)
+}
+
+pub def run(seed: Int, room: Int, steps: Int): Int = withRng(seed, () -> {
+  let c = Cache { room: room, index: mapNew(), head: cell None, tail: cell None };
+  let total = cell 0;
+  for _ in range(0, steps) {
+    let x = Rng.roll();
+    let key = (x >>> 8) % (room * 2);
+    let v = match get(c, key) { Some(hit) -> hit, None -> { put(c, key, x); 1 } };
+    total <- fold(@total, v)
+  };
+  @total
+})

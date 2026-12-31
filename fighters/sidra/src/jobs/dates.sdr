@@ -1,0 +1,56 @@
+use std.eff.{Fail}
+use std.str.{parseInt}
+use jobs.kit.{Rng, withRng, fnvStr, fold}
+
+pub verified def weekday(days: Int): Int
+  requires days >= 0 && days < 40000
+  ensures w -> w >= 1 && w <= 7
+= ((days + 3) % 7) + 1
+
+def civilFromDays(z0: Int): (Int, Int, Int) = {
+  let z = z0 + 719468;
+  let era = z / 146097;
+  let doe = z - era * 146097;
+  let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+  let y = yoe + era * 400;
+  let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+  let mp = (5 * doy + 2) / 153;
+  let d = doy - (153 * mp + 2) / 5 + 1;
+  let m = mp + (if (mp < 10) 3 else -9);
+  (y + (if (m <= 2) 1 else 0), m, d)
+}
+
+pub verified def daysFromCivil(y0: Int, m: Int, d: Int): Int
+  requires y0 >= 1970 && y0 <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31
+= {
+  let y = y0 - (if (m <= 2) 1 else 0);
+  let era = y / 400;
+  let yoe = y - era * 400;
+  let doy = (153 * (m + (if (m > 2) -3 else 9)) + 2) / 5 + d - 1;
+  let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+  era * 146097 + doe - 719468
+}
+
+def parseDate(text: String): Int = {
+  let y = match parseInt(strSlice(text, 0, 4)) { Ok(v) -> v, Err(_) -> 1970 };
+  let m = match parseInt(strSlice(text, 5, 7)) { Ok(v) -> v, Err(_) -> 1 };
+  let d = match parseInt(strSlice(text, 8, 10)) { Ok(v) -> v, Err(_) -> 1 };
+  daysFromCivil(y, m, d)
+}
+
+def runChecked(n: Int): Int / { Rng, Fail Void } =
+  for (i = 0, total = 0) {
+    if (i < n) {
+      let days = Rng.roll() % 40000;
+      let (y, m, day) = civilFromDays(days);
+      let text = f"{y:04}-{m:02}-{day:02}";
+      if (parseDate(text) != days) Fail.fail(());
+      continue(i + 1, fold(total, fnvStr(f"{text} {weekday(days)}")))
+    } else total
+  }
+
+pub def run(seed: Int, n: Int): Int =
+  withRng(seed, () -> match runChecked(n) {
+    v -> v,
+    effect Fail.fail(_) -> 0,
+  })

@@ -1,0 +1,28 @@
+fn job_matrix(seed : UInt, n_u : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let n = n_u.to_int()
+  let nn = n * n
+  let a = Array::make(nn, 0.0)
+  let bt = Array::make(nn, 0.0)
+  for i in 0..nn {
+    a[i] = ((roll(d) >> 8) % 1000U).to_double()
+  }
+  for r in 0..n {
+    for c in 0..n {
+      bt[c * n + r] = ((roll(d) >> 8) % 1000U).to_double()
+    }
+  }
+  let mut total = 0U
+  for r in 0..n {
+    let rb = r * n
+    for c in 0..n {
+      let cb = c * n
+      let mut cell = 0.0
+      for k in 0..n {
+        cell = cell + a[rb + k] * bt[cb + k]
+      }
+      total = total * 31U + cell.to_int64().to_uint64().to_uint()
+    }
+  }
+  total
+}

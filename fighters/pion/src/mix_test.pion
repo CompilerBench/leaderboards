@@ -1,0 +1,5 @@
+test "mix" {
+  assert(job_mix(1U, 50U) == 0x18d7f22c, "mix 1 50")
+  assert(job_mix(9U, 50U) == 0xa3033a3c, "mix 9 50")
+  assert(job_mix(2026U, 50U) == 0x8ba33c0d, "mix 2026 50")
+}

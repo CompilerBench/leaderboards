@@ -1,0 +1,16 @@
+fn job_words(seed : UInt, n : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let counts : Map[String, UInt] = Map::new()
+  for _ in 0..n.to_int() {
+    let w = word(d)
+    counts.set(w, counts.get(w).unwrap_or(0U) + 1U)
+  }
+  let keys = counts.keys()
+  let mut total = 0U
+  for i in 0..keys.length() {
+    let w = keys[i]
+    let c = counts.get(w).unwrap_or(0U)
+    total = total + fnv(w) * c * c
+  }
+  total ^ keys.length().to_uint()
+}

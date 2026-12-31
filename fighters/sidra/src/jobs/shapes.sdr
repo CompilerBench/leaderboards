@@ -1,0 +1,25 @@
+use jobs.kit.{M, Rng, withRng, next}
+
+data Shape { hit: (Int) -> Int }
+
+def makeShape(x: Int): Shape = {
+  let s = cell x;
+  match x >>> 30 {
+    0 -> Shape { hit: v -> { s <- (@s + v) & M(); @s >>> 3 } },
+    1 -> Shape { hit: v -> { s <- ((@s ^ v) * 31) & M(); @s >>> 5 } },
+    2 -> Shape { hit: v -> { let n = (((@s << 5) | (@s >>> 27)) + v) & M(); s <- n; n } },
+    _ -> Shape { hit: v -> { s <- (@s + 1) & M(); (@s * v) & M() } },
+  }
+}
+
+pub def run(seed: Int, steps: Int): Int = withRng(seed, () -> {
+  let all = arrayNew(1024, Shape { hit: v -> v });
+  for i in range(0, 1024) { arraySet(all, i, makeShape(Rng.roll())) };
+  let x = cell Rng.peek();
+  for _ in range(0, steps) {
+    let v = @x;
+    x <- next(v) ^ arrayGet(all, (v >>> 12) & 1023).hit(v)
+  };
+  for sh in all { x <- (@x * 33 + sh.hit(1)) & M() };
+  @x
+})

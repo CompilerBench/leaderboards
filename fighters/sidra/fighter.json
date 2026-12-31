@@ -1,0 +1,36 @@
+{
+  "name": "Sidra",
+  "url": "https://sidra-lang.github.io/",
+  "safety": {
+    "types": "Hindley-Milner type and effect inference, exhaustive matching, SMT contracts",
+    "memory": "Bounds checks and Perceus reference counting with cycle collection"
+  },
+  "skins": {
+    "sidra": {
+      "name": "sidra",
+      "how": "Compiled to machine code by LLVM",
+      "tools": [
+        "sidra",
+        "clang",
+        "git"
+      ],
+      "version": "sidra --version",
+      "says": "sidra ",
+      "fetch": "sidra fetch",
+      "packages": "awk '/^name =/{n=$3} /^version =/{v=$3; gsub(/\"/,\"\",n); gsub(/\"/,\"\",v); if(n!=\"\"){print n \" \" v; n=\"\"}}' sidra.lock",
+      "dev": {
+        "check": null,
+        "build": "sidra build --dev --no-cache -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "sidra test"
+      },
+      "release": {
+        "build": "sidra build --release --strip -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

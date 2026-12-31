@@ -1,0 +1,11 @@
+pub verified def mixStep(x: Int, i: Int): Int
+  ensures r -> r >= 0 && r <= 4294967295
+= {
+  let a = ((x ^ (x >>> 13)) * 1597334677) & 4294967295;
+  ((a ^ (a >>> 15)) + (i ^ 2654435761)) & 4294967295
+}
+
+pub def run(seed: Int, steps: Int): Int =
+  for (i = 0, x = seed & 4294967295) {
+    if (i < steps) continue(i + 1, mixStep(x, i)) else x
+  }

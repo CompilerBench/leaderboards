@@ -1,0 +1,5 @@
+test "base64" {
+  assert(job_base64(1U, 100U) == 0x591991d7, "base64 1 100")
+  assert(job_base64(9U, 100U) == 0xf282c169, "base64 9 100")
+  assert(job_base64(2026U, 100U) == 0x0cf7e580, "base64 2026 100")
+}

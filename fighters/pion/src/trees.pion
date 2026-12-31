@@ -1,0 +1,33 @@
+struct Node {
+  left : Option[Node]
+  right : Option[Node]
+  value : UInt
+}
+
+fn plant_tree(depth : UInt, x : UInt) -> Node {
+  if depth == 0U {
+    return Node::{ left: None, right: None, value: x }
+  }
+  let nx = next(x)
+  Node::{
+    left: Some(plant_tree(depth - 1U, nx)),
+    right: Some(plant_tree(depth - 1U, nx + 1U)),
+    value: x,
+  }
+}
+
+fn tree_sum(n : Node) -> UInt {
+  match (n.left, n.right) {
+    (Some(l), Some(r)) => ((tree_sum(l) * 31U) ^ tree_sum(r)) + n.value
+    _ => n.value
+  }
+}
+
+fn job_trees(seed : UInt, depth : UInt, rounds : UInt) -> UInt {
+  let kept = plant_tree(depth, seed)
+  let mut total = 0U
+  for r in 0..rounds.to_int() {
+    total = total * 33U + tree_sum(plant_tree(depth, seed + r.to_uint()))
+  }
+  total ^ tree_sum(kept)
+}

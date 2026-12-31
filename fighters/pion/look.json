@@ -1,0 +1,58 @@
+{
+  "color": "#5e6ad2",
+  "tile": "#0a0a0b",
+  "paint": "tile",
+  "entrance": "beam",
+  "victory": "bow",
+  "moves": {
+    "zero-llvm": {
+      "name": "Zero LLVM",
+      "feature": "Direct QBE native codegen",
+      "icon": "bolt",
+      "script": "charge dash hammer backflip",
+      "fx": ["speedlines color=steel", "fireball color=white > $boom"]
+    },
+    "biased-rc": {
+      "name": "Biased Count",
+      "feature": "Biased reference counting",
+      "icon": "count",
+      "script": "crouch leap flurry hopback",
+      "fx": ["countdown", "implode > shockwave color=sky"]
+    },
+    "world-gate": {
+      "name": "World Gate",
+      "feature": "Explicit World capability",
+      "icon": "shield",
+      "script": "levitate push",
+      "fx": ["spotlight at=me color=steel", "sweep > stamp text=World"]
+    },
+    "send-safe": {
+      "name": "Send Safe",
+      "feature": "Compile-time Send checks",
+      "icon": "fork",
+      "script": "bounce blink uppercut blinkback",
+      "fx": ["clones n=4", "volley n=6 shape=shield > blast"]
+    },
+    "lean-proof": {
+      "name": "Lean Proof",
+      "feature": "Built-in Lean extraction",
+      "icon": "checks",
+      "script": "ponder smite",
+      "fx": ["runes text=QED", "pillar color=gold > $judgement"]
+    },
+    "global-cas": {
+      "name": "Global Cache",
+      "feature": "Content-addressed build cache",
+      "icon": "box",
+      "script": "flourish slide roundhouse glide",
+      "fx": ["orbit n=4", "drop shape=crate > quake + slash"]
+    }
+  },
+  "lines": {
+    "enter": ["No LLVM. No garbage collector. Just machine code.", "Hand me your World capability first."],
+    "taunt": ["My cache is global. Your build folder is huge."],
+    "hit": ["Refcount dropped. You are gone."],
+    "win": ["Compiled fast. Linked small. Verified."],
+    "lose": ["I will extract a proof for the rematch."]
+  }
+}

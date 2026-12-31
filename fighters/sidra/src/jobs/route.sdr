@@ -1,0 +1,68 @@
+use std.vec.{Vec, vecWithCap, vecLen, vecPush, vecAt, vecSet, vecPop}
+use jobs.kit.{M, Rng, withRng, fold}
+
+data Edge { to: Int, cost: Int }
+
+data Step { far: Int, at: Int }
+
+def heapPush(h: Vec Step, item: Step): Void = {
+  h.vecPush(item);
+  for (i = h.vecLen() - 1) {
+    if (i > 0) {
+      let p = (i - 1) / 2;
+      let parent = h.vecAt(p);
+      if (item.far < parent.far) { h.vecSet(i, parent); h.vecSet(p, item); continue(p) } else ()
+    } else ()
+  }
+}
+
+def heapPop(h: Vec Step): Step = {
+  let top = h.vecAt(0);
+  let last = match h.vecPop() { Some(v) -> v, None -> top };
+  let n = h.vecLen();
+  if (n > 0) {
+    h.vecSet(0, last);
+    for (i = 0) {
+      let l = i * 2 + 1;
+      if (l < n) {
+        let r = l + 1;
+        let sm = if (r < n && h.vecAt(r).far < h.vecAt(l).far) r else l;
+        let child = h.vecAt(sm);
+        if (child.far < last.far) { h.vecSet(i, child); h.vecSet(sm, last); continue(sm) } else ()
+      } else ()
+    }
+  };
+  top
+}
+
+pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
+  let roads = vecWithCap(n);
+  for i in range(0, n) {
+    let edges = vecWithCap(5);
+    for _ in range(0, 4) { edges.vecPush(Edge { to: Rng.roll() % n, cost: 1 + (Rng.roll() >>> 24) }) };
+    edges.vecPush(Edge { to: (i + 1) % n, cost: 200 });
+    roads.vecPush(edges)
+  };
+  let best = arrayNew(n, M());
+  arraySet(best, 0, 0);
+  let queue = vecWithCap(n * 2);
+  heapPush(queue, Step { far: 0, at: 0 });
+  for () {
+    if (queue.vecLen() > 0) {
+      let cur = heapPop(queue);
+      if (cur.far <= arrayGet(best, cur.at)) {
+        for edge in roads.vecAt(cur.at) {
+          let nd = cur.far + edge.cost;
+          if (nd < arrayGet(best, edge.to)) {
+            arraySet(best, edge.to, nd);
+            heapPush(queue, Step { far: nd, at: edge.to })
+          }
+        }
+      };
+      continue()
+    } else ()
+  };
+  let total = cell 0;
+  for d in best { total <- fold(@total, d) };
+  @total
+})

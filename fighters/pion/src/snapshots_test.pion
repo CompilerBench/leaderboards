@@ -1,0 +1,5 @@
+test "snapshots" {
+  assert(job_snapshots(1U, 50U) == 0xe171b969, "snapshots 1 50")
+  assert(job_snapshots(9U, 50U) == 0x099ec980, "snapshots 9 50")
+  assert(job_snapshots(2026U, 50U) == 0x1c7081bd, "snapshots 2026 50")
+}

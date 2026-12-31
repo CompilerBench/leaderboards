@@ -1,0 +1,45 @@
+struct Dice {
+  mut x : UInt
+}
+
+fn next(x : UInt) -> UInt {
+  x * 1664525U + 1013904223U
+}
+
+fn roll(d : Dice) -> UInt {
+  d.x = next(d.x)
+  d.x
+}
+
+fn word(d : Dice) -> String {
+  let n = 3 + (roll(d) >> 30).to_int()
+  let sb = StringBuilder::with_capacity(n)
+  for _ in 0..n {
+    sb.write_byte((97U + ((roll(d) >> 24) & 15U)).to_int().to_byte())
+  }
+  sb.to_string()
+}
+
+fn fnv(data : String) -> UInt {
+  let mut h = 2166136261U
+  for i in 0..data.length() {
+    h = (h ^ data.code_unit_at(i).to_uint()) * 16777619U
+  }
+  h
+}
+
+fn fnv_bytes(data : Bytes) -> UInt {
+  let mut h = 2166136261U
+  for i in 0..data.length() {
+    h = (h ^ data.read_u8(i).to_uint()) * 16777619U
+  }
+  h
+}
+
+fn fold(values : Array[UInt]) -> UInt {
+  let mut total = 0U
+  for i in 0..values.length() {
+    total = total * 31U + values[i]
+  }
+  total
+}

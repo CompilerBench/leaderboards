@@ -1,0 +1,34 @@
+{
+  "name": "Pion",
+  "url": "https://github.com/AFK-surf/pion",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Bounds checks and biased reference counting"
+  },
+  "skins": {
+    "pionc": {
+      "name": "pionc",
+      "how": "Compiled to machine code by QBE, with reference counting",
+      "tools": [
+        "pionc"
+      ],
+      "version": "pionc --version",
+      "says": "pionc ",
+      "fetch": "pionc fetch",
+      "packages": "awk '/^name = /{n=$3} /^ref = /{r=$3} /^rev = /{gsub(/\"/,\"\",n); gsub(/\"/,\"\",r); gsub(/\"/,\"\",$3); print n \" \" r \" \" substr($3,1,12)}' pion.lock",
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && pionc build --offline -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "pionc test --offline"
+      },
+      "release": {
+        "build": "mkdir -p build/release && pionc build --release --offline -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

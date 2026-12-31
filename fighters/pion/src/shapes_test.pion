@@ -1,0 +1,5 @@
+test "shapes" {
+  assert(job_shapes(1U, 2000U) == 0xe1c9c808, "shapes 1 2000")
+  assert(job_shapes(9U, 2000U) == 0xf7de4a34, "shapes 9 2000")
+  assert(job_shapes(2026U, 2000U) == 0x76c67dff, "shapes 2026 2000")
+}

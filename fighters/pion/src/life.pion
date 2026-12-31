@@ -1,0 +1,37 @@
+fn job_life(seed : UInt, size_u : UInt, rounds : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let size = size_u.to_int()
+  let mut grid = Bytes::new(size * size)
+  let mut next_grid = Bytes::new(size * size)
+  for y in 0..size {
+    for x in 0..size {
+      if (roll(d) >> 30) == 0U {
+        grid.write_u8(y * size + x, 1)
+      }
+    }
+  }
+  for _ in 0..rounds.to_int() {
+    for y in 0..size {
+      let up = (if y == 0 { size - 1 } else { y - 1 }) * size
+      let mid = y * size
+      let dn = (if y + 1 == size { 0 } else { y + 1 }) * size
+      for x in 0..size {
+        let l = if x == 0 { size - 1 } else { x - 1 }
+        let r = if x + 1 == size { 0 } else { x + 1 }
+        let near = grid.read_u8(up + l) + grid.read_u8(up + x) + grid.read_u8(up + r)
+          + grid.read_u8(mid + l) + grid.read_u8(mid + r)
+          + grid.read_u8(dn + l) + grid.read_u8(dn + x) + grid.read_u8(dn + r)
+        let alive = near == 3 || (near == 2 && grid.read_u8(mid + x) == 1)
+        next_grid.write_u8(mid + x, if alive { 1 } else { 0 })
+      }
+    }
+    let tmp = grid
+    grid = next_grid
+    next_grid = tmp
+  }
+  let mut total = 0U
+  for i in 0..(size * size) {
+    total = total * 31U + grid.read_u8(i).to_uint()
+  }
+  total
+}

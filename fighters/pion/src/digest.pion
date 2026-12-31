@@ -1,0 +1,15 @@
+import "crypto_accel"
+
+fn job_digest(seed : UInt, n_u : UInt, rounds : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let n = n_u.to_int()
+  let data = Bytes::new(n)
+  for i in 0..n {
+    data.write_u8(i, (roll(d) >> 24).to_int())
+  }
+  let mut hash = crypto_accel::sha256(data)
+  for _ in 0..rounds.to_int() {
+    hash = crypto_accel::sha256(hash)
+  }
+  hash.read_u32_be(0).to_uint()
+}

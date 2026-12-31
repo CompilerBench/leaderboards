@@ -1,0 +1,79 @@
+val struct Stop {
+  far : UInt
+  at : Int
+}
+
+fn heap_push(h : Array[Stop], s : Stop) -> Unit {
+  let mut i = h.length()
+  h.push(s)
+  while i > 0 {
+    let p = (i - 1) >> 1
+    if h[i].far >= h[p].far {
+      break
+    }
+    h.swap(i, p)
+    i = p
+  }
+}
+
+fn heap_pop(h : Array[Stop]) -> Stop {
+  let top = h[0]
+  let last = match h.pop() {
+    Some(x) => x
+    None => return top
+  }
+  let n = h.length()
+  if n > 0 {
+    h[0] = last
+    let mut i = 0
+    while true {
+      let l = i * 2 + 1
+      if l >= n {
+        break
+      }
+      let r = l + 1
+      let c = if r < n && h[r].far < h[l].far { r } else { l }
+      if h[c].far >= h[i].far {
+        break
+      }
+      h.swap(i, c)
+      i = c
+    }
+  }
+  top
+}
+
+fn job_route(seed : UInt, n_u : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let n = n_u.to_int()
+  let tos = Array::make(n * 5, 0)
+  let costs = Array::make(n * 5, 0U)
+  for i in 0..n {
+    let base = i * 5
+    for k in 0..4 {
+      tos[base + k] = (roll(d) % n_u).to_int()
+      costs[base + k] = 1U + (roll(d) >> 24)
+    }
+    tos[base + 4] = (i + 1) % n
+    costs[base + 4] = 200U
+  }
+  let best = Array::make(n, 4294967295U)
+  best[0] = 0U
+  let q : Array[Stop] = [Stop::{ far: 0U, at: 0 }]
+  while q.length() > 0 {
+    let s = heap_pop(q)
+    if s.far > best[s.at] {
+      continue
+    }
+    let base = s.at * 5
+    for k in 0..5 {
+      let to = tos[base + k]
+      let far = s.far + costs[base + k]
+      if far < best[to] {
+        best[to] = far
+        heap_push(q, Stop::{ far: far, at: to })
+      }
+    }
+  }
+  fold(best)
+}

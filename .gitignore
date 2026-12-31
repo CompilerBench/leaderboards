@@ -22,3 +22,5 @@ __pycache__/
 /fighters/zig/.zig-cache/
 /fighters/zig/zig-out/
 /fighters/python/.mypy_cache/
+/fighters/calcit/.calcit/
+/fighters/calcit/caps.lock.cirru

@@ -1,0 +1,5 @@
+test "life" {
+  assert(job_life(1U, 16U, 4U) == 0x63ecb126, "life 1 16 4")
+  assert(job_life(9U, 16U, 4U) == 0x0d6b5feb, "life 9 16 4")
+  assert(job_life(2026U, 16U, 4U) == 0xcf00c721, "life 2026 16 4")
+}

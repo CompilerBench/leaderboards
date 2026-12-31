@@ -1,0 +1,141 @@
+fn md_phrase(d : Dice) -> String {
+  let n = 3 + (roll(d) >> 29).to_int()
+  let sb = StringBuilder::with_capacity(n * 8)
+  for i in 0..n {
+    if i > 0 {
+      sb.write_byte(b' ')
+    }
+    let dress = roll(d) >> 28
+    if dress == 0U {
+      sb.write_string("**")
+      sb.write_string(word(d))
+      sb.write_string("**")
+    } else if dress == 1U {
+      sb.write_byte(b'`')
+      sb.write_string(word(d))
+      sb.write_byte(b'`')
+    } else if dress == 2U {
+      sb.write_byte(b'<')
+    } else if dress == 3U {
+      sb.write_byte(b'&')
+    } else {
+      sb.write_string(word(d))
+    }
+  }
+  sb.to_string()
+}
+
+fn md_document(d : Dice, blocks : UInt) -> String {
+  let lines : Array[String] = []
+  for _ in 0..blocks.to_int() {
+    let kind = roll(d) >> 29
+    if kind == 0U {
+      let lv = 1 + ((roll(d) >> 30) % 3U).to_int()
+      let prefix = if lv == 1 { "# " } else if lv == 2 { "## " } else { "### " }
+      lines.push(prefix + md_phrase(d))
+    } else if kind < 4U {
+      lines.push("- " + md_phrase(d))
+    } else if kind == 5U {
+      let cells : Array[String] = []
+      for _ in 0..(2 + (roll(d) >> 31).to_int()) {
+        cells.push(md_phrase(d))
+      }
+      lines.push("| " + cells.join(" | ") + " |")
+    } else if kind > 5U {
+      lines.push(md_phrase(d))
+    } else {
+      lines.push("")
+    }
+  }
+  lines.join("\n")
+}
+
+fn md_inline(text : String) -> String {
+  let sb = StringBuilder::with_capacity(text.length() + 16)
+  let mut bold = false
+  let mut code = false
+  let mut i = 0
+  let n = text.length()
+  while i < n {
+    let c = text.code_unit_at(i)
+    if c == 42 && i + 1 < n && text.code_unit_at(i + 1) == 42 {
+      sb.write_string(if bold { "</b>" } else { "<b>" })
+      bold = !bold
+      i = i + 2
+    } else if c == 96 {
+      sb.write_string(if code { "</code>" } else { "<code>" })
+      code = !code
+      i = i + 1
+    } else if c == 60 {
+      sb.write_string("&lt;")
+      i = i + 1
+    } else if c == 38 {
+      sb.write_string("&amp;")
+      i = i + 1
+    } else {
+      sb.write_byte(c.to_byte())
+      i = i + 1
+    }
+  }
+  sb.to_string()
+}
+
+fn md_render(text : String) -> String {
+  let out = StringBuilder::with_capacity(text.length() + 64)
+  let mut inside = ""
+  let lines = text.split("\n")
+  for i in 0..lines.length() {
+    let line = lines[i]
+    let around = if line.starts_with("- ") { "ul" } else if line.starts_with("| ") { "table" } else { "" }
+    if around != inside {
+      if inside.length() > 0 {
+        out.write_string("</")
+        out.write_string(inside)
+        out.write_string(">\n")
+      }
+      if around.length() > 0 {
+        out.write_byte(b'<')
+        out.write_string(around)
+        out.write_string(">\n")
+      }
+      inside = around
+    }
+    if around == "ul" {
+      out.write_string("<li>")
+      out.write_string(md_inline(line.slice(2, line.length())))
+      out.write_string("</li>\n")
+    } else if around == "table" {
+      out.write_string("<tr>")
+      let cells = line.slice(2, line.length() - 2).split(" | ")
+      for j in 0..cells.length() {
+        out.write_string("<td>")
+        out.write_string(md_inline(cells[j]))
+        out.write_string("</td>")
+      }
+      out.write_string("</tr>\n")
+    } else if line.starts_with("#") {
+      let level = line.index_of(" ")
+      out.write_string("<h")
+      out.write_string(level.to_string())
+      out.write_byte(b'>')
+      out.write_string(md_inline(line.slice(level + 1, line.length())))
+      out.write_string("</h")
+      out.write_string(level.to_string())
+      out.write_string(">\n")
+    } else if line.length() > 0 {
+      out.write_string("<p>")
+      out.write_string(md_inline(line))
+      out.write_string("</p>\n")
+    }
+  }
+  if inside.length() > 0 {
+    out.write_string("</")
+    out.write_string(inside)
+    out.write_string(">\n")
+  }
+  out.to_string()
+}
+
+fn job_markdown(seed : UInt, blocks : UInt) -> UInt {
+  fnv(md_render(md_document(Dice::{ x: seed }, blocks)))
+}

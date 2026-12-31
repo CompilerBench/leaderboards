@@ -1,0 +1,34 @@
+use jobs.kit.{Rng, withRng, fold}
+
+data Node { Empty, Node(Int, Node, Node) }
+
+def insert(node: Node, key: Int): Node = match node {
+  Empty -> Node(key, Empty, Empty),
+  Node(k, l, r) ->
+    if (key < k) Node(k, insert(l, key), r)
+    else if (key > k) Node(k, l, insert(r, key))
+    else node,
+}
+
+def lookup(root: Node, key: Int): Int =
+  for (cur = root, last = 0) {
+    match cur {
+      Empty -> last,
+      Node(k, l, r) -> if (k == key) k else continue(if (key < k) l else r, k),
+    }
+  }
+
+pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
+  let versions = arrayNew(n, Empty);
+  let tree = cell Empty;
+  for i in range(0, n) {
+    tree <- insert(@tree, Rng.roll() >>> 12);
+    arraySet(versions, i, @tree)
+  };
+  let total = cell 0;
+  for _ in range(0, n) {
+    let v = arrayGet(versions, Rng.roll() % n);
+    total <- fold(@total, lookup(v, Rng.roll() >>> 12))
+  };
+  @total
+})

@@ -1,0 +1,25 @@
+import "slices"
+
+val struct Record {
+  key : UInt
+  id : UInt
+}
+
+fn job_sort(seed : UInt, n_u : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let n = n_u.to_int()
+  let records : Array[Record] = []
+  for i in 0..n {
+    records.push(Record::{ key: roll(d) >> 20, id: i.to_uint() })
+  }
+  slices::sort_by(records, fn(a : Record, b : Record) -> Int {
+    if a.key != b.key {
+      if a.key < b.key { -1 } else { 1 }
+    } else if b.id < a.id { -1 } else if b.id > a.id { 1 } else { 0 }
+  })
+  let mut total = 0U
+  for i in 0..n {
+    total = total * 31U + (records[i].id ^ records[i].key)
+  }
+  total
+}

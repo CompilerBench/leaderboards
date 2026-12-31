@@ -1,0 +1,66 @@
+use std.str.{parseInt, isDigitByte, strSplitChar}
+use std.vec.{Vec, vecNew, vecLen, vecPush, vecAt, vecSet, vecPop}
+use jobs.kit.{M}
+
+def PROGRAM(): String =
+  "get 0 push 1664525 mul push 1013904223 add set 0 "
+  + "get 0 push 13 shr push 255 and set 2 "
+  + "get 2 load get 0 xor push 5 rot get 2 store "
+  + "get 1 get 2 load add set 1 "
+  + "get 3 push 4294967295 add set 3 "
+  + "get 3 jump 0 halt"
+
+data Op { Push(Int), Get(Int), Set(Int), Load, Store, Add, Mul, Xor, And, Shr, Rot, Jump(Int), Halt }
+
+def withArg(op: Op, arg: Int): Op = match op {
+  Push(_) -> Push(arg), Get(_) -> Get(arg), Set(_) -> Set(arg), Jump(_) -> Jump(arg), other -> other,
+}
+
+def parseOp(tok: String): Op = match tok {
+  "push" -> Push(0), "get" -> Get(0), "set" -> Set(0), "load" -> Load, "store" -> Store,
+  "add" -> Add, "mul" -> Mul, "xor" -> Xor, "and" -> And, "shr" -> Shr, "rot" -> Rot, "jump" -> Jump(0), _ -> Halt,
+}
+
+def assemble(text: String): Vec Op = {
+  let code = vecNew();
+  for tok in strSplitChar(text, ' ') {
+    if (strLen(tok) > 0) {
+      if (isDigitByte(strByteAt(tok, 0))) {
+        let v = match parseInt(tok) { Ok(k) -> k, Err(_) -> 0 };
+        let last = code.vecLen() - 1;
+        code.vecSet(last, withArg(code.vecAt(last), v))
+      } else code.vecPush(parseOp(tok))
+    }
+  };
+  code
+}
+
+def pop(stack: Vec Int): Int = match stack.vecPop() { Some(v) -> v, None -> 0 }
+
+def execute(code: Vec Op, seed: Int, loops: Int): Int = {
+  let mem = arrayNewZeroed(256);
+  let slots = arrayNewZeroed(4);
+  arraySet(slots, 0, seed & M());
+  arraySet(slots, 3, loops & M());
+  let stack = vecNew();
+  for (pc = 0) {
+    let npc = pc + 1;
+    match code.vecAt(pc) {
+      Push(v) -> { stack.vecPush(v); continue(npc) },
+      Get(i) -> { stack.vecPush(arrayGet(slots, i)); continue(npc) },
+      Set(i) -> { arraySet(slots, i, pop(stack)); continue(npc) },
+      Load -> { stack.vecPush(arrayGet(mem, pop(stack))); continue(npc) },
+      Store -> { let w = pop(stack); arraySet(mem, w, pop(stack)); continue(npc) },
+      Jump(t) -> continue(if (pop(stack) != 0) t else npc),
+      Halt -> arrayGet(slots, 1),
+      Add -> { let b = pop(stack); stack.vecPush((pop(stack) + b) & M()); continue(npc) },
+      Mul -> { let b = pop(stack); stack.vecPush((pop(stack) * b) & M()); continue(npc) },
+      Xor -> { let b = pop(stack); stack.vecPush(pop(stack) ^ b); continue(npc) },
+      And -> { let b = pop(stack); stack.vecPush(pop(stack) & b); continue(npc) },
+      Shr -> { let b = pop(stack); stack.vecPush(pop(stack) >>> b); continue(npc) },
+      Rot -> { let b = pop(stack); let a = pop(stack); stack.vecPush(((a << b) | (a >>> (32 - b))) & M()); continue(npc) },
+    }
+  }
+}
+
+pub def run(seed: Int, loops: Int): Int = execute(assemble(PROGRAM()), seed, loops)

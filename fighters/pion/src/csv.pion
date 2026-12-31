@@ -1,0 +1,38 @@
+import "csv"
+
+fn csv_table(d : Dice, n : UInt) -> String {
+  let cities = ["cairo", "lima", "oslo", "tokyo"]
+  let w = csv::Writer::new()
+  let _ = w.write_record(["city", "note", "amount"])
+  for _ in 0..n.to_int() {
+    let city = cities[(roll(d) >> 30).to_int()]
+    let quoted = (roll(d) >> 31) == 1U
+    let base_note = word(d)
+    let note = if quoted { base_note + ", \"" + word(d) + "\"" } else { base_note }
+    let amount = (roll(d) >> 20).to_string()
+    let _ = w.write_record([city, note, amount])
+  }
+  w.finish()
+}
+
+fn job_csv(seed : UInt, n : UInt) -> UInt {
+  let cities = ["cairo", "lima", "oslo", "tokyo"]
+  let r = csv::Reader::from_string(csv_table(Dice::{ x: seed }, n))
+  let rows = match r.read_all() {
+    Ok(rs) => rs
+    Err(_) => return 0U
+  }
+  let sums : Map[String, UInt] = Map::new()
+  for i in 0..rows.length() {
+    let row = rows[i]
+    let city = row.field(0)
+    let note = row.field(1)
+    let amount = parse_uint(row.field(2))
+    sums.set(city, sums.get(city).unwrap_or(0U) + amount + note.length().to_uint())
+  }
+  let mut total = 0U
+  for i in 0..cities.length() {
+    total = total * 31U + sums.get(cities[i]).unwrap_or(0U)
+  }
+  total
+}

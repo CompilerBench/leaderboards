@@ -1,0 +1,52 @@
+{
+  "color": "#60a5fa",
+  "tile": "#0f172a",
+  "paint": "tile",
+  "entrance": "beam",
+  "victory": "levitate",
+  "defeat": "ghost",
+  "moves": {
+    "proof-seal": {
+      "name": "Proof Seal",
+      "feature": "Static SMT contract proofs",
+      "icon": "shield",
+      "script": "levitate smite",
+      "fx": ["runes text=verified color=sky", "pillar color=sky > stamp text=PROVED"]
+    },
+    "effect-rift": {
+      "name": "Effect Rift",
+      "feature": "Zero-cost algebraic effects",
+      "icon": "star",
+      "script": "charge blink uppercut blinkback",
+      "fx": ["aura color=sky", "wave color=sky > $boom"]
+    },
+    "perceus-snap": {
+      "name": "Perceus Snap",
+      "feature": "Perceus reference counting",
+      "icon": "count",
+      "script": "flourish dash roundhouse hopback",
+      "fx": ["orbit shape=spark color=sky", "implode > shatter"]
+    },
+    "total-match": {
+      "name": "Total Match",
+      "feature": "Exhaustive pattern matching",
+      "icon": "checks",
+      "script": "crouch leap axekick backflip",
+      "fx": ["spotlight at=them color=sky", "slash color=sky + shockwave"]
+    },
+    "sideral-spark": {
+      "name": "Sideral Spark",
+      "feature": "Self-hosted native compiler",
+      "icon": "bolt",
+      "script": "charge push",
+      "fx": ["gather color=sky", "laser color=sky > $judgement"]
+    }
+  },
+  "lines": {
+    "enter": ["Clarity, all the way down."],
+    "taunt": ["My contracts are proved before the bell rings."],
+    "hit": ["Zero-cost effect. Maximum impact."],
+    "win": ["Self-hosted, verified, and still standing."],
+    "lose": ["The solver said unknown. Run it back."]
+  }
+}

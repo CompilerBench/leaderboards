@@ -1,0 +1,30 @@
+fn job_files(world : World, seed : UInt, n : UInt) -> UInt {
+  let path = "chore.txt"
+  let d = Dice::{ x: seed }
+  let sb = StringBuilder::with_capacity(n.to_int() * 7)
+  for _ in 0..n.to_int() {
+    sb.write_string(word(d))
+    sb.write_byte(b'\n')
+  }
+  match fs_write(world, path, sb.to_string()) {
+    Ok(_) => ()
+    Err(_) => return 0U
+  }
+  let text = match fs_read(world, path) {
+    Ok(s) => s
+    Err(_) => {
+      let _ = fs_remove(world, path)
+      return 0U
+    }
+  }
+  let _ = fs_remove(world, path)
+  let lines = text.split("\n")
+  let mut total = 0U
+  for i in 0..lines.length() {
+    let line = lines[i]
+    if line.length() > 0 {
+      total = total * 31U + fnv(line)
+    }
+  }
+  total
+}

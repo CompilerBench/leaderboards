@@ -1,0 +1,5 @@
+test "sieve" {
+  assert(job_sieve(1U, 1000U) == 0x0e64703d, "sieve 1 1000")
+  assert(job_sieve(9U, 1000U) == 0xbe299b54, "sieve 9 1000")
+  assert(job_sieve(2026U, 1000U) == 0x6be20e43, "sieve 2026 1000")
+}

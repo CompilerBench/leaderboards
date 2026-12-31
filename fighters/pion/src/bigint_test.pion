@@ -1,0 +1,5 @@
+test "bigint" {
+  assert(job_bigint(1U, 5U, 2U) == 0xb8b10f3d, "bigint 1 5 2")
+  assert(job_bigint(9U, 5U, 2U) == 0x0821646c, "bigint 9 5 2")
+  assert(job_bigint(2026U, 5U, 2U) == 0x9079bbb2, "bigint 2026 5 2")
+}

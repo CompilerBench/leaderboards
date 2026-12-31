@@ -1,0 +1,61 @@
+struct Body {
+  mut x : Double
+  mut y : Double
+  mut z : Double
+  mut vx : Double
+  mut vy : Double
+  mut vz : Double
+  mass : Double
+}
+
+fn job_nbody(seed : UInt, steps : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let pi = 3.141592653589793
+  let sun = 4.0 * pi * pi
+  let bodies : Array[Body] = [Body::{ x: 0.0, y: 0.0, z: 0.0, vx: 0.0, vy: 0.0, vz: 0.0, mass: sun }]
+  for i in 1..5 {
+    let far = (3 * i).to_double() + (roll(d) >> 24).to_double() / 256.0
+    bodies.push(Body::{ x: far, y: 0.0, z: far / 16.0, vx: 0.0, vy: (sun / far).sqrt(), vz: 0.0, mass: sun / (1000 * i).to_double() })
+  }
+  for _ in 0..steps.to_int() {
+    for i in 0..5 {
+      let a = bodies[i]
+      for j in (i + 1)..5 {
+        let b = bodies[j]
+        let dx = a.x - b.x
+        let dy = a.y - b.y
+        let dz = a.z - b.z
+        let near = dx * dx + dy * dy + dz * dz
+        let pull = 0.01 / (near * near.sqrt())
+        let p = b.mass * pull
+        let q = a.mass * pull
+        a.vx = a.vx - dx * p
+        a.vy = a.vy - dy * p
+        a.vz = a.vz - dz * p
+        b.vx = b.vx + dx * q
+        b.vy = b.vy + dy * q
+        b.vz = b.vz + dz * q
+      }
+    }
+    for i in 0..5 {
+      let b = bodies[i]
+      b.x = b.x + b.vx * 0.01
+      b.y = b.y + b.vy * 0.01
+      b.z = b.z + b.vz * 0.01
+    }
+  }
+  let mut energy = 0.0
+  for i in 0..5 {
+    let b = bodies[i]
+    energy = energy + b.mass * (b.vx * b.vx + b.vy * b.vy + b.vz * b.vz) / 2.0
+    for j in (i + 1)..5 {
+      let o = bodies[j]
+      let dx = b.x - o.x
+      let dy = b.y - o.y
+      let dz = b.z - o.z
+      energy = energy - b.mass * o.mass / (dx * dx + dy * dy + dz * dz).sqrt()
+    }
+  }
+  let e = if energy < 0.0 { -energy } else { energy }
+  (e * 10000000.0 + 0.5).to_int64().to_uint64().to_uint()
+}

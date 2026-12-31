@@ -1,0 +1,27 @@
+# Written by `python3 arena.py ci`. Don't edit: every language gets the same.
+name: 'Calcit'
+on:
+  pull_request:
+    paths:
+      # Only what decides how a program is built, run and judged. The site has its own tests.
+      - 'fighters/calcit/**'
+      - 'engine/Dockerfile'
+      - 'engine/bench.py'
+      - 'engine/clock.c'
+      - 'engine/code.py'
+      - 'engine/oracle.py'
+      - 'engine/place.py'
+      - '.github/workflows/attempt.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: calcit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fight:
+    uses: ./.github/workflows/attempt.yml
+    with:
+      lang: calcit
+      # Here every answer has to be right, on any machine. Numbers for the page come from the Measure workflow.
+      rounds: '1'

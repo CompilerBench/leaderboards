@@ -1,0 +1,48 @@
+use std.math.{pi, sqrt, abs}
+use std.vec.{vecNew, vecPush, vecAt, vecSet}
+use jobs.kit.{M, Rng, withRng}
+
+data Body { x: Float, y: Float, z: Float, vx: Float, vy: Float, vz: Float, mass: Float }
+
+def bodyNew(x: Float, z: Float, vy: Float, mass: Float): Body =
+  Body { x: x, y: 0.0, z: z, vx: 0.0, vy: vy, vz: 0.0, mass: mass }
+
+pub def run(seed: Int, steps: Int): Int = withRng(seed, () -> {
+  let sun = 4.0 * pi() * pi();
+  let bodies = vecNew();
+  bodies.vecPush(bodyNew(0.0, 0.0, 0.0, sun));
+  for i in range(1, 5) {
+    let far = intToFloat(3 * i) + intToFloat(Rng.roll() >>> 24) / 256.0;
+    bodies.vecPush(bodyNew(far, far / 16.0, sqrt(sun / far), sun / intToFloat(1000 * i)))
+  };
+  for _ in range(0, steps) {
+    for i in range(0, 5) {
+      for j in range(i + 1, 5) {
+        let (a, b) = (bodies.vecAt(i), bodies.vecAt(j));
+        let (dx, dy, dz) = (a.x - b.x, a.y - b.y, a.z - b.z);
+        let near = dx * dx + dy * dy + dz * dz;
+        let pull = 0.01 / (near * sqrt(near));
+        let (p, q) = (b.mass * pull, a.mass * pull);
+        bodies.vecSet(i, Body { x: a.x, y: a.y, z: a.z, vx: a.vx - dx * p, vy: a.vy - dy * p, vz: a.vz - dz * p, mass: a.mass });
+        bodies.vecSet(j, Body { x: b.x, y: b.y, z: b.z, vx: b.vx + dx * q, vy: b.vy + dy * q, vz: b.vz + dz * q, mass: b.mass })
+      }
+    };
+    for i in range(0, 5) {
+      let b = bodies.vecAt(i);
+      bodies.vecSet(i, Body { x: b.x + b.vx * 0.01, y: b.y + b.vy * 0.01, z: b.z + b.vz * 0.01, vx: b.vx, vy: b.vy, vz: b.vz, mass: b.mass })
+    }
+  };
+  let energy = cell 0.0;
+  for b in bodies {
+    energy <- @energy + b.mass * (b.vx * b.vx + b.vy * b.vy + b.vz * b.vz) * 0.5
+  };
+  for i in range(0, 5) {
+    let a = bodies.vecAt(i);
+    for j in range(i + 1, 5) {
+      let b = bodies.vecAt(j);
+      let (dx, dy, dz) = (a.x - b.x, a.y - b.y, a.z - b.z);
+      energy <- @energy - a.mass * b.mass / sqrt(dx * dx + dy * dy + dz * dz)
+    }
+  };
+  floatToInt(abs(@energy) * 10000000.0 + 0.5) & M()
+})

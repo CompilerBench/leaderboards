@@ -1,0 +1,25 @@
+import "base64"
+
+fn job_base64(seed : UInt, n_u : UInt) -> UInt {
+  let d = Dice::{ x: seed }
+  let n = n_u.to_int()
+  let data = Bytes::new(n)
+  for i in 0..n {
+    data.write_u8(i, (roll(d) >> 24).to_int())
+  }
+  let text = base64::encode(data)
+  match base64::decode(text) {
+    Ok(back) => {
+      if back.length() != data.length() {
+        return 0U
+      }
+      for i in 0..n {
+        if back.read_u8(i) != data.read_u8(i) {
+          return 0U
+        }
+      }
+      fnv(text)
+    }
+    Err(_) => 0U
+  }
+}
