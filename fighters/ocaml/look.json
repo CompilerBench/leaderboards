@@ -1,0 +1,90 @@
+{
+  "color": "#ee8a3c",
+  "tile": "#ec6813",
+  "entrance": "strut",
+  "victory": "bow",
+  "defeat": "sit",
+  "moves": {
+    "exhaustive-match": {
+      "name": "Exhaustive Match",
+      "feature": "The compiler names the case you forgot",
+      "icon": "split",
+      "script": "ponder dash flurry hopback",
+      "fx": ["fork n=5 color=own", "volley shape=arrow n=9 color=gold > $boom"]
+    },
+    "functor-drop": {
+      "name": "Functor Drop",
+      "feature": "Modules made from other modules",
+      "icon": "modules",
+      "script": "crouch leap hammer backflip",
+      "fx": ["orbit shape=box n=4", "drop shape=crate size=2 > quake + stamp text=functor"]
+    },
+    "inference-hook": {
+      "name": "Inference Hook",
+      "feature": "Types worked out, not written down",
+      "icon": "eye",
+      "script": "beckon blink hook blinkback",
+      "fx": ["runes text='a color=own", "zap color=gold > stamp text=inferred!"]
+    },
+    "pipeline": {
+      "name": "Pipe Bomb",
+      "feature": "The pipe operator chains calls",
+      "icon": "vector",
+      "script": "flourish slide uppercut hopback",
+      "fx": ["scroll text=|>", "throw shape=bomb size=1.6 > blast + shockwave"]
+    },
+    "side-effect": {
+      "name": "Perform",
+      "feature": "Effect handlers catch and resume",
+      "icon": "hook",
+      "script": "levitate smite glide",
+      "fx": ["dark", "chain color=gold > implode + stamp text=resume"]
+    },
+    "second-hump": {
+      "name": "Second Hump",
+      "feature": "Domains run code in parallel",
+      "icon": "people",
+      "script": "swell leap slamdown backflip",
+      "fx": ["clones n=4", "wave color=own > quake + fountain shape=star"]
+    }
+  },
+  "lines": {
+    "enter": [
+      "let () = fight ()",
+      "I crossed a desert for this. Got any water?"
+    ],
+    "taunt": [
+      "Your pattern has a case you didn't match. Me.",
+      "I know your type. You never had to say it."
+    ],
+    "hit": ["That's the last straw. Yours, not mine."],
+    "hurt": ["Right in the hump!"],
+    "win": [
+      "- : unit = ()",
+      "This expression has type loser."
+    ],
+    "lose": ["Exception: Not_found. It was my guard."]
+  },
+  "rivals": {
+    "rust": {
+      "meet": [
+        "Your first compiler was written in me, kid.",
+        "And then I rewrote myself. In me.",
+        "You kept the match. Good taste.",
+        "I dropped the garbage collector. And the camel."
+      ],
+      "me": {
+        "hit": ["That one was not borrowed."],
+        "hurt": ["I raised you better than this!"],
+        "win": ["Come home for dinner. Bring your lifetimes."],
+        "lose": ["They grow up so fast."]
+      },
+      "them": {
+        "hit": ["Move out of the way. By value."],
+        "hurt": ["Dad, not in front of the crates!"],
+        "win": ["The student owns the teacher."],
+        "lose": ["Fine. You can collect me."]
+      }
+    }
+  }
+}

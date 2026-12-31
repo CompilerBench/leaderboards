@@ -1,0 +1,14 @@
+opam-version: "2.0"
+depends: [
+  "ocaml" {>= "5.5"}
+  "dune" {>= "3.20"}
+  "base64" {>= "3"}
+  "csv" {>= "2"}
+  "digestif" {>= "1"}
+  "lru" {>= "0.3"}
+  "ptime" {>= "1"}
+  "re" {>= "1"}
+  "yojson" {>= "3"}
+  "zarith" {>= "1"}
+  "alcotest" {with-test & >= "1"}
+]

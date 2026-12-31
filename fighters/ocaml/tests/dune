@@ -1,0 +1,4 @@
+(test
+ (name suite)
+ (modes byte)
+ (libraries jobs alcotest))
