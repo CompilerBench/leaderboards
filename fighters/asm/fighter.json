@@ -1,0 +1,36 @@
+{
+  "name": "Assembly",
+  "url": "https://sourceware.org/binutils/docs/as/",
+  "safety": {
+    "types": "Assembler checks register widths, operand classes and instruction encodings",
+    "memory": "Guard pages catch out-of-bounds byte accesses in the dev build"
+  },
+  "skins": {
+    "gas": {
+      "name": "GNU as",
+      "how": "Assembled directly to AArch64 machine code by GNU as",
+      "tools": [
+        "as",
+        "gcc",
+        "make"
+      ],
+      "version": "as --version",
+      "says": "GNU assembler",
+      "fetch": null,
+      "packages": "dpkg-query -W binutils libcjson-dev libgmp-dev libssl-dev",
+      "dev": {
+        "check": null,
+        "build": "make -sj4 dev",
+        "run": "build/dev/arena",
+        "test": "make -sj4 test"
+      },
+      "release": {
+        "build": "make -sj4 release",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

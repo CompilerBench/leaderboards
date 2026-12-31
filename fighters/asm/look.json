@@ -1,0 +1,64 @@
+{
+  "color": "#f59e0b",
+  "tile": "#1e293b",
+  "paint": "tile",
+  "victory": "flex",
+  "moves": {
+    "register-clash": {
+      "name": "Register Clash",
+      "feature": "Direct register allocation",
+      "icon": "bolt",
+      "script": "dash uppercut hopback",
+      "fx": ["speedlines color=gold", "laser color=gold size=1.2 > shockwave"]
+    },
+    "branch-link": {
+      "name": "Branch and Link",
+      "feature": "Zero-overhead call instruction",
+      "icon": "link",
+      "script": "charge leap slamdown backflip",
+      "fx": ["chain at=me", "crack > spikes > quake"]
+    },
+    "guard-page": {
+      "name": "Guard Page",
+      "feature": "Hardware memory protection",
+      "icon": "shield",
+      "script": "crouch hurl",
+      "fx": ["static", "dark + zap x3/140 > stamp text=sigsegv"]
+    },
+    "fused-multiply": {
+      "name": "Fused Multiply",
+      "feature": "Single-cycle multiply-add",
+      "icon": "vector",
+      "script": "charge push",
+      "fx": ["grid", "fork color=fire > laser size=1.6 > $boom"]
+    }
+  },
+  "lines": {
+    "enter": ["No optimizer between us. Just silicon.", "Bring a compiler. I brought opcodes."],
+    "hit": ["Right into the register file."],
+    "win": ["Zero abstractions. Zero excuses."],
+    "lose": ["Hand-tuned, and still outrun."]
+  },
+  "rivals": {
+    "c": {
+      "meet": [
+        "Every line you write ends up speaking my language.",
+        "And I do it without counting stack slots by hand.",
+        "Your optimizer just guesses what I already know.",
+        "It guesses faster than you type."
+      ],
+      "me": {
+        "hit": ["That's what your compiler emits."],
+        "hurt": ["Nice peephole pass."],
+        "win": ["Skip the middleman."],
+        "lose": ["Fine. Keep your register allocator."]
+      },
+      "them": {
+        "hit": ["Portable, and still hits hard."],
+        "hurt": ["Show-off."],
+        "win": ["Compiled once, won everywhere."],
+        "lose": ["Hand-written opcodes. Respect."]
+      }
+    }
+  }
+}
