@@ -17,6 +17,7 @@ __pycache__/
 /fighters/java/lib/
 /fighters/java/testlib/
 /fighters/gleam/manifest.toml
+/fighters/hd/hd.sum
 /fighters/rust/Cargo.lock
 /fighters/rust/target/
 /fighters/swift/Package.resolved

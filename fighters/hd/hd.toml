@@ -6,3 +6,6 @@ Console = true
 ConsoleInput = true
 FsRead = true
 FsWrite = true
+
+[dependencies]
+csv = "github.com/HerringtonDarkholme/hd-csv@0.0.0-20270101224653-038b09b8f298"

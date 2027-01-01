@@ -14,8 +14,8 @@
       ],
       "version": "hd --version",
       "says": "hd ",
-      "fetch": null,
-      "packages": null,
+      "fetch": "hd fetch",
+      "packages": "sed -n 's|^github.com/||; s|/hd.toml h1:.*||p' hd.sum",
       "dev": {
         "check": null,
         "build": "hd build",
