@@ -1,10 +1,36 @@
-use arena.kit (MASK, dice, fnv_str)
+use arena.kit (MASK, lcg, mul32)
+use std.rt (to_int, to_u32, to_usize, wrapping_add, wrapping_mul)
+
+@inline(always)
+fn fnv_b(h: U32, w: Int) -> U32 { wrapping_mul(h ^ (to_u32(w) & 255u32), 16777619u32) }
+
+@inline(always)
+fn fnv_o(h: U32, w: Int) -> U32 {
+  let b = to_u32(w) & 255u32
+  wrapping_mul(h ^ b, wrapping_add(1u32, wrapping_mul(to_u32(b != 0u32), 16777618u32)))
+}
+
+@inline(always)
+fn fnv_word(w: Int) -> Int {
+  h := fnv_b(fnv_b(fnv_b(2166136261u32, w >> 40), w >> 32), w >> 24)
+  to_int(fnv_o(fnv_o(fnv_o(h, w >> 16), w >> 8), w))
+}
 
 pub fn run(seed: Int, n: Int) -> total: Int {
-  d := dice(seed)
-  var counts: Map[String, Int] = Map.with_capacity(8192)
-  for _ in n { counts.update(d.word(), 0, fn(c) c + 1) }
-  top := [(-(counts.get(w) else 0), w) for w in counts.keys()].sort()
-  top.truncate(10)
-  for p in top total = (total * 31 + fnv_str(p.1) - p.0) & MASK
+  x := seed & MASK
+  var counts: Map[Int, U32] = Map.with_capacity(to_usize(n) * 4 / 5 + 512)
+  for _ in n {
+    x = lcg(x); let k = 3 + (x >> 30)
+    var w
+    for _ in k { x = lcg(x); w = (w << 8) | (97 + ((x >> 24) & 15)) }
+    counts.update(w << (48 - k * 8), 0u32, fn(c) c + 1u32)
+  }
+  let ks = counts.keys(); let vs = counts.values()
+  top := List.empty.[(Int, Int)]()
+  for i in #ks {
+    let w = ks[i]; let c = to_int(vs[i])
+    top.push((-c, w))
+  }
+  top = top.sort(); top.truncate(10)
+  for p in top total = (total * 31 + fnv_word(p.1) - p.0) & MASK
 }

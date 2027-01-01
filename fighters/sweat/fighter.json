@@ -23,7 +23,7 @@
         "test": "sweat test . --no-opt --incremental --cache-dir build/cache"
       },
       "release": {
-        "build": "mkdir -p build/release && sweat build . --release --strip --cache-dir build/cache -o build/release/arena",
+        "build": "mkdir -p build/release && sweat build . --release --strip --strip-syms --cache-dir build/cache -o build/release/arena",
         "run": "build/release/arena"
       },
       "ships": [

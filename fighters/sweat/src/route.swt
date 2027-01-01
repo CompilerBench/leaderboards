@@ -1,28 +1,40 @@
-use arena.kit (dice, fold)
+use arena.kit (MASK, fold, lcg)
 use std.collections (BinaryHeap)
-use std.rt (to_int, to_usize)
+use std.rt (to_int, to_u32, to_u64, to_usize, wrapping_add)
 
+// Each edge packs [12b cost | 20b destination] into one U32.
 pub fn run(seed: Int, n: Int) -> total: Int {
-  d := dice(seed)
+  x := seed & MASK
   let un = to_usize(n)
-  to_e := List.with_capacity.[USize](un * 5)
-  cost := List.with_capacity.[Int](un * 5)
+  edges := List.with_capacity.[U32](un * 5)
   for i in un {
-    for _ in 4 { to_e.push(to_usize(d.roll() % n)); cost.push(1 + (d.roll() >> 24)) }
-    to_e.push((i + 1) % un); cost.push(200)
-  }
-  best := List.filled(un, 1 << 60)
-  best[0] = 0
-  var q: BinaryHeap[Int] = BinaryHeap.min_heap()
-  q.push(0)
-  while let e = q.pop() {
-    let far = e >> 24; let at = to_usize(e & 0xFFFFFF)
-    if far > best[at] continue
-    let base = at * 5
-    for k in 5usize {
-      let to = to_e[base + k]; let nd = far + cost[base + k]
-      if nd < best[to] { best[to] = nd; q.push((nd << 24) | to_int(to)) }
+    for _ in 4 {
+      x = lcg(x); let to = to_u32(to_usize(x) % un)
+      x = lcg(x); edges.push((to_u32(1 + (x >> 24)) << 20u32) | to)
     }
+    edges.push((200u32 << 20u32) | (i + 1 == un ? 0u32 : to_u32(i + 1)))
   }
-  for f in best total = fold(total, f)
+  best := List.filled(un, 0xFFFFFFFFu32)
+  best[0] = 0u32
+  q := BinaryHeap.with_capacity.[U64](un / 2 + 512, true)
+  var cur = 0u64
+  loop {
+    let far = to_u32(cur >> 24u64); let at = to_usize(cur & 0xFFFFFFu64)
+    if far <= best[at] {
+      let base = at * 5
+      var nxt = 0u64
+      for k in 5usize {
+        let ed = edges[base + k]
+        let to = to_usize(ed & 0xFFFFFu32); let nd = wrapping_add(far, ed >> 20u32)
+        if nd < best[to] {
+          best[to] = nd
+          let item = (to_u64(nd) << 24u64) | to_u64(to)
+          if nxt == 0u64 { nxt = item } else { q.push(item) }
+        }
+      }
+      if nxt != 0u64 { cur = q.push_pop(nxt); continue }
+    }
+    if let e = q.pop() { cur = e } else break
+  }
+  for f in best total = fold(total, to_int(f))
 }

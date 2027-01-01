@@ -5,7 +5,6 @@ use arena.dates
 use arena.digest
 use arena.files
 use arena.json
-use arena.kit (hex8)
 use arena.life
 use arena.lru
 use arena.markdown
@@ -23,15 +22,25 @@ use arena.squeeze
 use arena.trees
 use arena.vm
 use arena.words
-use std.io (println, stdin_lines)
+use std.io (BufReader, StackBufWriter)
+use std.rt (to_int, to_u8, zeroed_bytes)
 
 fn main() io {
-  for raw in stdin_lines() {
-    let p = raw.trim().split(" ")
-    if p[0].is_empty() continue
-    let a = p[1].parse_int() else 0; let b = p[2].parse_int() else 0
-    let c = #p > 3 ? (p[3].parse_int() else 0) : 0
-    println(hex8(match p[0] {
+  r := BufReader.with_capacity(0, 128); out := StackBufWriter.new(1); buf := zeroed_bytes(128)
+  loop {
+    let n = r.read_until_into(10, inout buf) else 0
+    if n == 0 break
+    var p: USize = 0
+    while p < n && buf[p] > 32 p++
+    if p == 0 continue
+    let job = String.from_bytes_range(buf, 0, p)
+    var g[3]
+    for k in 3usize {
+      while p < n && buf[p] <= 32 p++
+      while p < n && buf[p] in 48..=57 { g[k] = g[k] * 10 + to_int(buf[p]) - 48; p++ }
+    }
+    let a = g[0]; let b = g[1]; let c = g[2]
+    let ans = match job {
       "mix" { mix.run(a, b) }
       "nbody" { nbody.run(a, b) }
       "matrix" { matrix.run(a, b) }
@@ -57,6 +66,10 @@ fn main() io {
       "dates" { dates.run(a, b) }
       "files" { files.run(a, b) }
       _ { 0 }
-    }))
+    }
+    s := 28
+    for i in 8usize { let d = (ans >> s) & 15; buf[i] = to_u8(d + (d < 10 ? 48 : 87)); s -= 4 }
+    buf[8] = 10
+    let _ = out.write_prefix(buf, 9); let _ = out.flush()
   }
 }

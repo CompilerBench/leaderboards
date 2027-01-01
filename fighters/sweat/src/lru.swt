@@ -1,15 +1,23 @@
-use arena.kit (dice, fold)
-use std.collections (LruCache)
+use arena.kit (MASK, fold, lcg)
 use std.rt (to_usize)
 
+// Dense keys in 0..2*room; slot `root` anchors a circular LRU list (oldest first).
 pub fn run(seed: Int, room: Int, steps: Int) -> total: Int {
-  d := dice(seed)
-  var cache: LruCache[Int, Int] = LruCache.new(to_usize(room))
-  let mod_k = room * 2
+  x := seed & MASK
+  let mod_k = room * 2; let root = to_usize(mod_k)
+  prev := List.filled(root + 1, root)
+  next := List.filled(root + 1, root)
+  vals := List.filled(root, -1)
+  var count
   for _ in steps {
-    let x = d.roll()
-    let key = (x >> 8) % mod_k
-    if cache.get(key) is .some(v) { total = fold(total, v) }
-    else { let _ = cache.put(key, x); total = fold(total, 1) }
+    x = lcg(x); let k = to_usize((x >> 8) % mod_k)
+    v := vals[k]; rem := k
+    if v < 0 {
+      if count == room { rem = next[root]; vals[rem] = -1 } else { rem = root; count++ }
+      vals[k] = x; v = 1
+    }
+    if rem != root { next[prev[rem]] = next[rem]; prev[next[rem]] = prev[rem] }
+    let tail = prev[root]; prev[k] = tail; next[tail] = k; next[k] = root; prev[root] = k
+    total = fold(total, v)
   }
 }

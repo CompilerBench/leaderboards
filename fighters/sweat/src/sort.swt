@@ -1,9 +1,13 @@
-use arena.kit (MASK, dice, fold)
-use std.collections (sort_ints)
+use arena.kit (dice, fold)
+use std.collections (sort_u32s)
+use std.rt (to_int, to_u32)
 
+const M: Int = 0xFFFFF
+
+// 12-bit key in high bits, 20-bit index in low bits keeps equal keys in order.
 pub fn run(seed: Int, n: Int) -> total: Int {
   d := dice(seed)
-  records := [((d.roll() >> 20) << 32) | i for i in n]
-  sort_ints(inout records)
-  for rec in records total = fold(total, (rec & MASK) ^ (rec >> 32))
+  records := [to_u32(((d.roll() >> 20) << 20) | i) for i in n]
+  sort_u32s(inout records)
+  for rec in records { let r = to_int(rec); total = fold(total, (r & M) ^ (r >> 20)) }
 }

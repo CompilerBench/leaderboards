@@ -3,11 +3,16 @@ use std.rt (to_int, to_usize, zeroed_bytes)
 
 pub fn run(seed: Int, n: Int) -> total: Int {
   let top = to_usize(n + ((seed & MASK) % 1000))
-  crossed := zeroed_bytes(top + 1)
-  for i in 2usize..=top {
+  if top >= 2 total = 2
+  let half = (top - 1) >> 1
+  crossed := zeroed_bytes(half + 1)
+  for i in 1usize..=half {
     if crossed[i] != 0 continue
-    total = fold(total, "i")
-    k := i * i
-    if k <= top { while k <= top { crossed[k] = 1; k += i } }
+    let p = i * 2 + 1
+    total = fold(total, "p")
+    if p * p <= top {
+      j := (p * p) >> 1
+      while j <= half { crossed[j] = 1; j += p }
+    }
   }
 }

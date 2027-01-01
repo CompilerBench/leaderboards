@@ -4,10 +4,9 @@ pub const MASK: Int = 0xFFFFFFFF
 
 pub struct Dice {
   pub x: Int
-  buf: Bytes
 }
 
-pub fn dice(seed: Int) -> Dice { Dice(x: seed & MASK, buf: Bytes.with_capacity(6)) }
+pub fn dice(seed: Int) -> Dice { Dice(x: seed & MASK) }
 
 impl Dice {
   @inline(always)
@@ -21,9 +20,9 @@ impl Dice {
   }
 
   pub fn word(inout self) -> String {
-    self.buf.truncate(0)
-    for _ in 3 + (self.roll() >> 30) { let c = to_u8(97 + ((self.roll() >> 24) & 15)); self.buf.push(c) }
-    self.buf.as_string()
+    buf := Bytes.with_capacity(6)
+    self.push_word(inout buf)
+    buf.as_string()
   }
 }
 
@@ -45,8 +44,4 @@ pub fn fnv_bytes(ref data: Bytes) -> h: Int = 2166136261 {
 
 pub fn fnv_str(ref s: String) -> h: Int = 2166136261 {
   for i in #s h = ((h ^ to_int(s.byte_at(i))) * 16777619) & MASK
-}
-
-pub fn hex8(v: Int) -> String {
-  String.from_bytes_hex(Bytes.from([to_u8(v >> 24), to_u8(v >> 16), to_u8(v >> 8), to_u8(v)]))
 }

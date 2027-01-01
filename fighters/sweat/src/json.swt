@@ -1,38 +1,36 @@
-use arena.kit (MASK, dice)
-use std.json (JT_ARR_CLOSE, parse_tape)
+use arena.kit (dice, fold)
+use std.json (JsonCursor)
 use std.rt (to_int, to_usize)
 
-pub fn run(seed: Int, n: Int) -> total: Int {
+fn roundtrip(seed: Int, n: Int) fails String -> total: Int {
   d := dice(seed)
-  out := Bytes.with_capacity(to_usize(n) * 80 + 2)
+  out := Bytes.with_capacity(to_usize(n) * 76 + 2)
   out.push(91)
   for i in n {
-    if i > 0 { out.push(44) }
-    out.extend(#"{"id":"#); out.push_int(i)
+    out.extend(i > 0 ? #",{"id":"# : #"{"id":"#); out.push_int(i)
     out.extend(#","name":""#); d.push_word(inout out)
     out.extend(#"","score":"#); out.push_int(d.roll() >> 12)
-    out.extend(#","good":"#); out.extend((d.roll() >> 31) == 1 ? "true" : "false")
-    out.extend(#","tags":["#)
-    for t in d.roll() >> 30 { if t > 0 { out.push(44) }; out.push(34); d.push_word(inout out); out.push(34) }
+    out.extend(d.roll() >> 31 == 1 ? #","good":true,"tags":["# : #","good":false,"tags":["#)
+    for t in d.roll() >> 30 { out.extend(t > 0 ? ",\"" : "\""); d.push_word(inout out); out.push(34) }
     out.extend("]}")
   }
   out.push(93)
-  let text = out.as_string()
-  let tape = parse_tape(text) else { return 0 }
-  var cur: USize = 1
-  while cur < #tape && tape.tag(cur) != JT_ARR_CLOSE {
-    let next = tape.next_sibling(cur); kv := cur + 1
-    var id, nlen, score, tags; good := false
-    while kv < next - 1 {
-      let v = kv + 1
-      if tape.str_eq(kv, "id") { id = tape.as_int(v) else 0 }
-      else if tape.str_eq(kv, "name") { let s = tape.as_str_view(v) else { return 0 }; nlen = to_int(#s) }
-      else if tape.str_eq(kv, "score") { score = tape.as_int(v) else 0 }
-      else if tape.str_eq(kv, "good") { good = tape.as_bool(v) else false }
-      else if tape.str_eq(kv, "tags") { tags = to_int(tape.arr_len(v)) }
-      kv = tape.next_sibling(v)
+  c := JsonCursor.new(out.as_string())
+  c.enter_array()?
+  while c.next_element()? {
+    c.enter_object()?
+    var sum, score; good := false
+    while c.next_field()? {
+      if c.field_eq("id") { sum += c.read_int()? }
+      else if c.field_eq("name") { sum += to_int(c.read_string_len()?) }
+      else if c.field_eq("score") { score = c.read_int()? }
+      else if c.field_eq("good") { good = c.read_bool()? }
+      else if c.field_eq("tags") { sum += to_int(c.count_array()?) }
+      else { c.skip_value()? }
     }
-    total = (total * 31 + id + nlen + tags + (good ? score : 0)) & MASK
-    cur = next
+    total = fold(total, sum + (good ? score : 0))
   }
+  c.expect_eof()?
 }
+
+pub fn run(seed: Int, n: Int) -> Int { roundtrip(seed, n) else 0 }

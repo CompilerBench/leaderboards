@@ -1,25 +1,26 @@
 use arena.kit (MASK, lcg)
+use std.rt (to_int, to_u32, to_usize)
 
-enum Tree {
-  leaf(Int)
-  branch(Int, Box[Tree], Box[Tree])
-}
-
-fn build(depth: Int, x: Int) -> Tree {
-  if depth == 0 return .leaf(x)
-  let nx = lcg(x)
-  return .branch(x, Box.new(build(depth - 1, nx)), Box.new(build(depth - 1, (nx + 1) & MASK)))
-}
-
-fn sum_tree(ref t: Tree) -> Int {
-  match t {
-    .leaf(v) { v }
-    .branch(v, l, r) { (((sum_tree(l.get()) * 31) ^ sum_tree(r.get())) + v) & MASK }
+// Complete binary tree stored level by level with children at 2*i and 2*i+1.
+fn build(seed: Int, size: USize) -> List[U32] {
+  nodes := List.with_capacity.[U32](size)
+  nodes.push(0u32); nodes.push(to_u32(seed & MASK))
+  for i in 1usize..(size / 2) {
+    let x = lcg(to_int(nodes[i]))
+    nodes.push(to_u32(x)); nodes.push(to_u32((x + 1) & MASK))
   }
+  nodes
+}
+
+fn sum_tree(ref nodes: List[U32], i: USize) -> Int {
+  let c = i * 2
+  if c >= #nodes return to_int(nodes[i])
+  (((sum_tree(nodes, c) * 31) ^ sum_tree(nodes, c + 1)) + to_int(nodes[i])) & MASK
 }
 
 pub fn run(seed: Int, depth: Int, rounds: Int) -> total: Int {
-  let kept = build(depth, seed & MASK)
-  for r in rounds total = (total * 33 + sum_tree(build(depth, (seed + r) & MASK))) & MASK
-  total = (total ^ sum_tree(kept)) & MASK
+  let size = 1usize << to_usize(depth + 1)
+  let kept = build(seed, size)
+  for r in rounds total = (total * 33 + sum_tree(build(seed + r, size), 1)) & MASK
+  total = (total ^ sum_tree(kept, 1)) & MASK
 }
