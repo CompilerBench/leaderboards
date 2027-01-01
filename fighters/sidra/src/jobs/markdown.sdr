@@ -33,16 +33,17 @@ def document(blocks: Int): String / Rng = {
 
 def inline(out: Bytes, text: String): Void = {
   let end = len(text);
-  let (at, bold, code) = (cell 0, cell false, cell false);
-  while (@at < end) {
-    match intToChar(strByteAt(text, @at)) {
-      '*' if @at + 1 < end && strByteAt(text, @at + 1) == 42 -> {
-        bold <- !@bold; out.bytesPushStr(if (@bold) "<b>" else "</b>"); at <- @at + 2
-      },
-      '`' -> { code <- !@code; out.bytesPushStr(if (@code) "<code>" else "</code>"); at <- @at + 1 },
-      '<' -> { out.bytesPushStr("&lt;"); at <- @at + 1 },
-      '&' -> { out.bytesPushStr("&amp;"); at <- @at + 1 },
-      c -> { out.bytesPushChar(c); at <- @at + 1 },
+  for (at = 0, bold = false, code = false) {
+    if (at < end) {
+      match intToChar(strByteAt(text, at)) {
+        '*' if at + 1 < end && strByteAt(text, at + 1) == 42 -> {
+          out.bytesPushStr(if (bold) "</b>" else "<b>"); continue(at + 2, !bold, code)
+        },
+        '`' -> { out.bytesPushStr(if (code) "</code>" else "<code>"); continue(at + 1, bold, !code) },
+        '<' -> { out.bytesPushStr("&lt;"); continue(at + 1, bold, code) },
+        '&' -> { out.bytesPushStr("&amp;"); continue(at + 1, bold, code) },
+        c -> { out.bytesPushChar(c); continue(at + 1, bold, code) },
+      }
     }
   }
 }

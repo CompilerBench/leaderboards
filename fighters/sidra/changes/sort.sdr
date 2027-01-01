@@ -4,23 +4,23 @@ data Record { key: Int, id: Int }
 
 def comesFirst(a: Record, b: Record): Bool = a.key < b.key || (a.key == b.key && a.id > b.id)
 
-def mergePass(src: MutArray Record, dst: MutArray Record, n: Int, w: Int): Void = {
-  let lo = cell 0;
-  while (@lo < n) {
-    let mid = if (@lo + w < n) @lo + w else n;
-    let hi = if (@lo + w * 2 < n) @lo + w * 2 else n;
-    for (i = @lo, j = mid, k = @lo) {
-      if (k < hi) {
-        if (i < mid && (j >= hi || comesFirst(arrayGet(src, i), arrayGet(src, j)))) {
-          arraySet(dst, k, arrayGet(src, i)); continue(i + 1, j, k + 1)
-        } else {
-          arraySet(dst, k, arrayGet(src, j)); continue(i, j + 1, k + 1)
+def mergePass(src: MutArray Record, dst: MutArray Record, n: Int, w: Int): Void =
+  for (lo = 0) {
+    if (lo < n) {
+      let mid = if (lo + w < n) lo + w else n;
+      let hi = if (lo + w * 2 < n) lo + w * 2 else n;
+      for (i = lo, j = mid, k = lo) {
+        if (k < hi) {
+          if (i < mid && (j >= hi || comesFirst(arrayGet(src, i), arrayGet(src, j)))) {
+            arraySet(dst, k, arrayGet(src, i)); continue(i + 1, j, k + 1)
+          } else {
+            arraySet(dst, k, arrayGet(src, j)); continue(i, j + 1, k + 1)
+          }
         }
-      }
-    };
-    lo <- @lo + w * 2
+      };
+      continue(lo + w * 2)
+    }
   }
-}
 
 pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let empty = Record { key: 0, id: 0 };
