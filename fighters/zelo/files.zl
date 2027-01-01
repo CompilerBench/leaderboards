@@ -7,8 +7,7 @@ fn run(seed: u32, n_u: u32) -> u32 with fs {
     var d = kit.dice_new(seed)
     var buf = Vec<u8>::new()
     for _ in 0..n {
-        let w = kit.word(mut d)
-        for i in 0..str_len(w) { buf.push(str_byte_at(w, i) as u8) }
+        kit.push_word(mut d, mut buf)
         buf.push(10)
     }
     let path = "chore.txt"

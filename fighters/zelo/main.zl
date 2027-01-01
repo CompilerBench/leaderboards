@@ -1,6 +1,5 @@
 use std.io as io
 use std.str as s
-use ./kit as kit
 use ./mix as mix
 use ./nbody as nbody
 use ./matrix as matrix
@@ -26,45 +25,13 @@ use ./base64 as base64
 use ./dates as dates
 use ./files as files
 
-fn parse_u32_span(line: str, lo: i64, hi: i64) -> u32 {
-    var acc: u64 = 0
-    var i = lo
-    while i < hi {
-        let c = str_byte_at(line, i)
-        if c >= 48 && c <= 57 {
-            acc = acc * 10 + ((c - 48) as u64)
-        }
-        i = i + 1
-    }
-    acc as u32
-}
-
 fn dispatch(line: str) -> u32 with fs {
-    let n = str_len(line)
-    var p0: i64 = 0
-    while p0 < n && str_byte_at(line, p0) == 32 { p0 = p0 + 1 }
-    var e0 = p0
-    while e0 < n && str_byte_at(line, e0) != 32 { e0 = e0 + 1 }
-    let job = line[p0..e0]
-
-    var p1 = e0
-    while p1 < n && str_byte_at(line, p1) == 32 { p1 = p1 + 1 }
-    var e1 = p1
-    while e1 < n && str_byte_at(line, e1) != 32 { e1 = e1 + 1 }
-    let a = parse_u32_span(line, p1, e1)
-
-    var p2 = e1
-    while p2 < n && str_byte_at(line, p2) == 32 { p2 = p2 + 1 }
-    var e2 = p2
-    while e2 < n && str_byte_at(line, e2) != 32 { e2 = e2 + 1 }
-    let b = parse_u32_span(line, p2, e2)
-
-    var p3 = e2
-    while p3 < n && str_byte_at(line, p3) == 32 { p3 = p3 + 1 }
-    var e3 = p3
-    while e3 < n && str_byte_at(line, e3) != 32 { e3 = e3 + 1 }
-    let c = parse_u32_span(line, p3, e3)
-
+    let parts = s.split_ws(line)
+    if parts.len() < 3 { return 0 }
+    let job = parts[0]
+    let a = s.parse_u64_or(parts[1], 0) as u32
+    let b = s.parse_u64_or(parts[2], 0) as u32
+    let c = if parts.len() > 3 { s.parse_u64_or(parts[3], 0) as u32 } else { 0 }
     if job == "mix" { return mix.run(a, b) }
     if job == "nbody" { return nbody.run(a, b) }
     if job == "matrix" { return matrix.run(a, b) }
@@ -94,12 +61,12 @@ fn dispatch(line: str) -> u32 with fs {
 
 fn main() -> i64 with io, fs {
     while true {
-        let line = io.read_line()
+        let line = s.trim(io.read_line())
         if str_len(line) == 0 {
             if io.eof() { break }
             continue
         }
-        io.println_str(kit.hex8(dispatch(line)))
+        io.println_str(s.hex_u32(dispatch(line)))
     }
     0
 }

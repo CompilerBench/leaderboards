@@ -4,16 +4,16 @@ use ./kit as kit
 fn run(seed: u32, n_u: u32) -> u32 {
     let n = n_u as i64
     var d = kit.dice_new(seed)
-    var to_arr = Vec<i64>::zeroed(n * 5)
-    var wt_arr = Vec<i64>::zeroed(n * 5)
+    var to_arr = Vec<u32>::zeroed(n * 5)
+    var wt_m1 = Vec<u8>::zeroed(n * 5)
     for i in 0..n {
         let base = i * 5
         for e in 0..4 {
-            to_arr[base + e] = (kit.roll(mut d) % n_u) as i64
-            wt_arr[base + e] = 1 + ((kit.roll(mut d) >> 24) as i64)
+            to_arr[base + e] = kit.roll(mut d) % n_u
+            wt_m1[base + e] = (kit.roll(mut d) >> 24) as u8
         }
-        to_arr[base + 4] = (i + 1) % n
-        wt_arr[base + 4] = 200
+        to_arr[base + 4] = ((i + 1) % n) as u32
+        wt_m1[base + 4] = 199
     }
     var bits: i64 = 1
     while (1 << bits) < n { bits = bits + 1 }
@@ -30,8 +30,8 @@ fn run(seed: u32, n_u: u32) -> u32 {
         if far > best[at] { continue }
         let base = at * 5
         for e in 0..5 {
-            let to = to_arr[base + e]
-            let nd = far + wt_arr[base + e]
+            let to = to_arr[base + e] as i64
+            let nd = far + (wt_m1[base + e] as i64) + 1
             if nd < best[to] {
                 best[to] = nd
                 pq.push(0 - ((nd << bits) | to))

@@ -1,4 +1,5 @@
 use std.regex as rx
+use std.str as s
 use ./kit as kit
 
 fn run(seed: u32, n_u: u32) -> u32 {
@@ -9,7 +10,7 @@ fn run(seed: u32, n_u: u32) -> u32 {
         let kind = kit.roll(mut d) >> 30
         kit.push_word(mut d, mut buf)
         if kind == 0 || kind == 2 {
-            kit.push_u32_dec(mut buf, (kit.roll(mut d) >> 20) & 255)
+            s.push_u64_dec(mut buf, ((kit.roll(mut d) >> 20) & 255) as u64)
         }
         if kind < 3 {
             buf.push(64)

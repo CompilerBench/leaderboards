@@ -1,8 +1,5 @@
+use std.str as s
 use ./kit as kit
-
-fn push_s(mut out: Vec<u8>, t: str) {
-    for i in 0..str_len(t) { out.push(str_byte_at(t, i) as u8) }
-}
 
 fn make_sheet(seed: u32, terms: i64) -> Vec<u8> {
     var d = kit.dice_new(seed)
@@ -11,9 +8,9 @@ fn make_sheet(seed: u32, terms: i64) -> Vec<u8> {
     for i in 0..terms {
         if i > 0 {
             let op = ((kit.roll(mut d) >> 28) as i64) & 3
-            if op == 1 { push_s(mut out, " - ") }
-            else if op == 2 { push_s(mut out, " * ") }
-            else { push_s(mut out, " + ") }
+            if op == 1 { s.push_str(mut out, " - ") }
+            else if op == 2 { s.push_str(mut out, " * ") }
+            else { s.push_str(mut out, " + ") }
         }
         if ((kit.roll(mut d) >> 30) == 0) && depth < 8 {
             out.push(40)
@@ -21,7 +18,7 @@ fn make_sheet(seed: u32, terms: i64) -> Vec<u8> {
         }
         let v = kit.roll(mut d)
         if (v >> 28) != 0 {
-            kit.push_u32_dec(mut out, (v >> 8) & 65535)
+            s.push_u64_dec(mut out, ((v >> 8) & 65535) as u64)
         } else {
             out.push(120)
         }

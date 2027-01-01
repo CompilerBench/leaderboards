@@ -18,9 +18,22 @@ fn run(seed: u32, n_u: u32) -> u32 {
         let ro = r * n
         for c in 0..n {
             let co = c * n
-            var cell = 0.0
-            for k in 0..n {
+            var s0 = 0.0
+            var s1 = 0.0
+            var s2 = 0.0
+            var s3 = 0.0
+            var k: i64 = 0
+            while k + 3 < n {
+                s0 = s0 + a[ro + k] * bt[co + k]
+                s1 = s1 + a[ro + k + 1] * bt[co + k + 1]
+                s2 = s2 + a[ro + k + 2] * bt[co + k + 2]
+                s3 = s3 + a[ro + k + 3] * bt[co + k + 3]
+                k = k + 4
+            }
+            var cell = (s0 + s1) + (s2 + s3)
+            while k < n {
                 cell = cell + a[ro + k] * bt[co + k]
+                k = k + 1
             }
             total = total * 31 + ((cell as i64) as u32)
         }

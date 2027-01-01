@@ -16,9 +16,9 @@ fn build_tree(mut a: Vec<TreeNode>, depth: i64, x: u32) -> i32 {
     id
 }
 
-fn sum_tree(a: Vec<TreeNode>, id: i32) -> u32 {
+fn sum_tree(a: Slice<TreeNode>, id: i32) -> u32 {
     let n = a[id as i64]
-    if n.left < 0 || n.right < 0 { return n.val }
+    if n.left < 0 { return n.val }
     ((sum_tree(a, n.left) * 31) ^ sum_tree(a, n.right)) + n.val
 }
 
@@ -29,12 +29,10 @@ fn run(seed: u32, depth_u: u32, rounds_u: u32) -> u32 {
     let kept = build_tree(mut kept_a, depth, seed)
     var tmp = Vec<TreeNode>::with_capacity(cap)
     var total: u32 = 0
-    var r: u32 = 0
-    while r < rounds_u {
+    for r in 0..(rounds_u as i64) {
         tmp.clear()
-        let root = build_tree(mut tmp, depth, seed + r)
-        total = total * 33 + sum_tree(tmp, root)
-        r = r + 1
+        let root = build_tree(mut tmp, depth, seed + (r as u32))
+        total = total * 33 + sum_tree(tmp.as_slice(), root)
     }
-    total ^ sum_tree(kept_a, kept)
+    total ^ sum_tree(kept_a.as_slice(), kept)
 }
