@@ -8,7 +8,7 @@ import math
 import random
 import statistics
 
-from engine import bench, numbers, roster, score
+from engine import bench, numbers, roster, score, share
 
 ASSETS = bench.ROOT / "engine/assets"
 RESAMPLES = 200
@@ -354,10 +354,7 @@ def frame(title, about, body, measured):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)}</title>
-<meta name="description" content="{escape(about)}">
-<meta property="og:type" content="article">
-<meta property="og:title" content="{escape(title)}">
-<meta property="og:description" content="{escape(about)}">
+{share.tags(title, about, 'results/', type='article')}
 <style>
 {css}</style>
 </head>

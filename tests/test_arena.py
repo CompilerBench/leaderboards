@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from engine import bench, ci, code, look, oracle, page, place, report, review, roster, score, numbers
+from engine import bench, ci, code, look, oracle, page, place, report, review, roster, score, share, numbers
 
 spec = importlib.util.spec_from_file_location("pretend", Path(__file__).with_name("pretend.py"))
 pretend = importlib.util.module_from_spec(spec)
@@ -452,6 +452,7 @@ class PageTests(unittest.TestCase):
     def test_the_page_asks_no_other_host_for_anything(self):
         html = page.build(MEASURED)
         shell = html.replace(html.split('id="arena-data">')[1].split("</script>")[0], "")
+        shell = re.sub(r'<meta [^>]*>|<link rel="canonical"[^>]*>', "", shell)  # a browser loads nothing from these
         self.assertNotIn("http", shell)
         self.assertEqual(html.count("</script>"), 3)  # the app, what runs before it, and the numbers
 
@@ -477,6 +478,34 @@ class PageTests(unittest.TestCase):
         stage = (bench.ROOT / "web/src/styles/arena.css").read_text().split(':root[data-stage="0"] {')[1].split("}")[0]
         for color in ("bg", "card", "ink", "border", "teal", "glow"):
             self.assertIn(re.search(rf"--{color}: (#\w+);", stage)[1], page.BAR)
+
+    @built
+    def test_a_shared_link_has_a_preview(self):
+        """Other sites read these tags, and they need whole addresses. A fork previews its own page."""
+        with mock.patch.dict("os.environ", {"GITHUB_REPOSITORY": "SomeBody/leaderboards"}):
+            pages = {"": page.build(MEASURED), "results/": report.build(MEASURED)}
+        site = "https://somebody.github.io/leaderboards/"
+        for path, html in pages.items():
+            tags = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', html))
+            self.assertEqual(site + path, tags["og:url"])
+            self.assertIn(f'<link rel="canonical" href="{site}{path}">', html)
+            for name in ("description", "twitter:title", "twitter:description", "twitter:image:alt", "og:title", "og:image:alt"):
+                self.assertTrue(tags[name], name)
+            self.assertEqual(site + share.WIDE, tags["og:image"])
+            self.assertEqual("player" if not path else "summary_large_image", tags["twitter:card"])
+            self.assertEqual(site + (share.WIDE if path else share.SQUARE), tags["twitter:image"])
+        self.assertIn(f'<meta name="twitter:player" content="{site}?card">', pages[""])
+        self.assertNotIn("twitter:player", pages["results/"])
+
+    def test_the_preview_pictures_have_the_size_the_tags_promise(self):
+        for name, size in ((share.WIDE, (1200, 630)), (share.SQUARE, (800, 800))):
+            jpeg = (bench.ROOT / "docs" / name).read_bytes()
+            self.assertEqual(b"\xff\xd8", jpeg[:2])
+            self.assertLess(len(jpeg), 1_000_000)
+            at = 2
+            while jpeg[at + 1] not in (0xC0, 0xC2):  # the part of a JPEG that holds its size
+                at += 2 + int.from_bytes(jpeg[at + 2:at + 4], "big")
+            self.assertEqual(size, (int.from_bytes(jpeg[at + 7:at + 9], "big"), int.from_bytes(jpeg[at + 5:at + 7], "big")))
 
 
 class ReportTests(unittest.TestCase):
@@ -515,7 +544,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("round 1: wrong &lt;answer&gt;", html)
 
     def test_the_page_loads_nothing(self):
-        html = report.build(MEASURED)
+        html = re.sub(r'<link rel="canonical"[^>]*>', "", report.build(MEASURED))  # an address, which no browser loads
         self.assertNotRegex(html, r'<(?:script|img|iframe|link)[^>]*(?:src|href)=|@import|url\(')
 
     def test_axes_have_a_few_round_ticks(self):

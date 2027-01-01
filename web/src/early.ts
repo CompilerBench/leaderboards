@@ -10,3 +10,6 @@ if (words && code !== 'english') {
   link.href = words.replace('*', code)
   document.head.append(link)
 }
+
+// A post on X plays the game inside the post, and asks for it with ?card. See engine/share.py.
+if (new URLSearchParams(window.location.search).has('card')) document.documentElement.classList.add('in-post')

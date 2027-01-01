@@ -76,9 +76,10 @@ jobs:
           site="$RUNNER_TEMP/site"
           git clone -q --depth 1 --branch gh-pages "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO.git" "$site" || { git init -q -b gh-pages "$site"; git -C "$site" remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO.git"; }
           git -C "$site" rm -rqf --ignore-unmatch .
-          mkdir -p "$site/data" "$site/results"
+          mkdir -p "$site/data" "$site/results" "$site/images"
           cp -R docs/assets docs/audio docs/index.html "$site/"
           cp docs/results/index.html "$site/results/"
+          cp docs/images/preview.jpg docs/images/card.jpg "$site/images/"
           cp docs/data/numbers.json "$site/data/"
           touch "$site/.nojekyll"
           cd "$site"; git add -A

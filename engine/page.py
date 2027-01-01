@@ -5,9 +5,10 @@ from html import escape
 import json
 import shutil
 
-from engine import bench, report, roster
+from engine import bench, report, roster, share
 
 DOCS = bench.ROOT / "docs"
+TITLE = "CompilerBench | The programming language arena"
 FONTS = ("chakra-petch-latin-500-normal", "saira-latin-wght-italic")
 
 # What is on the screen until the script runs: the top bar as AppBar.vue draws it, on the first stage's colours. Every page has it.
@@ -16,7 +17,7 @@ BAR = "@font-face{font-family:Saira;font-style:italic;font-weight:100 900;font-d
      ".boot{min-height:100vh;background:radial-gradient(60rem 34rem at 62% -8rem,#8443ee3d,#0000 72%) no-repeat,#0f0e16;color:#e4e1ee}" \
     ".boot header{box-sizing:border-box;height:3.6rem;padding:1.044rem 1.3rem;background:linear-gradient(#363440,#1b1926);border-bottom:1px solid #393450;" \
     "font:italic 900 1.45rem/1 Saira,\"Avenir Next\",\"Segoe UI\",system-ui,sans-serif;text-transform:uppercase}" \
-    ".boot b{color:#b794ff;text-shadow:0 0 1.2rem #b794ff99}@media(max-width:42rem){.boot header{height:3.25rem;padding:.869rem .8rem}}"
+    ".boot b{color:#b794ff;text-shadow:0 0 1.2rem #b794ff99}@media(max-width:42rem){.boot header{height:3.25rem;padding:.869rem .8rem}}.in-post .boot header{display:none}"
 
 
 def stamp(name):
@@ -48,8 +49,8 @@ def build(measured):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CompilerBench | The programming language arena</title>
-<meta name="description" content="{len(data['ladder'])} languages, six rounds, {held} belts taken. Pick your fighter.">
+<title>{TITLE}</title>
+{share.tags(TITLE, f"{len(data['ladder'])} languages, six rounds, {held} belts taken. Pick your fighter.", kind=share.GAME)}
 <style>{BAR}</style>
 <link rel="preload" href="{css}" as="style">
 {fonts}
@@ -81,7 +82,7 @@ def preview(path, to=bench.ROOT / ".work" / "local"):
     """The whole site with the numbers from one file, in a folder git ignores. Nothing in docs/ changes."""
     measured = json.loads(path.read_text())
     pages = {"index.html": build(measured), "results/index.html": report.build(measured)}
-    for folder in ("assets", "audio"):
+    for folder in ("assets", "audio", "images"):
         shutil.copytree(DOCS / folder, to / folder, dirs_exist_ok=True)
     for name, text in pages.items():
         (to / name).parent.mkdir(parents=True, exist_ok=True)

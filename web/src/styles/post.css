@@ -1,0 +1,111 @@
+/* The game inside a post: only the ring and its buttons, in whatever square the post gives it. Nothing scrolls. */
+.in-post body {
+  overflow: hidden;
+}
+
+.in-post .app,
+.in-post main,
+.in-post .game {
+  min-height: 0;
+  height: 100dvh;
+}
+
+.in-post .game {
+  display: flex;
+  flex-direction: column;
+}
+
+.in-post :is(.floor, .show) {
+  display: contents;
+}
+
+.in-post :is(.bar, .ranks, .feed, .belts, .shelf, .shelf-title, .fine),
+.in-post .controls :is(.stages, .share, .play) {
+  display: none;
+}
+
+.in-post .marquee {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.in-post .game .stage {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.in-post .cam {
+  height: 100%;
+}
+
+.in-post .game .controls {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: .4rem;
+  padding: .5rem .6rem;
+}
+
+.in-post .controls > button {
+  min-width: 0;
+  padding-inline: .7rem;
+  font-size: .78rem;
+}
+
+.in-post .controls .fight {
+  flex: none;
+  min-width: 6rem;
+  font-size: 1.05rem;
+}
+
+.in-post .controls > button::after {
+  display: none;
+}
+
+.whole {
+  display: none;
+}
+
+/* The way to everything else. It opens beside the post. */
+.in-post .whole {
+  display: block;
+  margin-left: auto;
+  color: var(--ink);
+  font: italic 900 1rem/1 var(--shout);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.whole b {
+  color: var(--teal);
+}
+
+/* No room for the chart here, and the picker needs all there is. */
+.in-post .stage .radar {
+  display: none;
+}
+
+.in-post .stage .select {
+  grid-area: auto;
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  place-self: stretch;
+  grid-template: auto minmax(0, 1fr)/minmax(0, 1fr);
+  margin: 0;
+  border-radius: 0;
+}
+
+.in-post .select .pick-card {
+  display: none;
+}
+
+@media (max-width:54rem) {
+  .in-post .cam {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+}

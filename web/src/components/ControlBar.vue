@@ -52,6 +52,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', press))
     <button type="button" class="random" data-key="R" aria-keyshortcuts="R" @click="shuffle">{{ t('controls.random') }}</button>
     <button type="button" class="share" @click="share">{{ t('controls.share') }}</button>
     <slot />
+    <!-- Only inside a post: the whole site. -->
+    <a class="whole" href="./" target="_blank" rel="noopener">Compiler<b>Bench</b></a>
   </div>
 </template>
 
