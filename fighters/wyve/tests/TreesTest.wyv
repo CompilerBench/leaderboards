@@ -1,0 +1,15 @@
+#import "../jobs/Trees.wyv"
+#import "Check.wyv"
+
+@interface TreesTest
++ (void)run:(Check *)check;
+@end
+
+@implementation TreesTest
++ (void)run:(Check *)check
+{
+    [check that:@"trees" gives:0x1675ebf7 not:[Trees run:1 depth:4 rounds:2]];
+    [check that:@"trees" gives:0x176ad8af not:[Trees run:9 depth:4 rounds:2]];
+    [check that:@"trees" gives:0xa72148fc not:[Trees run:2026 depth:4 rounds:2]];
+}
+@end

@@ -17,7 +17,7 @@ HS_SYMBOL = r"[!#$%&*+./<=>?@\\^|~:-]"  # -- is a comment, but --> and |-- are o
 # suffix or file name: (comments, things that may hold a comment sign)
 SYNTAX = {
     ".nx": (SLASHES, rf"{QUOTED}|{LETTER}"),
-    **{end: (SLASHES, rf"{QUOTED}|{LETTER}|`[^`]*`") for end in (".boy", ".c", ".h", ".go", ".java", ".rs", ".swift", ".mod", ".sdr", ".pion", ".grace", ".ichor", ".odin", ".zl")},
+    **{end: (SLASHES, rf"{QUOTED}|{LETTER}|`[^`]*`") for end in (".boy", ".c", ".h", ".go", ".java", ".rs", ".swift", ".mod", ".sdr", ".pion", ".grace", ".ichor", ".odin", ".zl", ".wyv")},
     **{end: (SLASHES, rf"{QUOTED}|{LETTER}|[#$]\|[^\n]*") for end in (".mbt", ".pkg")},
     ".cs": (SLASHES, rf'""".*?"""|@"[^"]*"|{QUOTED}|{LETTER}'),
     **{end: (SLASHES, rf"{QUOTED}|{TEXTS}|`[^`]*`") for end in (".n", ".x")},

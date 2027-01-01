@@ -1,0 +1,15 @@
+#import "../jobs/Matrix.wyv"
+#import "Check.wyv"
+
+@interface MatrixTest
++ (void)run:(Check *)check;
+@end
+
+@implementation MatrixTest
++ (void)run:(Check *)check
+{
+    [check that:@"matrix" gives:0x1937b450 not:[Matrix run:1 size:8]];
+    [check that:@"matrix" gives:0x3716b440 not:[Matrix run:9 size:8]];
+    [check that:@"matrix" gives:0x26c7cb53 not:[Matrix run:2026 size:8]];
+}
+@end

@@ -1,0 +1,15 @@
+#import "../jobs/Snapshots.wyv"
+#import "Check.wyv"
+
+@interface SnapshotsTest
++ (void)run:(Check *)check;
+@end
+
+@implementation SnapshotsTest
++ (void)run:(Check *)check
+{
+    [check that:@"snapshots" gives:0xe171b969 not:[Snapshots run:1 count:50]];
+    [check that:@"snapshots" gives:0x099ec980 not:[Snapshots run:9 count:50]];
+    [check that:@"snapshots" gives:0x1c7081bd not:[Snapshots run:2026 count:50]];
+}
+@end

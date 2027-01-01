@@ -1,0 +1,42 @@
+/// The dice: the same seed always gives the same numbers.
+@interface Dice : Object
+@property UInt32 x;
++ (Dice *)diceWithSeed:(UInt32)seed;
+- (UInt32)roll;
+- (String *)word;
+@end
+
+/// Numbers of 32 bits that wrap around.
+@interface Wrap
++ (UInt32)low:(UInt64)x;
++ (UInt32)fold:(UInt32)total with:(UInt32)number;
++ (UInt32)hash:(String *)text;
+@end
+
+@implementation Dice
++ (Dice *)diceWithSeed:(UInt32)seed { Dice *d = [[Dice alloc] init]; d.x = seed; return d; }
+- (UInt32)roll
+{
+    self.x = [Wrap low:(UInt64)self.x * 1664525 + 1013904223];
+    return self.x;
+}
+- (String *)word
+{
+    String *letters = @"abcdefghijklmnop";
+    MutableString *word = [MutableString string];
+    UInt32 length = 3 + ([self roll] >> 30);
+    for (UInt32 i = 0; i < length; i++) { [word appendFormat:@"%c", letters[[self roll] >> 24 & 15]]; }
+    return word;
+}
+@end
+
+@implementation Wrap
++ (UInt32)low:(UInt64)x { return (UInt32)(x & 0xFFFFFFFF); }
++ (UInt32)fold:(UInt32)total with:(UInt32)number { return [Wrap low:(UInt64)total * 31 + number]; }
++ (UInt32)hash:(String *)text
+{
+    UInt32 h = 2166136261;
+    for (Byte c in text) { h = [Wrap low:(UInt64)(h ^ c) * 16777619]; }
+    return h;
+}
+@end

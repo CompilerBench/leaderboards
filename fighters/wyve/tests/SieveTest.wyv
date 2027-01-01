@@ -1,0 +1,15 @@
+#import "../jobs/Sieve.wyv"
+#import "Check.wyv"
+
+@interface SieveTest
++ (void)run:(Check *)check;
+@end
+
+@implementation SieveTest
++ (void)run:(Check *)check
+{
+    [check that:@"sieve" gives:0x0e64703d not:[Sieve run:1 count:1000]];
+    [check that:@"sieve" gives:0xbe299b54 not:[Sieve run:9 count:1000]];
+    [check that:@"sieve" gives:0x6be20e43 not:[Sieve run:2026 count:1000]];
+}
+@end

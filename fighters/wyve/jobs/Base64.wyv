@@ -1,0 +1,18 @@
+#import "Kit.wyv"
+
+@interface Base64
++ (UInt32)run:(UInt32)seed count:(UInteger)n;
+@end
+
+@implementation Base64
++ (UInt32)run:(UInt32)seed count:(UInteger)n
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableArray<Byte> *bytes = [MutableArray array];
+    for (UInteger i = 0; i < n; i++) { [bytes addObject:(Byte)([dice roll] >> 24)]; }
+    Data *data = [Data dataWithBytes:bytes length:n];
+    String *text = [data base64EncodedString];
+    Result<Data *> *back = [Data dataWithBase64EncodedString:text];
+    return back.ok && [back.value isEqualToData:data] ? [Wrap hash:text] : 0;
+}
+@end

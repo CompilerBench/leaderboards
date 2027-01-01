@@ -1,0 +1,90 @@
+#import "Kit.wyv"
+
+@interface Parser : Object
+@property (copy) String *text;
+@property UInteger at;
+@property UInt32 x;
+- (UInt32)expression;
+@end
+
+@interface Parse
++ (UInt32)run:(UInt32)seed terms:(UInt32)terms rounds:(UInt32)rounds;
+@end
+
+@implementation Parser
+/// The next character that is no blank, or 0 at the end
+- (Byte)peek
+{
+    while (self.at < self.text.length && self.text[self.at] == ' ') { self.at += 1; }
+    return self.at < self.text.length ? self.text[self.at] : 0;
+}
+- (UInt32)factor
+{
+    Byte c = [self peek];
+    if (c == 'x') { self.at += 1; return self.x; }
+    if (c == '(') {
+        self.at += 1;
+        UInt32 inner = [self expression];
+        [self peek];
+        self.at += 1;
+        return inner;
+    }
+    UInt32 value = 0;
+    while (self.at < self.text.length && self.text[self.at] >= '0' && self.text[self.at] <= '9') {
+        value = value * 10 + (self.text[self.at] - '0');
+        self.at += 1;
+    }
+    return value;
+}
+- (UInt32)term
+{
+    UInt32 value = [self factor];
+    while ([self peek] == '*') {
+        self.at += 1;
+        value = [Wrap low:(UInt64)value * [self factor]];
+    }
+    return value;
+}
+- (UInt32)expression
+{
+    UInt32 value = [self term];
+    while (YES) {
+        Byte c = [self peek];
+        if (c != '+' && c != '-') { return value; }
+        self.at += 1;
+        UInt32 next = [self term];
+        value = [Wrap low:(c == '+' ? (UInt64)value + next : (UInt64)value + 0x100000000 - next)];
+    }
+}
+@end
+
+@implementation Parse
++ (String *)sheet:(UInt32)seed terms:(UInt32)terms
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    Array<String *> *signs = @[@" + ", @" - ", @" * ", @" + "];
+    MutableString *text = [MutableString string];
+    int depth = 0;
+    for (UInt32 i = 0; i < terms; i++) {
+        if (i > 0) { [text appendString:signs[[dice roll] >> 28 & 3]]; }
+        if ([dice roll] >> 30 == 0 && depth < 8) { [text appendString:@"("]; depth += 1; }
+        UInt32 value = [dice roll];
+        if (value >> 28 > 0) { [text appendFormat:@"%u", value >> 8 & 65535]; } else { [text appendString:@"x"]; }
+        if ([dice roll] >> 30 == 0 && depth > 0) { [text appendString:@")"]; depth -= 1; }
+    }
+    for (int i = 0; i < depth; i++) { [text appendString:@")"]; }
+    return text;
+}
++ (UInt32)run:(UInt32)seed terms:(UInt32)terms rounds:(UInt32)rounds
+{
+    Parser *parser = [[Parser alloc] init];
+    parser.text = [Parse sheet:seed terms:terms];
+    UInt32 total = 0;
+    for (UInt32 r = 0; r < rounds; r++) {
+        parser.at = 0;
+        parser.x = [Wrap low:(UInt64)seed + r];
+        total = [Wrap low:(UInt64)total * 33 + [parser expression]];
+    }
+    return total;
+}
+@end

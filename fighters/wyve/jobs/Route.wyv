@@ -1,0 +1,42 @@
+#import "Kit.wyv"
+
+@interface Road : Struct
+@property UInt32 to, cost;
+@end
+
+@interface Route
++ (UInt32)run:(UInt32)seed places:(UInt32)n;
+@end
+
+@implementation Route
++ (UInt32)run:(UInt32)seed places:(UInt32)n
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableArray<Road> *roads = [MutableArray array];
+    for (UInt32 i = 0; i < n; i++) {
+        for (int k = 0; k < 4; k++) {
+            UInt32 to = [dice roll] % n;
+            [roads addObject:(Road){.to = to, .cost = 1 + ([dice roll] >> 24)}];
+        }
+        [roads addObject:(Road){.to = (i + 1) % n, .cost = 200}];
+    }
+    MutableArray<UInt32> *best = [MutableArray array];
+    for (UInt32 i = 0; i < n; i++) { [best addObject:UINT32_MAX]; }
+    best[0] = 0;
+    PriorityQueue<Road> *queue = [PriorityQueue priorityQueueWithComparator:^(Road a, Road b) {
+        return a.cost < b.cost ? -1 : a.cost > b.cost ? 1 : 0;
+    }];
+    [queue addObject:(Road){.to = 0, .cost = 0}];
+    while (queue.count > 0) {
+        Road here = [queue removeFirstObject];
+        if (here.cost > best[here.to]) { continue; }
+        for (UInt32 k = here.to * 5; k < here.to * 5 + 5; k++) {
+            Road next = {.to = roads[k].to, .cost = here.cost + roads[k].cost};
+            if (next.cost < best[next.to]) { best[next.to] = next.cost; [queue addObject:next]; }
+        }
+    }
+    UInt32 total = 0;
+    for (UInt32 far in best) { total = [Wrap fold:total with:far]; }
+    return total;
+}
+@end

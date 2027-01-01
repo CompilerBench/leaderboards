@@ -1,0 +1,45 @@
+#import "Kit.wyv"
+
+@interface Body : Struct
+@property double x, y, z, vx, vy, vz, mass;
+@end
+
+@interface NBody
++ (UInt32)run:(UInt32)seed steps:(UInt32)steps;
+@end
+
+@implementation NBody
++ (UInt32)run:(UInt32)seed steps:(UInt32)steps
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    double sun = 4 * M_PI * M_PI;
+    Body b[5];
+    b[0] = (Body){.mass = sun};
+    for (UInteger i = 1; i < 5; i++) {
+        double far = 3 * (double)i + (double)([dice roll] >> 24) / 256;
+        b[i] = (Body){.x = far, .z = far / 16, .vy = sqrt(sun / far), .mass = sun / (1000 * (double)i)};
+    }
+    for (UInt32 s = 0; s < steps; s++) {
+        for (UInteger i = 0; i < 5; i++) {
+            for (UInteger j = i + 1; j < 5; j++) {
+                double x = b[i].x - b[j].x, y = b[i].y - b[j].y, z = b[i].z - b[j].z;
+                double near = x * x + y * y + z * z;
+                double pull = 0.01 / (near * sqrt(near));
+                double p = b[j].mass * pull, q = b[i].mass * pull;
+                b[i].vx -= x * p; b[i].vy -= y * p; b[i].vz -= z * p;
+                b[j].vx += x * q; b[j].vy += y * q; b[j].vz += z * q;
+            }
+        }
+        for (UInteger i = 0; i < 5; i++) { b[i].x += b[i].vx * 0.01; b[i].y += b[i].vy * 0.01; b[i].z += b[i].vz * 0.01; }
+    }
+    double energy = 0;
+    for (UInteger i = 0; i < 5; i++) {
+        energy += b[i].mass * (b[i].vx * b[i].vx + b[i].vy * b[i].vy + b[i].vz * b[i].vz) / 2;
+        for (UInteger j = i + 1; j < 5; j++) {
+            double x = b[i].x - b[j].x, y = b[i].y - b[j].y, z = b[i].z - b[j].z;
+            energy -= b[i].mass * b[j].mass / sqrt(x * x + y * y + z * z);
+        }
+    }
+    return [Wrap low:(UInt64)(fabs(energy) * 1e7 + 0.5)];
+}
+@end

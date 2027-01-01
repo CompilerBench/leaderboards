@@ -1,0 +1,15 @@
+#import "../jobs/Life.wyv"
+#import "Check.wyv"
+
+@interface LifeTest
++ (void)run:(Check *)check;
+@end
+
+@implementation LifeTest
++ (void)run:(Check *)check
+{
+    [check that:@"life" gives:0x63ecb126 not:[Life run:1 size:16 rounds:4]];
+    [check that:@"life" gives:0x0d6b5feb not:[Life run:9 size:16 rounds:4]];
+    [check that:@"life" gives:0xcf00c721 not:[Life run:2026 size:16 rounds:4]];
+}
+@end

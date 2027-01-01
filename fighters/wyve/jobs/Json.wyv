@@ -1,0 +1,39 @@
+#import "Kit.wyv"
+
+@interface Json
++ (UInt32)run:(UInt32)seed count:(UInt32)n;
+@end
+
+@implementation Json
++ (JSON *)people:(Dice *)dice count:(UInt32)n
+{
+    JSON *all = [JSON array];
+    for (UInt32 i = 0; i < n; i++) {
+        JSON *person = [JSON object], *tags = [JSON array];
+        [person setInteger:i forKey:@"id"];
+        [person setString:[dice word] forKey:@"name"];
+        [person setInteger:[dice roll] >> 12 forKey:@"score"];
+        [person setBool:[dice roll] >> 31 == 1 forKey:@"good"];
+        UInt32 count = [dice roll] >> 30;
+        for (UInt32 k = 0; k < count; k++) { [tags addValue:[JSON valueWithString:[dice word]]]; }
+        [person setValue:tags forKey:@"tags"];
+        [all addValue:person];
+    }
+    return all;
+}
++ (UInt32)run:(UInt32)seed count:(UInt32)n
+{
+    Result<JSON *> *people = [JSON JSONWithString:[[Json people:[Dice diceWithSeed:seed] count:n] JSONString]];
+    if (!people.ok) { return 0; }
+    UInt32 total = 0;
+    for (JSON *person in [people.value allValues]) {
+        Result<JSON *> *tags = [person valueForKey:@"tags"];
+        if (!tags.ok) { return 0; }
+        Integer id = [[person integerForKey:@"id"] valueOr:0];
+        UInteger more = [[person stringForKey:@"name"] valueOr:@""].length + [tags.value count];
+        total = [Wrap low:(UInt64)total * 31 + (UInt64)id + more];
+        if ([[person boolForKey:@"good"] valueOr:NO]) { total = [Wrap low:total + (UInt64)[[person integerForKey:@"score"] valueOr:0]]; }
+    }
+    return total;
+}
+@end

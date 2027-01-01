@@ -1,0 +1,44 @@
+#import "Kit.wyv"
+
+typedef enum : int { Adder, Scaler, Turner, Counter } Kind;
+
+@interface Shape : Struct
+@property Kind kind;
+@property UInt32 state;
+- (UInt32)hit:(UInt32)x;
+@end
+
+@interface Shapes
++ (UInt32)run:(UInt32)seed steps:(UInt32)steps;
+@end
+
+@implementation Shape
+- (UInt32)hit:(UInt32)x
+{
+    switch (self.kind) {
+        case Adder: self.state = [Wrap low:(UInt64)self.state + x]; return self.state >> 3;
+        case Scaler: self.state = [Wrap low:(UInt64)(self.state ^ x) * 31]; return self.state >> 5;
+        case Turner: self.state = [Wrap low:(UInt64)(self.state << 5 | self.state >> 27) + x]; return self.state;
+        case Counter: self.state = [Wrap low:(UInt64)self.state + 1]; return [Wrap low:(UInt64)self.state * x];
+    }
+}
+@end
+
+@implementation Shapes
++ (UInt32)run:(UInt32)seed steps:(UInt32)steps
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableArray<Shape> *shapes = [MutableArray array];
+    for (int i = 0; i < 1024; i++) {
+        UInt32 x = [dice roll];
+        [shapes addObject:(Shape){.kind = (Kind)(int)(x >> 30), .state = x}];
+    }
+    UInt32 x = dice.x;
+    for (UInt32 i = 0; i < steps; i++) {
+        UInt32 hit = [shapes[x >> 12 & 1023] hit:x];
+        x = [Wrap low:(UInt64)x * 1664525 + 1013904223] ^ hit;
+    }
+    for (UInteger i = 0; i < shapes.count; i++) { x = [Wrap low:(UInt64)x * 33 + [shapes[i] hit:1]]; }
+    return x;
+}
+@end

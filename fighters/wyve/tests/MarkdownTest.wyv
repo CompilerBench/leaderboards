@@ -1,0 +1,15 @@
+#import "../jobs/Markdown.wyv"
+#import "Check.wyv"
+
+@interface MarkdownTest
++ (void)run:(Check *)check;
+@end
+
+@implementation MarkdownTest
++ (void)run:(Check *)check
+{
+    [check that:@"markdown" gives:0xadd0e289 not:[Markdown run:1 blocks:40]];
+    [check that:@"markdown" gives:0xcea4829b not:[Markdown run:9 blocks:40]];
+    [check that:@"markdown" gives:0x2030048c not:[Markdown run:2026 blocks:40]];
+}
+@end

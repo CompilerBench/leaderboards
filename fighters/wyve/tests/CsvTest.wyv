@@ -1,0 +1,15 @@
+#import "../jobs/Csv.wyv"
+#import "Check.wyv"
+
+@interface CsvTest
++ (void)run:(Check *)check;
+@end
+
+@implementation CsvTest
++ (void)run:(Check *)check
+{
+    [check that:@"csv" gives:0x1ab336bb not:[Csv run:1 count:20]];
+    [check that:@"csv" gives:0x0bbafe57 not:[Csv run:9 count:20]];
+    [check that:@"csv" gives:0x17b9509d not:[Csv run:2026 count:20]];
+}
+@end

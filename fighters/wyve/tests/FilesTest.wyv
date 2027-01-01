@@ -1,0 +1,15 @@
+#import "../jobs/Files.wyv"
+#import "Check.wyv"
+
+@interface FilesTest
++ (void)run:(Check *)check;
+@end
+
+@implementation FilesTest
++ (void)run:(Check *)check
+{
+    [check that:@"files" gives:0x8540c784 not:[Files run:1 count:20]];
+    [check that:@"files" gives:0x49280aa7 not:[Files run:9 count:20]];
+    [check that:@"files" gives:0xf8275eee not:[Files run:2026 count:20]];
+}
+@end

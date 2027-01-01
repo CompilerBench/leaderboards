@@ -1,0 +1,15 @@
+#import "../jobs/Lru.wyv"
+#import "Check.wyv"
+
+@interface LruTest
++ (void)run:(Check *)check;
+@end
+
+@implementation LruTest
++ (void)run:(Check *)check
+{
+    [check that:@"lru" gives:0xf352ff62 not:[Lru run:1 room:10 steps:200]];
+    [check that:@"lru" gives:0x8b90ff8e not:[Lru run:9 room:10 steps:200]];
+    [check that:@"lru" gives:0x72c6d165 not:[Lru run:2026 room:10 steps:200]];
+}
+@end
