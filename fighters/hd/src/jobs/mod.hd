@@ -19,36 +19,35 @@ use self.sieve
 use self.snapshots
 use self.sort
 use self.squeeze
-use self.`tests`
 use self.trees
 use self.vm
 use self.words
 use std.fs.{FsRead, FsWrite}
 
-pub fn answer!(job: string, n: &List[u32]) -> u32 $ FsRead + FsWrite:
+pub fn answer!(job: string, seed: u32, a: u32, b: u32) -> u32 $ FsRead + FsWrite:
     match job:
-        "base64" => base64.run(n[0], n[1])
-        "bigint" => bigint.run(n[0], n[1], n[2])
-        "csv" => csv.run(n[0], n[1])
-        "dates" => dates.run(n[0], n[1])
-        "digest" => digest.run(n[0], n[1], n[2])
-        "files" => files.run!(n[0], n[1])
-        "json" => json.run(n[0], n[1])
-        "life" => life.run(n[0], n[1], n[2])
-        "lru" => lru.run(n[0], n[1], n[2])
-        "markdown" => markdown.run(n[0], n[1])
-        "matrix" => matrix.run(n[0], n[1])
-        "mix" => mix.run(n[0], n[1])
-        "nbody" => nbody.run(n[0], n[1])
-        "parse" => parse.run(n[0], n[1], n[2])
-        "regex" => regex.run(n[0], n[1])
-        "route" => route.run(n[0], n[1])
-        "shapes" => shapes.run(n[0], n[1])
-        "sieve" => sieve.run(n[0], n[1])
-        "snapshots" => snapshots.run(n[0], n[1])
-        "sort" => sort.run(n[0], n[1])
-        "squeeze" => squeeze.run(n[0], n[1])
-        "trees" => trees.run(n[0], n[1], n[2])
-        "vm" => vm.run(n[0], n[1])
-        "words" => words.run(n[0], n[1])
+        "base64" => base64.run(seed, a)
+        "bigint" => bigint.run(seed, a, b)
+        "csv" => csv.run(seed, a)
+        "dates" => dates.run(seed, a)
+        "digest" => digest.run(seed, a, b)
+        "files" => files.run!(seed, a)
+        "json" => json.run(seed, a)
+        "life" => life.run(seed, a, b)
+        "lru" => lru.run(seed, a, b)
+        "markdown" => markdown.run(seed, a)
+        "matrix" => matrix.run(seed, a)
+        "mix" => mix.run(seed, a)
+        "nbody" => nbody.run(seed, a)
+        "parse" => parse.run(seed, a, b)
+        "regex" => regex.run(seed, a)
+        "route" => route.run(seed, a)
+        "shapes" => shapes.run(seed, a)
+        "sieve" => sieve.run(seed, a)
+        "snapshots" => snapshots.run(seed, a)
+        "sort" => sort.run(seed, a)
+        "squeeze" => squeeze.run(seed, a)
+        "trees" => trees.run(seed, a, b)
+        "vm" => vm.run(seed, a)
+        "words" => words.run(seed, a)
         _ => panic("no job called $job")

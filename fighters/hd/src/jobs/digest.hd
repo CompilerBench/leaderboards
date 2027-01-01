@@ -2,9 +2,8 @@ use std.crypto.sha256.sha256
 use pkg.jobs.kit.Dice
 
 pub fn run(seed: u32, n: u32, rounds: u32) -> u32:
-    let mut dice = Dice { x: seed }
-    data := [for _ in 0..n => u8(dice.roll() >> 24)]
-    let hash = sha256(&data).bytes
+    let mut dice = Dice(seed)
+    let hash = sha256(&[for _ in 0..n => u8(dice.roll() >> 24)]).bytes
     for _ in 0..rounds:
         hash = sha256(&hash).bytes
     u32::from_be_bytes(hash.take(4))

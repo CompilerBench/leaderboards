@@ -1,65 +1,43 @@
 use pkg.jobs.kit.{Dice, fnv, fold}
 
-# The standard library has no big integers. Digits are 32 bits each, smallest first.
-struct Big:
-    digits: List[u32]
+# The standard library has no big integers. A digit here is nine decimal places, smallest first.
+fn carry(digits: &mut List[u64]) -> void:
+    let rest: u64 = 0
+    for digit in digits.iter_mut():
+        rest += *digit
+        *digit = rest % 1000000000
+        rest /= 1000000000
+    while rest > 0:
+        digits.push(rest % 1000000000)
+        rest /= 1000000000
 
-impl Big:
-    # self * by + more
-    fn scale(&mut self, by: u32, more: u32) -> void:
-        let carry = u64(more)
-        for digit in self.digits.iter_mut():
-            carry += u64(*digit) * u64(by)
-            *digit = u32(carry & 0xFFFFFFFF)
-            carry >>= 32
-        if carry > 0:
-            self.digits.push(u32(carry))
-
-    fn times(&self, other: &Big) -> Big:
-        let mut out: List[u32] = List::filled(self.digits.len() + other.digits.len(), 0)
-        for (i, a) in self.digits.enumerate():
-            let carry: u64 = 0
-            for (j, b) in other.digits.enumerate():
-                carry += u64(*a) * u64(*b) + u64(out[i + j])
-                out[i + j] = u32(carry & 0xFFFFFFFF)
-                carry >>= 32
-            out[i + other.digits.len()] = u32(carry)
-        let mut result = Big { digits: out }
-        result.trim()
-        result
-
-    fn trim(&mut self) -> void:
-        while self.digits.last() == .Some(0):
-            _ := self.digits.pop()
-
-    # Nine decimal digits at a time, from the right.
-    fn decimal(self) -> string:
-        let mut rest = self
-        let mut parts: List[string] = []
-        while !rest.digits.is_empty():
-            let left: u64 = 0
-            for back in 0..rest.digits.len():
-                at := rest.digits.len() - 1 - back
-                left = left << 32 | u64(rest.digits[at])
-                rest.digits[at] = u32(left / 1000000000)
-                left %= 1000000000
-            rest.trim()
-            parts.push(if rest.digits.is_empty(): "$left" else: "${left:09}")
-        parts.reverse()
-        parts.join("")
-
-fn product(dice: &mut Dice, n: u32) -> Big:
-    let mut value = Big { digits: [1] }
+fn product(dice: &mut Dice, n: u32) -> List[u64]:
+    let mut value = [1u64]
     for _ in 0..n:
-        value.scale(dice.roll() | 1, 0)
+        factor := u64(dice.roll() | 1)
+        for digit in value.iter_mut():
+            *digit *= factor
+        carry(&mut value)
     value
 
+fn times(a: &List[u64], b: &List[u64]) -> List[u64]:
+    let mut out = List::filled(a.len() + b.len(), 0u64)
+    for (i, x) in a.enumerate():
+        for (j, y) in b.enumerate():
+            out[i + j] += *x * *y
+        # A digit has room for 18 products before it has to carry.
+        if i % 16 == 0:
+            carry(&mut out)
+    carry(&mut out)
+    out
+
+fn answer(dice: &mut Dice, n: u32) -> u32:
+    a := product(dice, n)
+    let mut b = product(dice, n)
+    b[0] += 1
+    digits := times(&a, &b).reversed().map(fn(digit): "${digit:09}")
+    fnv(digits.join("").trim_start_matches("0").bytes())
+
 pub fn run(seed: u32, n: u32, rounds: u32) -> u32:
-    let mut dice = Dice { x: seed }
-    let total: u32 = 0
-    for _ in 0..rounds:
-        a := product(&mut dice, n)
-        let mut b = product(&mut dice, n)
-        b.scale(1, 1)
-        total = fold(total, fnv(a.times(&b).decimal()))
-    total
+    let mut dice = Dice(seed)
+    fold([for _ in 0..rounds => answer(&mut dice, n)])

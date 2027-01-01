@@ -1,13 +1,12 @@
 use std.console.{ConsoleInput, read_line}
 use std.fs.{FsRead, FsWrite}
-use pkg.jobs.{answer}
+use pkg.jobs
 
 pub fn main!() -> Result[void, ConsoleError] $ Console + ConsoleInput + FsRead + FsWrite:
     while true:
         let .Some(line) = read_line!()? else:
-            break
+            return .Ok(())
         let mut parts = line.split(" ")
         job := parts.next().expect("a job")
         n := [for text in parts => text.parse::[u32]().expect("a number")]
-        println("${answer!(job, &n):08x}")
-    .Ok(())
+        println("${jobs.answer!(job, n[0], n[1], n.get(2).unwrap_or(0)):08x}")

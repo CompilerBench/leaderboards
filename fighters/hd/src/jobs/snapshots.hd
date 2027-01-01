@@ -10,29 +10,26 @@ fn insert(tree: (*Node)?, key: u32) -> *Node:
     let .Some(node) = tree else:
         return box(Node { key })
     if key < node.key:
-        box(Node { key: node.key, left: .Some(insert(node.left, key)), right: node.right })
+        box(Node { ...*node, left: .Some(insert(node.left, key)) })
     else if key > node.key:
-        box(Node { key: node.key, left: node.left, right: .Some(insert(node.right, key)) })
+        box(Node { ...*node, right: .Some(insert(node.right, key)) })
     else:
         node
 
+# Returns the last key on the way to `key`.
+fn search(tree: *Node, key: u32) -> u32:
+    let at: (*Node)? = .Some(tree)
+    let last: u32 = 0
+    while last != key:
+        let .Some(node) = at else:
+            break
+        last = node.key
+        at = if key < last: node.left else: node.right
+    last
+
 pub fn run(seed: u32, n: u32) -> u32:
-    let mut dice = Dice { x: seed }
-    let mut versions: List[*Node] = []
-    let tree: (*Node)? = .None
-    for _ in 0..n:
-        root := insert(tree, dice.roll() >> 12)
-        versions.push(root)
-        tree = .Some(root)
-    let total: u32 = 0
-    for _ in 0..n:
-        let at: (*Node)? = .Some(versions[usize(dice.roll() % n)])
-        key := dice.roll() >> 12
-        let last: u32 = 0
-        while last != key:
-            let .Some(node) = at else:
-                break
-            last = node.key
-            at = if key < last: node.left else: node.right
-        total = fold(total, last)
-    total
+    let mut dice = Dice(seed)
+    let mut versions = [insert(.None, dice.roll() >> 12)]
+    for i in 1..usize(n):
+        versions.push(insert(.Some(versions[i - 1]), dice.roll() >> 12))
+    fold([for _ in 0..n => search(versions[usize(dice.roll() % n)], dice.roll() >> 12)])

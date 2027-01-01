@@ -2,7 +2,7 @@ use std.encoding.base64.Base64
 use pkg.jobs.kit.{Dice, fnv}
 
 pub fn run(seed: u32, n: u32) -> u32:
-    let mut dice = Dice { x: seed }
+    let mut dice = Dice(seed)
     data := [for _ in 0..n => u8(dice.roll() >> 24)]
     text := Base64.Standard.encode(&data)
-    if Base64.Standard.decode(text) != .Ok(data): 0 else: fnv(text)
+    if Base64.Standard.decode(text) == .Ok(data): fnv(text.bytes()) else: 0

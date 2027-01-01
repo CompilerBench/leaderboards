@@ -11,8 +11,8 @@ struct Entry:
 # Entry 0 closes the ring: its `older` is the newest entry and its `newer` the oldest.
 struct Cache:
     room: usize
+    now: u32 = 0
     places: Map[u32, usize] = {}
-    free: List[usize] = []
     entries: List[Entry] = [Entry { key: 0, value: 0, since: 0 }]
 
 impl Cache:
@@ -29,40 +29,37 @@ impl Cache:
         self.entries[older].newer = at
         self.entries[0].older = at
 
-    fn get(&mut self, key: u32, now: u32) -> u32?:
+    fn get(&mut self, key: u32) -> u32?:
         at := self.places.get(&key).copied()?
-        self.unlink(at)
-        if now - self.entries[at].since >= u32(self.room):
-            _ := self.places.remove(&key)
-            self.free.push(at)
+        if self.now - self.entries[at].since >= u32(self.room):
             return .None
+        self.unlink(at)
         self.push(at)
         .Some(self.entries[at].value)
 
-    fn put(&mut self, key: u32, value: u32, now: u32) -> void:
+    fn put(&mut self, key: u32, value: u32) -> void:
         let at = self.entries.len()
-        if self.places.len() == self.room:
-            at = self.entries[0].newer
+        expired := self.places.get(&key).copied()
+        if expired.is_some() || self.places.len() == self.room:
+            at = expired.unwrap_or(self.entries[0].newer)
             self.unlink(at)
             _ := self.places.remove(&self.entries[at].key)
-            self.entries[at] = Entry { key, value, since: now }
-        else if !self.free.is_empty():
-            at = self.free.pop().expect("a free place")
-            self.entries[at] = Entry { key, value, since: now }
+            self.entries[at] = Entry { key, value, since: self.now }
         else:
-            self.entries.push(Entry { key, value, since: now })
+            self.entries.push(Entry { key, value, since: self.now })
         _ := self.places.insert(key, at)
         self.push(at)
 
+    fn visit(&mut self, x: u32) -> u32:
+        self.now += 1
+        key := (x >> 8) % (u32(self.room) * 2)
+        match self.get(key):
+            .Some(value) => value
+            .None =>
+                self.put(key, x)
+                1
+
 pub fn run(seed: u32, room: u32, steps: u32) -> u32:
-    let mut dice = Dice { x: seed }
+    let mut dice = Dice(seed)
     let mut cache = Cache { room: usize(room) }
-    let total: u32 = 0
-    for now in 0..steps:
-        x := dice.roll()
-        key := (x >> 8) % (room * 2)
-        value := cache.get(key, now)
-        if value.is_none():
-            cache.put(key, x, now)
-        total = fold(total, value.unwrap_or(1))
-    total
+    fold([for _ in 0..steps => cache.visit(dice.roll())])

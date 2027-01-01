@@ -1,34 +1,25 @@
 use std.collections.Heap
+use std.cmp.Reverse
 use std.num.Integer
 use pkg.jobs.kit.{Dice, fold}
 
-struct Road:
-    to: usize
-    cost: i32
-
 pub fn run(seed: u32, n: u32) -> u32:
-    let mut dice = Dice { x: seed }
-    let mut roads: List[List[Road]] = []
+    let mut dice = Dice(seed)
+    let mut roads: List[List[(u32, u32)]] = []
     for i in 0..n:
-        let mut out: List[Road] = []
-        for _ in 0..4:
-            to := usize(dice.roll() % n)
-            out.push(Road { to, cost: i32(1 + (dice.roll() >> 24)) })
-        out.push(Road { to: usize((i + 1) % n), cost: 200 })
-        roads.push(out)
-    let mut best = List::filled(usize(n), i32::max_value())
-    # The heap gives its largest item first, so distances go in negated.
-    let mut queue: Heap[(i32, usize)] = Heap::new()
+        roads.push([for _ in 0..4 => (dice.roll() % n, 1 + (dice.roll() >> 24))])
+        roads[usize(i)].push(((i + 1) % n, 200))
+    let mut best = List::filled(usize(n), u32::max_value())
     best[0] = 0
-    queue.push((0, 0))
+    let mut queue: Heap[Reverse[(u32, u32)]] = Heap::new()
+    queue.push(Reverse { value: (0, 0) })
     while true:
-        let .Some((less, at)) = queue.pop() else:
+        let .Some(Reverse { value: (far, at) }) = queue.pop() else:
             break
-        if -less > best[at]:
+        if far > best[usize(at)]:
             continue
-        for road in &roads[at]:
-            far := road.cost - less
-            if far < best[road.to]:
-                best[road.to] = far
-                queue.push((-far, road.to))
-    best.iter().fold(0, fn(total, far): fold(total, u32(*far)))
+        for (to, cost) in &roads[usize(at)]:
+            if far + cost < best[usize(to)]:
+                best[usize(to)] = far + cost
+                queue.push(Reverse { value: (far + cost, to) })
+    fold(best)
