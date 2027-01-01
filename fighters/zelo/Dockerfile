@@ -1,9 +1,11 @@
 FROM debian:trixie-slim AS bootstrap
-ARG VERSION=v0.5.5
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates clang curl libc6-dev \
+ARG VERSION=v0.5.6
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates clang-19 lld-19 curl libc6-dev \
  && mkdir -p /usr/lib/llvm-19/lib /src /opt/zelo/bin \
  && ln -sf "$(find /usr/lib -name 'libLLVM*.so*' | head -n 1)" /usr/lib/llvm-19/lib/libLLVM.so \
+ && (test -x /usr/bin/clang || ln -sf /usr/bin/clang-19 /usr/bin/clang) \
  && (test -x /usr/bin/cc || ln -sf /usr/bin/clang /usr/bin/cc) \
+ && (test -x /usr/bin/ld.lld || ln -sf /usr/bin/ld.lld-19 /usr/bin/ld.lld) \
  && curl -fsSL "https://github.com/karosLi/zelo/archive/refs/tags/${VERSION}.tar.gz" \
     | tar -xz --strip-components=1 -C /src \
  && cd /src && sh bootstrap/bootstrap.sh \
@@ -19,8 +21,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends libllvm19 lld-1
  && rm -rf /var/lib/apt/lists/*
 COPY --from=bootstrap /opt/zelo /opt/zelo
 ENV PATH=/opt/zelo/bin:/usr/local/bin:/usr/bin:/bin
-RUN printf 'fn main() -> i64 { 0 }\n' > /tmp/h.zl \
- && zeloc build --release --no-cache /tmp/h.zl -o /tmp/h && /tmp/h \
- && rm -rf /tmp/h /tmp/h.zl /tmp/zelo_cache*
+RUN mkdir -p /tmp/zsm \
+ && printf 'fn a() -> i64 { 1 }\n' > /tmp/zsm/a.zl \
+ && printf 'fn b() -> i64 { 2 }\n' > /tmp/zsm/b.zl \
+ && printf 'use ./a as a\nuse ./b as b\nfn main() -> i64 { a.a() + b.b() - 3 }\n' > /tmp/zsm/m.zl \
+ && printf 'use ./a as a\nuse ./b as b\nfn test_ab() { assert(a.a() + b.b() == 3) }\n' > /tmp/zsm/t.zl \
+ && zeloc build --release --no-cache /tmp/zsm/m.zl -o /tmp/zsm/mr && /tmp/zsm/mr \
+ && zeloc build --dev /tmp/zsm/m.zl -o /tmp/zsm/md && /tmp/zsm/md \
+ && zeloc test --dev /tmp/zsm/t.zl \
+ && rm -rf /tmp/zsm /tmp/zelo_cache*
 
 FROM debian:trixie-slim AS zelo-app
