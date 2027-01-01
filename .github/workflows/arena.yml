@@ -5,6 +5,7 @@ on:
     paths:
       - 'fighters/**'
       - 'engine/**'
+      - 'web/**' # main asks for these checks, so a change to the page alone needs them too
       - 'arena.py'
       - 'tests/test_arena.py'
       - '.github/actions/**'
