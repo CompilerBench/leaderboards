@@ -16,11 +16,7 @@ UNTYPED = r"\#(?!:|\s*@)[^\n]*"  # a comment that holds types for the checker is
 HS_SYMBOL = r"[!#$%&*+./<=>?@\\^|~:-]"  # -- is a comment, but --> and |-- are operators
 # suffix or file name: (comments, things that may hold a comment sign)
 SYNTAX = {
-<<<<<<< HEAD
-    **{end: (SLASHES, rf"{QUOTED}|{LETTER}|`[^`]*`") for end in (".c", ".h", ".go", ".java", ".rs", ".swift", ".mod", ".sdr", ".pion", ".grace", ".odin", ".wyv")},
-=======
-    **{end: (SLASHES, rf"{QUOTED}|{LETTER}|`[^`]*`") for end in (".c", ".h", ".go", ".java", ".rs", ".swift", ".mod", ".sdr", ".pion", ".grace", ".ichor", ".odin", ".zl")},
->>>>>>> origin/main
+    **{end: (SLASHES, rf"{QUOTED}|{LETTER}|`[^`]*`") for end in (".c", ".h", ".go", ".java", ".rs", ".swift", ".mod", ".sdr", ".pion", ".grace", ".ichor", ".odin", ".zl", ".wyv")},
     **{end: (SLASHES, rf"{QUOTED}|{LETTER}|[#$]\|[^\n]*") for end in (".mbt", ".pkg")},
     ".cs": (SLASHES, rf'""".*?"""|@"[^"]*"|{QUOTED}|{LETTER}'),
     ".zig": (SLASHES, rf"{QUOTED}|{LETTER}|\\\\[^\n]*"),

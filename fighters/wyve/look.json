@@ -1,0 +1,81 @@
+{
+  "color": "#c9d1da",
+  "tile": "#0d131c",
+  "paint": "tile",
+  "entrance": "skid",
+  "victory": "bow",
+  "defeat": "sit",
+  "moves": {
+    "checked-as-it-runs": {
+      "name": "Checked as It Runs",
+      "feature": "Overflow and bounds checks stay on",
+      "icon": "checks",
+      "script": "flourish dash uppercut hopback",
+      "fx": [
+        "grid color=white",
+        "slash n=3 color=own > $boom"
+      ]
+    },
+    "word-with-llvm": {
+      "name": "A Word with LLVM",
+      "feature": "Contracts that LLVM can use",
+      "icon": "lines",
+      "script": "levitate push",
+      "fx": [
+        "runes color=own",
+        "laser color=own size=1.4 > implode"
+      ]
+    },
+    "message-send": {
+      "name": "Message Send",
+      "feature": "Objective-C syntax without its runtime",
+      "icon": "target",
+      "script": "whistle blink flurry blinkback",
+      "fx": [
+        "volley n=7 shape=arrow > blast size=.8"
+      ]
+    },
+    "hatched": {
+      "name": "Hatched from Itself",
+      "feature": "The compiler is written in Wyve",
+      "icon": "turn",
+      "script": "charge leap slamdown backflip",
+      "fx": [
+        "speedlines color=own",
+        "fireball color=own > pillar color=own + quake"
+      ]
+    },
+    "pool-drain": {
+      "name": "Pool Drain",
+      "feature": "Pools give memory back at once",
+      "icon": "broom",
+      "script": "crouch dash sweepkick backflip",
+      "fx": [
+        "aura color=own",
+        "sweep color=own > shockwave + embers"
+      ]
+    }
+  },
+  "lines": {
+    "enter": [
+      "Square brackets. Sharp ones.",
+      "I have a message for you."
+    ],
+    "hit": [
+      "Message received.",
+      "In bounds. Checked."
+    ],
+    "hurt": [
+      "You have sent that to nil.",
+      "Stopped by a run-time check!"
+    ],
+    "win": [
+      "Released.",
+      "The wyvern keeps the silver."
+    ],
+    "lose": [
+      "Autoreleased.",
+      "Back to the pool."
+    ]
+  }
+}
