@@ -1,71 +1,17 @@
-use std.bytes.*
-use std.fmt.fmtZeroPad
-use std.vec.*
+use std.bigint.*
 use jobs.kit.*
 
-// Base 10^9 big integers, smallest limb first; products fit in 64-bit Int.
-def base: Int = 1000000000
-
-def scale(limbs: Vec Int, by: Int, add: Int): Void = {
-  let n = len(limbs);
-  for (i = 0, c = add) {
-    if (i < n) {
-      let v = limbs.vecAt(i) * by + c;
-      limbs.vecSet(i, v % base);
-      continue(i + 1, v / base)
-    } else if (c > 0) {
-      limbs.vecPush(c % base);
-      continue(i, c / base)
-    }
+def product(n: Int): BigInt / Rng =
+  for (i = 0, acc = bigOne()) {
+    if (i < n) continue(i + 1, bigMulInt(acc, roll() | 1)) else acc
   }
-}
-
-def mulBig(a: Vec Int, b: Vec Int): Vec Int = {
-  let (na, nb) = (len(a), len(b));
-  let out = vecWithCap(na + nb + 1);
-  for _ in range(0, na + nb + 1) { out.vecPush(0) };
-  for i in range(0, na) {
-    let ai = a.vecAt(i);
-    let carry = for (j = 0, c = 0) {
-      if (j < nb) {
-        let v = out.vecAt(i + j) + ai * b.vecAt(j) + c;
-        out.vecSet(i + j, v % base);
-        continue(j + 1, v / base)
-      } else c
-    };
-    if (carry > 0) {
-      let v = out.vecAt(i + nb) + carry;
-      out.vecSet(i + nb, v % base);
-      if (v >= base) out.vecSet(i + nb + 1, out.vecAt(i + nb + 1) + v / base)
-    }
-  };
-  for () {
-    if (len(out) > 1 && out.vecAt(len(out) - 1) == 0) { let _ = out.vecPop(); continue() }
-  };
-  out
-}
-
-def toDecimal(limbs: Vec Int): Bytes = {
-  let n = len(limbs);
-  let out = bytesWithCap(n * 9);
-  out.bytesPushInt(limbs.vecAt(n - 1));
-  for k in range(1, n) { fmtZeroPad(limbs.vecAt(n - 1 - k), 9, out) };
-  out
-}
-
-def product(n: Int): Vec Int / Rng = {
-  let limbs = vecWithCap(n * 2);
-  limbs.vecPush(1);
-  for _ in range(0, n) { scale(limbs, roll() | 1, 0) };
-  limbs
-}
 
 pub def run(seed: Int, n: Int, rounds: Int): Int = withRng(seed, () ->
   for (r = 0, total = 0) {
     if (r < rounds) {
-      let (a, b) = (product(n), product(n));
-      scale(b, 1, 1);
-      continue(r + 1, fold(total, fnvBytes(toDecimal(mulBig(a, b)))))
+      let a = product(n);
+      let b = bigAddInt(product(n), 1);
+      continue(r + 1, fold(total, fnvBytes(bigToBytes(bigMul(a, b)))))
     } else total
   }
 )
