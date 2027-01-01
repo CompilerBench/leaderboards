@@ -1,11 +1,11 @@
-use std.bytes.{bytesWithCap, bytesPushStr, bytesPushChar, bytesToString}
-use std.str.{strSplitChar}
+use std.bytes.*
+use std.str.strSplitChar
 use sys.fs.{writeFile, readFile, removeFile}
-use jobs.kit.{withRng, word, fnvStr, fold}
+use jobs.kit.*
 
 pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let out = bytesWithCap(n * 8);
-  for _ in range(0, n) { out.bytesPushStr(word()); out.bytesPushChar('\n') };
+  for _ in range(0, n) { out.bytesPushStr(f"{word()}\n") };
   let path = "chore.txt";
   match writeFile(path, out.bytesToString()) {
     Err(_) -> 0,
@@ -15,7 +15,7 @@ pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
         Ok(content) -> {
           let total = cell 0;
           for line in strSplitChar(content, '\n') {
-            if (strLen(line) > 0) total <- fold(@total, fnvStr(line))
+            if (len(line) > 0) total <- fold(@total, fnvStr(line))
           };
           @total
         },

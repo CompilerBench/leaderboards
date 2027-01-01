@@ -1,102 +1,87 @@
-use std.bytes.{Bytes, bytesWithCap, bytesPushChar, bytesPushStr, bytesToString}
-use std.str.{strStartsWith, strIndexOfByte, strSplitChar}
-use jobs.kit.{Rng, withRng, word, fnvBytes}
+use std.bytes.*
+use std.str.*
+use jobs.kit.*
 
-data Block { NoBlock, ListBlock, TableBlock } : Eq
+def phrase(out: Bytes): Void / Rng =
+  for i in range(0, 3 + (roll() >>> 29)) {
+    if (i > 0) out.bytesPushChar(' ');
+    match roll() >>> 28 {
+      0 -> out.bytesPushStr(f"**{word()}**"),
+      1 -> out.bytesPushStr(f"`{word()}`"),
+      2 -> out.bytesPushChar('<'),
+      3 -> out.bytesPushChar('&'),
+      _ -> out.bytesPushStr(word()),
+    }
+  }
 
-effect Out { def put(s: String): Void, def putChar(c: Char): Void }
-
-def withOut(cap: Int, body: () -> Void / { Out | e }): Bytes / e = {
-  let buf = bytesWithCap(cap);
-  match body() {
-    effect Out.put(s) -> { buf.bytesPushStr(s); resume(()) },
-    effect Out.putChar(c) -> { buf.bytesPushChar(c); resume(()) },
+def document(blocks: Int): String / Rng = {
+  let out = bytesWithCap(blocks * 48);
+  for i in range(0, blocks) {
+    if (i > 0) out.bytesPushChar('\n');
+    match roll() >>> 29 {
+      0 -> {
+        out.bytesPushStr(match (roll() >>> 30) % 3 { 0 -> "# ", 1 -> "## ", _ -> "### " });
+        phrase(out)
+      },
+      k if k < 4 -> { out.bytesPushStr("- "); phrase(out) },
+      4 -> (),
+      5 -> {
+        out.bytesPushStr("| ");
+        for c in range(0, 2 + (roll() >>> 31)) { if (c > 0) out.bytesPushStr(" | "); phrase(out) };
+        out.bytesPushStr(" |")
+      },
+      _ -> phrase(out),
+    }
   };
-  buf
+  out.bytesToString()
 }
 
-def emitPhrase(): Void / { Rng, Out } =
-  for i in range(0, 3 + (Rng.roll() >>> 29)) {
-    if (i > 0) Out.putChar(' ');
-    match Rng.roll() >>> 28 {
-      0 -> Out.put(f"**{word()}**"),
-      1 -> Out.put(f"`{word()}`"),
-      2 -> Out.putChar('<'),
-      3 -> Out.putChar('&'),
-      _ -> Out.put(word()),
+def inline(out: Bytes, text: String): Void = {
+  let end = len(text);
+  let (at, bold, code) = (cell 0, cell false, cell false);
+  while (@at < end) {
+    match intToChar(strByteAt(text, @at)) {
+      '*' if @at + 1 < end && strByteAt(text, @at + 1) == 42 -> {
+        bold <- !@bold; out.bytesPushStr(if (@bold) "<b>" else "</b>"); at <- @at + 2
+      },
+      '`' -> { code <- !@code; out.bytesPushStr(if (@code) "<code>" else "</code>"); at <- @at + 1 },
+      '<' -> { out.bytesPushStr("&lt;"); at <- @at + 1 },
+      '&' -> { out.bytesPushStr("&amp;"); at <- @at + 1 },
+      c -> { out.bytesPushChar(c); at <- @at + 1 },
     }
-  }
-
-def document(blocks: Int): String / Rng =
-  withOut(blocks * 48, () -> {
-    for i in range(0, blocks) {
-      if (i > 0) Out.putChar('\n');
-      let kind = Rng.roll() >>> 29;
-      if (kind == 0) {
-        let lvl = 1 + ((Rng.roll() >>> 30) % 3);
-        Out.put(if (lvl == 1) "# " else if (lvl == 2) "## " else "### ");
-        emitPhrase()
-      } else if (kind < 4) {
-        Out.put("- "); emitPhrase()
-      } else if (kind == 5) {
-        Out.put("| ");
-        for c in range(0, 2 + (Rng.roll() >>> 31)) { if (c > 0) Out.put(" | "); emitPhrase() };
-        Out.put(" |")
-      } else if (kind > 4) emitPhrase()
-    }
-  }).bytesToString()
-
-def emitInline(text: String): Void / Out = {
-  let end = strLen(text);
-  for (at = 0, bold = false, code = false) {
-    if (at < end) {
-      let c = intToChar(strByteAt(text, at));
-      if (c == '*' && at + 1 < end && intToChar(strByteAt(text, at + 1)) == '*') {
-        Out.put(if (!bold) "<b>" else "</b>"); continue(at + 2, !bold, code)
-      } else if (c == '`') {
-        Out.put(if (!code) "<code>" else "</code>"); continue(at + 1, bold, !code)
-      } else if (c == '<') { Out.put("&lt;"); continue(at + 1, bold, code) }
-      else if (c == '&') { Out.put("&amp;"); continue(at + 1, bold, code) }
-      else { Out.putChar(c); continue(at + 1, bold, code) }
-    } else ()
   }
 }
 
-def render(text: String): Bytes =
-  withOut(strLen(text) * 2, () -> {
-    let inside = cell NoBlock;
-    for line in strSplitChar(text, '\n') {
-      let around = if (strStartsWith(line, "- ")) ListBlock else if (strStartsWith(line, "| ")) TableBlock else NoBlock;
-      if (around != @inside) {
-        match @inside { ListBlock -> Out.put("</ul>\n"), TableBlock -> Out.put("</table>\n"), NoBlock -> () };
-        match around { ListBlock -> Out.put("<ul>\n"), TableBlock -> Out.put("<table>\n"), NoBlock -> () };
-        inside <- around
-      };
-      if (around == ListBlock) {
-        Out.put("<li>"); emitInline(strSlice(line, 2, strLen(line))); Out.put("</li>\n")
-      } else if (around == TableBlock) {
-        Out.put("<tr>");
-        let inner = strSlice(line, 2, strLen(line) - 2);
-        let len = strLen(inner);
-        for (pos = 0) {
-          if (pos <= len) {
-            let next = for (j = pos) {
-              if (j + 2 < len && strSlice(inner, j, j + 3) == " | ") j
-              else if (j < len) continue(j + 1) else len
-            };
-            Out.put("<td>"); emitInline(strSlice(inner, pos, next)); Out.put("</td>");
-            if (next < len) continue(next + 3) else ()
-          } else ()
-        };
-        Out.put("</tr>\n")
-      } else if (strStartsWith(line, "#")) {
-        let sp = match strIndexOfByte(line, 32, 0) { Some(k) -> k, None -> 1 };
-        Out.put(f"<h{sp}>"); emitInline(strSlice(line, sp + 1, strLen(line))); Out.put(f"</h{sp}>\n")
-      } else if (strLen(line) > 0) {
-        Out.put("<p>"); emitInline(line); Out.put("</p>\n")
-      }
+def tag(out: Bytes, name: String, text: String): Void = {
+  out.bytesPushChar('<'); out.bytesPushStr(name); out.bytesPushChar('>');
+  inline(out, text);
+  out.bytesPushStr("</"); out.bytesPushStr(name); out.bytesPushStr(">\n")
+}
+
+def render(text: String): Bytes = {
+  let out = bytesWithCap(len(text) * 2);
+  let inside = cell "";
+  for line in strSplitChar(text, '\n') {
+    let around = if (strStartsWith(line, "- ")) "ul" else if (strStartsWith(line, "| ")) "table" else "";
+    if (around != @inside) {
+      if (len(@inside) > 0) out.bytesPushStr(f"</{@inside}>\n");
+      if (len(around) > 0) out.bytesPushStr(f"<{around}>\n");
+      inside <- around
     };
-    match @inside { ListBlock -> Out.put("</ul>\n"), TableBlock -> Out.put("</table>\n"), NoBlock -> () }
-  })
+    if (around == "table") {
+      out.bytesPushStr("<tr>");
+      for c in strSplitChar(strSlice(line, 2, len(line) - 2), '|') {
+        out.bytesPushStr("<td>"); inline(out, strTrim(c)); out.bytesPushStr("</td>")
+      };
+      out.bytesPushStr("</tr>\n")
+    } else if (around == "ul") tag(out, "li", strSlice(line, 2, len(line)))
+    else if (strStartsWith(line, "#")) {
+      let sp = strIndexOfByte(line, 32, 0) ?? 1;
+      tag(out, f"h{sp}", strSlice(line, sp + 1, len(line)))
+    } else if (len(line) > 0) tag(out, "p", line)
+  };
+  if (len(@inside) > 0) out.bytesPushStr(f"</{@inside}>\n");
+  out
+}
 
 pub def run(seed: Int, blocks: Int): Int = withRng(seed, () -> fnvBytes(render(document(blocks))))

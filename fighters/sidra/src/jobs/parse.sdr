@@ -1,62 +1,68 @@
-use std.bytes.{bytesWithCap, bytesPushChar, bytesPushStr, bytesPushInt, bytesToString}
-use std.str.{isDigitByte}
-use jobs.kit.{M, Rng, withRng}
+use std.bytes.*
+use std.str.isDigitByte
+use jobs.kit.*
 
 def sheet(seed: Int, terms: Int): String = withRng(seed, () -> {
   let out = bytesWithCap(terms * 8);
   let dep = cell 0;
   for i in range(0, terms) {
-    if (i > 0) {
-      out.bytesPushStr(match (Rng.roll() >>> 28) & 3 { 0 -> " + ", 1 -> " - ", 2 -> " * ", _ -> " + " })
-    };
-    if ((Rng.roll() >>> 30) == 0 && @dep < 8) { out.bytesPushChar('('); dep <- @dep + 1 };
-    let v = Rng.roll();
+    if (i > 0) out.bytesPushStr(match (roll() >>> 28) & 3 { 0 -> " + ", 1 -> " - ", 2 -> " * ", _ -> " + " });
+    if ((roll() >>> 30) == 0 && @dep < 8) { out.bytesPushChar('('); dep <- @dep + 1 };
+    let v = roll();
     if ((v >>> 28) != 0) out.bytesPushInt((v >>> 8) & 65535) else out.bytesPushChar('x');
-    if ((Rng.roll() >>> 30) == 0 && @dep > 0) { out.bytesPushChar(')'); dep <- @dep - 1 }
+    if ((roll() >>> 30) == 0 && @dep > 0) { out.bytesPushChar(')'); dep <- @dep - 1 }
   };
   for _ in range(0, @dep) { out.bytesPushChar(')') };
   out.bytesToString()
 })
 
-data Parser { text: String, len: Int, at: Cell Int, x: Int }
+data Parser { text: String, end: Int, at: Cell Int, x: Int }
+
+def bump(p: Parser): Void = p.at <- @p.at + 1
 
 def peek(p: Parser): Char = {
-  let i = for (i = @p.at) { if (i < p.len && strByteAt(p.text, i) == 32) continue(i + 1) else i };
-  p.at <- i;
-  if (i < p.len) intToChar(strByteAt(p.text, i)) else '\0'
+  while (@p.at < p.end && strByteAt(p.text, @p.at) == 32) { bump(p) };
+  if (@p.at < p.end) intToChar(strByteAt(p.text, @p.at)) else '\0'
 }
 
 def factor(p: Parser): Int = match peek(p) {
-  'x' -> { p.at <- @p.at + 1; p.x },
-  '(' -> { p.at <- @p.at + 1; let v = expr(p); let _ = peek(p); p.at <- @p.at + 1; v },
-  _ -> for (i = @p.at, n = 0) {
-    if (i < p.len && isDigitByte(strByteAt(p.text, i))) continue(i + 1, n * 10 + strByteAt(p.text, i) - 48)
-    else { p.at <- i; n }
+  'x' -> { bump(p); p.x },
+  '(' -> { bump(p); let v = expr(p); let _ = peek(p); bump(p); v },
+  _ -> {
+    let n = cell 0;
+    while (@p.at < p.end && isDigitByte(strByteAt(p.text, @p.at))) {
+      n <- @n * 10 + strByteAt(p.text, @p.at) - 48;
+      bump(p)
+    };
+    @n
   },
 }
 
 def term(p: Parser): Int =
   for (v = factor(p)) {
-    if (peek(p) == '*') { p.at <- @p.at + 1; continue((v * factor(p)) & M()) } else v
+    match peek(p) {
+      '*' -> { bump(p); continue(u32(v * factor(p))) },
+      _ -> v,
+    }
   }
 
 def expr(p: Parser): Int =
   for (v = term(p)) {
     match peek(p) {
-      '+' -> { p.at <- @p.at + 1; continue((v + term(p)) & M()) },
-      '-' -> { p.at <- @p.at + 1; continue((v - term(p)) & M()) },
+      '+' -> { bump(p); continue(u32(v + term(p))) },
+      '-' -> { bump(p); continue(u32(v - term(p))) },
       _ -> v,
     }
   }
 
 pub def run(seed: Int, terms: Int, rounds: Int): Int = {
   let text = sheet(seed, terms);
-  let len = strLen(text);
-  let s = seed & M();
+  let end = len(text);
+  let s = u32(seed);
   let total = cell 0;
   for r in range(0, rounds) {
-    let p = Parser { text: text, len: len, at: cell 0, x: (s + r) & M() };
-    total <- (@total * 33 + expr(p)) & M()
+    let p = Parser { text, end, at: cell 0, x: u32(s + r) };
+    total <- u32(@total * 33 + expr(p))
   };
   @total
 }

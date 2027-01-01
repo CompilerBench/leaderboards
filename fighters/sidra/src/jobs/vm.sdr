@@ -1,8 +1,8 @@
-use std.str.{parseInt, isDigitByte, strSplitChar}
-use std.vec.{Vec, vecNew, vecLen, vecPush, vecAt, vecSet, vecPop}
-use jobs.kit.{M}
+use std.str.{parseInt, strSplitChar}
+use std.vec.*
+use jobs.kit.u32
 
-def PROGRAM(): String =
+def program: String =
   "get 0 push 1664525 mul push 1013904223 add set 0 "
   + "get 0 push 13 shr push 255 and set 2 "
   + "get 2 load get 0 xor get 2 store "
@@ -12,54 +12,57 @@ def PROGRAM(): String =
 
 data Op { Push(Int), Get(Int), Set(Int), Load, Store, Add, Mul, Xor, And, Shr, Jump(Int), Halt }
 
-def withArg(op: Op, arg: Int): Op = match op {
-  Push(_) -> Push(arg), Get(_) -> Get(arg), Set(_) -> Set(arg), Jump(_) -> Jump(arg), other -> other,
-}
+def arg(s: String): Int = match parseInt(s) { Ok(v) -> v, Err(_) -> 0 }
 
-def parseOp(tok: String): Op = match tok {
-  "push" -> Push(0), "get" -> Get(0), "set" -> Set(0), "load" -> Load, "store" -> Store,
-  "add" -> Add, "mul" -> Mul, "xor" -> Xor, "and" -> And, "shr" -> Shr, "jump" -> Jump(0), _ -> Halt,
+def assemble(toks: List String, out: Vec Op): Vec Op = match toks {
+  Nil -> out,
+  Cons("push", Cons(n, rest)) -> { out.vecPush(Push(arg(n))); assemble(rest, out) },
+  Cons("get", Cons(n, rest)) -> { out.vecPush(Get(arg(n))); assemble(rest, out) },
+  Cons("set", Cons(n, rest)) -> { out.vecPush(Set(arg(n))); assemble(rest, out) },
+  Cons("jump", Cons(n, rest)) -> { out.vecPush(Jump(arg(n))); assemble(rest, out) },
+  Cons(op, rest) -> {
+    out.vecPush(match op {
+      "load" -> Load, "store" -> Store, "add" -> Add, "mul" -> Mul,
+      "xor" -> Xor, "and" -> And, "shr" -> Shr, _ -> Halt,
+    });
+    assemble(rest, out)
+  },
 }
-
-def assemble(text: String): Vec Op = {
-  let code = vecNew();
-  for tok in strSplitChar(text, ' ') {
-    if (strLen(tok) > 0) {
-      if (isDigitByte(strByteAt(tok, 0))) {
-        let v = match parseInt(tok) { Ok(k) -> k, Err(_) -> 0 };
-        let last = code.vecLen() - 1;
-        code.vecSet(last, withArg(code.vecAt(last), v))
-      } else code.vecPush(parseOp(tok))
-    }
-  };
-  code
-}
-
-def pop(stack: Vec Int): Int = match stack.vecPop() { Some(v) -> v, None -> 0 }
 
 def execute(code: Vec Op, seed: Int, loops: Int): Int = {
   let mem = arrayNewZeroed(256);
   let slots = arrayNewZeroed(4);
-  arraySet(slots, 0, seed & M());
-  arraySet(slots, 3, loops & M());
-  let stack = vecNew();
-  for (pc = 0) {
-    let npc = pc + 1;
-    match code.vecAt(pc) {
-      Push(v) -> { stack.vecPush(v); continue(npc) },
-      Get(i) -> { stack.vecPush(arrayGet(slots, i)); continue(npc) },
-      Set(i) -> { arraySet(slots, i, pop(stack)); continue(npc) },
-      Load -> { stack.vecPush(arrayGet(mem, pop(stack))); continue(npc) },
-      Store -> { let w = pop(stack); arraySet(mem, w, pop(stack)); continue(npc) },
-      Jump(t) -> continue(if (pop(stack) != 0) t else npc),
-      Halt -> arrayGet(slots, 1),
-      Add -> { let b = pop(stack); stack.vecPush((pop(stack) + b) & M()); continue(npc) },
-      Mul -> { let b = pop(stack); stack.vecPush((pop(stack) * b) & M()); continue(npc) },
-      Xor -> { let b = pop(stack); stack.vecPush(pop(stack) ^ b); continue(npc) },
-      And -> { let b = pop(stack); stack.vecPush(pop(stack) & b); continue(npc) },
-      Shr -> { let b = pop(stack); stack.vecPush(pop(stack) >>> b); continue(npc) },
+  arraySet(slots, 0, u32(seed));
+  arraySet(slots, 3, u32(loops));
+  let stack = arrayNewZeroed(64);
+  let (top, pc) = (cell 0, cell 0);
+  let push = v -> { arraySet(stack, @top, v); top <- @top + 1 };
+  let pop = () -> { top <- @top - 1; arrayGet(stack, @top) };
+  while (true) {
+    let op = code.vecAt(@pc);
+    pc <- @pc + 1;
+    match op {
+      Push(v) -> push(v),
+      Get(i) -> push(arrayGet(slots, i)),
+      Set(i) -> arraySet(slots, i, pop()),
+      Load -> push(arrayGet(mem, pop())),
+      Store -> { let w = pop(); arraySet(mem, w, pop()) },
+      Jump(t) -> if (pop() != 0) pc <- t,
+      Halt -> break,
+      _ -> {
+        let (b, a) = (pop(), pop());
+        push(match op {
+          Add -> u32(a + b),
+          Mul -> u32(a * b),
+          Xor -> a ^ b,
+          And -> a & b,
+          _ -> a >>> b,
+        })
+      },
     }
-  }
+  };
+  arrayGet(slots, 1)
 }
 
-pub def run(seed: Int, loops: Int): Int = execute(assemble(PROGRAM()), seed, loops)
+pub def run(seed: Int, loops: Int): Int =
+  execute(assemble(strSplitChar(program, ' '), vecNew()), seed, loops)

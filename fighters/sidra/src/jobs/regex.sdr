@@ -1,146 +1,18 @@
-use std.bytes.{bytesWithCap, bytesPushChar, bytesPushStr, bytesPushInt, bytesToString}
-use std.eff.{Emit, forEachEmit}
-use std.vec.{Vec, vecNew, vecLen, vecPush, vecAt, vecSet, vecClear}
-use jobs.kit.{Rng, withRng, word, fold}
-
-def PATTERN(): String = "[a-z]+[0-9]+@[a-z]+\\.(com|org|net)"
-
-// General Thompson NFA regular expression compiler & matcher.
-data Inst { ILit(Int), IRange(Int, Int), ISplit(Int, Int), IJmp(Int), IMatch }
-
-def compileSeq(pat: String, pos: Cell Int, code: Vec Inst): Void = {
-  let n = strLen(pat);
-  for () {
-    let p = @pos;
-    if (p < n) {
-      let c = intToChar(strByteAt(pat, p));
-      if (c != ')' && c != '|') {
-        let start = code.vecLen();
-        if (c == '[') {
-          code.vecPush(IRange(strByteAt(pat, p + 1), strByteAt(pat, p + 3))); pos <- p + 5
-        } else if (c == '\\') {
-          code.vecPush(ILit(strByteAt(pat, p + 1))); pos <- p + 2
-        } else if (c == '(') {
-          pos <- p + 1; compileAlt(pat, pos, code);
-          if (@pos < n && intToChar(strByteAt(pat, @pos)) == ')') pos <- @pos + 1
-        } else {
-          code.vecPush(ILit(charToInt(c))); pos <- p + 1
-        };
-        if (@pos < n && intToChar(strByteAt(pat, @pos)) == '+') {
-          pos <- @pos + 1; code.vecPush(ISplit(start, code.vecLen() + 1))
-        };
-        continue()
-      } else ()
-    } else ()
-  }
-}
-
-def compileAlt(pat: String, pos: Cell Int, code: Vec Inst): Void = {
-  let n = strLen(pat);
-  let (starts, ends) = (vecNew(), vecNew());
-  for () {
-    let sp = code.vecLen();
-    code.vecPush(IJmp(0));
-    starts.vecPush((sp, code.vecLen()));
-    compileSeq(pat, pos, code);
-    ends.vecPush(code.vecLen());
-    code.vecPush(IJmp(0));
-    if (@pos < n && intToChar(strByteAt(pat, @pos)) == '|') { pos <- @pos + 1; continue() } else ()
-  };
-  let (after, m) = (code.vecLen(), starts.vecLen());
-  for i in range(0, m) {
-    let (sp, body) = starts.vecAt(i);
-    if (i + 1 < m) { let (nextSp, _) = starts.vecAt(i + 1); code.vecSet(sp, ISplit(body, nextSp)) }
-    else code.vecSet(sp, IJmp(body));
-    code.vecSet(ends.vecAt(i), IJmp(after))
-  }
-}
-
-def compileRegex(pat: String): Vec Inst = {
-  let code = vecNew();
-  compileAlt(pat, cell 0, code);
-  code.vecPush(IMatch);
-  code
-}
-
-def addState(prog: Vec Inst, list: Vec Int, seen: MutArray Int, gen: Int, pc: Int): Void =
-  if (arrayGet(seen, pc) != gen) {
-    arraySet(seen, pc, gen);
-    match prog.vecAt(pc) {
-      IJmp(t) -> addState(prog, list, seen, gen, t),
-      ISplit(a, b) -> { addState(prog, list, seen, gen, a); addState(prog, list, seen, gen, b) },
-      _ -> list.vecPush(pc),
-    }
-  }
-
-def startMatches(prog: Vec Inst, pc: Int, ch: Int): Bool = match prog.vecAt(pc) {
-  IJmp(t) -> startMatches(prog, t, ch),
-  ISplit(a, b) -> startMatches(prog, a, ch) || startMatches(prog, b, ch),
-  ILit(b) -> ch == b,
-  IRange(lo, hi) -> ch >= lo && ch <= hi,
-  IMatch -> true,
-}
-
-def hasMatch(prog: Vec Inst, cur: Vec Int): Bool = {
-  let n = cur.vecLen();
-  for (i = 0) {
-    if (i < n) {
-      match prog.vecAt(cur.vecAt(i)) { IMatch -> true, _ -> continue(i + 1) }
-    } else false
-  }
-}
-
-def matchAt(
-  prog: Vec Inst, text: String, start: Int,
-  cur: Vec Int, nxt: Vec Int, seen: MutArray Int, genCell: Cell Int
-): Int = {
-  let len = strLen(text);
-  genCell <- @genCell + 1;
-  cur.vecClear();
-  addState(prog, cur, seen, @genCell, 0);
-  for (pos = start, a = cur, b = nxt, best = -1) {
-    if (a.vecLen() > 0) {
-      let nbest = if (hasMatch(prog, a)) pos else best;
-      if (pos < len) {
-        let ch = strByteAt(text, pos);
-        genCell <- @genCell + 1;
-        b.vecClear();
-        for pc in a {
-          match prog.vecAt(pc) {
-            ILit(lit) -> if (ch == lit) addState(prog, b, seen, @genCell, pc + 1),
-            IRange(lo, hi) -> if (ch >= lo && ch <= hi) addState(prog, b, seen, @genCell, pc + 1),
-            _ -> (),
-          }
-        };
-        continue(pos + 1, b, a, nbest)
-      } else nbest
-    } else best
-  }
-}
-
-def search(prog: Vec Inst, text: String): Void / Emit Int = {
-  let (cur, nxt, seen, gen) = (vecNew(), vecNew(), arrayNewZeroed(prog.vecLen()), cell 0);
-  let len = strLen(text);
-  for (at = 0) {
-    if (at < len) {
-      if (startMatches(prog, 0, strByteAt(text, at))) {
-        let end = matchAt(prog, text, at, cur, nxt, seen, gen);
-        if (end > at) { Emit.emit(end); continue(end) } else continue(at + 1)
-      } else continue(at + 1)
-    } else ()
-  }
-}
+use std.bytes.*
+use regex.{compile, findAll}
+use jobs.kit.*
 
 def letter(n: Int): String / Rng = {
   let out = bytesWithCap(n * 18);
   for i in range(0, n) {
     if (i > 0) out.bytesPushChar(' ');
-    let kind = Rng.roll() >>> 30;
+    let kind = roll() >>> 30;
     out.bytesPushStr(word());
-    if (kind == 0 || kind == 2) out.bytesPushInt((Rng.roll() >>> 20) & 255);
+    if (kind == 0 || kind == 2) out.bytesPushInt((roll() >>> 20) & 255);
     if (kind < 3) {
-      out.bytesPushChar('@'); out.bytesPushStr(word()); out.bytesPushChar('.');
-      out.bytesPushStr(if (kind == 2) "xyz" else match Rng.roll() % 3 { 0 -> "com", 1 -> "org", _ -> "net" })
+      let host = word();
+      let tld = if (kind == 2) "xyz" else match roll() % 3 { 0 -> "com", 1 -> "org", _ -> "net" };
+      out.bytesPushStr(f"@{host}.{tld}")
     }
   };
   out.bytesToString()
@@ -148,8 +20,8 @@ def letter(n: Int): String / Rng = {
 
 pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let text = letter(n);
-  let prog = compileRegex(PATTERN());
-  let total = cell 0;
-  forEachEmit(() -> search(prog, text), end -> { total <- fold(@total, end) });
-  @total
+  match compile("[a-z]+[0-9]+@[a-z]+\\.(?:com|org|net)") {
+    Err(_) -> 0,
+    Ok(re) -> foldl(findAll(re, text), 0, (t, m) -> fold(t, m.matchEnd)),
+  }
 })

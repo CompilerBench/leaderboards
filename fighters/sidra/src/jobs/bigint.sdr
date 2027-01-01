@@ -1,64 +1,55 @@
-use std.bytes.{Bytes, bytesWithCap, bytesPushStr, bytesPushInt}
-use std.vec.{Vec, vecWithCap, vecLen, vecPush, vecAt, vecSet, vecPop}
-use jobs.kit.{Rng, withRng, fnvBytes, fold}
+use std.bytes.*
+use std.vec.*
+use jobs.kit.*
 
 // Base 10^9 big integers, smallest limb first; products fit in 64-bit Int.
-def BASE(): Int = 1000000000
+def base: Int = 1000000000
 
-data Big { limbs: Vec Int }
-
-def scale(b: Big, by: Int, add: Int): Void = {
+def scale(limbs: Vec Int, by: Int, add: Int): Void = {
   let carry = cell add;
-  for i in range(0, b.limbs.vecLen()) {
-    let v = b.limbs.vecAt(i) * by + @carry;
-    b.limbs.vecSet(i, v % BASE());
-    carry <- v / BASE()
+  for i in range(0, len(limbs)) {
+    let v = limbs.vecAt(i) * by + @carry;
+    limbs.vecSet(i, v % base);
+    carry <- v / base
   };
-  for (c = @carry) { if (c > 0) { b.limbs.vecPush(c % BASE()); continue(c / BASE()) } else () }
+  while (@carry > 0) { limbs.vecPush(@carry % base); carry <- @carry / base }
 }
 
-def mulBig(a: Big, b: Big): Big = {
-  let (na, nb) = (a.limbs.vecLen(), b.limbs.vecLen());
+def mulBig(a: Vec Int, b: Vec Int): Vec Int = {
+  let (na, nb) = (len(a), len(b));
   let out = vecWithCap(na + nb + 1);
   for _ in range(0, na + nb + 1) { out.vecPush(0) };
   for i in range(0, na) {
-    let ai = a.limbs.vecAt(i);
-    let carry = for (j = 0, c = 0) {
-      if (j < nb) {
-        let v = out.vecAt(i + j) + ai * b.limbs.vecAt(j) + c;
-        out.vecSet(i + j, v % BASE());
-        continue(j + 1, v / BASE())
-      } else c
+    let ai = a.vecAt(i);
+    let carry = cell 0;
+    for j in range(0, nb) {
+      let v = out.vecAt(i + j) + ai * b.vecAt(j) + @carry;
+      out.vecSet(i + j, v % base);
+      carry <- v / base
     };
-    if (carry > 0) {
-      let v = out.vecAt(i + nb) + carry;
-      out.vecSet(i + nb, v % BASE());
-      if (v >= BASE()) out.vecSet(i + nb + 1, out.vecAt(i + nb + 1) + v / BASE())
+    if (@carry > 0) {
+      let v = out.vecAt(i + nb) + @carry;
+      out.vecSet(i + nb, v % base);
+      if (v >= base) out.vecSet(i + nb + 1, out.vecAt(i + nb + 1) + v / base)
     }
   };
-  for () {
-    if (out.vecLen() > 1 && out.vecAt(out.vecLen() - 1) == 0) { let _ = out.vecPop(); continue() } else ()
-  };
-  Big { limbs: out }
-}
-
-def toDecimal(b: Big): Bytes = {
-  let n = b.limbs.vecLen();
-  let out = bytesWithCap(n * 9);
-  out.bytesPushInt(b.limbs.vecAt(n - 1));
-  for k in range(1, n) {
-    let limb = b.limbs.vecAt(n - 1 - k);
-    out.bytesPushStr(f"{limb:09}")
-  };
+  while (len(out) > 1 && out.vecAt(len(out) - 1) == 0) { let _ = out.vecPop() };
   out
 }
 
-def product(n: Int): Big / Rng = {
+def toDecimal(limbs: Vec Int): Bytes = {
+  let n = len(limbs);
+  let out = bytesWithCap(n * 9);
+  out.bytesPushInt(limbs.vecAt(n - 1));
+  for k in range(1, n) { out.bytesPushStr(f"{limbs.vecAt(n - 1 - k):09}") };
+  out
+}
+
+def product(n: Int): Vec Int / Rng = {
   let limbs = vecWithCap(n * 2);
   limbs.vecPush(1);
-  let b = Big { limbs: limbs };
-  for _ in range(0, n) { scale(b, Rng.roll() | 1, 0) };
-  b
+  for _ in range(0, n) { scale(limbs, roll() | 1, 0) };
+  limbs
 }
 
 pub def run(seed: Int, n: Int, rounds: Int): Int = withRng(seed, () -> {

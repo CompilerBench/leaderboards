@@ -1,5 +1,6 @@
 use std.str.{parseInt, strTrim, strSplitChar}
-use sys.io.{readLine}
+use sys.io.readLine
+use jobs.kit.u32
 use jobs.mix
 use jobs.nbody
 use jobs.matrix
@@ -25,7 +26,7 @@ use jobs.base64
 use jobs.dates
 use jobs.files
 
-def u32(s: String): Int = match parseInt(s) { Ok(v) -> v & 4294967295, Err(_) -> 0 }
+def num(s: String): Int = match parseInt(s) { Ok(v) -> u32(v), Err(_) -> 0 }
 
 def dispatch(job: String, seed: Int, a: Int, b: Int): Int = match job {
   "mix" -> mix.run(seed, a),
@@ -61,14 +62,13 @@ def main(): Void =
       None -> (),
       Some(raw) -> {
         let line = strTrim(raw);
-        if (strLen(line) > 0) {
+        if (len(line) > 0) {
           let (job, seed, a, b) = match strSplitChar(line, ' ') {
-            Cons(j, Cons(s, Cons(x, Cons(y, _)))) -> (j, u32(s), u32(x), u32(y)),
-            Cons(j, Cons(s, Cons(x, _))) -> (j, u32(s), u32(x), 0),
+            Cons(j, Cons(s, Cons(x, Cons(y, _)))) -> (j, num(s), num(x), num(y)),
+            Cons(j, Cons(s, Cons(x, _))) -> (j, num(s), num(x), 0),
             _ -> panic(f"bad question: {line}"),
           };
-          let ans = dispatch(job, seed, a, b) & 4294967295;
-          printLn(f"{ans:08x}")
+          printLn(f"{u32(dispatch(job, seed, a, b)):08x}")
         };
         continue()
       },

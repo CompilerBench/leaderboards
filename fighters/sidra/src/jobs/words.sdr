@@ -1,14 +1,13 @@
-use std.map.{mapNew, mapGet, mapInsert, mapLen, mapForEach}
-use jobs.kit.{M, withRng, word, fnvStr}
+use std.map.*
+use jobs.kit.*
 
 pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let counts = mapNew();
   for _ in range(0, n) {
     let w = word();
-    let c = match mapGet(counts, w) { Some(v) -> v + 1, None -> 1 };
-    mapInsert(counts, w, c)
+    mapInsert(counts, w, (mapGet(counts, w) ?? 0) + 1)
   };
   let total = cell 0;
-  mapForEach(counts, (w, c) -> { total <- (@total + fnvStr(w) * c * c) & M() });
-  (@total ^ mapLen(counts)) & M()
+  for (w, c) in counts { total <- u32(@total + fnvStr(w) * c * c) };
+  u32(@total ^ len(counts))
 })
