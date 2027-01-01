@@ -1,0 +1,7 @@
+use ./words as words
+
+fn check() {
+    assert(words.run(1 as u32, 100 as u32) == (0x2cf3dbba as u32))
+    assert(words.run(9 as u32, 100 as u32) == (0xb3284208 as u32))
+    assert(words.run(2026 as u32, 100 as u32) == (0xd96834a6 as u32))
+}

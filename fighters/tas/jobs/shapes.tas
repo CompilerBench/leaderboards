@@ -1,0 +1,46 @@
+use "kit.tas"
+
+fn shapes_hit(mut kinds: Vec[i64], mut states: Vec[i64], idx: i64, x: i64) -> i64 {
+    let k = kinds[idx]
+    let s = states[idx]
+    if k == 0 {
+        let ns = kit_mask(s + x)
+        states[idx] = ns
+        return ns >> 3
+    }
+    if k == 1 {
+        let ns = kit_mask((s ^ x) * 31)
+        states[idx] = ns
+        return ns >> 5
+    }
+    if k == 2 {
+        let ns = kit_mask(((s << 5) | (s >> 27)) + x)
+        states[idx] = ns
+        return ns
+    }
+    let ns = kit_mask(s + 1)
+    states[idx] = ns
+    kit_mask(ns * x)
+}
+
+pub fn job_shapes(seed: i64, a1: i64, a2: i64) -> i64 {
+    let steps = a1
+    var rng = kit_rng_new(seed)
+    var kinds = Vec.with_capacity(1024)
+    var states = Vec.with_capacity(1024)
+    var x: i64 = 0
+    for i in 0..1024 {
+        x = kit_roll(mut rng)
+        kinds.push(x >> 30)
+        states.push(x)
+    }
+    for i in 0..steps {
+        let idx = (x >> 12) & 1023
+        let h = shapes_hit(mut kinds, mut states, idx, x)
+        x = kit_mask(x * 1664525 + 1013904223) ^ h
+    }
+    for i in 0..1024 {
+        x = kit_mask(x * 33 + shapes_hit(mut kinds, mut states, i, 1))
+    }
+    kit_mask(x)
+}

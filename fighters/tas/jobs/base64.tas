@@ -1,0 +1,21 @@
+use "kit.tas"
+
+pub fn job_base64(seed: i64, a1: i64, a2: i64) -> i64 {
+    let _ = a2
+    var rng = kit_rng_new(seed)
+    var data = Bytes.with_capacity(a1)
+    var i: i64 = 0
+    while i < a1 {
+        data.push((kit_roll(mut rng) >> 24) & 255)
+        i += 1
+    }
+    let encoded = std.encoding.base64_encode(data)
+    let decoded = std.encoding.base64_decode(encoded)
+    if decoded.len() != data.len() { return 0 }
+    i = 0
+    while i < a1 {
+        if decoded[i] != data[i] { return 0 }
+        i += 1
+    }
+    kit_fnv_bytes(encoded)
+}

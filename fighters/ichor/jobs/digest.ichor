@@ -1,0 +1,19 @@
+use std.crypto
+use jobs.kit
+
+pub fn run(seed: i64, n: i64, rounds: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var raw = Bytes.with_capacity(n)
+    var i: i64 = 0
+    while i < n {
+        raw.push(dice.roll() >> 24)
+        i += 1
+    }
+    var data = crypto.sha256_raw(raw)
+    var r: i64 = 0
+    while r < rounds {
+        data = crypto.sha256_raw(data)
+        r += 1
+    }
+    ((data[0] & 255) << 24) | ((data[1] & 255) << 16) | ((data[2] & 255) << 8) | (data[3] & 255)
+}

@@ -1,0 +1,36 @@
+{
+  "name": "Blood",
+  "url": "https://blood-lang.org",
+  "safety": {
+    "types": "Static type, ownership, linear, and contract checker",
+    "memory": "Zero-RC ownership, bounds checks, and checked overflow"
+  },
+  "skins": {
+    "blood": {
+      "name": "blood",
+      "how": "Compiled to native machine code via LLVM and Clang",
+      "tools": [
+        "blood",
+        "clang",
+        "git"
+      ],
+      "version": "blood --version",
+      "says": "blood ",
+      "fetch": "blood pkg lock && blood pkg fetch",
+      "packages": "awk '/name: \"/{n=$2} /ref: \"/{r=$2} /commit: \"/{gsub(/[\",]/,\"\",n); gsub(/[\",]/,\"\",r); gsub(/[\",]/,\"\",$2); sub(/^refs\\/tags\\//,\"\",r); print n \" \" r \" \" substr($2,1,12)}' package.lock",
+      "dev": {
+        "check": "blood check --offline",
+        "build": "mkdir -p build/dev && blood build --dev --offline -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "blood test --offline --all-reaching"
+      },
+      "release": {
+        "build": "mkdir -p build/release && blood build --release --offline -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

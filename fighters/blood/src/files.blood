@@ -1,0 +1,25 @@
+namespace arena
+
+@overflow(wrap)
+pub fn files(seed: u32, n: u32) -> u32 needs { std.sys.Fs } {
+    let path: str = "chore-$seed.txt"
+    let d = Dice { x: seed }
+    let out = std.bytes.Bytes.with_capacity(n.to_u64() * 8)
+    for _ in 0..n {
+        d.push_word(mut out)
+        out.push_byte('\n')
+    }
+    let text = out.to_str() catch { _ => return 0 }
+    std.sys.write_text(path, text) catch { _ => return 0 }
+    defer {
+        std.sys.Fs.remove(path) catch { _ => () }
+    }
+    let read_back = std.sys.Fs.read_text(path) catch { _ => return 0 }
+    let total: u32 = 0
+    for line in read_back.lines() {
+        if !line.is_empty() {
+            total = total * 31 + fnv_str(line)
+        }
+    }
+    total
+}

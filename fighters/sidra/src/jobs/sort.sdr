@@ -1,38 +1,33 @@
-use jobs.kit.{Rng, withRng, fold}
+use jobs.kit.*
 
 data Record { key: Int, id: Int }
 
 def comesFirst(a: Record, b: Record): Bool = a.key <= b.key
 
-def mergePass(src: MutArray Record, dst: MutArray Record, n: Int, width: Int): Void =
-  for (lo = 0) {
-    if (lo < n) {
-      let mid = if (lo + width < n) lo + width else n;
-      let hi = if (lo + width * 2 < n) lo + width * 2 else n;
-      for (i = lo, j = mid, k = lo) {
-        if (k < hi) {
-          if (i < mid && (j >= hi || comesFirst(arrayGet(src, i), arrayGet(src, j)))) {
-            arraySet(dst, k, arrayGet(src, i));
-            continue(i + 1, j, k + 1)
-          } else {
-            arraySet(dst, k, arrayGet(src, j));
-            continue(i, j + 1, k + 1)
-          }
-        } else ()
-      };
-      continue(lo + width * 2)
-    } else ()
+def mergePass(src: MutArray Record, dst: MutArray Record, n: Int, w: Int): Void = {
+  let lo = cell 0;
+  while (@lo < n) {
+    let mid = if (@lo + w < n) @lo + w else n;
+    let hi = if (@lo + w * 2 < n) @lo + w * 2 else n;
+    for (i = @lo, j = mid, k = @lo) {
+      if (k < hi) {
+        if (i < mid && (j >= hi || comesFirst(arrayGet(src, i), arrayGet(src, j)))) {
+          arraySet(dst, k, arrayGet(src, i)); continue(i + 1, j, k + 1)
+        } else {
+          arraySet(dst, k, arrayGet(src, j)); continue(i, j + 1, k + 1)
+        }
+      }
+    };
+    lo <- @lo + w * 2
   }
+}
 
 pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let empty = Record { key: 0, id: 0 };
-  let a = arrayNew(n, empty);
-  let b = arrayNew(n, empty);
-  for i in range(0, n) { arraySet(a, i, Record { key: Rng.roll() >>> 20, id: i }) };
+  let (a, b) = (arrayNew(n, empty), arrayNew(n, empty));
+  for i in range(0, n) { arraySet(a, i, Record { key: roll() >>> 20, id: i }) };
   let sorted = for (w = 1, src = a, dst = b) {
     if (w < n) { mergePass(src, dst, n, w); continue(w * 2, dst, src) } else src
   };
-  let total = cell 0;
-  for r in sorted { total <- fold(@total, r.id ^ r.key) };
-  @total
+  foldl(sorted, 0, (t, r) -> fold(t, r.id ^ r.key))
 })

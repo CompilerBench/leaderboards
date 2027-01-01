@@ -1,0 +1,58 @@
+use jobs.kit
+
+fn insert(nodes: Vec, root: i64, key: i64) -> i64 {
+    if root < 0 {
+        let id = nodes.len() / 3
+        nodes.push(key)
+        nodes.push(-1)
+        nodes.push(-1)
+        return id
+    }
+    let base = root * 3
+    let cur = nodes[base]
+    if key < cur {
+        let child = insert(nodes, nodes[base + 1], key)
+        let id = nodes.len() / 3
+        nodes.push(cur)
+        nodes.push(child)
+        nodes.push(nodes[base + 2])
+        return id
+    }
+    if key > cur {
+        let child = insert(nodes, nodes[base + 2], key)
+        let id = nodes.len() / 3
+        nodes.push(cur)
+        nodes.push(nodes[base + 1])
+        nodes.push(child)
+        return id
+    }
+    root
+}
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var nodes = Vec.with_capacity(n * 12)
+    var versions = Vec.with_capacity(n)
+    var root: i64 = -1
+    var i: i64 = 0
+    while i < n {
+        root = insert(nodes, root, dice.roll() >> 12)
+        versions.push(root)
+        i += 1
+    }
+    var total: i64 = 0
+    i = 0
+    while i < n {
+        var node = versions[dice.roll() % n]
+        let key = dice.roll() >> 12
+        var last: i64 = 0
+        while node >= 0 && last != key {
+            last = nodes[node * 3]
+            if key < last { node = nodes[node * 3 + 1] } else { node = nodes[node * 3 + 2] }
+            if last == key { break }
+        }
+        total = kit.mask(total * 31 + last)
+        i += 1
+    }
+    total
+}

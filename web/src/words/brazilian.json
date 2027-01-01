@@ -240,7 +240,7 @@
 "rules.chores": "Tarefas de casa",
 "rules.winner": "Quem vence",
 "rules.winner.1": "Em cada round, vocês dois dividem 100 pontos conforme os números. Precisa da metade do que o rival precisa? Você leva 67, ele fica com 33. Igualdade é 50 a 50.",
-"rules.winner.2": "A média dos seis rounds é a sua pontuação. A maior vence. Um round pode valer mais: o ciclo de dev. Tem gente esperando por ele o dia todo, então quanto mais demora o mais lento, mais ele pesa. Uma espera normal quase não muda nada. Dois minutos doem de verdade.",
+"rules.winner.2": "A média dos seis rounds é a sua pontuação. A maior vence. Ciclo de dev, velocidade e memória podem valer mais. Quanto pior o pior dos dois, mais o round pesa. Perto do normal, quase não se sente. Muito além dele, nada mais te salva.",
 "rules.winner.3": "O melhor número leva o round, por menor que seja a diferença. Só o mesmo número exato é empate, e não vale nada. Um cinturão quer dizer que você vence todas as outras linguagens.",
 "rules.winner.4": "Ponha todos os rounds da arena em fila pela divisão dos pontos. O terço mais largo é goleada: ganha o close, não pontos extras. Faça o mesmo com os placares finais e você tem os nocautes.",
 "rules.winner.now": "Agora a goleada começa em {big} a {small}, e o nocaute em {ko} a {rest}. Números novos mudam os dois.",

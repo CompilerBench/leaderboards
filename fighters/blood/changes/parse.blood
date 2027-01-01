@@ -1,0 +1,120 @@
+namespace arena
+
+struct DivZero {}
+
+struct Parser {
+    src: [u8]
+    at: u64
+    x: u32
+}
+
+fn Parser.peek(mut p: Parser) -> u8 {
+    while p.at < p.src.len() && p.src[p.at] == ' ' {
+        p.at += 1
+    }
+    if p.at >= p.src.len() { 0 } else { p.src[p.at] }
+}
+
+@overflow(wrap)
+fn Parser.factor(mut p: Parser) -> u32 fails { DivZero } {
+    let ch = p.peek()
+    if ch == 'x' {
+        p.at += 1
+        return p.x
+    }
+    if ch == '(' {
+        p.at += 1
+        let val = p.expr()?
+        let _ = p.peek()
+        p.at += 1
+        return val
+    }
+    let val: u32 = 0
+    while p.at < p.src.len() {
+        let d = p.src[p.at]
+        if d < '0' || d > '9' { break }
+        val = val * 10 + (d - '0').to_u32()
+        p.at += 1
+    }
+    val
+}
+
+@overflow(wrap)
+fn Parser.term(mut p: Parser) -> u32 fails { DivZero } {
+    let val = p.factor()?
+    loop {
+        let ch = p.peek()
+        if ch == '*' {
+            p.at += 1
+            val *= p.factor()?
+        } else if ch == '/' {
+            p.at += 1
+            let rhs = p.factor()?
+            if rhs == 0 { fail DivZero {} }
+            val /= rhs
+        } else {
+            break val
+        }
+    }
+}
+
+@overflow(wrap)
+fn Parser.expr(mut p: Parser) -> u32 fails { DivZero } {
+    let val = p.term()?
+    loop {
+        let ch = p.peek()
+        if ch == '+' {
+            p.at += 1
+            val += p.term()?
+        } else if ch == '-' {
+            p.at += 1
+            val -= p.term()?
+        } else {
+            break val
+        }
+    }
+}
+
+fn build_sheet(mut d: Dice, terms: u32) -> std.bytes.Bytes {
+    let ops: [u8; 4] = ['+', '-', '*', '/']
+    let out = std.bytes.Bytes.with_capacity(terms.to_u64() * 8)
+    let depth: u32 = 0
+    for i in 0..terms {
+        if i > 0 {
+            out.push_byte(' ')
+            out.push_byte(ops[((d.roll() >> 28) & 3).to_u64()])
+            out.push_byte(' ')
+        }
+        if d.roll() >> 30 == 0 && depth < 8 {
+            out.push_byte('(')
+            depth += 1
+        }
+        let v = d.roll()
+        if v >> 28 == 0 {
+            out.push_byte('x')
+        } else {
+            out.push_u64(((v >> 8) & 65535).to_u64())
+        }
+        if d.roll() >> 30 == 0 && depth > 0 {
+            out.push_byte(')')
+            depth -= 1
+        }
+    }
+    for _ in 0..depth {
+        out.push_byte(')')
+    }
+    out
+}
+
+@overflow(wrap)
+pub fn parse(seed: u32, terms: u32, rounds: u32) -> u32 {
+    let d = Dice { x: seed }
+    let text = build_sheet(mut d, terms)
+    let total: u32 = 0
+    for r in 0..rounds {
+        let p = Parser { src: text, at: 0, x: seed + r }
+        let val: u32 = p.expr() catch { DivZero {} => 57005 }
+        total = total * 33 + val
+    }
+    total
+}

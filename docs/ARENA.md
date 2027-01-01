@@ -136,8 +136,9 @@ interval is found by counting ranks, so it assumes nothing about the noise.
 ## Who wins a fight
 
     points = 100 x theirs / (yours + theirs), in each stat
-    score  = the average of your six points, where the dev loop can count for more
-    weight = sqrt(1 + (the slower dev loop / the average dev loop)^2), and 1 for the other five
+    score  = the average of your six points, where three stats can count for more
+    weight = sqrt(1 + (the worse number / the average number)^2) in dev loop, peak and memory
+    weight = 1 in expressiveness, startup and disk
 
 Both numbers are the geometric mean of the stat's parts. Need half as much as your rival and
 you take 67 points, they get 33. An eighth is 89 to 11, and 1.1 times better is 52 to 48. So one
@@ -149,16 +150,18 @@ The higher score wins. Scores less than half a point from 50 show as 50 to 50, a
 The life bars follow the score. Every round costs you the points your rival took, on a scale where
 a bar runs empty exactly at a knockout. Whoever has more life is ahead on points.
 
-The dev loop is the only stat that somebody sits through, again and again. A split only sees how
-many times longer you take: 2 seconds against 7 and 25 seconds against 91 are both about 78 to 22.
-But the first is 5 seconds of waiting and the second is more than a minute. So the round counts for
-more when the slower of the two is slow. The average is over all languages, each with its
-quickest skin. Far below it the weight stays at 1, at the average it is 1.4, and far above it
-grows in step with the time. There is no limit where it starts.
+In three stats a really bad number rules a language out, whatever else it does well: a wait nobody
+sits through, a program too slow to use, or one too big to run. A split can't say that. It only
+sees how many times worse you are: 2 seconds against 7 and 25 seconds against 91 are both about
+78 to 22, but the first is 5 seconds of waiting and the second is more than a minute. So these
+rounds count for more when the worse of the two is bad. The average is over all languages, each
+with its best skin in that stat. Far below it the weight stays at 1, at the average it is 1.4, and
+far above it grows in step with the number, until the other stats hardly count. There is no limit
+where it starts.
 
-Nobody chooses how much better is a lot, or how long is too long. Other languages can move a
-fight only through the average dev loop. The price is that twice as good is worth the same in
-every stat. Languages differ far less in source size than in startup time, so Expressiveness
+Nobody chooses how much better is a lot, or how bad is too bad. Other languages can move a fight
+only through these three averages. The price is that twice as good splits
+the points the same way in every stat. Languages differ far less in source size than in startup time, so Expressiveness
 moves a score less than the other stats do.
 
 A skin's ladder score is its average against every other language. A language counts

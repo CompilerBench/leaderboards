@@ -1,0 +1,32 @@
+namespace arena
+
+@overflow(wrap)
+pub fn matrix(seed: u32, n: u32) -> u32 {
+    let size = n.to_u64()
+    let total_cells = size * size
+    let d = Dice { x: seed }
+    let a = Vec.with_capacity<f64>(total_cells)
+    let b = Vec.with_capacity<f64>(total_cells)
+    for _ in 0..total_cells {
+        a.push(((d.roll() >> 8) % 1000).to_f64())
+    }
+    for _ in 0..total_cells {
+        b.push(((d.roll() >> 8) % 1000).to_f64())
+    }
+    let c = Vec.filled<f64>(total_cells, 0.0)
+    for i in 0..size {
+        let row_off = i * size
+        for k in 0..size {
+            let aik = a[row_off + k]
+            let b_off = k * size
+            for j in 0..size {
+                c[row_off + j] += aik * b[b_off + j]
+            }
+        }
+    }
+    let total: u32 = 0
+    for i in 0..total_cells {
+        total = total * 31 + c[i].to_u64().to_u32()
+    }
+    total
+}

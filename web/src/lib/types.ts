@@ -141,8 +141,8 @@ export interface RawData {
   big: number | null
   /** The same for whole fights: from this score on it is a knockout. */
   knockout: number | null
-  /** The stat somebody sits through, and the average over all languages. The longer the slower one takes, the more that round counts. */
-  wait: { axis: number; usual: number } | null
+  /** Per stat, the average over all languages where a really bad number rules you out: the worse the worse one is, the more that round counts. Null where a round always counts once. */
+  usual: (number | null)[]
   show: Showtime
   /** Measured skins, in the order `verdicts` uses. */
   real: string[]

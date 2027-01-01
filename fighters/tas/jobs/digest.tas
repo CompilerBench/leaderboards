@@ -1,0 +1,15 @@
+use "kit.tas"
+
+pub fn job_digest(seed: i64, a1: i64, a2: i64) -> i64 {
+    var s = kit_mask(seed)
+    var buf = Bytes.zeroed(a1)
+    for i in 0..a1 {
+        s = (s * 1664525 + 1013904223) & 4294967295
+        buf[i] = ushr(s, 24)
+    }
+    var h = std.crypto.sha256_bytes(buf)
+    for r in 0..a2 {
+        std.crypto.sha256_into(h, mut h)
+    }
+    kit_mask((h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3])
+}

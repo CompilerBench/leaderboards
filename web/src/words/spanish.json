@@ -240,7 +240,7 @@
 "rules.chores": "Recados",
 "rules.winner": "Quién gana",
 "rules.winner.1": "En cada asalto os repartís 100 puntos según los números. ¿Necesitas la mitad que tu rival? Te llevas 67 y él se queda con 33. Igualados es 50 a 50.",
-"rules.winner.2": "La media de los seis asaltos es tu puntuación. Gana la más alta. Un asalto puede contar más: el ciclo de desarrollo. La gente lo espera todo el día, así que cuanto más tarda el más lento, más pesa. Una espera normal casi no cambia nada. Dos minutos duelen de verdad.",
+"rules.winner.2": "La media de los seis asaltos es tu puntuación. Gana la más alta. El ciclo de desarrollo, la velocidad y la memoria pueden contar más. Cuanto peor es el peor de los dos, más pesa el asalto. Cerca de lo normal, apenas se nota. Muy por encima, nada más te salva.",
 "rules.winner.3": "El mejor número se lleva el asalto, por pequeña que sea la diferencia. Solo el mismo número exacto es empate, y no vale nada. Un cinturón significa que ganas a todos los demás lenguajes.",
 "rules.winner.4": "Pon en fila todos los asaltos de la arena según cómo se repartieron los puntos. El tercio más amplio son palizas: primer plano, pero sin puntos extra. Haz lo mismo con los marcadores finales y tienes los K. O.",
 "rules.winner.now": "Ahora mismo una paliza empieza en {big} a {small}, y un K. O. en {ko} a {rest}. Los números nuevos mueven ambos.",

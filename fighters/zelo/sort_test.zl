@@ -1,0 +1,7 @@
+use ./sort as sort
+
+fn check() {
+    assert(sort.run(1 as u32, 100 as u32) == (0x4469fb69 as u32))
+    assert(sort.run(9 as u32, 100 as u32) == (0xf1ab87d8 as u32))
+    assert(sort.run(2026 as u32, 100 as u32) == (0xd0eca2f6 as u32))
+}

@@ -1,0 +1,47 @@
+use "kit.tas"
+
+// Each node holds a 20-bit key and two 22-bit child indices. Index zero is nil.
+fn insert(mut nodes: Vec[i64], root: i64, key: i64) -> i64 {
+    var node = key << 44
+    if root != 0 {
+        let old = nodes[root]
+        let value = ushr(old, 44)
+        if key == value { return root }
+        var shift = 0
+        if key < value { shift = 22 }
+        let child = (old >> shift) & 4194303
+        let next = insert(mut nodes, child, key)
+        node = old ^ ((child ^ next) << shift)
+    }
+    let id = nodes.len()
+    assert(id < 4194304)
+    nodes.push(node)
+    id
+}
+
+pub fn job_snapshots(seed: i64, n: i64, unused: i64) -> i64 {
+    var rng = kit_rng_new(seed)
+    var nodes = Vec.with_capacity(n * 20 + 1)
+    nodes.push(0)
+    var versions = Vec.with_capacity(n)
+    var root = 0
+    for i in 0..n {
+        root = insert(mut nodes, root, kit_roll(mut rng) >> 12)
+        versions.push(root)
+    }
+    var total = 0
+    for i in 0..n {
+        var id = versions[kit_roll(mut rng) % n]
+        let k = kit_roll(mut rng) >> 12
+        var last = 0
+        while id != 0 && last != k {
+            let node = nodes[id]
+            last = ushr(node, 44)
+            var shift = 0
+            if k < last { shift = 22 }
+            id = (node >> shift) & 4194303
+        }
+        total = kit_fold_step(total, last)
+    }
+    total
+}

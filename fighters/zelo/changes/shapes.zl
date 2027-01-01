@@ -1,0 +1,50 @@
+use ./kit as kit
+
+struct Shape { kind: u32, state: u32 }
+
+fn hit(mut s: Shape, x: u32) -> u32 {
+    if s.kind == (0 as u32) {
+        s.state = s.state + x
+        return s.state >> (3 as u32)
+    }
+    if s.kind == (1 as u32) {
+        s.state = (s.state ^ x) * (31 as u32)
+        return s.state >> (5 as u32)
+    }
+    if s.kind == (2 as u32) {
+        s.state = ((s.state << (5 as u32)) | (s.state >> (27 as u32))) + x
+        return s.state
+    }
+    if s.kind == (4 as u32) {
+        s.state = (s.state + x) ^ (s.state >> (7 as u32))
+        return s.state >> (1 as u32)
+    }
+    s.state = s.state + (1 as u32)
+    s.state * x
+}
+
+fn run(seed: u32, steps: u32) -> u32 {
+    var d = kit.dice_new(seed)
+    var shapes = Vec<Shape>::with_capacity(1024)
+    for _ in 0..1024 {
+        let v = kit.roll(mut d)
+        shapes.push(Shape { kind: v % (5 as u32), state: v })
+    }
+    var x = d.x
+    var st: u32 = 0 as u32
+    while st < steps {
+        let idx = ((x >> (12 as u32)) & (1023 as u32)) as i64
+        var s = shapes[idx]
+        let h = hit(mut s, x)
+        shapes[idx] = s
+        x = (x * (1664525 as u32) + (1013904223 as u32)) ^ h
+        st = st + (1 as u32)
+    }
+    for i in 0..1024 {
+        var s = shapes[i]
+        let h = hit(mut s, 1 as u32)
+        shapes[i] = s
+        x = x * (33 as u32) + h
+    }
+    x
+}

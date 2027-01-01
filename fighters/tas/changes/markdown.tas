@@ -1,0 +1,130 @@
+use "kit.tas"
+
+fn phrase(mut rng: KitRng, mut out: Bytes) {
+    let count = 3 + (kit_roll(mut rng) >> 29)
+    for i in 0..count {
+        if i > 0 { out.push(32) }
+        let dress = kit_roll(mut rng) >> 28
+        if dress == 2 { out.push(60) }
+        else if dress == 3 { out.push(38) }
+        else {
+            if dress == 0 { out.push_str("**") }
+            if dress == 1 { out.push(96) }
+            push_word(mut rng, mut out)
+            if dress == 0 { out.push_str("**") }
+            if dress == 1 { out.push(96) }
+        }
+    }
+}
+
+fn document(mut rng: KitRng, n: i64) -> Bytes {
+    var out = Bytes.with_capacity(n * 48)
+    for i in 0..n {
+        if i > 0 { out.push(10) }
+        let kind = kit_roll(mut rng) >> 29
+        if kind == 4 { continue }
+        if kind == 5 {
+            let cells = 2 + (kit_roll(mut rng) >> 31)
+            for c in 0..cells {
+                out.push_str("| ")
+                phrase(mut rng, mut out)
+                out.push(32)
+            }
+            out.push(124)
+            continue
+        }
+        if kind == 0 {
+            let level = 1 + (kit_roll(mut rng) >> 30) % 3
+            for h in 0..level { out.push(35) }
+            out.push(32)
+        } else if kind < 4 { out.push_str("- ") }
+        phrase(mut rng, mut out)
+    }
+    out
+}
+
+fn inline(mut doc: Bytes, lo: i64, hi: i64, mut out: Bytes) {
+    var bold = false
+    var code = false
+    var p = lo
+    while p < hi {
+        let c = doc[p]
+        p += 1
+        if c == 42 && p < hi && doc[p] == 42 {
+            if bold { out.push_str("</b>") }
+            else { out.push_str("<b>") }
+            bold = !bold
+            p += 1
+        } else if c == 96 {
+            if code { out.push_str("</code>") }
+            else { out.push_str("<code>") }
+            code = !code
+        } else if c == 60 { out.push_str("&lt;") }
+        else if c == 38 { out.push_str("&amp;") }
+        else { out.push(c) }
+    }
+}
+
+pub fn job_markdown(seed: i64, n: i64, unused: i64) -> i64 {
+    var rng = kit_rng_new(seed)
+    var doc = document(mut rng, n)
+    let len = doc.len()
+    var out = Bytes.with_capacity(len * 2)
+    var close = ""
+    var lo = 0
+    while lo <= len {
+        var hi = lo
+        while hi < len && doc[hi] != 10 { hi += 1 }
+        var end = ""
+        var start = ""
+        if hi > lo && doc[lo] == 45 {
+            start = "<ul>\n"
+            end = "</ul>\n"
+        }
+        if hi > lo && doc[lo] == 124 {
+            start = "<table>\n"
+            end = "</table>\n"
+        }
+        if close != end {
+            out.push_str(close)
+            out.push_str(start)
+            close = end
+        }
+        if hi > lo && doc[lo] == 124 {
+            out.push_str("<tr>")
+            for i in lo + 1..hi {
+                if doc[i] == 124 {
+                    out.push_str("<td>")
+                    inline(mut doc, lo + 2, i - 1, mut out)
+                    out.push_str("</td>")
+                    lo = i
+                }
+            }
+            out.push_str("</tr>\n")
+        } else if hi > lo {
+            if doc[lo] == 45 {
+                out.push_str("<li>")
+                inline(mut doc, lo + 2, hi, mut out)
+                out.push_str("</li>\n")
+            } else if doc[lo] == 35 {
+                let first = lo
+                while doc[lo] == 35 { lo += 1 }
+                let level = 48 + lo - first
+                out.push_str("<h")
+                out.push(level)
+                out.push(62)
+                inline(mut doc, lo + 1, hi, mut out)
+                out.push_str("</h")
+                out.push(level)
+                out.push_str(">\n")
+            } else {
+                out.push_str("<p>")
+                inline(mut doc, lo, hi, mut out)
+                out.push_str("</p>\n")
+            }
+        }
+        lo = hi + 1
+    }
+    out.push_str(close)
+    kit_fnv_bytes(out)
+}

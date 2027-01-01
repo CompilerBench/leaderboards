@@ -1,0 +1,59 @@
+use ./kit as kit
+
+fn run(seed: u32, steps: u32) -> u32 {
+    var d = kit.dice_new(seed)
+    let sun = 4.0 * 3.141592653589793 * 3.141592653589793 * 1.0
+    var bx = Vec<f64>::zeroed(5)
+    var by = Vec<f64>::zeroed(5)
+    var bz = Vec<f64>::zeroed(5)
+    var vx = Vec<f64>::zeroed(5)
+    var vy = Vec<f64>::zeroed(5)
+    var vz = Vec<f64>::zeroed(5)
+    var bm = Vec<f64>::zeroed(5)
+    bm[0] = sun
+    for i in 1..5 {
+        let far = (3 * i) as f64 + ((kit.roll(mut d) >> (24 as u32)) as f64) / 256.0
+        bx[i] = far
+        bz[i] = far / 16.0
+        vy[i] = sqrt(sun / far)
+        bm[i] = sun / ((1000 * i) as f64)
+    }
+    var st: u32 = 0 as u32
+    while st < steps {
+        for i in 0..5 {
+            for j in (i + 1)..5 {
+                let dx = bx[i] - bx[j]
+                let dy = by[i] - by[j]
+                let dz = bz[i] - bz[j]
+                let near = dx * dx + dy * dy + dz * dz
+                let pull = 0.01 / (near * sqrt(near))
+                let p = bm[j] * pull
+                let q = bm[i] * pull
+                vx[i] = vx[i] - dx * p
+                vy[i] = vy[i] - dy * p
+                vz[i] = vz[i] - dz * p
+                vx[j] = vx[j] + dx * q
+                vy[j] = vy[j] + dy * q
+                vz[j] = vz[j] + dz * q
+            }
+        }
+        for i in 0..5 {
+            bx[i] = bx[i] + vx[i] * 0.01
+            by[i] = by[i] + vy[i] * 0.01
+            bz[i] = bz[i] + vz[i] * 0.01
+        }
+        st = st + (1 as u32)
+    }
+    var energy = 0.0
+    for i in 0..5 {
+        energy = energy + bm[i] * (vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]) * 0.5
+        for j in (i + 1)..5 {
+            let dx = bx[i] - bx[j]
+            let dy = by[i] - by[j]
+            let dz = bz[i] - bz[j]
+            energy = energy - bm[i] * bm[j] / sqrt(dx * dx + dy * dy + dz * dz)
+        }
+    }
+    let ae = if energy < 0.0 { 0.0 - energy } else { energy }
+    (ae * 10000000.0 + 0.5) as u32
+}

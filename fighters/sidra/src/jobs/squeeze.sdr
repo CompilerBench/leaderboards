@@ -1,78 +1,72 @@
-use std.bytes.{Bytes, bytesWithCap, bytesZeroed, bytesLen, bytesGet, bytesSet, bytesPushByte, bytesToString}
-use std.vec.{vecNew, vecLen, vecPush, vecAt, vecSet, vecPop}
-use jobs.kit.{M, Rng, withRng, fnvBytes}
+use std.bytes.*
+use std.vec.*
+use jobs.kit.*
 
-data HNode { HLeaf(Int, Int), HBranch(Int, Int, HNode, HNode) }
-
+data Tree { Leaf(Int), Fork(Tree, Tree) }
 data Code { bits: Int, size: Int }
 
-def nodeCount(n: HNode): Int = match n { HLeaf(c, _) -> c, HBranch(c, _, _, _) -> c }
-def nodeId(n: HNode): Int = match n { HLeaf(_, id) -> id, HBranch(_, id, _, _) -> id }
+def popMin(nodes: Vec (Int, Int, Tree)): (Int, Int, Tree) = {
+  let best = cell 0;
+  for i in range(1, len(nodes)) {
+    let ((c, id, _), (bc, bid, _)) = (nodes.vecAt(i), nodes.vecAt(@best));
+    if (c < bc || (c == bc && id < bid)) best <- i
+  };
+  let item = nodes.vecAt(@best);
+  let last = nodes.vecPop() ?? item;
+  if (@best < len(nodes)) nodes.vecSet(@best, last);
+  item
+}
 
-def nodeLess(a: HNode, b: HNode): Bool =
-  nodeCount(a) < nodeCount(b) || (nodeCount(a) == nodeCount(b) && nodeId(a) < nodeId(b))
-
-def plant(buf: Bytes): HNode = {
+def plant(buf: Bytes): Tree = {
   let counts = arrayNewZeroed(256);
   for b in buf { arraySet(counts, b, arrayGet(counts, b) + 1) };
   let nodes = vecNew();
   for i in range(0, 256) {
     let c = arrayGet(counts, i);
-    if (c > 0) nodes.vecPush(HLeaf(c, i))
+    if (c > 0) nodes.vecPush((c, i, Leaf(i)))
   };
-  for (made = 256) {
-    let m = nodes.vecLen();
-    if (m > 1) {
-      let i1 = cell 0;
-      for i in range(1, m) { if (nodeLess(nodes.vecAt(i), nodes.vecAt(@i1))) i1 <- i };
-      let a = nodes.vecAt(@i1);
-      let last = match nodes.vecPop() { Some(v) -> v, None -> a };
-      if (@i1 < m - 1) nodes.vecSet(@i1, last);
-      let i2 = cell 0;
-      for i in range(1, m - 1) { if (nodeLess(nodes.vecAt(i), nodes.vecAt(@i2))) i2 <- i };
-      let b = nodes.vecAt(@i2);
-      nodes.vecSet(@i2, HBranch(nodeCount(a) + nodeCount(b), made, a, b));
-      continue(made + 1)
-    } else nodes.vecAt(0)
-  }
+  let made = cell 256;
+  while (len(nodes) > 1) {
+    let ((ca, _, a), (cb, _, b)) = (popMin(nodes), popMin(nodes));
+    nodes.vecPush((ca + cb, @made, Fork(a, b)));
+    made <- @made + 1
+  };
+  let (_, _, tree) = nodes.vecAt(0);
+  tree
 }
 
-def buildCodes(node: HNode, bits: Int, size: Int, table: MutArray Code): Void = match node {
-  HLeaf(_, id) -> arraySet(table, id, Code { bits: bits, size: size }),
-  HBranch(_, _, l, r) -> { buildCodes(l, bits << 1, size + 1, table); buildCodes(r, (bits << 1) | 1, size + 1, table) },
+def fill(node: Tree, bits: Int, size: Int, table: MutArray Code): Void = match node {
+  Leaf(id) -> arraySet(table, id, Code { bits, size }),
+  Fork(l, r) -> { fill(l, bits << 1, size + 1, table); fill(r, (bits << 1) | 1, size + 1, table) },
 }
 
 def pack(buf: Bytes, table: MutArray Code): (Bytes, Int) = {
-  let out = bytesWithCap(bytesLen(buf));
+  let out = bytesWithCap(len(buf));
   let (hold, held, total) = (cell 0, cell 0, cell 0);
   for b in buf {
     let code = arrayGet(table, b);
     hold <- (@hold << code.size) | code.bits;
     held <- @held + code.size;
     total <- @total + code.size;
-    for () {
-      if (@held >= 8) {
-        let nl = @held - 8;
-        out.bytesPushByte(@hold >>> nl);
-        hold <- @hold & ((1 << nl) - 1);
-        held <- nl;
-        continue()
-      } else ()
+    while (@held >= 8) {
+      held <- @held - 8;
+      out.bytesPushByte(@hold >>> @held);
+      hold <- @hold & ((1 << @held) - 1)
     }
   };
   if (@held > 0) out.bytesPushByte(@hold << (8 - @held));
   (out, @total)
 }
 
-def unpack(packed: Bytes, total: Int, tree: HNode): Bytes = {
+def unpack(packed: Bytes, total: Int, tree: Tree): Bytes = {
   let out = bytesWithCap(total / 2 + 1);
   let cur = cell tree;
   for i in range(0, total) {
     let bit = (bytesGet(packed, i >>> 3) >>> (7 - (i & 7))) & 1;
-    let next = match @cur { HBranch(_, _, l, r) -> if (bit == 1) r else l, HLeaf(_, _) -> @cur };
+    let next = match @cur { Fork(l, r) -> if (bit == 1) r else l, leaf -> leaf };
     match next {
-      HLeaf(_, id) -> { out.bytesPushByte(id); cur <- tree },
-      HBranch(_, _, _, _) -> cur <- next,
+      Leaf(id) -> { out.bytesPushByte(id); cur <- tree },
+      _ -> cur <- next,
     }
   };
   out
@@ -80,10 +74,10 @@ def unpack(packed: Bytes, total: Int, tree: HNode): Bytes = {
 
 pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let buf = bytesZeroed(n);
-  for i in range(0, n) { bytesSet(buf, i, (Rng.roll() & Rng.roll()) >>> 28) };
+  for i in range(0, n) { bytesSet(buf, i, (roll() & roll()) >>> 28) };
   let tree = plant(buf);
   let table = arrayNew(256, Code { bits: 0, size: 0 });
-  buildCodes(tree, 0, 0, table);
+  fill(tree, 0, 0, table);
   let (packed, total) = pack(buf, table);
-  if (bytesToString(unpack(packed, total, tree)) == bytesToString(buf)) (fnvBytes(packed) ^ total) & M() else 0
+  if (unpack(packed, total, tree) == buf) u32(fnvBytes(packed) ^ total) else 0
 })

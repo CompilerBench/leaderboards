@@ -1,0 +1,45 @@
+use std.regex as re
+use jobs.kit
+
+fn letter(dice: Dice, n: i64) -> str {
+    var sb = StringBuilder.with_capacity(n * 20)
+    var i: i64 = 0
+    while i < n {
+        if i != 0 { sb.push_byte(32) }
+        let kind = dice.roll() >> 30
+        sb.push_str(dice.word())
+        if kind == 0 || kind == 2 {
+            sb.push_i64((dice.roll() >> 20) & 255)
+        }
+        if kind < 3 {
+            sb.push_byte(64)
+            sb.push_str(dice.word())
+            sb.push_byte(46)
+            if kind == 2 {
+                sb.push_str("xyz")
+            } else {
+                let tld = dice.roll() % 3
+                if tld == 0 { sb.push_str("com") }
+                else if tld == 1 { sb.push_str("org") }
+                else { sb.push_str("net") }
+            }
+        }
+        i += 1
+    }
+    sb.finish()
+}
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let text = letter(Dice.make(seed), n)
+    let pattern = re.compile("[a-z]+[0-9]+@[a-z]+[.](com|org|net)")
+    assert pattern.is_ok() == 1
+    var total: i64 = 0
+    var at: i64 = 0
+    while at < str.len(text) {
+        let hit = pattern.find_from(text, at)
+        if hit.found() == 0 { break }
+        at = hit.finish()
+        total = kit.mask(total * 31 + at)
+    }
+    total
+}

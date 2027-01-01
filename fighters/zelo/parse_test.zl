@@ -1,0 +1,7 @@
+use ./parse as parse
+
+fn check() {
+    assert(parse.run(1 as u32, 50 as u32, 2 as u32) == (0x918887bd as u32))
+    assert(parse.run(9 as u32, 50 as u32, 2 as u32) == (0x2f8d9551 as u32))
+    assert(parse.run(2026 as u32, 50 as u32, 2 as u32) == (0x8cbe556f as u32))
+}

@@ -2,21 +2,21 @@
   color-scheme: light;
   --page: #f7f7f5; --card: #fff; --ink: #191919; --soft: #5f5f5f; --line: #e4e3df; --grid: #ececea; --mark: #257de0; --calm: #a9a8a3; --link: #1b64be;
   --h0: #fff; --h1: #e8f2fe; --h2: #cce3fd; --h3: #9dc8f7; --h4: #6aabf1; --h5: #257de0; --h6: #1757ac; --h7: #0e3d7e;
-  --on-high: #fff; --on-low: #191919; --win: 37 125 224; --loss: 220 60 61;
+  --on-high: #fff; --on-low: #191919; --win: 37 125 224; --loss: 220 60 61; --shade: rgba(0, 0, 0, .18);
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme=light])) {
     color-scheme: dark;
     --page: #111; --card: #191919; --ink: #efefef; --soft: #a5a5a5; --line: #303030; --grid: #282828; --mark: #338ced; --calm: #6d6c68; --link: #84b9f3;
     --h0: #191919; --h1: #14263b; --h2: #123055; --h3: #0f4a96; --h4: #1b64be; --h5: #338ced; --h6: #84b9f3; --h7: #cce3fd;
-    --on-high: #101010; --on-low: #efefef;
+    --on-high: #101010; --on-low: #efefef; --shade: rgba(255, 255, 255, .14);
   }
 }
 :root[data-theme=dark] {
   color-scheme: dark;
   --page: #111; --card: #191919; --ink: #efefef; --soft: #a5a5a5; --line: #303030; --grid: #282828; --mark: #338ced; --calm: #6d6c68; --link: #84b9f3;
   --h0: #191919; --h1: #14263b; --h2: #123055; --h3: #0f4a96; --h4: #1b64be; --h5: #338ced; --h6: #84b9f3; --h7: #cce3fd;
-  --on-high: #101010; --on-low: #efefef;
+  --on-high: #101010; --on-low: #efefef; --shade: rgba(255, 255, 255, .14);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
@@ -41,7 +41,17 @@ button { font: inherit; font-size: .85rem; color: inherit; background: var(--car
 .found { margin: 1rem 0 0; padding-left: 1.2rem; max-width: 48rem; }
 .found li { margin: .5rem 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: .7rem; padding: 1rem 1.1rem; }
-.scroll { overflow-x: auto; margin-top: 1rem; padding: 0; }
+.scroll {
+  overflow-x: auto;
+  margin-top: 1rem;
+  padding: 0;
+  background:
+    linear-gradient(to right, var(--card) 35%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--card) 35%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--shade), transparent) left / 1.4rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--shade), transparent) right / 1.4rem 100% no-repeat scroll,
+    var(--card);
+}
 .six { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr)); gap: 1rem; margin-top: 1rem; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1rem; margin-top: 1rem; }
 .card > p { margin: .1rem 0 .6rem; font-size: .88rem; color: var(--soft); }
@@ -67,6 +77,8 @@ th small, td small { display: block; font-weight: 400; color: var(--soft); font-
 .sortable th button { all: unset; cursor: pointer; }
 .sortable th button:hover { color: var(--ink); text-decoration: underline; }
 .sortable th[aria-sort] button::after { content: " ▾"; }
+.sortable thead th:nth-child(2) { position: sticky; left: 0; background: var(--card); z-index: 2; }
+.sortable thead th:nth-child(4) { text-align: center; }
 .plot { width: 11rem; min-width: 11rem; padding-block: .2rem; }
 .heat td, .heat thead th { padding: .34rem .12rem; text-align: center; min-width: 2.5rem; border: 1px solid var(--card); font-size: .8rem; }
 .heat thead th { border: 0; }
@@ -99,6 +111,10 @@ footer { margin-top: 4rem; padding: 1.4rem 0 3rem; border-top: 1px solid var(--l
 #tip { position: fixed; z-index: 9; max-width: 20rem; padding: .5rem .7rem; border-radius: .45rem; background: var(--ink); color: var(--page); font-size: .82rem; line-height: 1.45; white-space: pre-line; pointer-events: none; opacity: 0; transition: opacity .1s; }
 #tip.on { opacity: 1; }
 @media (max-width: 40rem) {
+  main, header, footer { width: min(72rem, 100% - 1.5rem); }
+  th, td { padding: .45rem .42rem; }
+  .sortable th[scope=row] { max-width: 6.4rem; white-space: normal; line-height: 1.25; }
+  .plot { width: 7.5rem; min-width: 7.5rem; }
   dl.words { grid-template-columns: 1fr; gap: .1rem; }
   dl.words dd { margin-bottom: .7rem; }
 }
@@ -107,6 +123,6 @@ footer { margin-top: 4rem; padding: 1.4rem 0 3rem; border-top: 1px solid var(--l
   body { font-size: 10.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .pick, header button, #tip { display: none; }
   .card, .facts, tr { break-inside: avoid; }
-  .scroll { overflow: visible; }
+  .scroll { overflow: visible; background: var(--card); }
   h2 { break-after: avoid; }
 }

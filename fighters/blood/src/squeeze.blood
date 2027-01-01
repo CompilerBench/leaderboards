@@ -1,0 +1,118 @@
+namespace arena
+
+@derive(Copy)
+struct Twig {
+    count: u32
+    id: u32
+    left: u32
+    right: u32
+}
+
+@derive(Copy)
+struct HuffCode {
+    bits: u32
+    size: u32
+}
+
+const TWIG_NONE: u32 = std.u32.MAX
+
+fn assign_codes(nodes: [Twig], idx: u32, bits: u32, size: u32, mut table: [HuffCode; 256]) {
+    let nd = nodes[idx.to_u64()]
+    if nd.left == TWIG_NONE {
+        table[nd.id.to_u64()] = HuffCode { bits, size }
+        return
+    }
+    assign_codes(nodes, nd.left, bits << 1, size + 1, mut table)
+    assign_codes(nodes, nd.right, (bits << 1) | 1, size + 1, mut table)
+}
+
+fn build_huffman(data: [u8]) -> (Vec<Twig>, u32) {
+    let counts: [u32; 256] = [0; 256]
+    for b in data {
+        counts[b.to_u64()] += 1
+    }
+    let nodes: Vec<Twig> = []
+    let open: Vec<u32> = []
+    for sym in 0u64..256 {
+        if counts[sym] > 0 {
+            let idx = nodes.len().to_u32()
+            nodes.push(Twig { count: counts[sym], id: sym.to_u32(), left: TWIG_NONE, right: TWIG_NONE })
+            open.push(idx)
+        }
+    }
+    let next_id: u32 = 256
+    while open.len() > 1 {
+        open.sort_by { a, b =>
+            let na = nodes[a.to_u64()]
+            let nb = nodes[b.to_u64()]
+            if na.count > nb.count { .Less }
+            else if na.count < nb.count { .Greater }
+            else if na.id > nb.id { .Less }
+            else if na.id < nb.id { .Greater }
+            else { .Equal }
+        }
+        let n = open.len()
+        let left_i = open[n - 1]
+        let right_i = open[n - 2]
+        open.truncate(n - 2)
+        let lc = nodes[left_i.to_u64()].count
+        let rc = nodes[right_i.to_u64()].count
+        let merged = nodes.len().to_u32()
+        nodes.push(Twig { count: lc + rc, id: next_id, left: left_i, right: right_i })
+        next_id += 1
+        open.push(merged)
+    }
+    (nodes, open[0])
+}
+
+@overflow(wrap)
+pub fn squeeze(seed: u32, n: u32) -> u32 {
+    let count = n.to_u64()
+    let d = Dice { x: seed }
+    let data = Vec.with_capacity<u8>(count)
+    for _ in 0..count {
+        let a = d.roll()
+        let b = d.roll()
+        data.push(((a & b) >> 28).to_u8())
+    }
+    let (nodes, root) = build_huffman(data)
+    let table: [HuffCode; 256] = [HuffCode { bits: 0, size: 0 }; 256]
+    assign_codes(nodes, root, 0, 0, mut table)
+    let packed = std.bytes.Bytes.with_capacity(count)
+    let hold: u32 = 0
+    let held: u32 = 0
+    let total_bits: u32 = 0
+    for b in data {
+        let c = table[b.to_u64()]
+        hold = (hold << c.size) | c.bits
+        held += c.size
+        total_bits += c.size
+        while held >= 8 {
+            held -= 8
+            packed.push_byte(((hold >> held) & 255).to_u8())
+        }
+    }
+    if held > 0 {
+        packed.push_byte(((hold << (8 - held)) & 255).to_u8())
+    }
+    let unpacked = std.bytes.Bytes.with_capacity(count)
+    let packed_raw: [u8] = packed
+    let at = root
+    for i in 0..total_bits {
+        let byte = packed_raw[(i >> 3).to_u64()]
+        let bit = (byte >> (7 - (i & 7)).to_u8()) & 1
+        let nd = nodes[at.to_u64()]
+        at = if bit == 1 { nd.right } else { nd.left }
+        let next = nodes[at.to_u64()]
+        if next.left == TWIG_NONE {
+            unpacked.push_byte(next.id.to_u8())
+            at = root
+        }
+    }
+    if unpacked.len() != data.len() { return 0 }
+    let raw: [u8] = unpacked
+    for i in 0..count {
+        if raw[i] != data[i] { return 0 }
+    }
+    fnv_bytes(packed) ^ total_bits
+}

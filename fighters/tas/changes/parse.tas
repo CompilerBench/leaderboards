@@ -1,0 +1,77 @@
+use "kit.tas"
+
+fn sheet(seed: i64, n: i64) -> Bytes {
+    var rng = kit_rng_new(seed)
+    var out = Bytes.with_capacity(n * 10 + 1)
+    var depth = 0
+    for i in 0..n {
+        if i > 0 {
+            out.push(32)
+            out.push("+-*/".byte_at((kit_roll(mut rng) >> 28) & 3))
+            out.push(32)
+        }
+        if kit_roll(mut rng) >> 30 == 0 && depth < 8 {
+            out.push(40)
+            depth += 1
+        }
+        let v = kit_roll(mut rng)
+        if v >> 28 == 0 { out.push(120) }
+        else { push_uint(mut out, (v >> 8) & 65535) }
+        if kit_roll(mut rng) >> 30 == 0 && depth > 0 {
+            out.push(41)
+            depth -= 1
+        }
+    }
+    for i in 0..depth { out.push(41) }
+    out.push(0)
+    out
+}
+
+// Keep the current term separate until the next additive operator.
+fn expression(mut buf: Bytes, mut p: i64, x: i64) -> i64 {
+    var sum = 0
+    var term = 0
+    var sign = 1
+    var op = 43
+    while true {
+        while buf[p] == 32 { p += 1 }
+        var v = 0
+        if buf[p] == 40 {
+            p += 1
+            v = expression(mut buf, mut p, x)
+            if v < 0 { return -1 }
+            p += 1
+        } else if buf[p] == 120 {
+            p += 1
+            v = x
+        } else { v = read_uint(buf, mut p) }
+
+        if op == 42 { term = kit_mask(term * v) }
+        else if op == 47 {
+            if v == 0 { return -1 }
+            term = term / v
+        } else {
+            sum = kit_mask(sum + sign * term)
+            sign = 1
+            if op == 45 { sign = -1 }
+            term = v
+        }
+        while buf[p] == 32 { p += 1 }
+        op = buf[p]
+        if op == 0 || op == 41 { break }
+        p += 1
+    }
+    kit_mask(sum + sign * term)
+}
+
+pub fn job_parse(seed: i64, terms: i64, rounds: i64) -> i64 {
+    var buf = sheet(seed, terms)
+    var total = 0
+    for r in 0..rounds {
+        var p = 0
+        var v = expression(mut buf, mut p, kit_mask(seed + r))
+        if v < 0 { v = 57005 }
+        total = kit_mask(total * 33 + v)
+    }
+    total
+}

@@ -1,0 +1,19 @@
+namespace arena
+
+test "files 1" {
+    provide { std.sys.Host } {
+        assert files(1, 20) == 0x8540c784
+    }
+}
+
+test "files 9" {
+    provide { std.sys.Host } {
+        assert files(9, 20) == 0x49280aa7
+    }
+}
+
+test "files 2026" {
+    provide { std.sys.Host } {
+        assert files(2026, 20) == 0xf8275eee
+    }
+}

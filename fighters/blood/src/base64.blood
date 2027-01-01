@@ -1,0 +1,17 @@
+namespace arena
+
+pub fn base64_job(seed: u32, n: u32) -> u32 {
+    let count = n.to_u64()
+    let d = Dice { x: seed }
+    let data = Vec.with_capacity<u8>(count)
+    for _ in 0..count {
+        data.push((d.roll() >> 24).to_u8())
+    }
+    let encoded = std.enc.base64_str(data, .Standard)
+    let back = std.enc.base64_decode_vec(encoded, .Standard) catch { _ => return 0 }
+    if back.len() != data.len() { return 0 }
+    for i in 0..count {
+        if back[i] != data[i] { return 0 }
+    }
+    fnv_str(encoded)
+}

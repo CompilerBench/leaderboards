@@ -1,0 +1,22 @@
+use std.crypto as cr
+use ./kit as kit
+
+fn run(seed: u32, n_u: u32, rounds_u: u32) -> u32 {
+    let n = n_u as i64
+    var d = kit.dice_new(seed)
+    var data = Vec<u8>::zeroed(n)
+    for i in 0..n {
+        data[i] = (kit.roll(mut d) >> (24 as u32)) as u8
+    }
+    var hash = Vec<u8>::zeroed(32)
+    let _ = cr.sha256_into(data.as_slice(), hash[0..32])
+    var tmp = Vec<u8>::zeroed(32)
+    for _ in 0..(rounds_u as i64) {
+        let _ = cr.sha256_into(hash.as_slice(), tmp[0..32])
+        for i in 0..32 { hash[i] = tmp[i] }
+    }
+    ((hash[0] as u32) << (24 as u32))
+        | ((hash[1] as u32) << (16 as u32))
+        | ((hash[2] as u32) << (8 as u32))
+        | (hash[3] as u32)
+}

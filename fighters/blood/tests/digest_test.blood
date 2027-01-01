@@ -1,0 +1,13 @@
+namespace arena
+
+test "digest 1" {
+    assert digest(1, 100, 3) == 0x096af1d8
+}
+
+test "digest 9" {
+    assert digest(9, 100, 3) == 0x26031f4c
+}
+
+test "digest 2026" {
+    assert digest(2026, 100, 3) == 0xe3742221
+}

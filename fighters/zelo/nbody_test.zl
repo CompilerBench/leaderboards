@@ -1,0 +1,7 @@
+use ./nbody as nbody
+
+fn check() {
+    assert(nbody.run(1 as u32, 10 as u32) == (0x00347cb1 as u32))
+    assert(nbody.run(9 as u32, 10 as u32) == (0x0034cda5 as u32))
+    assert(nbody.run(2026 as u32, 10 as u32) == (0x0037d10c as u32))
+}

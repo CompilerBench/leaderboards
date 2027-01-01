@@ -1,0 +1,23 @@
+namespace arena
+
+fn product(mut d: Dice, n: u32) -> std.bigint.BigInt {
+    let value = std.bigint.BigInt.one()
+    for _ in 0..n {
+        value = value.mul(std.bigint.BigInt.from_u64((d.roll() | 1).to_u64()))
+    }
+    value
+}
+
+@overflow(wrap)
+pub fn bigint(seed: u32, n: u32, rounds: u32) -> u32 {
+    let d = Dice { x: seed }
+    let one = std.bigint.BigInt.one()
+    let total: u32 = 0
+    for _ in 0..rounds {
+        let a = product(mut d, n)
+        let b = product(mut d, n)
+        let prod = a.mul(b.add(one))
+        total = total * 31 + fnv_str(prod.to_str())
+    }
+    total
+}

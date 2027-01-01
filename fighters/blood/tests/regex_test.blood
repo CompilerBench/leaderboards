@@ -1,0 +1,13 @@
+namespace arena
+
+test "regex 1" {
+    assert regex_job(1, 50) == 0x87205c18
+}
+
+test "regex 9" {
+    assert regex_job(9, 50) == 0x6b5d1a4e
+}
+
+test "regex 2026" {
+    assert regex_job(2026, 50) == 0x09eb6b7f
+}

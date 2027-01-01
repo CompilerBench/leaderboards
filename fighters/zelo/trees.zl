@@ -1,0 +1,42 @@
+struct TreeArena {
+    val: Vec<u32>,
+    left: Vec<i64>,
+    right: Vec<i64>,
+}
+
+fn build_tree(mut a: TreeArena, depth: i64, x: u32) -> i64 {
+    let id = a.val.len()
+    a.val.push(x)
+    a.left.push(-1)
+    a.right.push(-1)
+    if depth > 0 {
+        let nx = x * (1664525 as u32) + (1013904223 as u32)
+        let l = build_tree(mut a, depth - 1, nx)
+        let r = build_tree(mut a, depth - 1, nx + (1 as u32))
+        a.left[id] = l
+        a.right[id] = r
+    }
+    id
+}
+
+fn sum_tree(a: TreeArena, id: i64) -> u32 {
+    let l = a.left[id]
+    let r = a.right[id]
+    if l < 0 || r < 0 { return a.val[id] }
+    ((sum_tree(a, l) * (31 as u32)) ^ sum_tree(a, r)) + a.val[id]
+}
+
+fn run(seed: u32, depth_u: u32, rounds_u: u32) -> u32 {
+    let depth = depth_u as i64
+    var kept_a = TreeArena { val: Vec<u32>::new(), left: Vec<i64>::new(), right: Vec<i64>::new() }
+    let kept = build_tree(mut kept_a, depth, seed)
+    var total: u32 = 0 as u32
+    var r: u32 = 0 as u32
+    while r < rounds_u {
+        var tmp = TreeArena { val: Vec<u32>::new(), left: Vec<i64>::new(), right: Vec<i64>::new() }
+        let root = build_tree(mut tmp, depth, seed + r)
+        total = total * (33 as u32) + sum_tree(tmp, root)
+        r = r + (1 as u32)
+    }
+    total ^ sum_tree(kept_a, kept)
+}

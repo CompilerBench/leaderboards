@@ -1,10 +1,10 @@
 """Turns readings into one result. Lower is better everywhere.
 
 In every stat two fighters split 100 points: whoever needs half as much gets 67, the other 33.
-A fight's score is the average of the six. One of them is time that a person sits through again
-and again: the dev loop. There, twice as long hurts more when it is a minute than when it is a
-second, so that round counts for more the longer the slower one takes. What is long is read off
-the field: it is the average dev loop of all languages. Nobody has to pick a number.
+A fight's score is the average of the six. In three of them a really bad number rules a language
+out, whatever else it does well: a wait nobody sits through, a program too slow to use, or one too
+big to run. So there a round counts for more the worse the worse one is, until nothing else
+matters. What is bad is read off the field: the average of all languages. Nobody picks a number.
 web/src/lib/score.ts is the same formula. A test compares them.
 """
 from __future__ import annotations
@@ -49,26 +49,28 @@ def points(a, b):
     return EVEN if a is None or b is None else 100 / (1 + math.exp(a - b))
 
 
-def patience(loads, langs, axis):
-    """The usual wait: the average over all languages of what each needs with its quickest skin. None if nobody was measured."""
-    quickest = {}
-    for ident, row in loads.items():
-        if row[axis] is not None:
-            quickest[langs[ident]] = min(row[axis], quickest.get(langs[ident], math.inf))
-    return {"axis": axis, "usual": round(statistics.fmean(math.exp(v) for v in quickest.values()), 3)} if quickest else None
-
-
-def weights(a, b, wait):
-    """How much each round counts. All of them 1, except the one with the wait: next to nothing on top for a short one, and in step with the time for a long one."""
-    out = [1.0] * len(a)
-    if wait and None not in (slow := (a[wait["axis"]], b[wait["axis"]])):
-        out[wait["axis"]] = math.hypot(1, math.exp(max(slow)) / wait["usual"])
+def usual(loads, langs, axes):
+    """What is usual: per stat in `axes` the average over all languages, each with its best skin. None for the other stats, and where nobody was measured."""
+    out = [None] * max((len(row) for row in loads.values()), default=0)
+    for axis in axes if out else ():
+        best = {}
+        for ident, row in loads.items():
+            if row[axis] is not None:
+                best[langs[ident]] = min(row[axis], best.get(langs[ident], math.inf))
+        if best:
+            out[axis] = round(statistics.fmean(math.exp(v) for v in best.values()), 3)
     return out
 
 
-def match(a, b, wait=None):
-    """One bout from two rows of six loads. Scores add up to 100. `wait` comes from patience()."""
-    score = statistics.fmean([points(x, y) for x, y in zip(a, b, strict=True)], weights(a, b, wait))
+def weights(a, b, usual=None):
+    """How much each round counts. 1, but where there is a usual number: next to nothing on top when both are far below it, and in step with the worse one far above it."""
+    return [1.0 if u is None or x is None or y is None else math.hypot(1, math.exp(max(x, y)) / u)
+            for x, y, u in zip(a, b, usual or [None] * len(a), strict=True)]
+
+
+def match(a, b, usual=None):
+    """One bout from two rows of six loads. Scores add up to 100. `usual` comes from usual()."""
+    score = statistics.fmean([points(x, y) for x, y in zip(a, b, strict=True)], weights(a, b, usual))
     return {"score": score, "winner": None if abs(score - EVEN) < DRAW else 0 if score > EVEN else 1}
 
 
@@ -80,7 +82,7 @@ def cutoff(shares, count):
     return math.floor(sorted(shares, reverse=True)[most - 1] * 1000) / 1000 if most else None
 
 
-def ladder(loads, langs, wait=None):
+def ladder(loads, langs, usual=None):
     """One place per language, held by its best skin.
 
     A skin's score is its average match score against every other language, where each language
@@ -88,7 +90,7 @@ def ladder(loads, langs, wait=None):
     teams = {}
     for ident in loads:
         teams.setdefault(langs[ident], []).append(ident)
-    fight = lambda a, b: match(loads[a], loads[b], wait)
+    fight = lambda a, b: match(loads[a], loads[b], usual)
     scores = {a: statistics.fmean(statistics.fmean(fight(a, b)["score"] for b in team) for lang, team in teams.items() if lang != langs[a])
               for a in loads} if len(teams) > 1 else {}
     best = {lang: min(team, key=lambda k: (-scores[k], k)) for lang, team in teams.items()} if scores else {}

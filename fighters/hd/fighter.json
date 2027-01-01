@@ -3,12 +3,12 @@
   "url": "https://herringtondarkholme.github.io/hd-lang/",
   "safety": {
     "types": "The compiler",
-    "memory": "Bounds checks, a garbage collector and the WebAssembly sandbox"
+    "memory": "Bounds checks, reference counts and a cycle collector"
   },
   "skins": {
     "hd": {
       "name": "hd",
-      "how": "Compiled ahead of time for a WebAssembly engine",
+      "how": "Compiled ahead of time to machine code",
       "tools": [
         "hd"
       ],
@@ -24,10 +24,10 @@
       },
       "release": {
         "build": "hd build --release",
-        "run": "hd build/release/arena.cwasm"
+        "run": "hd build/release/arena.native"
       },
       "ships": [
-        "build/release/arena.cwasm"
+        "build/release/arena.native"
       ]
     }
   }

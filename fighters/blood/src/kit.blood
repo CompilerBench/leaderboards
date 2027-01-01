@@ -1,0 +1,52 @@
+namespace arena
+
+pub struct Dice {
+    pub x: u32
+}
+
+@overflow(wrap)
+pub fn next_rand(x: u32) -> u32 {
+    x * 1664525 + 1013904223
+}
+
+@overflow(wrap)
+pub fn Dice.roll(mut d: Dice) -> u32 {
+    d.x = next_rand(d.x)
+    d.x
+}
+
+pub fn Dice.word(mut d: Dice) -> str {
+    let out = std.bytes.Bytes.with_capacity(6)
+    d.push_word(mut out)
+    out.to_str() ?? ""
+}
+
+pub fn Dice.push_word(mut d: Dice, mut out: std.bytes.Bytes) {
+    let n = (3 + (d.roll() >> 30)).to_u64()
+    for _ in 0..n {
+        let ch: u8 = 'a' + ((d.roll() >> 24) & 15).to_u8()
+        out.push_byte(ch)
+    }
+}
+
+@overflow(wrap)
+pub fn fnv_bytes(data: [u8]) -> u32 {
+    let h: u32 = 2166136261
+    for b in data {
+        h = (h ^ b.to_u32()) * 16777619
+    }
+    h
+}
+
+pub fn fnv_str(s: str) -> u32 {
+    fnv_bytes(s)
+}
+
+@overflow(wrap)
+pub fn fold_u32(values: [u32]) -> u32 {
+    let total: u32 = 0
+    for v in values {
+        total = total * 31 + v
+    }
+    total
+}

@@ -1,0 +1,58 @@
+namespace arena
+
+@derive(Copy)
+struct Road {
+    to: u32
+    cost: u32
+}
+
+@derive(Copy, Eq)
+struct Stop {
+    far: u32
+    at: u32
+}
+
+impl std.Ord for Stop {
+    fn cmp(a: Stop, b: Stop) -> Ordering {
+        if a.far > b.far { .Less }
+        else if a.far < b.far { .Greater }
+        else if a.at > b.at { .Less }
+        else if a.at < b.at { .Greater }
+        else { .Equal }
+    }
+    fn unordered(_v: Stop) -> bool { false }
+}
+
+@overflow(wrap)
+pub fn route(seed: u32, n: u32) -> u32 {
+    let count = n.to_u64()
+    let d = Dice { x: seed }
+    let roads = Vec.with_capacity<Road>(count * 5)
+    for i in 0..count {
+        for _ in 0u64..4 {
+            let to = d.roll() % n
+            let cost = 1 + (d.roll() >> 24)
+            roads.push(Road { to, cost })
+        }
+        roads.push(Road { to: ((i.to_u32() + 1) % n), cost: 200 })
+    }
+    let best = Vec.filled<u32>(count, std.u32.MAX)
+    best[0] = 0
+    let pq: std.BinaryHeap<Stop> = std.BinaryHeap.with_capacity(count)
+    pq.push(Stop { far: 0, at: 0 })
+    while pq.pop() is .Some(s) {
+        let u = s.at.to_u64()
+        if s.far > best[u] { continue }
+        let base = u * 5
+        for k in 0u64..5 {
+            let r = roads[base + k]
+            let nf = s.far + r.cost
+            let v = r.to.to_u64()
+            if nf < best[v] {
+                best[v] = nf
+                pq.push(Stop { far: nf, at: r.to })
+            }
+        }
+    }
+    fold_u32(best)
+}

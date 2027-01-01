@@ -1,11 +1,11 @@
-use std.bytes.{bytesZeroed, bytesSet, bytesToString}
+use std.bytes.*
 use crypto.{base64Encode, base64Decode}
-use jobs.kit.{Rng, withRng, fnvStr}
+use jobs.kit.*
 
 pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let buf = bytesZeroed(n);
-  for i in range(0, n) { bytesSet(buf, i, Rng.roll() >>> 24) };
+  for i in range(0, n) { bytesSet(buf, i, roll() >>> 24) };
   let raw = bytesToString(buf);
   let text = base64Encode(raw);
-  match base64Decode(text) { Ok(back) -> if (back == raw) fnvStr(text) else 0, Err(_) -> 0 }
+  match base64Decode(text) { Ok(back) if back == raw -> fnvStr(text), _ -> 0 }
 })

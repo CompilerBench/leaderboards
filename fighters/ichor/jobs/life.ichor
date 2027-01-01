@@ -1,0 +1,41 @@
+use jobs.kit
+
+pub fn run(seed: i64, size: i64, rounds: i64) -> i64 {
+    let dice = Dice.make(seed)
+    let cells = size * size
+    var grid = Vec.with_capacity(cells)
+    var i: i64 = 0
+    while i < cells {
+        if (dice.roll() >> 30) == 0 { grid.push(1) } else { grid.push(0) }
+        i += 1
+    }
+    var round: i64 = 0
+    while round < rounds {
+        var nxt = Vec.with_capacity(cells)
+        var y: i64 = 0
+        while y < size {
+            let up = ((y + size - 1) % size) * size
+            let mid = y * size
+            let down = ((y + 1) % size) * size
+            var x: i64 = 0
+            while x < size {
+                let left = (x + size - 1) % size
+                let right = (x + 1) % size
+                let near = grid[up + left] + grid[up + x] + grid[up + right] + grid[mid + left] + grid[mid + right] + grid[down + left] + grid[down + x] + grid[down + right]
+                let cur = grid[mid + x]
+                if near == 3 || (near == 2 && cur == 1) { nxt.push(1) } else { nxt.push(0) }
+                x += 1
+            }
+            y += 1
+        }
+        grid = nxt
+        round += 1
+    }
+    var total: i64 = 0
+    i = 0
+    while i < cells {
+        total = kit.mask(total * 31 + grid[i])
+        i += 1
+    }
+    total
+}

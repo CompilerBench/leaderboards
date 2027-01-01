@@ -1,0 +1,127 @@
+namespace arena
+
+const VM_PROGRAM: str = """
+get 0 push 1664525 mul push 1013904223 add set 0
+get 0 push 13 shr push 255 and set 2
+get 2 load get 0 xor get 2 store
+get 1 get 2 load add set 1
+get 3 push 4294967295 add set 3
+get 3 jump 0 halt
+"""
+
+@derive(Copy, Eq)
+enum Op {
+    Push
+    Get
+    Set
+    Load
+    Store
+    Add
+    Mul
+    Xor
+    And
+    Shr
+    Jump
+    Halt
+}
+
+@derive(Copy)
+struct Inst {
+    op: Op
+    arg: u32
+}
+
+fn assemble(text: str) -> Vec<Inst> {
+    let code: Vec<Inst> = []
+    for tok in text.split_whitespace() {
+        let first = tok.byte(0)
+        if first >= '0' && first <= '9' {
+            let n = std.num.parse_u32(tok) ?? 0
+            let last = code.len() - 1
+            code[last].arg = n
+        } else {
+            let op: Op = match tok {
+                "push" => .Push
+                "get" => .Get
+                "set" => .Set
+                "load" => .Load
+                "store" => .Store
+                "add" => .Add
+                "mul" => .Mul
+                "xor" => .Xor
+                "and" => .And
+                "shr" => .Shr
+                "jump" => .Jump
+                _ => .Halt
+            }
+            code.push(Inst { op, arg: 0 })
+        }
+    }
+    code
+}
+
+@overflow(wrap)
+fn execute(code: [Inst], mut slots: [u32; 4]) -> u32 {
+    let memory: [u32; 256] = [0; 256]
+    let stack: [u32; 64] = [0; 64]
+    let top: u64 = 0
+    let at: u64 = 0
+    loop {
+        let ins = code[at]
+        at += 1
+        match ins.op {
+            .Push => {
+                stack[top] = ins.arg
+                top += 1
+            }
+            .Get => {
+                stack[top] = slots[ins.arg.to_u64()]
+                top += 1
+            }
+            .Set => {
+                top -= 1
+                slots[ins.arg.to_u64()] = stack[top]
+            }
+            .Load => {
+                stack[top - 1] = memory[stack[top - 1].to_u64()]
+            }
+            .Store => {
+                top -= 2
+                memory[stack[top + 1].to_u64()] = stack[top]
+            }
+            .Add => {
+                top -= 1
+                stack[top - 1] += stack[top]
+            }
+            .Mul => {
+                top -= 1
+                stack[top - 1] *= stack[top]
+            }
+            .Xor => {
+                top -= 1
+                stack[top - 1] ^= stack[top]
+            }
+            .And => {
+                top -= 1
+                stack[top - 1] &= stack[top]
+            }
+            .Shr => {
+                top -= 1
+                stack[top - 1] >>= stack[top]
+            }
+            .Jump => {
+                top -= 1
+                if stack[top] != 0 {
+                    at = ins.arg.to_u64()
+                }
+            }
+            .Halt => break slots[1]
+        }
+    }
+}
+
+pub fn vm(seed: u32, loops: u32) -> u32 {
+    let code = assemble(VM_PROGRAM)
+    let slots: [u32; 4] = [seed, 0, 0, loops]
+    execute(code, mut slots)
+}

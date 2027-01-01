@@ -1,0 +1,93 @@
+use std.str as s
+
+struct Dice { x: u32 }
+
+fn dice_new(seed: u32) -> Dice { Dice { x: seed } }
+
+fn roll(mut d: Dice) -> u32 {
+    d.x = d.x * (1664525 as u32) + (1013904223 as u32)
+    d.x
+}
+
+fn word(mut d: Dice) -> str {
+    let n = 3 + ((roll(mut d) >> (30 as u32)) as i64)
+    var buf = Vec<u8>::with_capacity(n)
+    for _ in 0..n {
+        let ch = 97 + ((roll(mut d) >> (24 as u32)) as i64 & 15)
+        buf.push(ch as u8)
+    }
+    s.from_bytes(buf.as_slice())
+}
+
+fn push_word(mut d: Dice, mut dst: Vec<u8>) {
+    let n = 3 + ((roll(mut d) >> (30 as u32)) as i64)
+    for _ in 0..n {
+        let ch = 97 + ((roll(mut d) >> (24 as u32)) as i64 & 15)
+        dst.push(ch as u8)
+    }
+}
+
+fn push_u32_dec(mut dst: Vec<u8>, v: u32) {
+    if v == (0 as u32) { dst.push(48 as u8); return }
+    var tmp = Vec<u8>::with_capacity(12)
+    var x = v
+    while x > (0 as u32) {
+        tmp.push((48 + ((x % (10 as u32)) as i64)) as u8)
+        x = x / (10 as u32)
+    }
+    var i = tmp.len() - 1
+    while i >= 0 {
+        dst.push(tmp[i])
+        i = i - 1
+    }
+}
+
+fn fnv_bytes(data: Slice<u8>) -> u32 {
+    var h: u32 = 2166136261 as u32
+    for i in 0..data.len() {
+        h = (h ^ (data[i] as u32)) * (16777619 as u32)
+    }
+    h
+}
+
+fn fnv_str(text: str) -> u32 {
+    var h: u32 = 2166136261 as u32
+    let n = str_len(text)
+    for i in 0..n {
+        h = (h ^ (str_byte_at(text, i) as u32)) * (16777619 as u32)
+    }
+    h
+}
+
+fn hex8(v: u32) -> str {
+    let hex = "0123456789abcdef"
+    var buf = Vec<u8>::zeroed(8)
+    var x = v
+    var i: i64 = 7
+    while i >= 0 {
+        buf[i] = str_byte_at(hex, (x & (15 as u32)) as i64) as u8
+        x = x >> (4 as u32)
+        i = i - 1
+    }
+    s.from_bytes(buf.as_slice())
+}
+
+fn u64_to_dec(v: u64) -> str {
+    if v == (0 as u64) { return "0" }
+    var tmp = Vec<u8>::with_capacity(24)
+    var x = v
+    while x > (0 as u64) {
+        tmp.push((48 + ((x % (10 as u64)) as i64)) as u8)
+        x = x / (10 as u64)
+    }
+    let n = tmp.len()
+    var out = Vec<u8>::zeroed(n)
+    for i in 0..n { out[i] = tmp[n - 1 - i] }
+    s.from_bytes(out.as_slice())
+}
+
+fn u32_to_dec(v: u32) -> str { u64_to_dec(v as u64) }
+fn i64_to_dec(v: i64) -> str {
+    if v < 0 { return "-" + u64_to_dec((0 - v) as u64) }
+    u64_to_dec(v as u64)
+}

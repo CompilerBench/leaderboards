@@ -240,7 +240,7 @@
 "rules.chores": "Hausarbeiten",
 "rules.winner": "Wer gewinnt",
 "rules.winner.1": "In jeder Runde teilt ihr euch 100 Punkte nach den Zahlen. Du brauchst halb so viel wie dein Gegner? Dann holst du 67, er bekommt 33. Gleichstand ist 50 zu 50.",
-"rules.winner.2": "Der Schnitt aus sechs Runden ist deine Punktzahl. Die höhere gewinnt. Eine Runde kann mehr zählen: der Dev-Loop. Darauf wartet man den ganzen Tag. Je länger der Langsamere braucht, desto schwerer wiegt sie. Normales Warten ändert fast nichts. Zwei Minuten tun richtig weh.",
+"rules.winner.2": "Der Schnitt aus sechs Runden ist deine Punktzahl. Die höhere gewinnt. Dev-Loop, Tempo und Speicher können mehr zählen. Je schlechter der Schlechtere ist, desto schwerer wiegt die Runde. Nahe am Üblichen merkst du kaum etwas. Weit darüber rettet dich nichts mehr.",
 "rules.winner.3": "Die bessere Zahl holt die Runde, egal wie klein der Abstand ist. Nur exakt dieselbe Zahl ist ein Gleichstand und zählt nichts. Ein Gürtel heißt: Du schlägst jede andere Sprache.",
 "rules.winner.4": "Sortier alle Runden der Arena nach ihrer Punkteteilung. Das deutlichste Drittel sind klare Siege: Nahaufnahme, aber keine Extrapunkte. Mach dasselbe mit den Endständen, und du hast die K. o.",
 "rules.winner.now": "Im Moment beginnt ein klarer Sieg bei {big} zu {small} und ein K. o. bei {ko} zu {rest}. Neue Zahlen verschieben beides.",

@@ -1,0 +1,98 @@
+use jobs.kit
+
+fn sheet(seed: i64, terms: i64) -> str {
+    let dice = Dice.make(seed)
+    var sb = StringBuilder.with_capacity(terms * 8)
+    var depth: i64 = 0
+    var i: i64 = 0
+    while i < terms {
+        if i != 0 {
+            let op = (dice.roll() >> 28) & 3
+            if op == 0 { sb.push_str(" + ") }
+            else if op == 1 { sb.push_str(" - ") }
+            else if op == 2 { sb.push_str(" * ") }
+            else { sb.push_str(" + ") }
+        }
+        if (dice.roll() >> 30) == 0 && depth < 8 {
+            sb.push_str("(")
+            depth += 1
+        }
+        let value = dice.roll()
+        if (value >> 28) == 0 { sb.push_str("x") }
+        else { sb.push_i64((value >> 8) & 65535) }
+        if (dice.roll() >> 30) == 0 && depth > 0 {
+            sb.push_str(")")
+            depth -= 1
+        }
+        i += 1
+    }
+    while depth > 0 {
+        sb.push_str(")")
+        depth -= 1
+    }
+    sb.finish()
+}
+
+struct Parser { text: str, at: i64, x: i64 }
+
+impl Parser {
+    fn peek(self) -> i64 {
+        let n = str.len(self.text)
+        while self.at < n && str.byte_at(self.text, self.at) == 32 { self.at += 1 }
+        if self.at < n { str.byte_at(self.text, self.at) } else { 0 }
+    }
+    fn factor(self) -> i64 {
+        let c = self.peek()
+        if c == 120 {
+            self.at += 1
+            return self.x
+        }
+        if c == 40 {
+            self.at += 1
+            let value = self.expression()
+            let _ = self.peek()
+            self.at += 1
+            return value
+        }
+        var num: i64 = 0
+        let n = str.len(self.text)
+        while self.at < n {
+            let d = str.byte_at(self.text, self.at)
+            if d < 48 || d > 57 { break }
+            num = num * 10 + (d - 48)
+            self.at += 1
+        }
+        num
+    }
+    fn term(self) -> i64 {
+        var value = self.factor()
+        while self.peek() == 42 {
+            self.at += 1
+            value = kit.mask(value * self.factor())
+        }
+        value
+    }
+    fn expression(self) -> i64 {
+        var value = self.term()
+        var c = self.peek()
+        while c == 43 || c == 45 {
+            self.at += 1
+            let rhs = self.term()
+            if c == 43 { value = kit.mask(value + rhs) } else { value = kit.mask(value - rhs) }
+            c = self.peek()
+        }
+        value
+    }
+}
+
+pub fn run(seed: i64, terms: i64, rounds: i64) -> i64 {
+    let text = sheet(seed, terms)
+    var total: i64 = 0
+    var r: i64 = 0
+    while r < rounds {
+        let p = Parser { text: text, at: 0, x: kit.mask(seed + r) }
+        total = kit.mask(total * 33 + p.expression())
+        r += 1
+    }
+    total
+}

@@ -1,0 +1,42 @@
+use std.regex as rx
+use std.str as s
+use ./kit as kit
+
+fn push_s(mut buf: Vec<u8>, t: str) {
+    for i in 0..str_len(t) { buf.push(str_byte_at(t, i) as u8) }
+}
+
+fn run(seed: u32, n_u: u32) -> u32 {
+    var d = kit.dice_new(seed)
+    var buf = Vec<u8>::with_capacity((n_u as i64) * 20)
+    for i in 0..(n_u as i64) {
+        if i > 0 { buf.push(32 as u8) }
+        let kind = kit.roll(mut d) >> (30 as u32)
+        push_s(mut buf, kit.word(mut d))
+        if kind == (0 as u32) || kind == (2 as u32) {
+            push_s(mut buf, kit.u32_to_dec((kit.roll(mut d) >> (20 as u32)) & (255 as u32)))
+        }
+        if kind < (3 as u32) {
+            buf.push(64 as u8)
+            push_s(mut buf, kit.word(mut d))
+            buf.push(46 as u8)
+            if kind == (2 as u32) {
+                push_s(mut buf, "xyz")
+            } else {
+                let t = kit.roll(mut d) % (3 as u32)
+                if t == (0 as u32) { push_s(mut buf, "com") }
+                else if t == (1 as u32) { push_s(mut buf, "org") }
+                else { push_s(mut buf, "net") }
+            }
+        }
+    }
+    let text = s.from_bytes(buf.as_slice())
+    let re = rx.compile("[a-z]+[0-9]+@[a-z]+\\.(?:com|org|net)")
+    let spans = re.find_all_spans(text)
+    var total: u32 = 0 as u32
+    for i in 0..spans.len() {
+        let e = (spans[i] >> 32) & 0xffffffff
+        total = total * (31 as u32) + (e as u32)
+    }
+    total
+}

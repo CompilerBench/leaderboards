@@ -1,0 +1,49 @@
+use std.json as js
+use std.str as s
+use ./kit as kit
+
+fn push_s(mut buf: Vec<u8>, t: str) {
+    for i in 0..str_len(t) { buf.push(str_byte_at(t, i) as u8) }
+}
+
+fn run(seed: u32, n_u: u32) -> u32 {
+    let n = n_u as i64
+    var d = kit.dice_new(seed)
+    var buf = Vec<u8>::with_capacity(n * 80)
+    buf.push(91 as u8)
+    for i in 0..n {
+        if i > 0 { buf.push(44 as u8) }
+        push_s(mut buf, "{\"id\":")
+        kit.push_u32_dec(mut buf, i as u32)
+        push_s(mut buf, ",\"name\":\"")
+        kit.push_word(mut d, mut buf)
+        push_s(mut buf, "\",\"score\":")
+        kit.push_u32_dec(mut buf, kit.roll(mut d) >> (12 as u32))
+        push_s(mut buf, ",\"good\":")
+        push_s(mut buf, if (kit.roll(mut d) >> (31 as u32)) == (1 as u32) { "true" } else { "false" })
+        push_s(mut buf, ",\"tags\":[")
+        let nt = (kit.roll(mut d) >> (30 as u32)) as i64
+        for j in 0..nt {
+            if j > 0 { buf.push(44 as u8) }
+            buf.push(34 as u8)
+            kit.push_word(mut d, mut buf)
+            buf.push(34 as u8)
+        }
+        push_s(mut buf, "]}")
+    }
+    buf.push(93 as u8)
+    let doc = js.parse_bytes(buf.as_slice())
+    var total: u32 = 0 as u32
+    let len = doc.len()
+    for i in 0..len {
+        let p = doc.at(i)
+        let id = p.get("id").as_i64_or(0) as u32
+        let nm = str_len(p.get("name").as_str_or("")) as u32
+        let tg = p.get("tags").len() as u32
+        total = total * (31 as u32) + id + nm + tg
+        if p.get("good").as_bool_or(false) {
+            total = total + (p.get("score").as_i64_or(0) as u32)
+        }
+    }
+    total
+}

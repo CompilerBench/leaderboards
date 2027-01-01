@@ -13,7 +13,7 @@ const swap = (f: Fighter, moves: Fighter['moves']): Fighter => ({ ...f, moves })
 const mean = (list: number[]) => list.reduce((sum, n) => sum + n, 0) / list.length
 const NONE = [0, 0, 0, 0, 0, 0]
 
-const SHOW = { draw: data.draw, knockout: 70, wait: null }
+const SHOW = { draw: data.draw, knockout: 70, usual: data.axes.map(() => null) }
 
 test('five times faster beats 1.1 times quicker to build', () => {
   const m = judge([0, Math.log(1.1), 0, 0, 0, 0], [0, 0, 0, Math.log(5), 0, 0], SHOW)
@@ -30,15 +30,16 @@ test('half as much takes 67 points of 100, and nobody can take more than the rou
   expect(judge(NONE, NONE.map(() => 90), SHOW)).toMatchObject({ score: 100, knockout: true })
 })
 
-test('a long wait counts for more, a short one does not, and the page says so', () => {
-  const wait = { axis: 1, usual: 36_000 }
+test('a bad number counts for more, a usual one does not, and the page says so', () => {
+  const usual = [null, 36_000, null, null, null, null]
   const row = (seconds: number) => [0, Math.log(seconds * 1000), 0, 0, 0, 0]
-  const [quick, slow] = [judge(row(7.2), row(2), { ...SHOW, wait }), judge(row(90), row(25), { ...SHOW, wait })]
+  const [quick, slow] = [judge(row(7.2), row(2), { ...SHOW, usual }), judge(row(90), row(25), { ...SHOW, usual })]
   expect(quick.rounds[1]).toBeCloseTo(slow.rounds[1]!, 6)
   expect(quick.weights[1]).toBeCloseTo(1, 1)
   expect(slow.weights[1]).toBeCloseTo(Math.hypot(1, 2.5), 9)
   expect(slow.score).toBeLessThan(quick.score - 3)
-  expect(data.wait!.axis).toBe(data.axes.findIndex((a) => a.id === 'dev-loop'))
+  expect(data.axes.filter((_, i) => data.usual[i] !== null).map((a) => a.id)).toEqual(['dev-loop', 'peak', 'memory'])
+  expect(judge([-3, 20, -3, -3, -3, -3], row(5), { ...SHOW, usual }).score).toBeLessThan(1)
   const [first, last] = data.ladder.map((r) => find(data, r.skin)!).toSorted((a, b) => a.loads![1]! - b.loads![1]!).filter((_, i, all) => i === 0 || i === all.length - 1) as [Fighter, Fighter]
   const w = match(data, first, last)!.weights[1]!
   expect(counts(data, 1, first, last)).toBe(w < 1.05 ? '' : t('round.counts', { times: ratio(w) }))

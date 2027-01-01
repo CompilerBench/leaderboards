@@ -1,0 +1,7 @@
+use "../jobs/base64.tas"
+
+test "base64 cases" {
+    assert_eq(job_base64(1, 100, 0), 0x591991d7)
+    assert_eq(job_base64(9, 100, 0), 0xf282c169)
+    assert_eq(job_base64(2026, 100, 0), 0x0cf7e580)
+}

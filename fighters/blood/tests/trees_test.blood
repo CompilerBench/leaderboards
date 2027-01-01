@@ -1,0 +1,13 @@
+namespace arena
+
+test "trees 1" {
+    assert trees(1, 4, 2) == 0x1675ebf7
+}
+
+test "trees 9" {
+    assert trees(9, 4, 2) == 0x176ad8af
+}
+
+test "trees 2026" {
+    assert trees(2026, 4, 2) == 0xa72148fc
+}

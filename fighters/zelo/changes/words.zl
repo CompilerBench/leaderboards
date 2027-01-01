@@ -1,0 +1,37 @@
+use ./kit as kit
+
+fn run(seed: u32, n_u: u32) -> u32 {
+    let n = n_u as i64
+    var d = kit.dice_new(seed)
+    let m = Map<str, i64>::new()
+    var keys = Vec<str>::new()
+    var cnts = Vec<u32>::new()
+    for _ in 0..n {
+        let w = kit.word(mut d)
+        let idx = m.get_or(w, -1)
+        if idx < 0 {
+            m.insert(w, keys.len())
+            keys.push(w)
+            cnts.push(1 as u32)
+        } else {
+            cnts[idx] = cnts[idx] + (1 as u32)
+        }
+    }
+    let klen = keys.len()
+    let top = if klen < 10 { klen } else { 10 }
+    var total: u32 = 0 as u32
+    for i in 0..top {
+        var best = i
+        for j in (i + 1)..klen {
+            if cnts[j] > cnts[best] || (cnts[j] == cnts[best] && str_cmp(keys[j], keys[best]) < 0) {
+                best = j
+            }
+        }
+        if best != i {
+            let tk = keys[i]; keys[i] = keys[best]; keys[best] = tk
+            let tc = cnts[i]; cnts[i] = cnts[best]; cnts[best] = tc
+        }
+        total = total * (31 as u32) + kit.fnv_str(keys[i]) + cnts[i]
+    }
+    total
+}

@@ -1,0 +1,13 @@
+namespace arena
+
+test "life 1" {
+    assert life(1, 16, 4) == 0x63ecb126
+}
+
+test "life 9" {
+    assert life(9, 16, 4) == 0x0d6b5feb
+}
+
+test "life 2026" {
+    assert life(2026, 16, 4) == 0xcf00c721
+}

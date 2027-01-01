@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<title>Ichor programming language emblem, from github.com/yetone/ichor</title>
+<path fill="#a6211a" d="M6 6H18V18H6Z"/>
+<path fill="#5d6778" d="M12 5.25A6.75 6.75 0 1 1 12 18.75A6.75 6.75 0 1 1 12 5.25Z"/>
+<path fill="#07080e" d="M7.88 7.88H16.12V16.12H7.88Z"/>
+<path fill="#a6211a" d="M12 8.72L13.88 12.19A2.25 2.25 0 1 1 10.12 12.19Z"/>
+<path fill="#8e9aa8" d="M12 8.72L13.5 11.44C12.75 12.84 11.16 13.22 10.22 13.88A2.25 2.25 0 0 1 10.12 12.19Z"/>
+<path fill="#c8a258" d="M13.59 11.53C12.84 13.22 11.25 13.59 10.31 14.34C11.34 13.97 13.03 13.59 13.97 12.09Z"/>
+</svg>

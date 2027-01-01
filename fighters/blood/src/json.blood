@@ -1,0 +1,36 @@
+namespace arena
+
+@derive(std.Json)
+struct Person {
+    id: u32
+    name: str
+    score: u32
+    good: bool
+    tags: Vec<str>
+}
+
+@overflow(wrap)
+pub fn json_job(seed: u32, n: u32) -> u32 {
+    let count = n.to_u64()
+    let d = Dice { x: seed }
+    let people = Vec.with_capacity<Person>(count)
+    for i in 0..count {
+        let name = d.word()
+        let score = d.roll() >> 12
+        let good = d.roll() >> 31 == 1
+        let tag_n = (d.roll() >> 30).to_u64()
+        let tags = Vec.with_capacity<str>(tag_n)
+        for _ in 0..tag_n {
+            tags.push(d.word())
+        }
+        people.push(Person { id: i.to_u32(), name, score, good, tags })
+    }
+    let text = std.json.encode(people)
+    let back: Vec<Person> = std.json.decode(text) catch { _ => return 0 }
+    let total: u32 = 0
+    for p in back {
+        let bonus: u32 = if p.good { p.score } else { 0 }
+        total = total * 31 + p.id + p.name.len().to_u32() + bonus + p.tags.len().to_u32()
+    }
+    total
+}

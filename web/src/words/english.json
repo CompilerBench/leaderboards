@@ -240,7 +240,7 @@
 "rules.chores": "Chores",
 "rules.winner": "Who wins",
 "rules.winner.1": "In every round, the two of you split 100 points by the numbers. Need half as much as your rival? You take 67, they get 33. Level is 50 to 50.",
-"rules.winner.2": "Average the six rounds and that's your score. The higher one wins. One round can count for more: the dev loop. People sit through it all day, so the longer the slower one takes, the heavier it gets. A normal wait adds next to nothing. Two minutes really hurts.",
+"rules.winner.2": "Average the six rounds and that's your score. The higher one wins. Dev loop, peak and memory can count for more. The worse the worse one is, the heavier the round gets. Near the usual, you barely feel it. Way past it, nothing else can save you.",
 "rules.winner.3": "The better number takes the round, however small the gap. Only the very same number is a dead heat, worth nothing. A belt means you beat every other language.",
 "rules.winner.4": "Line up every round in the arena by its split. The widest third are big wins: they get the close-up and no extra points. Do the same with final scores and you get the knockouts.",
 "rules.winner.now": "Right now a big win starts at {big} to {small}, and a knockout at {ko} to {rest}. New numbers move both.",

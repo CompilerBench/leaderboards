@@ -1,0 +1,21 @@
+use std.enc
+use jobs.kit
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var data = Bytes.with_capacity(n)
+    var i: i64 = 0
+    while i < n {
+        data.push(dice.roll() >> 24)
+        i += 1
+    }
+    let text = enc.base64_encode_bytes(data)
+    let back = enc.base64_decode(text)
+    if back.len() != data.len() { return 0 }
+    i = 0
+    while i < n {
+        if back[i] != data[i] { return 0 }
+        i += 1
+    }
+    kit.fnv(text)
+}

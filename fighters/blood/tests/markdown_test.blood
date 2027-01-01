@@ -1,0 +1,13 @@
+namespace arena
+
+test "markdown 1" {
+    assert markdown(1, 40) == 0xadd0e289
+}
+
+test "markdown 9" {
+    assert markdown(9, 40) == 0xcea4829b
+}
+
+test "markdown 2026" {
+    assert markdown(2026, 40) == 0x2030048c
+}

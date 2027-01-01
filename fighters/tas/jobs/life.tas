@@ -1,0 +1,63 @@
+use "kit.tas"
+
+fn life_step(src: Bytes, mut dst: Bytes, size: i64) {
+    for y in 0..size {
+        var ym = y - 1
+        if ym < 0 { ym = size - 1 }
+        var yp = y + 1
+        if yp == size { yp = 0 }
+        let r_up = ym * size
+        let r_mid = y * size
+        let r_dn = yp * size
+        for x in 0..size {
+            var xm = x - 1
+            if xm < 0 { xm = size - 1 }
+            var xp = x + 1
+            if xp == size { xp = 0 }
+            let near = src[r_up + xm] + src[r_up + x] + src[r_up + xp] +
+                src[r_mid + xm] + src[r_mid + xp] +
+                src[r_dn + xm] + src[r_dn + x] + src[r_dn + xp]
+            if near == 3 || (near == 2 && src[r_mid + x] == 1) {
+                dst[r_mid + x] = 1
+            } else {
+                dst[r_mid + x] = 0
+            }
+        }
+    }
+}
+
+pub fn job_life(seed: i64, a1: i64, a2: i64) -> i64 {
+    let size = a1
+    let rounds = a2
+    let cells = size * size
+    var rng = kit_rng_new(seed)
+    var g0 = Bytes.zeroed(cells)
+    var g1 = Bytes.zeroed(cells)
+    for idx in 0..cells {
+        if (kit_roll(mut rng) >> 30) == 0 {
+            g0[idx] = 1
+        }
+    }
+
+    var r: i64 = 0
+    while r < rounds {
+        if (r & 1) == 0 {
+            life_step(g0, mut g1, size)
+        } else {
+            life_step(g1, mut g0, size)
+        }
+        r += 1
+    }
+
+    var total: i64 = 0
+    if (rounds & 1) == 0 {
+        for idx in 0..cells {
+            total = kit_mask(total * 31 + g0[idx])
+        }
+    } else {
+        for idx in 0..cells {
+            total = kit_mask(total * 31 + g1[idx])
+        }
+    }
+    total
+}

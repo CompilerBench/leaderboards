@@ -1,0 +1,13 @@
+namespace arena
+
+test "nbody 1" {
+    assert nbody(1, 10) == 0x00347cb1
+}
+
+test "nbody 9" {
+    assert nbody(9, 10) == 0x0034cda5
+}
+
+test "nbody 2026" {
+    assert nbody(2026, 10) == 0x0037d10c
+}

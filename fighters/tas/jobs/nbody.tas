@@ -1,0 +1,84 @@
+use "kit.tas"
+use std.math
+
+pub fn job_nbody(seed: i64, a1: i64, a2: i64) -> i64 {
+    let steps = a1
+    let _unused = a2
+    var rng = kit_rng_new(seed)
+    let pi: f64 = 3.141592653589793
+    let sun: f64 = 4.0 * pi * pi
+
+    var bx = Vec[f64].zeroed(5)
+    var by = Vec[f64].zeroed(5)
+    var bz = Vec[f64].zeroed(5)
+    var vx = Vec[f64].zeroed(5)
+    var vy = Vec[f64].zeroed(5)
+    var vz = Vec[f64].zeroed(5)
+    var mass = Vec[f64].zeroed(5)
+
+    mass[0] = sun
+    for i in 1..5 {
+        let r = kit_roll(mut rng)
+        let far = ((3 * i) as f64) + ((r >> 24) as f64) / 256.0
+        bx[i] = far
+        bz[i] = far / 16.0
+        vy[i] = math.sqrt(sun / far)
+        mass[i] = sun / ((1000 * i) as f64)
+    }
+
+    for step in 0..steps {
+        for i in 0..5 {
+            let xi = bx[i]
+            let yi = by[i]
+            let zi = bz[i]
+            var vxi = vx[i]
+            var vyi = vy[i]
+            var vzi = vz[i]
+            let mi = mass[i]
+            var j: i64 = i + 1
+            while j < 5 {
+                let dx = xi - bx[j]
+                let dy = yi - by[j]
+                let dz = zi - bz[j]
+                let near = dx * dx + dy * dy + dz * dz
+                let pull = 0.01 / (near * math.sqrt(near))
+                let p = mass[j] * pull
+                let q = mi * pull
+                vxi -= dx * p
+                vyi -= dy * p
+                vzi -= dz * p
+                vx[j] = vx[j] + dx * q
+                vy[j] = vy[j] + dy * q
+                vz[j] = vz[j] + dz * q
+                j += 1
+            }
+            vx[i] = vxi
+            vy[i] = vyi
+            vz[i] = vzi
+        }
+        for i in 0..5 {
+            bx[i] = bx[i] + vx[i] * 0.01
+            by[i] = by[i] + vy[i] * 0.01
+            bz[i] = bz[i] + vz[i] * 0.01
+        }
+    }
+
+    var energy: f64 = 0.0
+    for i in 0..5 {
+        let vxi = vx[i]
+        let vyi = vy[i]
+        let vzi = vz[i]
+        energy += mass[i] * (vxi * vxi + vyi * vyi + vzi * vzi) * 0.5
+        var j: i64 = i + 1
+        while j < 5 {
+            let dx = bx[i] - bx[j]
+            let dy = by[i] - by[j]
+            let dz = bz[i] - bz[j]
+            energy -= (mass[i] * mass[j]) / math.sqrt(dx * dx + dy * dy + dz * dz)
+            j += 1
+        }
+    }
+
+    let scaled = (math.abs(energy) * 10000000.0 + 0.5) as i64
+    kit_mask(scaled)
+}

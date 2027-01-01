@@ -1,0 +1,69 @@
+{
+  "color": "#f59e0b",
+  "tile": "#0f172a",
+  "paint": "tile",
+  "entrance": "beam",
+  "victory": "point",
+  "defeat": "melt",
+  "moves": {
+    "frame-perfect": {
+      "name": "Frame Perfect",
+      "feature": "Zero-libc native ARM codegen",
+      "icon": "bolt",
+      "script": "crouch dash uppercut hopback",
+      "fx": [
+        "speedlines color=gold",
+        "laser color=gold size=1.4 > blast"
+      ]
+    },
+    "tail-become": {
+      "name": "Tail Become",
+      "feature": "Constant-stack tail calls via become",
+      "icon": "turn",
+      "script": "bounce roll roundhouse glide",
+      "fx": [
+        "orbit color=own",
+        "boomerang color=own > shockwave"
+      ]
+    },
+    "glitchless": {
+      "name": "Glitchless",
+      "feature": "Deterministic partial evaluation pass",
+      "icon": "clock",
+      "script": "flourish blink hammer backflip",
+      "fx": [
+        "countdown",
+        "slash color=sky > $boom"
+      ]
+    },
+    "self-host": {
+      "name": "Self Host",
+      "feature": "Pure native bootstrap without LLVM",
+      "icon": "rocket",
+      "script": "charge leap slamdown hopback",
+      "fx": [
+        "runes color=gold",
+        "fireball color=fire > pillar color=fire + quake"
+      ]
+    }
+  },
+  "lines": {
+    "enter": [
+      "Frame one. Zero libc. Pure metal.",
+      "Tool-assisted speed, straight to machine code."
+    ],
+    "hit": [
+      "Sub-frame precision.",
+      "Direct ELF output, no linker needed."
+    ],
+    "hurt": [
+      "Reset the run!"
+    ],
+    "win": [
+      "New world record, glitchless."
+    ],
+    "lose": [
+      "Back to frame zero."
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+use "kit.tas"
+
+fn csv_table(mut rng: KitRng, n: i64, cities: StrVec) -> Bytes {
+    var out = Bytes.with_capacity(n * 32 + 20)
+    out.push_str("city,note,amount\n")
+    for i in 0..n {
+        out.push_str(cities[kit_roll(mut rng) >> 30])
+        out.push(44)
+        let quoted = kit_roll(mut rng) >> 31 == 1
+        var note = Bytes.with_capacity(20)
+        push_word(mut rng, mut note)
+        if quoted {
+            note.push_str(", \"")
+            push_word(mut rng, mut note)
+            note.push(34)
+        }
+        std.csv.push_field_bytes(mut out, note, 0, note.len())
+        out.push(44)
+        let amount = kit_roll(mut rng) >> 20
+        push_uint(mut out, amount)
+        out.push(10)
+    }
+    out
+}
+
+pub fn job_csv(seed: i64, n: i64, unused: i64) -> i64 {
+    var cities = StrVec.new()
+    cities.push("cairo"); cities.push("lima"); cities.push("oslo"); cities.push("tokyo")
+    var rng = kit_rng_new(seed)
+    let raw = csv_table(mut rng, n, cities)
+    var sums = Vec.zeroed(4)
+    var p = 0
+    while std.csv.skip_field(raw, mut p) == 1 {}
+    for row in 1..n + 1 {
+        var f0 = Bytes.with_capacity(8)
+        var f1 = Bytes.with_capacity(20)
+        var f2 = Bytes.with_capacity(8)
+        let _ = std.csv.next_field(raw, mut p, mut f0)
+        let _ = std.csv.next_field(raw, mut p, mut f1)
+        let _ = std.csv.next_field(raw, mut p, mut f2)
+        var city = 0
+        while cities[city].byte_at(0) != f0[0] { city += 1 }
+        sums[city] = sums[city] + std.fmt.parse_i64_bytes(f2, 0, f2.len()) + f1.len()
+    }
+    var total = 0
+    for i in 0..sums.len() { total = kit_fold_step(total, sums[i]) }
+    total
+}

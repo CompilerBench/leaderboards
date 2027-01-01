@@ -1,0 +1,66 @@
+namespace arena
+
+struct Body {
+    x: f64
+    y: f64
+    z: f64
+    vx: f64
+    vy: f64
+    vz: f64
+    mass: f64
+}
+
+pub fn nbody(seed: u32, steps: u32) -> u32 {
+    let d = Dice { x: seed }
+    let sun = 4.0 * std.f64.PI * std.f64.PI
+    let bodies: Vec<Body> = [Body { x: 0.0, y: 0.0, z: 0.0, vx: 0.0, vy: 0.0, vz: 0.0, mass: sun }]
+    for i in 1u64..5 {
+        let r = (3 * i).to_f64() + (d.roll() >> 24).to_f64() / 256.0
+        bodies.push(Body {
+            x: r,
+            y: 0.0,
+            z: r / 16.0,
+            vx: 0.0,
+            vy: std.f64.sqrt(sun / r),
+            vz: 0.0,
+            mass: sun / (1000 * i).to_f64(),
+        })
+    }
+    for _ in 0..steps {
+        for i in 0u64..5 {
+            for j in (i + 1)..5 {
+                let dx = bodies[i].x - bodies[j].x
+                let dy = bodies[i].y - bodies[j].y
+                let dz = bodies[i].z - bodies[j].z
+                let dist_sq = dx * dx + dy * dy + dz * dz
+                let pull = 0.01 / (dist_sq * std.f64.sqrt(dist_sq))
+                let p = bodies[j].mass * pull
+                let q = bodies[i].mass * pull
+                bodies[i].vx -= dx * p
+                bodies[i].vy -= dy * p
+                bodies[i].vz -= dz * p
+                bodies[j].vx += dx * q
+                bodies[j].vy += dy * q
+                bodies[j].vz += dz * q
+            }
+        }
+        for i in 0u64..5 {
+            bodies[i].x += bodies[i].vx * 0.01
+            bodies[i].y += bodies[i].vy * 0.01
+            bodies[i].z += bodies[i].vz * 0.01
+        }
+    }
+    let energy: f64 = 0.0
+    for i in 0u64..5 {
+        let b = bodies[i]
+        energy += 0.5 * b.mass * (b.vx * b.vx + b.vy * b.vy + b.vz * b.vz)
+        for j in (i + 1)..5 {
+            let dx = b.x - bodies[j].x
+            let dy = b.y - bodies[j].y
+            let dz = b.z - bodies[j].z
+            energy -= b.mass * bodies[j].mass / std.f64.sqrt(dx * dx + dy * dy + dz * dz)
+        }
+    }
+    let abs_e = if energy < 0.0 { -energy } else { energy }
+    (abs_e * 1e7 + 0.5).to_u64().to_u32()
+}

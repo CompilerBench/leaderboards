@@ -1,0 +1,33 @@
+namespace arena
+
+fn weekday_num(w: std.time.Weekday) -> u8 {
+    match w {
+        .Mon => '1'
+        .Tue => '2'
+        .Wed => '3'
+        .Thu => '4'
+        .Fri => '5'
+        .Sat => '6'
+        .Sun => '7'
+    }
+}
+
+@overflow(wrap)
+pub fn dates(seed: u32, n: u32) -> u32 {
+    let d = Dice { x: seed }
+    let out = std.bytes.Bytes.with_capacity(16)
+    let total: u32 = 0
+    for _ in 0..n {
+        let days = (d.roll() % 40000).to_i64()
+        let date = std.time.civil_from_days(days)
+        let text = std.time.format_date(date)
+        let back = std.time.parse_date(text) catch { _ => return 0 }
+        if std.time.days_from_civil(back) != days { return 0 }
+        out.clear()
+        out.push_str(text)
+        out.push_byte(' ')
+        out.push_byte(weekday_num(std.time.weekday(back)))
+        total = total * 31 + fnv_bytes(out)
+    }
+    total
+}

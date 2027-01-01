@@ -1,0 +1,13 @@
+namespace arena
+
+test "sort 1" {
+    assert sort(1, 100) == 0x4469fb69
+}
+
+test "sort 9" {
+    assert sort(9, 100) == 0xf1ab87d8
+}
+
+test "sort 2026" {
+    assert sort(2026, 100) == 0xd0eca2f6
+}

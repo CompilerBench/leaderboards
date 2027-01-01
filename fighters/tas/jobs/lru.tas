@@ -1,0 +1,39 @@
+use "kit.tas"
+
+pub fn job_lru(seed: i64, room: i64, steps: i64) -> i64 {
+    var rng = kit_rng_new(seed)
+    // Keys are dense. The extra slot anchors a circular list, oldest first.
+    let root = room * 2
+    var prev = Vec.zeroed(root + 1)
+    var next = Vec.zeroed(root + 1)
+    var values = Vec.zeroed(root)
+    prev[root] = root
+    next[root] = root
+    var count = 0
+    var total = 0
+    for step in 0..steps {
+        let x = kit_roll(mut rng)
+        let key = (x >> 8) % root
+        var remove = key
+        var value = values[key] - 1
+        if value < 0 {
+            remove = root
+            if count == room {
+                remove = next[root]
+                values[remove] = 0
+            } else { count += 1 }
+            values[key] = x + 1
+            value = 1
+        }
+        if remove != root {
+            next[prev[remove]] = next[remove]
+            prev[next[remove]] = prev[remove]
+        }
+        prev[key] = prev[root]
+        next[prev[root]] = key
+        next[key] = root
+        prev[root] = key
+        total = kit_fold_step(total, value)
+    }
+    total
+}

@@ -1,0 +1,7 @@
+use ./json as json
+
+fn check() {
+    assert(json.run(1 as u32, 20 as u32) == (0xf791ede3 as u32))
+    assert(json.run(9 as u32, 20 as u32) == (0x3b2fa895 as u32))
+    assert(json.run(2026 as u32, 20 as u32) == (0x23ed4cba as u32))
+}

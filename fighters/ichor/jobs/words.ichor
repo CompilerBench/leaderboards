@@ -1,0 +1,26 @@
+use jobs.kit
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var counts = StrMap.with_capacity(n + 1)
+    var seen = StrVec.with_capacity(n + 1)
+    var i: i64 = 0
+    while i < n {
+        let word = dice.word()
+        if counts.contains(word) == 0 {
+            seen.push(word)
+            counts.insert(word, 0)
+        }
+        counts.insert(word, counts.get_or(word, 0) + 1)
+        i += 1
+    }
+    var total: i64 = 0
+    i = 0
+    while i < seen.len() {
+        let word = seen.get(i)
+        let count = counts.get_or(word, 0)
+        total = total + kit.fnv(word) * count * count
+        i += 1
+    }
+    kit.mask(total) ^ seen.len()
+}

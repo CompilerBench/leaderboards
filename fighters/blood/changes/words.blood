@@ -1,0 +1,24 @@
+namespace arena
+
+@overflow(wrap)
+pub fn words(seed: u32, n: u32) -> u32 {
+    let d = Dice { x: seed }
+    let counts: Map<str, u32> = Map.new()
+    for _ in 0..n {
+        let w = d.word()
+        let prev = counts.get_view(w) ?? 0
+        counts.insert(move w, prev + 1)
+    }
+    let items = counts.into_entries()
+    items.sort_by { a, b =>
+        if a.1 > b.1 { .Less }
+        else if a.1 < b.1 { .Greater }
+        else { a.0.cmp(b.0) }
+    }
+    let limit: u64 = if items.len() < 10 { items.len() } else { 10 }
+    let total: u32 = 0
+    for i in 0..limit {
+        total = total * 31 + fnv_str(items[i].0) + items[i].1
+    }
+    total
+}

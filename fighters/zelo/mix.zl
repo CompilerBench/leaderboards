@@ -1,0 +1,10 @@
+fn run(seed: u32, steps: u32) -> u32 {
+    var x = seed
+    var i: u32 = 0 as u32
+    while i < steps {
+        x = (x ^ (x >> (13 as u32))) * (1597334677 as u32)
+        x = (x ^ (x >> (15 as u32))) + (i ^ (2654435761 as u32))
+        i = i + (1 as u32)
+    }
+    x
+}

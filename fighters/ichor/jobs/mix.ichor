@@ -1,0 +1,12 @@
+use jobs.kit
+
+pub fn run(x0: i64, steps: i64) -> i64 {
+    var x = kit.mask(x0)
+    var i: i64 = 0
+    while i < steps {
+        x = kit.mask((x ^ (x >> 13)) * 1597334677)
+        x = kit.mask((x ^ (x >> 15)) + (i ^ 2654435761))
+        i += 1
+    }
+    x
+}

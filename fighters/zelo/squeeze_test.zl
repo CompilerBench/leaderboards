@@ -1,0 +1,7 @@
+use ./squeeze as squeeze
+
+fn check() {
+    assert(squeeze.run(1 as u32, 200 as u32) == (0x49bb9b88 as u32))
+    assert(squeeze.run(9 as u32, 200 as u32) == (0x5bc7375a as u32))
+    assert(squeeze.run(2026 as u32, 200 as u32) == (0x42df79ba as u32))
+}

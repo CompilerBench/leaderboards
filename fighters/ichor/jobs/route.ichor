@@ -1,0 +1,51 @@
+use jobs.kit
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var to = Vec.with_capacity(n * 5)
+    var cost = Vec.with_capacity(n * 5)
+    var i: i64 = 0
+    while i < n {
+        var e: i64 = 0
+        while e < 4 {
+            to.push(dice.roll() % n)
+            cost.push(1 + (dice.roll() >> 24))
+            e += 1
+        }
+        to.push((i + 1) % n)
+        cost.push(200)
+        i += 1
+    }
+    var best = Vec.with_capacity(n)
+    i = 0
+    while i < n {
+        best.push(9223372036854775807)
+        i += 1
+    }
+    best[0] = 0
+    var heap = BinaryHeap.with_capacity(n * 4)
+    heap.push(0)
+    while heap.len() > 0 {
+        let packed = 0 - heap.pop()
+        let far = packed >> 32
+        let at = packed & 4294967295
+        if far > best[at] { continue }
+        var e: i64 = 0
+        while e < 5 {
+            let dest = to[at * 5 + e]
+            let next = far + cost[at * 5 + e]
+            if next < best[dest] {
+                best[dest] = next
+                heap.push(0 - ((next << 32) | dest))
+            }
+            e += 1
+        }
+    }
+    var total: i64 = 0
+    i = 0
+    while i < n {
+        total = kit.mask(total * 31 + best[i])
+        i += 1
+    }
+    total
+}

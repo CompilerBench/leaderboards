@@ -240,7 +240,7 @@
 "rules.chores": "Corvées",
 "rules.winner": "Qui gagne",
 "rules.winner.1": "À chaque round, vous vous partagez 100 points selon les chiffres. Il te faut moitié moins que ton rival ? Tu prends 67, il garde 33. À égalité, c'est 50 à 50.",
-"rules.winner.2": "La moyenne des six rounds donne ton score. Le plus haut gagne. Un round peut compter davantage : la boucle de dev. On la subit toute la journée, alors plus le plus lent traîne, plus elle pèse. Une attente normale n'y change presque rien. Deux minutes, ça fait vraiment mal.",
+"rules.winner.2": "La moyenne des six rounds donne ton score. Le plus haut gagne. Boucle de dev, vitesse et mémoire peuvent compter davantage. Plus le moins bon des deux est mauvais, plus le round pèse. Près de la normale, ça se sent à peine. Très au-delà, plus rien ne te sauve.",
 "rules.winner.3": "Le meilleur chiffre remporte le round, même d'un cheveu. Seul un chiffre strictement identique fait égalité, et ne vaut rien. Une ceinture veut dire que tu bats tous les autres langages.",
 "rules.winner.4": "Range tous les rounds de l'arène selon leur partage. Le tiers le plus large, ce sont les victoires écrasantes : gros plan, mais pas de points en plus. Même chose avec les scores finaux, et voilà les K.-O.",
 "rules.winner.now": "En ce moment, une victoire écrasante commence à {big} à {small}, et un K.-O. à {ko} à {rest}. De nouveaux chiffres déplacent les deux.",

@@ -1,0 +1,13 @@
+namespace arena
+
+test "bigint 1" {
+    assert bigint(1, 5, 2) == 0xb8b10f3d
+}
+
+test "bigint 9" {
+    assert bigint(9, 5, 2) == 0x0821646c
+}
+
+test "bigint 2026" {
+    assert bigint(2026, 5, 2) == 0x9079bbb2
+}

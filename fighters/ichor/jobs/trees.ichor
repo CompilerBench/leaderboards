@@ -1,0 +1,41 @@
+use jobs.kit
+
+fn build(depth: i64, x0: i64, val: Vec, left: Vec, right: Vec) -> i64 {
+    let id = val.len()
+    val.push(x0)
+    left.push(-1)
+    right.push(-1)
+    if depth != 0 {
+        let x = kit.mask(x0 * 1664525 + 1013904223)
+        let l = build(depth - 1, x, val, left, right)
+        let r = build(depth - 1, kit.mask(x + 1), val, left, right)
+        left[id] = l
+        right[id] = r
+    }
+    id
+}
+
+fn sum_at(id: i64, val: Vec, left: Vec, right: Vec) -> i64 {
+    let l = left[id]
+    let r = right[id]
+    if l < 0 || r < 0 { return val[id] }
+    kit.mask((sum_at(l, val, left, right) * 31 ^ sum_at(r, val, left, right)) + val[id])
+}
+
+pub fn run(seed: i64, depth: i64, rounds: i64) -> i64 {
+    var val = Vec.with_capacity(64)
+    var left = Vec.with_capacity(64)
+    var right = Vec.with_capacity(64)
+    let kept = build(depth, kit.mask(seed), val, left, right)
+    var total: i64 = 0
+    var r: i64 = 0
+    while r < rounds {
+        var v2 = Vec.with_capacity(64)
+        var l2 = Vec.with_capacity(64)
+        var r2 = Vec.with_capacity(64)
+        let root = build(depth, kit.mask(seed + r), v2, l2, r2)
+        total = kit.mask(total * 33 + sum_at(root, v2, l2, r2))
+        r += 1
+    }
+    total ^ sum_at(kept, val, left, right)
+}

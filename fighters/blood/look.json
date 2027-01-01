@@ -1,0 +1,74 @@
+{
+  "color": "#dc1f3a",
+  "tile": "#180408",
+  "paint": "tile",
+  "entrance": "drop",
+  "victory": "bow",
+  "defeat": "melt",
+  "moves": {
+    "linear-move": {
+      "name": "Linear Move",
+      "feature": "Zero-RC ownership and linear types",
+      "icon": "shield",
+      "script": "crouch dash hammer backflip",
+      "fx": ["aura color=blood", "slash color=blood > shockwave color=blood"]
+    },
+    "service-layer": {
+      "name": "Service Layer",
+      "feature": "Typed capabilities and effect layers",
+      "icon": "modules",
+      "script": "levitate push",
+      "fx": ["spotlight at=me color=blood", "wave color=blood > cage color=blood"]
+    },
+    "refined-gate": {
+      "name": "Refined Gate",
+      "feature": "Contracts and where-refined types",
+      "icon": "checks",
+      "script": "ponder dash uppercut hopback",
+      "fx": ["grid color=blood", "pillar color=blood > stamp text=where"]
+    },
+    "checked-wrap": {
+      "name": "Checked Wrap",
+      "feature": "Overflow checked by default",
+      "icon": "guard",
+      "script": "charge leap slamdown backflip",
+      "fx": ["heartbeat color=blood", "$boom color=blood + embers color=blood"]
+    },
+    "arena-region": {
+      "name": "Arena Region",
+      "feature": "Scoped arena bump allocations",
+      "icon": "broom",
+      "script": "flourish slide roundhouse glide",
+      "fx": ["orbit color=blood", "sweep color=blood > blast color=blood"]
+    },
+    "store-verdict": {
+      "name": "Store Verdict",
+      "feature": "Content-addressed store with verdicts",
+      "icon": "box",
+      "script": "blink flurry blinkback",
+      "fx": ["clones", "chain color=blood > shatter color=blood"]
+    }
+  },
+  "lines": {
+    "enter": [
+      "Zero refcounts. Every byte has one owner.",
+      "Name your services before stepping in."
+    ],
+    "taunt": [
+      "Overflow traps by default. Care to test me?"
+    ],
+    "hit": [
+      "Moved out. You do not own that anymore.",
+      "Caught by the contract before the crash."
+    ],
+    "hurt": [
+      "Trapped on a boundary. Let me refine it."
+    ],
+    "win": [
+      "Consumed exactly once. Nothing leaked."
+    ],
+    "lose": [
+      "The store remembers. I will check again."
+    ]
+  }
+}

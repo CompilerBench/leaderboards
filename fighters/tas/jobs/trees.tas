@@ -1,0 +1,33 @@
+use "kit.tas"
+
+// A complete tree fits level by level, with children at 2*i and 2*i+1.
+fn tree(seed: i64, size: i64) -> Vec[i64] {
+    var nodes = Vec.with_capacity(size)
+    nodes.push(0)
+    nodes.push(seed)
+    let leaves = size / 2
+    for i in 1..leaves {
+        let x = kit_mask(nodes[i] * 1664525 + 1013904223)
+        nodes.push(x)
+        nodes.push(kit_mask(x + 1))
+    }
+    nodes
+}
+
+fn tree_sum(mut nodes: Vec[i64], i: i64) -> i64 {
+    if i * 2 >= nodes.len() { return nodes[i] }
+    let l = tree_sum(mut nodes, i * 2)
+    let r = tree_sum(mut nodes, i * 2 + 1)
+    kit_mask(((l * 31) ^ r) + nodes[i])
+}
+
+pub fn job_trees(seed: i64, depth: i64, rounds: i64) -> i64 {
+    let size = 1 << (depth + 1)
+    var kept = tree(seed, size)
+    var total = 0
+    for r in 0..rounds {
+        var nodes = tree(kit_mask(seed + r), size)
+        total = kit_mask(total * 33 + tree_sum(mut nodes, 1))
+    }
+    total ^ tree_sum(mut kept, 1)
+}

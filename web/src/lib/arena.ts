@@ -95,7 +95,7 @@ export const ratio = (n: number) => `${n >= 10 ? count(Math.round(n)) : decimal(
 /** What a round counts, in words, when these are in it. Empty while it counts like any other. One fighter alone gives the least it can be. */
 export const counts = (data: ArenaData, axis: number, ...fighters: Fighter[]) => {
   const loads = fighters.map((f) => f.loads?.[axis] ?? null)
-  const w = loads.includes(null) ? 1 : weight(Math.max(...(loads as number[])), axis, data.wait)
+  const w = loads.includes(null) ? 1 : weight(Math.max(...(loads as number[])), data.usual[axis])
   return w < 1.05 ? '' : t(fighters.length > 1 ? 'round.counts' : 'round.counts.least', { times: ratio(w) })
 }
 export const margin = (a: Fighter, b: Fighter, axis: number) => ratio(times(a.loads![axis]!, b.loads![axis]!))

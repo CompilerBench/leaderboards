@@ -16,13 +16,13 @@ export interface Match {
 /** What the first one gets out of 100 in one stat: in proportion, so half as much is 67 to 33. Loads are logarithms. */
 export const points = (a: number | null, b: number | null) => (a === null || b === null ? 50 : 100 / (1 + Math.exp(a - b)))
 
-/** What a round counts when the slower one has this load. Only the stat somebody sits through ever counts for more than 1. */
-export const weight = (load: number | null, axis: number, wait: ArenaData['wait']) => (load !== null && wait?.axis === axis ? Math.hypot(1, Math.exp(load) / wait.usual) : 1)
+/** What a round counts when the worse one has this load. Without a usual number to hold it against, 1. */
+export const weight = (load: number | null, usual: number | null | undefined) => (load === null || usual == null ? 1 : Math.hypot(1, Math.exp(load) / usual))
 
 /** The same formula as engine/score.py. A test compares them. */
-export function judge(a: (number | null)[], b: (number | null)[], { draw, knockout, wait }: Pick<ArenaData, 'draw' | 'knockout' | 'wait'>): Match {
+export function judge(a: (number | null)[], b: (number | null)[], { draw, knockout, usual }: Pick<ArenaData, 'draw' | 'knockout' | 'usual'>): Match {
   const split = a.map((load, i) => points(load, b[i]!))
-  const weights = a.map((load, i) => weight(load === null || b[i] === null ? null : Math.max(load, b[i]!), i, wait))
+  const weights = a.map((load, i) => weight(load === null || b[i] === null ? null : Math.max(load, b[i]!), usual[i]))
   const score = split.reduce((sum, p, i) => sum + p * weights[i]!, 0) / weights.reduce((sum, w) => sum + w, 0)
   const end: Omit<Match, 'life'> = {
     score,

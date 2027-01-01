@@ -1,0 +1,17 @@
+namespace arena
+
+pub fn digest(seed: u32, n: u32, rounds: u32) -> u32 {
+    let count = n.to_u64()
+    let d = Dice { x: seed }
+    let data = Vec.with_capacity<u8>(count)
+    for _ in 0..count {
+        data.push((d.roll() >> 24).to_u8())
+    }
+    let hash: [u8; 32] = std.crypto.sha256(data)
+    let next: [u8; 32] = [0; 32]
+    for _ in 0..rounds {
+        std.crypto.sha256_into(hash, mut next)
+        hash = next
+    }
+    (hash[0].to_u32() << 24) | (hash[1].to_u32() << 16) | (hash[2].to_u32() << 8) | hash[3].to_u32()
+}

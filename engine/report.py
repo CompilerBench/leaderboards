@@ -71,7 +71,7 @@ class Facts:
         for _ in range(RESAMPLES):
             drawn = [dice.randrange(count) for _ in range(count)]
             loads = {k: [median(row[n] for n in drawn) if row else None for row in rows] for k, rows in table.items()}
-            for k, value in score.ladder(loads, self.lang, score.patience(loads, self.lang, self.index(roster.WAIT)))[1].items():
+            for k, value in score.ladder(loads, self.lang, score.usual(loads, self.lang, [self.index(a) for a in roster.FATAL]))[1].items():
                 seen[k].append(value)
         cut = round(RESAMPLES * .025)
         return {k: (min(sorted(v)[cut], self.score[k]), max(sorted(v)[-cut - 1], self.score[k])) for k, v in seen.items()}
@@ -213,7 +213,7 @@ def duels(f):
                 cells += '<td class="self">–</td>'
                 continue
             call = f.found["call"](a, b)
-            s = score.match(f.found["loads"][a], f.found["loads"][b], f.found["wait"])["score"]
+            s = score.match(f.found["loads"][a], f.found["loads"][b], f.found["usual"])["score"]
             tone = f"rgb(var(--{'win' if s > 50 else 'loss'}) / {min(.62, abs(s - 50) / 50):.2f})"
             tip = f"{f.name[a]} against {f.name[b]}\nAhead in {call.count('a')}, behind in {call.count('b')}, level in {call.count('=')}"
             cells += f'<td style="background:{tone}" data-tip="{escape(tip)}">{s:.0f}</td>'
@@ -306,7 +306,7 @@ def method(measured):
                        if measured.get("parts") else "One run at a time. Every round runs everybody in a new shuffled order, and every second round runs it backwards.")),
             ("Differences", f"The better median wins a metric, however small the gap. A leader is called clear only when it is ahead of every other language round by round, with the 95% interval of the median gap on one side and more than {score.BAND:.0%}."),
             ("Score", "In each metric two implementations split 100 points in proportion: the one that needs half as much gets 67, the other 33. The score of a pair is the average over six metrics. "
-                      "The development loop is time that people sit through, so it counts for more when the slower of the two is slow: next to nothing extra below the average loop of all languages, and in step with the time far above it. "
+                      "Development loop, peak and memory count for more when the worse of the two is bad: next to nothing extra below the average of all languages, and in step with the number far above it. So a really bad result there decides the pair, whatever the other metrics say. The other three always count once. "
                       "An overall score is the average against every other language. Twice as good is worth the same in every metric, so a metric where languages differ little, such as source size, moves the score little."),
             ("Interval of a score", f"Bootstrap over rounds, {RESAMPLES} resamples, every one scored again."))
     return f'<dl class="words">{"".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in rows)}</dl><p>The <a href="{link}" target="_blank" rel="noopener">full rules</a> are part of the repository, and so is the code that applies them.</p>'

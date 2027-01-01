@@ -1,0 +1,35 @@
+namespace arena
+
+enum TreeNode {
+    Leaf(u32)
+    Branch { value: u32, left: Box<TreeNode>, right: Box<TreeNode> }
+}
+
+@overflow(wrap)
+fn plant(depth: u32, x: u32) -> TreeNode {
+    if depth == 0 { return .Leaf(x) }
+    let nx = next_rand(x)
+    .Branch {
+        value: x,
+        left: Box.new(plant(depth - 1, nx)),
+        right: Box.new(plant(depth - 1, nx + 1)),
+    }
+}
+
+@overflow(wrap)
+fn TreeNode.sum(n: TreeNode) -> u32 {
+    match n {
+        .Leaf(v) => v
+        .Branch { value, left, right } => (left.view().sum() * 31 ^ right.view().sum()) + value
+    }
+}
+
+@overflow(wrap)
+pub fn trees(seed: u32, depth: u32, rounds: u32) -> u32 {
+    let kept = plant(depth, seed)
+    let total: u32 = 0
+    for r in 0..rounds {
+        total = total * 33 + plant(depth, seed + r).sum()
+    }
+    total ^ kept.sum()
+}

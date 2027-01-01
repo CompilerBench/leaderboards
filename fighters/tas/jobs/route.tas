@@ -1,0 +1,56 @@
+use "kit.tas"
+
+pub fn job_route(seed: i64, a1: i64, a2: i64) -> i64 {
+    let n = a1
+    let _unused = a2
+    var rng = kit_rng_new(seed)
+    var edge_to = Vec.with_capacity(n * 5)
+    var edge_cost = Vec.with_capacity(n * 5)
+
+    for i in 0..n {
+        for j in 0..4 {
+            let to = kit_roll(mut rng) % n
+            let cost = 1 + (kit_roll(mut rng) >> 24)
+            edge_to.push(to)
+            edge_cost.push(cost)
+        }
+        var nxt = i + 1
+        if nxt == n { nxt = 0 }
+        edge_to.push(nxt)
+        edge_cost.push(200)
+    }
+
+    let inf: i64 = 1 << 60
+    var best = Vec.with_capacity(n)
+    for i in 0..n {
+        best.push(inf)
+    }
+    best[0] = 0
+
+    var heap = BinaryHeap.with_capacity(n * 2)
+    heap.push(0)
+
+    while heap.len() > 0 {
+        let packed = 0 - heap.pop()
+        let far = packed >> 24
+        let at = packed & 16777215
+        if far > best[at] {
+            continue
+        }
+        let base = at * 5
+        for j in 0..5 {
+            let to = edge_to[base + j]
+            let nd = far + edge_cost[base + j]
+            if nd < best[to] {
+                best[to] = nd
+                heap.push(0 - ((nd << 24) | to))
+            }
+        }
+    }
+
+    var total: i64 = 0
+    for i in 0..n {
+        total = kit_mask(total * 31 + best[i])
+    }
+    total
+}

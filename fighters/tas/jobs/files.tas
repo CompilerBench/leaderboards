@@ -1,0 +1,24 @@
+use "kit.tas"
+
+pub fn job_files(seed: i64, n: i64, unused: i64) -> i64 {
+    var rng = kit_rng_new(seed)
+    let path = "chore.txt"
+    var out = Bytes.with_capacity(n * 7)
+    for i in 0..n {
+        push_word(mut rng, mut out)
+        out.push(10)
+    }
+    if !std.io.write_bytes(path, out) { return 0 }
+    let raw = std.io.read_file(path)
+    let _ = std.io.remove_file(path)
+    var total = 0
+    var h = 2166136261
+    let len = raw.len()
+    for i in 0..len {
+        if raw[i] == 10 {
+            total = kit_fold_step(total, h)
+            h = 2166136261
+        } else { h = kit_mask((h ^ raw[i]) * 16777619) }
+    }
+    total
+}

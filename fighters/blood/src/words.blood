@@ -1,0 +1,17 @@
+namespace arena
+
+@overflow(wrap)
+pub fn words(seed: u32, n: u32) -> u32 {
+    let d = Dice { x: seed }
+    let counts: Map<str, u32> = Map.new()
+    for _ in 0..n {
+        let w = d.word()
+        let prev = counts.get_view(w) ?? 0
+        counts.insert(move w, prev + 1)
+    }
+    let total: u32 = 0
+    counts.for_each { w, c =>
+        total += fnv_str(w) * c * c
+    }
+    total ^ counts.len().to_u32()
+}

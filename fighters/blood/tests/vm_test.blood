@@ -1,0 +1,13 @@
+namespace arena
+
+test "vm 1" {
+    assert vm(1, 50) == 0xdda98940
+}
+
+test "vm 9" {
+    assert vm(9, 50) == 0x7d1037e7
+}
+
+test "vm 2026" {
+    assert vm(2026, 50) == 0x65ab6881
+}

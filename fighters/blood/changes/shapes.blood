@@ -1,0 +1,66 @@
+namespace arena
+
+@derive(Copy)
+enum Shape {
+    Adder { state: u32 }
+    Scaler { state: u32 }
+    Turner { state: u32 }
+    Counter { state: u32 }
+    Blender { state: u32 }
+}
+
+@overflow(wrap)
+fn Shape.hit(mut s: Shape, x: u32) -> u32 {
+    match s {
+        .Adder { state } => {
+            let st = state + x
+            s = .Adder { state: st }
+            st >> 3
+        }
+        .Scaler { state } => {
+            let st = (state ^ x) * 31
+            s = .Scaler { state: st }
+            st >> 5
+        }
+        .Turner { state } => {
+            let st = state.rotate_left(5) + x
+            s = .Turner { state: st }
+            st
+        }
+        .Counter { state } => {
+            let st = state + 1
+            s = .Counter { state: st }
+            st * x
+        }
+        .Blender { state } => {
+            let st = (state + x) ^ (state >> 7)
+            s = .Blender { state: st }
+            st >> 1
+        }
+    }
+}
+
+@overflow(wrap)
+pub fn shapes(seed: u32, steps: u32) -> u32 {
+    let x = seed
+    let all = Vec.with_capacity<Shape>(1024)
+    for _ in 0u64..1024 {
+        x = next_rand(x)
+        let sh: Shape = match x % 5 {
+            0 => .Adder { state: x }
+            1 => .Scaler { state: x }
+            2 => .Turner { state: x }
+            3 => .Counter { state: x }
+            _ => .Blender { state: x }
+        }
+        all.push(sh)
+    }
+    for _ in 0..steps {
+        let idx = ((x >> 12) & 1023).to_u64()
+        x = next_rand(x) ^ all[idx].hit(x)
+    }
+    for i in 0u64..1024 {
+        x = x * 33 + all[i].hit(1)
+    }
+    x
+}

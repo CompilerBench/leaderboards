@@ -1,0 +1,22 @@
+use "kit.tas"
+use std.sort
+
+pub fn job_sort(seed: i64, a1: i64, a2: i64) -> i64 {
+    let n = a1
+    let _unused = a2
+    var rng = kit_rng_new(seed)
+    var records = Vec.with_capacity(n)
+    for i in 0..n {
+        let key = kit_roll(mut rng) >> 20
+        records.push((key << 32) | (i ^ 4294967295))
+    }
+    std.sort.i64(mut records)
+    var total: i64 = 0
+    for i in 0..n {
+        let rec = records[i]
+        let key = rec >> 32
+        let id = (rec & 4294967295) ^ 4294967295
+        total = kit_mask(total * 31 + (id ^ key))
+    }
+    total
+}

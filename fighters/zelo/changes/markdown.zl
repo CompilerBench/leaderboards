@@ -1,0 +1,139 @@
+use std.str as s
+use ./kit as kit
+
+fn push_bytes(mut out: Vec<u8>, text: str) {
+    let n = str_len(text)
+    for i in 0..n { out.push(str_byte_at(text, i) as u8) }
+}
+
+fn push_phrase(mut d: kit.Dice, mut out: Vec<u8>) {
+    let cnt = 3 + ((kit.roll(mut d) >> (29 as u32)) as i64)
+    for i in 0..cnt {
+        if i > 0 { out.push(32 as u8) }
+        let dress = kit.roll(mut d) >> (28 as u32)
+        if dress == (0 as u32) {
+            push_bytes(mut out, "**")
+            kit.push_word(mut d, mut out)
+            push_bytes(mut out, "**")
+        } else if dress == (1 as u32) {
+            out.push(96 as u8)
+            kit.push_word(mut d, mut out)
+            out.push(96 as u8)
+        } else if dress == (2 as u32) {
+            out.push(60 as u8)
+        } else if dress == (3 as u32) {
+            out.push(38 as u8)
+        } else {
+            kit.push_word(mut d, mut out)
+        }
+    }
+}
+
+fn push_inline(src: Slice<u8>, lo: i64, hi: i64, mut out: Vec<u8>) {
+    var bold = false
+    var code = false
+    var i = lo
+    while i < hi {
+        let c = src[i]
+        if c == (42 as u8) && i + 1 < hi && src[i + 1] == (42 as u8) {
+            bold = !bold
+            push_bytes(mut out, if bold { "<b>" } else { "</b>" })
+            i = i + 2
+            continue
+        }
+        if c == (96 as u8) {
+            code = !code
+            push_bytes(mut out, if code { "<code>" } else { "</code>" })
+        } else if c == (60 as u8) {
+            push_bytes(mut out, "&lt;")
+        } else if c == (38 as u8) {
+            push_bytes(mut out, "&amp;")
+        } else {
+            out.push(c)
+        }
+        i = i + 1
+    }
+}
+
+fn run(seed: u32, blocks_u: u32) -> u32 {
+    var d = kit.dice_new(seed)
+    var doc = Vec<u8>::new()
+    let blocks = blocks_u as i64
+    for bi in 0..blocks {
+        if bi > 0 { doc.push(10 as u8) }
+        let kind = kit.roll(mut d) >> (29 as u32)
+        if kind == (0 as u32) {
+            let lvl = 1 + (((kit.roll(mut d) >> (30 as u32)) as i64) % 3)
+            for _ in 0..lvl { doc.push(35 as u8) }
+            doc.push(32 as u8)
+            push_phrase(mut d, mut doc)
+        } else if kind < (4 as u32) {
+            doc.push(45 as u8); doc.push(32 as u8)
+            push_phrase(mut d, mut doc)
+        } else if kind == (5 as u32) {
+            let cells = 2 + ((kit.roll(mut d) >> (31 as u32)) as i64)
+            push_bytes(mut doc, "| ")
+            for ci in 0..cells {
+                if ci > 0 { push_bytes(mut doc, " | ") }
+                push_phrase(mut d, mut doc)
+            }
+            push_bytes(mut doc, " |")
+        } else if kind != (4 as u32) {
+            push_phrase(mut d, mut doc)
+        }
+    }
+    let dlen = doc.len()
+    var out = Vec<u8>::new()
+    var inside: i64 = 0
+    var pos: i64 = 0
+    while true {
+        var end = pos
+        while end < dlen && doc[end] != (10 as u8) { end = end + 1 }
+        let llen = end - pos
+        var around: i64 = 0
+        if llen >= 2 && doc[pos] == (45 as u8) && doc[pos + 1] == (32 as u8) { around = 1 }
+        else if llen >= 2 && doc[pos] == (124 as u8) && doc[pos + 1] == (32 as u8) { around = 2 }
+        if around != inside {
+            if inside == 1 { push_bytes(mut out, "</ul>\n") }
+            else if inside == 2 { push_bytes(mut out, "</table>\n") }
+            if around == 1 { push_bytes(mut out, "<ul>\n") }
+            else if around == 2 { push_bytes(mut out, "<table>\n") }
+            inside = around
+        }
+        if around == 1 {
+            push_bytes(mut out, "<li>")
+            push_inline(doc.as_slice(), pos + 2, end, mut out)
+            push_bytes(mut out, "</li>\n")
+        } else if around == 2 {
+            push_bytes(mut out, "<tr>")
+            var cp = pos + 2
+            let ce = end - 2
+            while cp <= ce {
+                var sep = cp
+                while sep + 2 < ce && !(doc[sep] == (32 as u8) && doc[sep + 1] == (124 as u8) && doc[sep + 2] == (32 as u8)) { sep = sep + 1 }
+                let hi = if sep + 2 < ce { sep } else { ce }
+                push_bytes(mut out, "<td>")
+                push_inline(doc.as_slice(), cp, hi, mut out)
+                push_bytes(mut out, "</td>")
+                if sep + 2 < ce { cp = sep + 3 } else { break }
+            }
+            push_bytes(mut out, "</tr>\n")
+        } else if llen > 0 && doc[pos] == (35 as u8) {
+            var sp = pos
+            while sp < end && doc[sp] != (32 as u8) { sp = sp + 1 }
+            let lvl = sp - pos
+            out.push(60 as u8); out.push(104 as u8); out.push((48 + lvl) as u8); out.push(62 as u8)
+            push_inline(doc.as_slice(), sp + 1, end, mut out)
+            out.push(60 as u8); out.push(47 as u8); out.push(104 as u8); out.push((48 + lvl) as u8); out.push(62 as u8); out.push(10 as u8)
+        } else if llen > 0 {
+            push_bytes(mut out, "<p>")
+            push_inline(doc.as_slice(), pos, end, mut out)
+            push_bytes(mut out, "</p>\n")
+        }
+        if end >= dlen { break }
+        pos = end + 1
+    }
+    if inside == 1 { push_bytes(mut out, "</ul>\n") }
+    else if inside == 2 { push_bytes(mut out, "</table>\n") }
+    kit.fnv_bytes(out.as_slice())
+}
