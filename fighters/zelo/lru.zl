@@ -12,13 +12,13 @@ fn run(seed: u32, room_u: u32, steps_u: u32) -> u32 {
     var head: i64 = -1
     var tail: i64 = -1
     var used: i64 = 0
-    var total: u32 = 0 as u32
-    var step: u32 = 0 as u32
+    var total: u32 = 0
+    var step: u32 = 0
     while step < steps_u {
         let x = kit.roll(mut d)
-        let k = ((x >> (8 as u32)) % (span as u32)) as i64
+        let k = ((x >> 8) % (span as u32)) as i64
         let idx = pos.get_or(k, -1)
-        var value: u32 = 1 as u32
+        var value: u32 = 1
         if idx >= 0 {
             value = vals[idx]
             if idx != tail {
@@ -51,8 +51,8 @@ fn run(seed: u32, room_u: u32, steps_u: u32) -> u32 {
             if tail >= 0 { next[tail] = slot } else { head = slot }
             tail = slot
         }
-        total = total * (31 as u32) + value
-        step = step + (1 as u32)
+        total = total * 31 + value
+        step = step + 1
     }
     total
 }

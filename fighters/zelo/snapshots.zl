@@ -1,34 +1,28 @@
 use ./kit as kit
 
-struct SnapArena {
-    key: Vec<u32>,
-    left: Vec<i64>,
-    right: Vec<i64>,
+struct SnapNode {
+    key: u32,
+    left: i32,
+    right: i32,
 }
 
-fn snap_insert(mut a: SnapArena, node: i64, k: u32) -> i64 {
+fn snap_insert(mut a: Vec<SnapNode>, node: i32, k: u32) -> i32 {
     if node < 0 {
-        let id = a.key.len()
-        a.key.push(k)
-        a.left.push(-1)
-        a.right.push(-1)
+        let id = a.len() as i32
+        a.push(SnapNode { key: k, left: -1, right: -1 })
         return id
     }
-    let nk = a.key[node]
-    if k < nk {
-        let l = snap_insert(mut a, a.left[node], k)
-        let id = a.key.len()
-        a.key.push(nk)
-        a.left.push(l)
-        a.right.push(a.right[node])
+    let cur = a[node as i64]
+    if k < cur.key {
+        let l = snap_insert(mut a, cur.left, k)
+        let id = a.len() as i32
+        a.push(SnapNode { key: cur.key, left: l, right: cur.right })
         return id
     }
-    if k > nk {
-        let r = snap_insert(mut a, a.right[node], k)
-        let id = a.key.len()
-        a.key.push(nk)
-        a.left.push(a.left[node])
-        a.right.push(r)
+    if k > cur.key {
+        let r = snap_insert(mut a, cur.right, k)
+        let id = a.len() as i32
+        a.push(SnapNode { key: cur.key, left: cur.left, right: r })
         return id
     }
     node
@@ -37,23 +31,25 @@ fn snap_insert(mut a: SnapArena, node: i64, k: u32) -> i64 {
 fn run(seed: u32, n_u: u32) -> u32 {
     let n = n_u as i64
     var d = kit.dice_new(seed)
-    var a = SnapArena { key: Vec<u32>::new(), left: Vec<i64>::new(), right: Vec<i64>::new() }
-    var versions = Vec<i64>::with_capacity(n)
-    var root: i64 = -1
+    var a = Vec<SnapNode>::with_capacity(n * 18)
+    var versions = Vec<i32>::with_capacity(n)
+    var root: i32 = -1
     for _ in 0..n {
-        root = snap_insert(mut a, root, kit.roll(mut d) >> (12 as u32))
+        root = snap_insert(mut a, root, kit.roll(mut d) >> 12)
         versions.push(root)
     }
-    var total: u32 = 0 as u32
+    var total: u32 = 0
     for _ in 0..n {
         var node = versions[(kit.roll(mut d) % n_u) as i64]
-        let key = kit.roll(mut d) >> (12 as u32)
-        var last: u32 = 0 as u32
-        while node >= 0 && last != key {
-            last = a.key[node]
-            node = if key < last { a.left[node] } else { a.right[node] }
+        let key = kit.roll(mut d) >> 12
+        var last: u32 = 0
+        while node >= 0 {
+            let cur = a[node as i64]
+            last = cur.key
+            if last == key { break }
+            node = if key < last { cur.left } else { cur.right }
         }
-        total = total * (31 as u32) + last
+        total = total * 31 + last
     }
     total
 }

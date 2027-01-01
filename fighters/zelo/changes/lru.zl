@@ -10,28 +10,23 @@ fn run(seed: u32, room_u: u32, steps_u: u32) -> u32 {
     var since = Vec<u32>::zeroed(room)
     var prev = Vec<i64>::zeroed(room)
     var next = Vec<i64>::zeroed(room)
-    var free_slots = Vec<i64>::new()
     var head: i64 = -1
     var tail: i64 = -1
     var used: i64 = 0
-    var total: u32 = 0 as u32
-    var step: u32 = 0 as u32
+    var total: u32 = 0
+    var step: u32 = 0
     while step < steps_u {
         let x = kit.roll(mut d)
-        let k = ((x >> (8 as u32)) % (span as u32)) as i64
-        var idx = pos.get_or(k, -1)
-        var value: u32 = 1 as u32
-        if idx >= 0 && (step - since[idx]) >= room_u {
-            let pr = prev[idx]
-            let nx = next[idx]
-            if pr >= 0 { next[pr] = nx } else { head = nx }
-            if nx >= 0 { prev[nx] = pr } else { tail = pr }
-            let _ = pos.remove(k)
-            free_slots.push(idx)
-            idx = -1
-        }
+        let k = ((x >> 8) % (span as u32)) as i64
+        let idx = pos.get_or(k, -1)
+        var value: u32 = 1
         if idx >= 0 {
-            value = vals[idx]
+            if (step - since[idx]) >= room_u {
+                vals[idx] = x
+                since[idx] = step
+            } else {
+                value = vals[idx]
+            }
             if idx != tail {
                 let pr = prev[idx]
                 let nx = next[idx]
@@ -44,9 +39,7 @@ fn run(seed: u32, room_u: u32, steps_u: u32) -> u32 {
             }
         } else {
             var slot: i64 = 0
-            if !free_slots.is_empty() {
-                slot = free_slots.pop()
-            } else if used < room {
+            if used < room {
                 slot = used
                 used = used + 1
             } else {
@@ -65,8 +58,8 @@ fn run(seed: u32, room_u: u32, steps_u: u32) -> u32 {
             if tail >= 0 { next[tail] = slot } else { head = slot }
             tail = slot
         }
-        total = total * (31 as u32) + value
-        step = step + (1 as u32)
+        total = total * 31 + value
+        step = step + 1
     }
     total
 }

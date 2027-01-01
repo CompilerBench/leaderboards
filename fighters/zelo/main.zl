@@ -27,12 +27,12 @@ use ./dates as dates
 use ./files as files
 
 fn parse_u32_span(line: str, lo: i64, hi: i64) -> u32 {
-    var acc: u64 = 0 as u64
+    var acc: u64 = 0
     var i = lo
     while i < hi {
         let c = str_byte_at(line, i)
         if c >= 48 && c <= 57 {
-            acc = acc * (10 as u64) + ((c - 48) as u64)
+            acc = acc * 10 + ((c - 48) as u64)
         }
         i = i + 1
     }
@@ -89,7 +89,7 @@ fn dispatch(line: str) -> u32 with fs {
     if job == "base64" { return base64.run(a, b) }
     if job == "dates" { return dates.run(a, b) }
     if job == "files" { return files.run(a, b) }
-    0 as u32
+    0
 }
 
 fn main() -> i64 with io, fs {

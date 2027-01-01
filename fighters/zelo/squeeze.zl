@@ -24,7 +24,7 @@ fn run(seed: u32, n_u: u32) -> u32 {
     var data = Vec<u8>::zeroed(n)
     var counts = Vec<i64>::zeroed(256)
     for i in 0..n {
-        let b = ((kit.roll(mut d) & kit.roll(mut d)) >> (28 as u32)) as i64
+        let b = ((kit.roll(mut d) & kit.roll(mut d)) >> 28) as i64
         data[i] = b as u8
         counts[b] = counts[b] + 1
     }
@@ -63,7 +63,7 @@ fn run(seed: u32, n_u: u32) -> u32 {
     var cs = Vec<i64>::zeroed(256)
     build_codes(nodes, root, 0, 0, mut cb, mut cs)
     var packed = Vec<u8>::new()
-    var hold: u64 = 0 as u64
+    var hold: u64 = 0
     var held: i64 = 0
     var total: i64 = 0
     for i in 0..n {
@@ -75,7 +75,7 @@ fn run(seed: u32, n_u: u32) -> u32 {
         while held >= 8 {
             held = held - 8
             packed.push((hold >> (held as u64)) as u8)
-            hold = hold & (((1 as u64) << (held as u64)) - (1 as u64))
+            hold = hold & (((1 as u64) << (held as u64)) - 1)
         }
     }
     if held > 0 { packed.push((hold << ((8 - held) as u64)) as u8) }
@@ -93,5 +93,5 @@ fn run(seed: u32, n_u: u32) -> u32 {
             cur = ch
         }
     }
-    if ok && oi == n { kit.fnv_bytes(packed.as_slice()) ^ (total as u32) } else { 0 as u32 }
+    if ok && oi == n { kit.fnv_bytes(packed.as_slice()) ^ (total as u32) } else { 0 }
 }

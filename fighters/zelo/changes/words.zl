@@ -1,37 +1,47 @@
 use ./kit as kit
 
+fn pack_word(w: Slice<u8>) -> i64 {
+    var k: u64 = 0
+    for i in 0..w.len() {
+        k = k | ((w[i] as u64) << ((7 - i) * 8))
+    }
+    (k | (w.len() as u64)) as i64
+}
+
 fn run(seed: u32, n_u: u32) -> u32 {
     let n = n_u as i64
     var d = kit.dice_new(seed)
-    let m = Map<str, i64>::new()
-    var keys = Vec<str>::new()
+    var m = Map<i64, i64>::with_capacity(8192)
+    var keys = Vec<i64>::new()
+    var hashes = Vec<u32>::new()
     var cnts = Vec<u32>::new()
+    var wbuf = Vec<u8>::with_capacity(8)
     for _ in 0..n {
-        let w = kit.word(mut d)
-        let idx = m.get_or(w, -1)
+        wbuf.clear()
+        kit.push_word(mut d, mut wbuf)
+        let k = pack_word(wbuf.as_slice())
+        let idx = m.get_or(k, -1)
         if idx < 0 {
-            m.insert(w, keys.len())
-            keys.push(w)
-            cnts.push(1 as u32)
+            m.insert(k, cnts.len())
+            keys.push(k)
+            hashes.push(kit.fnv_bytes(wbuf.as_slice()))
+            cnts.push(1)
         } else {
-            cnts[idx] = cnts[idx] + (1 as u32)
+            cnts[idx] = cnts[idx] + 1
         }
     }
-    let klen = keys.len()
+    let klen = cnts.len()
     let top = if klen < 10 { klen } else { 10 }
-    var total: u32 = 0 as u32
-    for i in 0..top {
-        var best = i
-        for j in (i + 1)..klen {
-            if cnts[j] > cnts[best] || (cnts[j] == cnts[best] && str_cmp(keys[j], keys[best]) < 0) {
+    var total: u32 = 0
+    for _ in 0..top {
+        var best: i64 = 0
+        for j in 1..klen {
+            if cnts[j] > cnts[best] || (cnts[j] == cnts[best] && keys[j] < keys[best]) {
                 best = j
             }
         }
-        if best != i {
-            let tk = keys[i]; keys[i] = keys[best]; keys[best] = tk
-            let tc = cnts[i]; cnts[i] = cnts[best]; cnts[best] = tc
-        }
-        total = total * (31 as u32) + kit.fnv_str(keys[i]) + cnts[i]
+        total = total * 31 + hashes[best] + cnts[best]
+        cnts[best] = 0
     }
     total
 }

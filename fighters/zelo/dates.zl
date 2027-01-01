@@ -28,13 +28,13 @@ fn fmt_ymd_wd(z0: i64) -> str {
     buf[1] = (48 + (y / 100) % 10) as u8
     buf[2] = (48 + (y / 10) % 10) as u8
     buf[3] = (48 + y % 10) as u8
-    buf[4] = 45 as u8
+    buf[4] = 45
     buf[5] = (48 + m / 10) as u8
     buf[6] = (48 + m % 10) as u8
-    buf[7] = 45 as u8
+    buf[7] = 45
     buf[8] = (48 + d / 10) as u8
     buf[9] = (48 + d % 10) as u8
-    buf[10] = 32 as u8
+    buf[10] = 32
     buf[11] = (48 + wd) as u8
     s.from_bytes(buf.as_slice())
 }
@@ -47,15 +47,15 @@ fn parse_dec(t: str, lo: i64, hi: i64) -> i64 {
 
 fn run(seed: u32, n_u: u32) -> u32 {
     var d = kit.dice_new(seed)
-    var total: u32 = 0 as u32
+    var total: u32 = 0
     for _ in 0..(n_u as i64) {
-        let days = (kit.roll(mut d) % (40000 as u32)) as i64
+        let days = (kit.roll(mut d) % 40000) as i64
         let text = fmt_ymd_wd(days)
         let y = parse_dec(text, 0, 4)
         let m = parse_dec(text, 5, 7)
         let day = parse_dec(text, 8, 10)
-        if days_from_civil(y, m, day) != days { return 0 as u32 }
-        total = total * (31 as u32) + kit.fnv_str(text)
+        if days_from_civil(y, m, day) != days { return 0 }
+        total = total * 31 + kit.fnv_str(text)
     }
     total
 }

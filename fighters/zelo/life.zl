@@ -6,7 +6,7 @@ fn run(seed: u32, size_u: u32, rounds_u: u32) -> u32 {
     var g = Vec<u8>::zeroed(sz * sz)
     var nxt = Vec<u8>::zeroed(sz * sz)
     for i in 0..(sz * sz) {
-        g[i] = if (kit.roll(mut d) >> (30 as u32)) == (0 as u32) { 1 as u8 } else { 0 as u8 }
+        g[i] = if (kit.roll(mut d) >> 30) == 0 { 1 } else { 0 }
     }
     for _ in 0..(rounds_u as i64) {
         for y in 0..sz {
@@ -19,14 +19,14 @@ fn run(seed: u32, size_u: u32, rounds_u: u32) -> u32 {
                 let near = (g[up + l] as i64) + (g[up + x] as i64) + (g[up + r] as i64)
                     + (g[mid + l] as i64) + (g[mid + r] as i64)
                     + (g[dn + l] as i64) + (g[dn + x] as i64) + (g[dn + r] as i64)
-                nxt[mid + x] = if near == 3 || (near == 2 && g[mid + x] != (0 as u8)) { 1 as u8 } else { 0 as u8 }
+                nxt[mid + x] = if near == 3 || (near == 2 && g[mid + x] != 0) { 1 } else { 0 }
             }
         }
         for i in 0..(sz * sz) { g[i] = nxt[i] }
     }
-    var total: u32 = 0 as u32
+    var total: u32 = 0
     for i in 0..(sz * sz) {
-        total = total * (31 as u32) + (g[i] as u32)
+        total = total * 31 + (g[i] as u32)
     }
     total
 }

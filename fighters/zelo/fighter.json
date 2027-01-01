@@ -10,8 +10,7 @@
       "name": "zeloc",
       "how": "Self-hosted pure-Zelo compiler targeting native code via LLVM",
       "tools": [
-        "zeloc",
-        "cc"
+        "zeloc"
       ],
       "version": "zeloc --version",
       "says": "zeloc ",

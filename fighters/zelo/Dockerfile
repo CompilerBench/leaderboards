@@ -1,5 +1,5 @@
 FROM debian:trixie-slim AS bootstrap
-ARG VERSION=v0.5.4
+ARG VERSION=v0.5.5
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates clang curl libc6-dev \
  && mkdir -p /usr/lib/llvm-19/lib /src /opt/zelo/bin \
  && ln -sf "$(find /usr/lib -name 'libLLVM*.so*' | head -n 1)" /usr/lib/llvm-19/lib/libLLVM.so \
@@ -12,10 +12,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && /opt/zelo/bin/zeloc --version
 
 FROM debian:trixie-slim AS zelo-dev
-RUN apt-get update && apt-get install -y --no-install-recommends clang libc6-dev \
+RUN apt-get update && apt-get install -y --no-install-recommends libllvm19 lld-19 libc6-dev \
  && mkdir -p /usr/lib/llvm-19/lib \
  && ln -sf "$(find /usr/lib -name 'libLLVM*.so*' | head -n 1)" /usr/lib/llvm-19/lib/libLLVM.so \
- && (test -x /usr/bin/cc || ln -sf /usr/bin/clang /usr/bin/cc) \
+ && (test -x /usr/bin/ld.lld || ln -sf /usr/bin/ld.lld-19 /usr/bin/ld.lld) \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=bootstrap /opt/zelo /opt/zelo
 ENV PATH=/opt/zelo/bin:/usr/local/bin:/usr/bin:/bin

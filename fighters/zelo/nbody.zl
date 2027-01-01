@@ -12,13 +12,13 @@ fn run(seed: u32, steps: u32) -> u32 {
     var bm = Vec<f64>::zeroed(5)
     bm[0] = sun
     for i in 1..5 {
-        let far = (3 * i) as f64 + ((kit.roll(mut d) >> (24 as u32)) as f64) / 256.0
+        let far = (3 * i) as f64 + ((kit.roll(mut d) >> 24) as f64) / 256.0
         bx[i] = far
         bz[i] = far / 16.0
         vy[i] = sqrt(sun / far)
         bm[i] = sun / ((1000 * i) as f64)
     }
-    var st: u32 = 0 as u32
+    var st: u32 = 0
     while st < steps {
         for i in 0..5 {
             for j in (i + 1)..5 {
@@ -42,7 +42,7 @@ fn run(seed: u32, steps: u32) -> u32 {
             by[i] = by[i] + vy[i] * 0.01
             bz[i] = bz[i] + vz[i] * 0.01
         }
-        st = st + (1 as u32)
+        st = st + 1
     }
     var energy = 0.0
     for i in 0..5 {
