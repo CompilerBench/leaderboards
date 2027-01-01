@@ -9,6 +9,8 @@ const { data } = useArena()
 /** On a phone the pages and the language live in a panel at the side. On a wide screen they are simply in the bar. */
 const open = defineModel<boolean>('open', { default: false })
 const TABS = [['arena', '#/'], ['rankings', '#/rankings'], ['rules', '#/rules']] as const
+/** The logo of X, where the group chat is. */
+const X = 'M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z'
 const burger = ref<HTMLElement>()
 const drawer = ref<HTMLElement>()
 
@@ -68,7 +70,7 @@ onBeforeUnmount(() => {
         <nav :aria-label="t('nav.main')">
           <a v-for="[page, href] in TABS" :key="page" :href="href" :aria-current="route.page === page ? 'page' : undefined" @click="tap(href)">{{ t(`nav.${page}`) }}</a>
         </nav>
-        <a class="chat" :href="data.chat" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5H20V16H11L6.500 20V16H4ZM8.500 10.500H8.510M12 10.500H12.010M15.500 10.500H15.510" /></svg>{{ t('nav.chat') }}</a>
+        <a class="chat" :href="data.chat" target="_blank" rel="noopener" :title="t('nav.chat')"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="X" /></svg>{{ t('nav.chat') }}</a>
         <label v-if="TONGUES.length > 1" class="tongue">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18" /></svg><span class="sr">{{ t('nav.language') }}</span>
           <select :value="tongue" @change="speak(($event.target as HTMLSelectElement).value)"><option v-for="l in TONGUES" :key="l.code" :value="l.code" :lang="l.web">{{ l.name }}</option></select>
@@ -191,14 +193,10 @@ onBeforeUnmount(() => {
 }
 
 .bar .chat svg {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1rem;
+  height: 1rem;
   flex: none;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: currentcolor;
 }
 
 .tongue {
@@ -448,8 +446,9 @@ onBeforeUnmount(() => {
   }
 
   .bar .chat svg {
-    width: 1.4rem;
-    height: 1.4rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin: 0 .1rem;
   }
 
   .tongue {
