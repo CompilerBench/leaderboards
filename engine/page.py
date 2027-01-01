@@ -3,6 +3,7 @@ from __future__ import annotations
 from hashlib import sha256
 from html import escape
 import json
+import re
 import shutil
 
 from engine import bench, report, roster, share
@@ -11,13 +12,19 @@ DOCS = bench.ROOT / "docs"
 TITLE = "CompilerBench | The programming language arena"
 FONTS = ("chakra-petch-latin-500-normal", "saira-latin-wght-italic")
 
-# What is on the screen until the script runs: the top bar as AppBar.vue draws it, on the first stage's colours. Every page has it.
+# What is on the screen until the script runs: the top bar as AppBar.vue draws it. Every page has it, in the colours() of the stage.
 BAR = "@font-face{font-family:Saira;font-style:italic;font-weight:100 900;font-display:swap;src:url(assets/saira-latin-wght-italic.woff2) format(\"woff2\")}" \
      "html{background:#25232d;color-scheme:dark}body{margin:0}" \
-     ".boot{min-height:100vh;background:radial-gradient(60rem 34rem at 62% -8rem,#8443ee3d,#0000 72%) no-repeat,#0f0e16;color:#e4e1ee}" \
-    ".boot header{box-sizing:border-box;height:3.6rem;padding:1.044rem 1.3rem;background:linear-gradient(#363440,#1b1926);border-bottom:1px solid #393450;" \
+     ".boot{min-height:100vh;background:radial-gradient(60rem 34rem at 62% -8rem,color-mix(in srgb,var(--glow) 24%,#0000),#0000 72%) no-repeat,var(--bg);color:var(--ink)}" \
+    ".boot header{box-sizing:border-box;height:3.6rem;padding:1.044rem 1.3rem;background:linear-gradient(color-mix(in srgb,var(--card) 88%,#fff),var(--card));border-bottom:1px solid var(--border);" \
     "font:italic 900 1.45rem/1 Saira,\"Avenir Next\",\"Segoe UI\",system-ui,sans-serif;text-transform:uppercase}" \
-    ".boot b{color:#b794ff;text-shadow:0 0 1.2rem #b794ff99}@media(max-width:42rem){.boot header{height:3.25rem;padding:.869rem .8rem}}.in-post .boot header{display:none}"
+    ".boot b{color:var(--teal);text-shadow:0 0 1.2rem color-mix(in srgb,var(--teal) 60%,#0000)}@media(max-width:42rem){.boot header{height:3.25rem;padding:.869rem .8rem}}.in-post .boot header{display:none}"
+
+
+def colors():
+    """What the top bar needs of every stage. early.js draws the stage before app.css is here."""
+    stages = re.findall(r':root\[data-stage="(\d)"\] \{(.*?)\}', (bench.ROOT / "web/src/styles/arena.css").read_text(), re.S)
+    return "".join(f':root[data-stage="{n}"]{{{";".join(re.findall(r"--(?:bg|card|ink|border|teal|glow): #[0-9a-f]+", rules))}}}' for n, rules in stages)
 
 
 def stamp(name):
@@ -51,7 +58,7 @@ def build(measured):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{TITLE}</title>
 {share.tags(TITLE, f"{len(data['ladder'])} languages, six rounds, {held} belts taken. Pick your fighter.", kind=share.GAME)}
-<style>{BAR}</style>
+<style>{colors()}{BAR}</style>
 <link rel="preload" href="{css}" as="style">
 {fonts}
 <script defer src="{stamp('app.js')}" data-ring="{stamp('ring.js')}" data-sound="{stamp('sound.js')}" data-words="{stamp('words/*.js')}"></script>

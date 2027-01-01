@@ -202,6 +202,7 @@ describe('the toggle', () => {
     made = 0
     loaded.length = 0
     window.localStorage.clear()
+    document.documentElement.dataset.stage = '0'
     vi.stubGlobal('AudioContext', Context)
     for (const name of ['GainNode', 'ConvolverNode', 'DynamicsCompressorNode', 'AudioBufferSourceNode', 'StereoPannerNode', 'PannerNode']) vi.stubGlobal(name, Part)
     vi.stubGlobal('fetch', (url: string) => { loaded.push(url); return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)) }) })
