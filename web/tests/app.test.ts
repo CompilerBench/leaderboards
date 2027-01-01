@@ -407,7 +407,8 @@ test('the rankings always stand beside the ring, for all six stats or one', asyn
 })
 
 test('whoever lost can be played by hand, and the ladder does not care', async () => {
-  open(published(), `?p1=${one}&p2=${two}`)
+  // First against last: the first two can draw, and then nobody lost.
+  open(published(), `?p1=${one}&p2=${raw.ladder.at(-1)!.id}`)
   await vi.advanceTimersByTimeAsync(20)
   expect(text('.controls .play')).toBe(english['play.start'])
   await click('.controls .fight')
