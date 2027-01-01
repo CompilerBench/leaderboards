@@ -52,54 +52,64 @@ fn assemble(text : String) -> FixedArray[Instruction] raise {
 }
 
 ///|
-priv struct Stack {
-  slots : FixedArray[UInt32]
-  mut top : Int32
-}
-
-///|
-fn Stack::push(self : Stack, value : UInt32) -> Unit {
-  self.slots[self.top] = value
-  self.top += 1
-}
-
-///|
-fn Stack::pop(self : Stack) -> UInt32 {
-  self.top -= 1
-  self.slots[self.top]
-}
-
-///|
 fn execute(
   code : FixedArray[Instruction],
   slots : FixedArray[UInt32],
 ) -> UInt32 {
   let memory = FixedArray::make(256, 0U)
-  let stack = Stack::{ slots: FixedArray::make(64, 0), top: 0, }
+  let stack = FixedArray::make(64, 0U)
+  let mut top = 0
   for at = 0 {
     match code[at] {
-      Push(value) => stack.push(value)
-      Get(slot) => stack.push(slots[slot])
-      Set(slot) => slots[slot] = stack.pop()
-      Load => stack.push(memory[stack.pop().reinterpret_as_int()])
-      Store => {
-        let to = stack.pop().reinterpret_as_int()
-        memory[to] = stack.pop()
+      Push(value) => {
+        stack[top] = value
+        top += 1
       }
-      Add => stack.push(stack.pop() + stack.pop())
-      Mul => stack.push(stack.pop() * stack.pop())
-      Xor => stack.push(stack.pop() ^ stack.pop())
-      And => stack.push(stack.pop() & stack.pop())
+      Get(slot) => {
+        stack[top] = slots[slot]
+        top += 1
+      }
+      Set(slot) => {
+        top -= 1
+        slots[slot] = stack[top]
+      }
+      Load => stack[top - 1] = memory[stack[top - 1].reinterpret_as_int()]
+      Store => {
+        top -= 2
+        memory[stack[top + 1].reinterpret_as_int()] = stack[top]
+      }
+      Add => {
+        top -= 1
+        stack[top - 1] = stack[top] + stack[top - 1]
+      }
+      Mul => {
+        top -= 1
+        stack[top - 1] = stack[top] * stack[top - 1]
+      }
+      Xor => {
+        top -= 1
+        stack[top - 1] = stack[top] ^ stack[top - 1]
+      }
+      And => {
+        top -= 1
+        stack[top - 1] = stack[top] & stack[top - 1]
+      }
       Shr => {
-        let by = stack.pop().reinterpret_as_int()
-        stack.push(stack.pop() >> by)
+        top -= 1
+        stack[top - 1] = stack[top - 1] >> stack[top].reinterpret_as_int()
       }
       Rot => {
-        let by = stack.pop().reinterpret_as_int()
-        let value = stack.pop()
-        stack.push((value << by) | (value >> (32 - by)))
+        top -= 1
+        let by = stack[top].reinterpret_as_int()
+        let value = stack[top - 1]
+        stack[top - 1] = (value << by) | (value >> (32 - by))
       }
-      Jump(to) => if stack.pop() != 0 { continue to }
+      Jump(to) => {
+        top -= 1
+        if stack[top] != 0 {
+          continue to
+        }
+      }
       Halt => break slots[1]
     }
     continue at + 1

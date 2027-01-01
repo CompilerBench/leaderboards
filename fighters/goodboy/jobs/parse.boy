@@ -1,0 +1,57 @@
+struct Parsed { value: u32 }
+
+fn expression(input: Scanner, x: u32) -> Parsed {
+    var sum = 0u;
+    var sign = 43u;
+    while true {
+        var term = 1u;
+        var op = 42u;
+        while true {
+            let tag = input.next_token();
+            var v = x;
+            if tag == 256u { v = input.token_value(); }
+            else if tag == 40u {
+                let part = expression(input, x);
+                v = part.value;
+            }
+            term = term * v;
+            op = input.next_symbol();
+            if op != 42u { break; }
+        }
+        if sign == 43u { sum = sum + term; }
+        else { sum = sum - term; }
+        if op != 43u && op != 45u { break; }
+        sign = op;
+    }
+    return Parsed(sum);
+}
+
+job parse(seed: u32, terms: u32, rounds: u32) -> u32 {
+    let r = rng(seed);
+    let b = buffer(terms * 10u);
+    var depth = 0u;
+    each i in terms {
+        if i != 0u {
+            append_byte(b, 32u);
+            append_byte(b, "+-*+"[(roll(r) >> 28u) & 3u]);
+            append_byte(b, 32u);
+        }
+        if roll(r) >> 30u == 0u && depth < 8u {
+            append_byte(b, 40u);
+            depth = depth + 1u;
+        }
+        let v = roll(r);
+        if v >> 28u != 0u { append_number(b, (v >> 8u) & 65535u); }
+        else { append_byte(b, 120u); }
+        if roll(r) >> 30u == 0u && depth != 0u {
+            append_byte(b, 41u);
+            depth = depth - 1u;
+        }
+    }
+    each j in depth { append_byte(b, 41u); }
+    let text = contents(b);
+    fold total by j in rounds times 33u {
+        yield expression(scanner(text), seed + j).value;
+    }
+    return total;
+}

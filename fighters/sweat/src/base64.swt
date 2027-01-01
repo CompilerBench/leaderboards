@@ -1,0 +1,13 @@
+use arena.kit (dice, fnv_str)
+use std.base64 (decode, encode)
+use std.mem (eq_bytes)
+use std.rt (to_u8, to_usize)
+
+pub fn run(seed: Int, n: Int) -> Int {
+  d := dice(seed)
+  data := Bytes.with_capacity(to_usize(n))
+  for _ in n { data.push(to_u8(d.roll() >> 24)) }
+  let text = encode(data)
+  let decoded = decode(text) else { return 0 }
+  eq_bytes(decoded, data) ? fnv_str(text) : 0
+}

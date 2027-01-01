@@ -16,11 +16,13 @@ UNTYPED = r"\#(?!:|\s*@)[^\n]*"  # a comment that holds types for the checker is
 HS_SYMBOL = r"[!#$%&*+./<=>?@\\^|~:-]"  # -- is a comment, but --> and |-- are operators
 # suffix or file name: (comments, things that may hold a comment sign)
 SYNTAX = {
-    **{end: (SLASHES, rf"{QUOTED}|{LETTER}|`[^`]*`") for end in (".c", ".h", ".go", ".java", ".rs", ".swift", ".mod", ".sdr", ".pion", ".grace", ".ichor", ".odin", ".zl", ".wyv")},
+    **{end: (SLASHES, rf"{QUOTED}|{LETTER}|`[^`]*`") for end in (".boy", ".c", ".h", ".go", ".java", ".rs", ".swift", ".mod", ".sdr", ".pion", ".grace", ".ichor", ".odin", ".zl", ".wyv")},
     **{end: (SLASHES, rf"{QUOTED}|{LETTER}|[#$]\|[^\n]*") for end in (".mbt", ".pkg")},
     ".cs": (SLASHES, rf'""".*?"""|@"[^"]*"|{QUOTED}|{LETTER}'),
+    **{end: (SLASHES, rf"{QUOTED}|{TEXTS}|`[^`]*`") for end in (".n", ".x")},
     ".zig": (SLASHES, rf"{QUOTED}|{LETTER}|\\\\[^\n]*"),
     ".blood": (r"//[^\n]*", rf'"""(?:\\.|[^\\])*?"""|r#".*?"#|r"[^"]*"|{QUOTED}|{LETTER}'),
+    ".swt": (SLASHES, rf'"""(?:\\.|[^\\])*?"""|r"[^"]*"|#"[^"]*"#|{QUOTED}|{LETTER}'),
     ".ts": (SLASHES, rf"{QUOTED}|{TEXTS}|`(?:\\.|[^`\\])*`|{PATTERN}"),
     ".lade": (rf"\A#![^\n]*|{SLASHES}", rf"{QUOTED}|{TEXTS}|`(?:\\.|[^`\\])*`|{PATTERN}"),
     ".dart": (SLASHES, rf"'''.*?'''|{QUOTED}|{TEXTS}"),

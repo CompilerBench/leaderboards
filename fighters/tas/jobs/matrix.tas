@@ -1,13 +1,12 @@
 use "kit.tas"
 
 pub fn job_matrix(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = kit_rng_new(seed)
+    var rng = KitRng.new(seed)
     let size = n * n
     var a = Vec[f64].with_capacity(size)
     var b = Vec[f64].with_capacity(size)
-    for i in 0..size { a.push(((kit_roll(mut rng) >> 8) % 1000) as f64) }
-    for i in 0..size { b.push(((kit_roll(mut rng) >> 8) % 1000) as f64) }
-
+    for i in 0..size { a.push(((rng.roll() >> 8) % 1000) as f64) }
+    for i in 0..size { b.push(((rng.roll() >> 8) % 1000) as f64) }
     var total = 0
     for i in 0..n {
         let row = i * n
@@ -26,16 +25,14 @@ pub fn job_matrix(seed: i64, n: i64, unused: i64) -> i64 {
                 w += v * b[p + 3]
                 p += n
             }
-            total = kit_fold_step(total, x as i64)
-            total = kit_fold_step(total, y as i64)
-            total = kit_fold_step(total, z as i64)
-            total = kit_fold_step(total, w as i64)
+            total = kit_fold_step(kit_fold_step(total, x as i64), y as i64)
+            total = kit_fold_step(kit_fold_step(total, z as i64), w as i64)
             j += 4
         }
         while j < n {
-            var cell = 0.0
-            for k in 0..n { cell += a[row + k] * b[k * n + j] }
-            total = kit_fold_step(total, cell as i64)
+            var s = 0.0
+            for k in 0..n { s += a[row + k] * b[k * n + j] }
+            total = kit_fold_step(total, s as i64)
             j += 1
         }
     }

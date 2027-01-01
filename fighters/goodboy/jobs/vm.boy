@@ -1,0 +1,99 @@
+job vm(seed: u32, loops: u32) -> u32 {
+    let program = "get 0 push 1664525 mul push 1013904223 add set 0 " +
+        "get 0 push 13 shr push 255 and set 2 " +
+        "get 2 load get 0 xor get 2 store " +
+        "get 1 get 2 load add set 1 " +
+        "get 3 push 4294967295 add set 3 get 3 jump 0 halt";
+    let names = fields("get push set load store jump halt add mul xor and shr");
+    let tokens = fields(program);
+    let ops = new u32[len(tokens)];
+    let args = new u32[len(tokens)];
+    var n = 0u;
+    each i in len(tokens) {
+        let t = tokens[i];
+        if t[0u] - 48u < 10u {
+            args[n - 1u] = u32(parse(t));
+        } else {
+            var k = 0u;
+            while k < len(names) && names[k] != t { k = k + 1u; }
+            if k == len(names) { panic("unknown instruction"); }
+            ops[n] = k;
+            n = n + 1u;
+        }
+    }
+    if loops == 0u { return 0u; }
+    // get and push share one operand format. The first four slots stay writable.
+    let slots = new u32[4u+n];
+    slots[0u] = seed;
+    slots[3u] = loops;
+    let memory = new u32[256u];
+    let stack = new u32[n];
+    // Mark every entry point before compacting. No fusion crosses a jump target.
+    let label = new u32[n];
+    each i in n {
+        if ops[i] == 5u { label[args[i]] = 1u; }
+    }
+    let dest = new u32[n];
+    var m = 0u;
+    var base = 0u;
+    each i in n {
+        if label[i] != 0u { label[i] = m; base = m; }
+        var op = ops[i];
+        var arg = args[i];
+        if (op == 0u || op == 2u) && arg >= 4u { panic("invalid slot"); }
+        if op == 1u {
+            slots[4u + i] = arg;
+            arg = 4u + i;
+            op = 0u;
+        }
+        // A binary result may go directly to the next set. Otherwise keep it on the stack.
+        if op == 2u && m > base && (ops[m-1u] & 15u) >= 7u && dest[m-1u] == 0u {
+            dest[m-1u] = arg + 1u;
+            continue;
+        }
+        // Consume adjacent producers right to left. Zero denotes a real stack pop.
+        var rhs = 0u;
+        let binary = op == 4u || op >= 7u;
+        if op != 0u && op != 6u && m > base && ops[m-1u] == 0u {
+            m = m - 1u;
+            rhs = args[m] + 1u;
+            if binary && m > base && ops[m-1u] == 0u {
+                m = m - 1u;
+                arg = args[m] + 1u;
+            }
+        }
+        ops[m] = op | (rhs << 4u);
+        args[m] = arg;
+        m = m + 1u;
+    }
+    var pc = 0u;
+    var sp = 0u;
+    while pc < m {
+        let code = ops[pc];
+        let arg = args[pc];
+        pc = pc + 1u;
+        let op = code & 15u;
+        if op == 6u { return slots[1u]; }
+        if op == 0u { stack[sp] = slots[arg]; sp = sp + 1u; continue; }
+        var v = code >> 4u;
+        if v != 0u { v = slots[v-1u]; }
+        else { sp = sp - 1u; v = stack[sp]; }
+        if op == 2u { slots[arg] = v; continue; }
+        if op == 3u { stack[sp] = memory[v]; sp = sp + 1u; continue; }
+        if op == 5u { if v != 0u { pc = label[arg]; } continue; }
+        var left = 0u;
+        if arg != 0u { left = slots[arg-1u]; }
+        else { sp = sp - 1u; left = stack[sp]; }
+        if op == 4u { memory[v] = left; continue; }
+        if op == 7u { left = left + v; }
+        else if op == 8u { left = left * v; }
+        else if op == 9u { left = left ^ v; }
+        else if op == 10u { left = left & v; }
+        else if op == 11u { left = left >> v; }
+        let target = dest[pc-1u];
+        if target != 0u { slots[target-1u] = left; }
+        else { stack[sp] = left; sp = sp + 1u; }
+    }
+    panic("program ended without halt");
+    return 0u;
+}

@@ -1,5 +1,6 @@
 use std.bytes.*
-use regex.{compile, findAll}
+use std.regex.{compile, findAllSpans}
+use std.vec.vecAt
 use jobs.kit.*
 
 def letter(n: Int): String / Rng = {
@@ -22,6 +23,15 @@ pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let text = letter(n);
   match compile("[a-z]+[0-9]+@[a-z]+\\.(?:com|org|net)") {
     Err(_) -> 0,
-    Ok(re) -> foldl(findAll(re, text), 0, (t, m) -> fold(t, m.matchEnd)),
+    Ok(re) -> {
+      let spans = findAllSpans(re, text);
+      let count = len(spans);
+      for (i = 0, t = 0) {
+        if (i < count) {
+          let (_, endPos) = spans.vecAt(i);
+          continue(i + 1, fold(t, endPos))
+        } else t
+      }
+    },
   }
 })

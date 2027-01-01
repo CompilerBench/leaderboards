@@ -1,0 +1,21 @@
+use arena.kit (dice, fold)
+use std.regex (Regex)
+use std.rt (to_int, to_usize)
+
+pub fn run(seed: Int, n: Int) -> total: Int {
+  d := dice(seed)
+  out := Bytes.with_capacity(to_usize(n) * 20)
+  let tlds = ["com", "org", "net"]
+  for i in n {
+    if i > 0 { out.push(32) }
+    let kind = d.roll() >> 30
+    d.push_word(inout out)
+    if kind in [0, 2] { out.push_int((d.roll() >> 20) & 255) }
+    if kind < 3 {
+      out.push(64); d.push_word(inout out); out.push(46)
+      out.extend(kind == 2 ? "xyz" : tlds[to_usize(d.roll() % 3)])
+    }
+  }
+  let pat = Regex.compile(r"[a-z]+[0-9]+@[a-z]+\.(?:com|org|net)")
+  for m in pat.find_all_spans(out.as_string()) total = fold(total, to_int(m.1))
+}

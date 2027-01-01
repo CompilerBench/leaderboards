@@ -1,0 +1,49 @@
+job json(seed: u32, n: u32) -> u32 {
+    let r = rng(seed);
+    let b = buffer(n * 96u + 3u);
+    let words = buffer(n * 18u);
+    append_text(b, "[");
+    each i in n {
+        if i != 0u { append_text(b, ","); }
+        append_text(b, "{\"id\":"); append_number(b, i);
+        append_text(b, ",\"name\":"); json_quote(b, word_into(r, words));
+        append_text(b, ",\"score\":"); append_number(b, roll(r) >> 12u);
+        append_text(b, ",\"good\":");
+        if roll(r) >> 31u != 0u { append_text(b, "true"); }
+        else { append_text(b, "false"); }
+        append_text(b, ",\"tags\":[");
+        each j in roll(r) >> 30u {
+            if j != 0u { append_text(b, ","); }
+            json_quote(b, word_into(r, words));
+        }
+        append_text(b, "]}");
+    }
+    append_text(b, "]");
+
+    let reader = json_reader(contents(b));
+    var total = 0u;
+    json_expect(reader, "[");
+    if json_take(reader, 93u) { return 0u; }
+    while true {
+        json_expect(reader, "{\"id\":"); let id = json_uint(reader);
+        json_expect(reader, ",\"name\":"); let size = json_string_len(reader);
+        json_expect(reader, ",\"score\":"); var score = json_uint(reader);
+        json_expect(reader, ",\"good\":");
+        if !json_bool(reader) { score = 0u; }
+        json_expect(reader, ",\"tags\":[");
+        var tags = 0u;
+        if !json_take(reader, 93u) {
+            while true {
+                let tag_size = json_string_len(reader);
+                tags = tags + 1u;
+                if !json_take(reader, 44u) { break; }
+            }
+            json_expect(reader, "]");
+        }
+        json_expect(reader, "}");
+        total = checksum(total, id + size + score + tags);
+        if !json_take(reader, 44u) { break; }
+    }
+    json_expect(reader, "]");
+    return total;
+}

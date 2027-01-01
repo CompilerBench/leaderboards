@@ -5,7 +5,7 @@ import statistics
 
 import admission
 import history
-from compilerbench import ranking, runner, versions
+from compilerbench import ranking, versions
 
 CSS="""
 :root{--trend:#8ee6bd;--other:#b6c8ff;--plot:#0d1923;--plot-axis:#9ab0bd}

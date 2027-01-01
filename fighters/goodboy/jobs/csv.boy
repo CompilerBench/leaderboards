@@ -1,0 +1,28 @@
+job csv(seed: u32, n: u32) -> u32 {
+    let dice = rng(seed);
+    let cities = fields("cairo lima oslo tokyo");
+    let table = buffer(0u);
+    let row = fields("city note amount");
+    csv_write(table, row);
+    each i in n {
+        row[0u] = cities[roll(dice) >> 30u];
+        let quoted = roll(dice) >> 31u;
+        row[1u] = word(dice);
+        if quoted != 0u { row[1u] = row[1u] + ", \"" + word(dice) + "\""; }
+        row[2u] = show(roll(dice) >> 20u);
+        csv_write(table, row);
+    }
+    let reader = csv_reader(contents(table));
+    let header = csv_read(reader, 3u);
+    let totals = new u32[len(cities)];
+    each i in n {
+        let data = csv_read(reader, 3u);
+        each j in len(cities) {
+            if data[0u] == cities[j] {
+                totals[j] = totals[j] + u32(parse(data[2u])) + len(data[1u]);
+            }
+        }
+    }
+    fold total by i in len(cities) times 31u { yield totals[i]; }
+    return total;
+}

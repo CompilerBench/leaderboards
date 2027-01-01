@@ -1,11 +1,10 @@
 use "kit.tas"
 
 pub fn job_sieve(seed: i64, a1: i64, a2: i64) -> i64 {
-    let _unused = a2
     let top = a1 + (kit_mask(seed) % 1000)
     var crossed = Bytes.zeroed(top + 1)
-    var total: i64 = 0
-    var i: i64 = 2
+    var total = 0
+    var i = 2
     while i <= top {
         if crossed[i] == 0 {
             total = kit_mask(total * 31 + i)

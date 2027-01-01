@@ -1,0 +1,10 @@
+use arena.nbody
+
+test "nbody" {
+  let d_1 = nbody.run(1, 10) - 0x00347cb1
+  assert(d_1 >= -1 && d_1 <= 1)
+  let d_9 = nbody.run(9, 10) - 0x0034cda5
+  assert(d_9 >= -1 && d_9 <= 1)
+  let d_2026 = nbody.run(2026, 10) - 0x0037d10c
+  assert(d_2026 >= -1 && d_2026 <= 1)
+}

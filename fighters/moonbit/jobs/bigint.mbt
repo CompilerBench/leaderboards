@@ -1,10 +1,26 @@
 ///|
-fn product(d : Dice, n : UInt32) -> BigInt {
-  let mut value = 1N
-  for _ in 0U..<n {
-    value = value * @bigint.BigInt::from_uint(d.roll() | 1)
+fn product_range(nums : FixedArray[UInt32], lo : Int32, hi : Int32) -> BigInt {
+  let count = hi - lo
+  if count <= 0 {
+    return 1N
   }
-  value
+  if count == 1 {
+    return @bigint.BigInt::from_uint(nums[lo])
+  }
+  if count == 2 {
+    return @bigint.BigInt::from_uint64(
+      nums[lo].to_uint64() * nums[lo + 1].to_uint64(),
+    )
+  }
+  let mid = lo + count / 2
+  product_range(nums, lo, mid) * product_range(nums, mid, hi)
+}
+
+///|
+fn product(d : Dice, n : UInt32) -> BigInt {
+  let count = n.reinterpret_as_int()
+  let nums = FixedArray::makei(count, _ => d.roll() | 1)
+  product_range(nums, 0, count)
 }
 
 ///|

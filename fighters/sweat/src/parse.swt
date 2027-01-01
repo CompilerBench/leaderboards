@@ -1,0 +1,71 @@
+use arena.kit (MASK, dice, mul32)
+use std.rt (to_int, to_usize)
+
+struct Parser {
+  src: Bytes
+  at: USize
+  x: Int
+}
+
+impl Parser {
+  @inline(always)
+  fn peek(inout self) -> U8 {
+    let n = #self.src; i := self.at
+    while i < n && self.src[i] == 32 i++
+    self.at = i
+    i < n ? self.src[i] : 0
+  }
+
+  fn factor(inout self) -> Int {
+    let c = self.peek()
+    if c == 120 { self.at++; return self.x }
+    if c == 40 { self.at++; let v = self.expr(); let _ = self.peek(); self.at++; return v }
+    var num
+    let n = #self.src; i := self.at
+    while i < n && self.src[i] in 48..=57 { num = (num * 10 + to_int(self.src[i]) - 48) & MASK; i++ }
+    self.at = i
+    num
+  }
+
+  fn term(inout self) -> Int {
+    v := self.factor()
+    loop {
+      match self.peek() {
+        42 { self.at++; v = mul32(v, self.factor()) }
+        _ { break }
+      }
+    }
+    v
+  }
+
+  fn expr(inout self) -> Int {
+    v := self.term()
+    loop {
+      match self.peek() {
+        43 { self.at++; v = (v + self.term()) & MASK }
+        45 { self.at++; v = (v - self.term()) & MASK }
+        _ { break }
+      }
+    }
+    v
+  }
+}
+
+pub fn run(seed: Int, terms: Int, rounds: Int) -> total: Int {
+  d := dice(seed)
+  src := Bytes.with_capacity(to_usize(terms) * 8)
+  let ops = [" + ", " - ", " * ", " + "]
+  var depth
+  for i in terms {
+    if i > 0 { src.extend(ops[to_usize((d.roll() >> 28) & 3)]) }
+    if (d.roll() >> 30) == 0 && depth < 8 { src.push(40); depth++ }
+    let v = d.roll()
+    if (v >> 28) != 0 { src.push_int((v >> 8) & 65535) } else { src.push(120) }
+    if (d.roll() >> 30) == 0 && depth > 0 { src.push(41); depth-- }
+  }
+  for _ in depth { src.push(41) }
+  for r in rounds {
+    p := Parser(src: src, at: 0, x: (seed + r) & MASK)
+    total = (total * 33 + p.expr()) & MASK
+  }
+}

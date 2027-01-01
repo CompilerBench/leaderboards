@@ -1,0 +1,10 @@
+use arena.kit (MASK, dice, fnv_str)
+
+pub fn run(seed: Int, n: Int) -> total: Int {
+  d := dice(seed)
+  var counts: Map[String, Int] = Map.with_capacity(8192)
+  for _ in n { counts.update(d.word(), 0, fn(c) c + 1) }
+  top := [(-(counts.get(w) else 0), w) for w in counts.keys()].sort()
+  top.truncate(10)
+  for p in top total = (total * 31 + fnv_str(p.1) - p.0) & MASK
+}

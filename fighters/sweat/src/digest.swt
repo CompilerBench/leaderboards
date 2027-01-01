@@ -1,0 +1,12 @@
+use arena.kit (dice)
+use std.pqc (sha256_bytes)
+use std.rt (to_int, to_u8, to_usize)
+
+pub fn run(seed: Int, n: Int, rounds: Int) -> Int {
+  d := dice(seed)
+  data := Bytes.with_capacity(to_usize(n))
+  for _ in n { data.push(to_u8(d.roll() >> 24)) }
+  h := sha256_bytes(data)
+  for _ in rounds h = sha256_bytes(h)
+  (to_int(h[0]) << 24) | (to_int(h[1]) << 16) | (to_int(h[2]) << 8) | to_int(h[3])
+}

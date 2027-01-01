@@ -1,0 +1,33 @@
+// A complete binary tree in heap order, rooted at one.
+fn plant(tree: [u32], leaves: u32, seed: u32) {
+    tree[1u] = seed;
+    each k in leaves - 1u {
+        let i = k + 1u;
+        let left = draw(tree[i]);
+        tree[2u*i] = left;
+        tree[2u*i + 1u] = left + 1u;
+    }
+}
+
+// A node can be replaced by its subtree sum once both children are done.
+fn collapse(tree: [u32], leaves: u32) -> u32 {
+    each k in leaves - 1u {
+        let i = leaves - 1u - k;
+        tree[i] = tree[i] + (tree[2u*i] * 31u ^ tree[2u*i + 1u]);
+    }
+    return tree[1u];
+}
+
+job trees(seed: u32, depth: u32, rounds: u32) -> u32 {
+    if depth >= 31u { panic("tree too deep"); }
+    let leaves = 1u << depth;
+    let kept = new u32[2u * leaves];
+    let work = new u32[2u * leaves];
+    plant(kept, leaves, seed);
+    var total = 0u;
+    each r in rounds {
+        plant(work, leaves, seed + r);
+        total = total * 33u + collapse(work, leaves);
+    }
+    return total ^ collapse(kept, leaves);
+}

@@ -1,0 +1,34 @@
+{
+  "name": "Goodboy",
+  "url": "https://github.com/catoncat/goodboy",
+  "safety": {
+    "types": "Static Goodboy type checking for all jobs and shared helpers",
+    "memory": "Array and string bounds checked. Native library internals use C."
+  },
+  "skins": {
+    "native": {
+      "name": "native",
+      "how": "Goodboy 0.4.2 with incremental libtcc for development and GCC for release",
+      "tools": [
+        "goodboy"
+      ],
+      "version": "goodboy --version",
+      "says": "Goodboy ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "goodboy build build/dev jobs/*.boy",
+        "run": "build/dev",
+        "test": "build/dev --test tests/*.boy"
+      },
+      "release": {
+        "build": "goodboy release build/release jobs/*.boy",
+        "run": "build/release"
+      },
+      "ships": [
+        "build/release"
+      ]
+    }
+  }
+}

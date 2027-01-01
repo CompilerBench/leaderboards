@@ -1,9 +1,10 @@
 ///|
-let cities : FixedArray[String] = ["cairo", "lima", "oslo", "tokyo"]
+let cities : ReadOnlyArray[String] = ["cairo", "lima", "oslo", "tokyo"]
 
 ///|
 fn table(d : Dice, n : UInt32) -> String {
-  let rows = [["city", "note", "amount"]]
+  let rows = Array(capacity=n.reinterpret_as_int() + 1)
+  rows.push(["city", "note", "amount"])
   for _ in 0U..<n {
     let city = cities[(d.roll() >> 30).reinterpret_as_int()]
     let quoted = d.roll() >> 31 == 1
@@ -20,7 +21,7 @@ fn table(d : Dice, n : UInt32) -> String {
 
 ///|
 pub fn csv(seed : UInt32, n : UInt32) -> UInt32 raise {
-  let sums : Map[String, UInt32] = Map([])
+  let sums : Map[String, UInt32] = Map([], capacity=4)
   let missing = []
   for i, row in @csv.CSV::parse_string(table({ x: seed, }, n)).data() {
     guard row is [city, note, amount] else { fail("not three cells") }

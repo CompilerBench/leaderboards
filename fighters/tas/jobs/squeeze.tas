@@ -1,29 +1,28 @@
 use "kit.tas"
 
 pub fn job_squeeze(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = kit_rng_new(seed)
+    var rng = KitRng.new(seed)
     var data = Bytes.with_capacity(n)
     var counts = Vec.zeroed(16)
     for i in 0..n {
-        let x = kit_roll(mut rng)
-        let b = (x & kit_roll(mut rng)) >> 28
+        let b = (rng.roll() & rng.roll()) >> 28
         data.push(b)
-        counts[b] = counts[b] + 1
+        counts[b] += 1
     }
 
     // Low five bits break ties by creation order. Leaves are symbols 0..15.
     var heap = BinaryHeap.with_capacity(16)
     for i in 0..16 {
-        if counts[i] > 0 { heap.push(0 - (counts[i] * 32 + i)) }
+        if counts[i] > 0 { heap.push(-(counts[i] * 32 + i)) }
     }
     var parent = Vec.zeroed(32)
     var node = 16
     while heap.len() > 1 {
-        let a = 0 - heap.pop()
-        let b = 0 - heap.pop()
+        let a = -heap.pop()
+        let b = -heap.pop()
         parent[a & 31] = node * 2
         parent[b & 31] = node * 2 + 1
-        heap.push(0 - ((a >> 5) + (b >> 5)) * 32 - node)
+        heap.push(-((a >> 5) + (b >> 5)) * 32 - node)
         node += 1
     }
 
@@ -33,8 +32,8 @@ pub fn job_squeeze(seed: i64, n: i64, unused: i64) -> i64 {
     for i in 0..16 {
         var p = parent[i]
         while p != 0 {
-            bits[i] = bits[i] | ((p & 1) << size[i])
-            size[i] = size[i] + 1
+            bits[i] |= (p & 1) << size[i]
+            size[i] += 1
             p = parent[p >> 1]
         }
         if size[i] > width { width = size[i] }
@@ -43,22 +42,18 @@ pub fn job_squeeze(seed: i64, n: i64, unused: i64) -> i64 {
     var packed = Bytes.with_capacity(n + 3)
     var hold = 0
     var held = 0
-    for i in 0..n {
-        let b = data[i]
+    for b in data {
         hold = (hold << size[b]) | bits[b]
         held += size[b]
         if held >= 16 {
             held -= 16
-            packed.push((hold >> (held + 8)) & 255)
-            packed.push((hold >> held) & 255)
+            packed.push(hold >> (held + 8))
+            packed.push(hold >> held)
         }
     }
     let total = packed.len() * 8 + held
-    if held >= 8 {
-        held -= 8
-        packed.push((hold >> held) & 255)
-    }
-    if held > 0 { packed.push((hold << (8 - held)) & 255) }
+    if held >= 8 { held -= 8; packed.push(hold >> held) }
+    if held > 0 { packed.push(hold << (8 - held)) }
     let answer = kit_fnv_bytes(packed) ^ total
 
     // Expand every code to its full range of lookahead prefixes.
@@ -70,22 +65,19 @@ pub fn job_squeeze(seed: i64, n: i64, unused: i64) -> i64 {
         let base = bits[i] * span
         for j in 0..span { lookup[base + j] = (size[i] << 4) | i }
     }
-    packed.push(0)
-    packed.push(0)
-    packed.push(0)
+    for i in 0..3 { packed.push(0) }
     var p = 0
     held = 0
     hold = 0
-    for i in 0..n {
+    for b in data {
         if held < width {
             hold = (hold << 16) | (packed[p] << 8) | packed[p + 1]
             p += 2
             held += 16
         }
-        let code = lookup[(hold >> (held - width)) & (limit - 1)]
-        if (code & 15) != data[i] { return 0 }
-        held -= code >> 4
+        let c = lookup[(hold >> (held - width)) & (limit - 1)]
+        if (c & 15) != b { return 0 }
+        held -= c >> 4
     }
-    if p * 8 - held != total { return 0 }
-    kit_mask(answer)
+    if p * 8 - held == total { kit_mask(answer) } else { 0 }
 }

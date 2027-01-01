@@ -20,9 +20,9 @@
       "packages": "awk '/^name =/{n=$3} /^version =/{v=$3; gsub(/\"/,\"\",n); gsub(/\"/,\"\",v); if(n!=\"\"){print n \" \" v; n=\"\"}}' sidra.lock",
       "dev": {
         "check": null,
-        "build": "sidra build --dev --no-cache -o build/dev/arena",
+        "build": "sidra build --dev -o build/dev/arena",
         "run": "build/dev/arena",
-        "test": "sidra test"
+        "test": "sidra test --backend=native"
       },
       "release": {
         "build": "sidra build --release --strip -o build/release/arena",

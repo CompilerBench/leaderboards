@@ -1,0 +1,11 @@
+use arena.kit (MASK, dice, fnv_str)
+use std.rt (to_int)
+
+pub fn run(seed: Int, n: Int) -> total: Int {
+  d := dice(seed)
+  var counts: Map[String, Int] = Map.with_capacity(8192)
+  for _ in n { counts.update(d.word(), 0, fn(c) c + 1) }
+  it := counts.entries()
+  while let (w, c) = it.next() total = (total + (((fnv_str(w) * c) & MASK) * c)) & MASK
+  total = (total ^ to_int(counts.len())) & MASK
+}

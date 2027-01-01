@@ -1,0 +1,41 @@
+use arena.kit (dice, fold)
+use std.rt (to_usize)
+
+type Node = (Int, USize, USize)
+
+pub fn run(seed: Int, n: Int) -> total: Int {
+  d := dice(seed)
+  let un = to_usize(n)
+  nodes := List.with_capacity.[Node](un * 18); nodes.push((0, 0, 0))
+  versions := List.with_capacity.[USize](un)
+  var path[64]: USize
+  var tree: USize = 0
+  for _ in n {
+    let key = d.roll() >> 12
+    cur := tree; found := false; var plen: USize = 0
+    while cur != 0 {
+      let (k, l, r) = nodes[cur]
+      if key == k { found = true; break }
+      path[plen] = cur; plen++
+      cur = key < k ? l : r
+    }
+    if !found {
+      child := #nodes; nodes.push((key, 0, 0))
+      while plen > 0 {
+        plen--
+        let (k, l, r) = nodes[path[plen]]; let id = #nodes
+        nodes.push(key < k ? (k, child, r) : (k, l, child))
+        child = id
+      }
+      tree = child
+    }
+    versions.push(tree)
+  }
+  for _ in n {
+    cur := versions[to_usize(d.roll() % n)]
+    let key = d.roll() >> 12
+    var last
+    while cur != 0 && last != key { let (k, l, r) = nodes[cur]; last = k; cur = key < k ? l : r }
+    total = fold(total, last)
+  }
+}

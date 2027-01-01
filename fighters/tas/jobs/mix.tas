@@ -1,14 +1,10 @@
 use "kit.tas"
 
-pub fn job_mix(seed: i64, a1: i64, a2: i64) -> i64 {
-    let steps = a1
-    let _unused = a2
-    var x: i64 = kit_mask(seed)
-    var i: i64 = 0
-    while i < steps {
-        x = ((x ^ (x >> 13)) * 1597334677) & 4294967295
-        x = ((x ^ (x >> 15)) + (i ^ 2654435761)) & 4294967295
-        i += 1
+pub fn job_mix(seed: i64, steps: i64, unused: i64) -> i64 {
+    var x = kit_mask(seed)
+    for i in 0..steps {
+        x = ((x ^ (x >> 13)) * 1597334677) & U32
+        x = ((x ^ (x >> 15)) + (i ^ 2654435761)) & U32
     }
     x
 }
