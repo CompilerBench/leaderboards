@@ -1,0 +1,37 @@
+#import "Kit.wyv"
+
+@interface Regex
++ (UInt32)run:(UInt32)seed pieces:(UInt32)n;
+@end
+
+@implementation Regex
++ (String *)letter:(Dice *)dice pieces:(UInt32)n
+{
+    Array<String *> *ends = @[@"com", @"org", @"net"];
+    MutableString *out = [MutableString string];
+    for (UInt32 i = 0; i < n; i++) {
+        if (i > 0) { [out appendString:@" "]; }
+        UInt32 kind = [dice roll] >> 30;
+        [out appendString:[dice word]];
+        if (kind == 0 || kind == 2) { [out appendFormat:@"%u", [dice roll] >> 20 & 255]; }
+        if (kind < 3) {
+            [out appendFormat:@"@%@.", [dice word]];
+            [out appendString:kind == 2 ? @"xyz" : ends[[dice roll] % 3]];
+        }
+    }
+    return out;
+}
++ (UInt32)run:(UInt32)seed pieces:(UInt32)n
+{
+    Result<RegularExpression *> *mail = [RegularExpression regularExpressionWithPattern:@"[a-z]+[0-9]+@[a-z]+\\.(?:com|org|net)"];
+    if (!mail.ok) { return 0; }
+    Result<RegularExpressionMatches *> *found = [mail.value matchesInString:[Regex letter:[Dice diceWithSeed:seed] pieces:n]];
+    if (!found.ok) { return 0; }
+    UInt32 total = 0;
+    for (RegularExpressionMatch *m in found.value.matches) {
+        Range r = [m range];
+        total = [Wrap fold:total with:(UInt32)(r.location + r.length)];
+    }
+    return total;
+}
+@end

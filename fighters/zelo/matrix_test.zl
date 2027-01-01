@@ -1,0 +1,7 @@
+use ./matrix as matrix
+
+fn check() {
+    assert(matrix.run(1 as u32, 8 as u32) == (0x1937b450 as u32))
+    assert(matrix.run(9 as u32, 8 as u32) == (0x3716b440 as u32))
+    assert(matrix.run(2026 as u32, 8 as u32) == (0x26c7cb53 as u32))
+}

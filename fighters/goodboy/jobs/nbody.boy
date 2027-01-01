@@ -1,0 +1,63 @@
+struct Planet { x: f64, y: f64, z: f64, vx: f64, vy: f64, vz: f64, mass: f64 }
+
+job nbody(seed: u32, steps: u32) -> u32 {
+    let pi = acos(f64(-1));
+    let sun = f64(4) * pi * pi;
+    let dt = f64(1) / f64(100);
+    let bodies = new Planet[5u];
+    bodies[0u].mass = sun;
+    each k in 4u {
+        let i = k + 1u;
+        seed = draw(seed);
+        let x = f64(3u*i) + f64(seed >> 24u) / f64(256);
+        bodies[i].x = x;
+        bodies[i].z = x / f64(16);
+        bodies[i].vy = sqrt(sun / x);
+        bodies[i].mass = sun / f64(1000u*i);
+    }
+
+    each t in steps {
+        each i in 5u {
+            var a = bodies[i];
+            var j = i + 1u;
+            while j < 5u {
+                var b = bodies[j];
+                let x = a.x - b.x;
+                let y = a.y - b.y;
+                let z = a.z - b.z;
+                let r2 = x*x + y*y + z*z;
+                let pull = dt / (r2 * sqrt(r2));
+                let p = b.mass * pull;
+                let q = a.mass * pull;
+                a.vx = a.vx - x*p;
+                a.vy = a.vy - y*p;
+                a.vz = a.vz - z*p;
+                b.vx = b.vx + x*q;
+                b.vy = b.vy + y*q;
+                b.vz = b.vz + z*q;
+                bodies[j] = b;
+                j = j + 1u;
+            }
+            // No remaining pair in this step needs the old position of i.
+            a.x = a.x + a.vx*dt;
+            a.y = a.y + a.vy*dt;
+            a.z = a.z + a.vz*dt;
+            bodies[i] = a;
+        }
+    }
+    var energy = f64(0);
+    each i in 5u {
+        let a = bodies[i];
+        energy = energy + a.mass * (a.vx*a.vx + a.vy*a.vy + a.vz*a.vz) / f64(2);
+        var j = i + 1u;
+        while j < 5u {
+            let b = bodies[j];
+            let x = a.x - b.x;
+            let y = a.y - b.y;
+            let z = a.z - b.z;
+            energy = energy - a.mass*b.mass / sqrt(x*x + y*y + z*z);
+            j = j + 1u;
+        }
+    }
+    return u32(abs(energy) * f64(10000000) + f64(1)/f64(2));
+}

@@ -1,0 +1,30 @@
+{
+  "name": "Haskell",
+  "url": "https://www.haskell.org/",
+  "safety": {
+    "types": "GHC checks types during compilation",
+    "memory": "Garbage collection and bounds-checked vector access"
+  },
+  "skins": {
+    "ghc": {
+      "name": "GHC",
+      "how": "Compiled to machine code by the Glasgow Haskell Compiler",
+      "tools": ["ghc", "ghc-pkg"],
+      "version": "ghc --version",
+      "says": "Glasgow Haskell Compilation System",
+      "fetch": null,
+      "packages": "ghc-pkg list --simple-output | tr ' ' '\\n' | grep -E '^(aeson|base|base64-bytestring|bytestring|cassava|containers|cryptohash-sha256|deepseq|directory|HUnit|mtl|parsec|psqueues|regex-tdfa|text|time|unordered-containers|vector)-[0-9]'",
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && ghc -j4 -Wall -isrc -outputdir build/dev src/Main.hs -o build/dev/arena",
+        "test": "mkdir -p build/dev && ghc -j4 -Wall -isrc -itests -outputdir build/dev -main-is TestMain tests/TestMain.hs -o build/dev/unit && build/dev/unit",
+        "run": "build/dev/arena"
+      },
+      "release": {
+        "build": "mkdir -p build/release && ghc -j4 -O2 -optl-s -isrc -outputdir build/release src/Main.hs -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": ["build/release/arena"]
+    }
+  }
+}

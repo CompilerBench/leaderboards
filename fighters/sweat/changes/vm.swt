@@ -1,0 +1,36 @@
+use arena.kit (MASK, mul32, rotl32)
+use std.rt (to_int, to_usize)
+
+// Opcodes: 0:push 1:get 2:set 3:load 4:store 5:add 6:mul 7:xor 8:and 9:shr 10:jump 11:halt 12:rot
+fn assemble(inout ops: [Int; 64], inout args: [Int; 64]) {
+  let prog = "get 0 push 1664525 mul push 1013904223 add set 0 get 0 push 13 shr push 255 and set 2 get 2 load get 0 xor push 5 rot get 2 store get 1 get 2 load add set 1 get 3 push 4294967295 add set 3 get 3 jump 0 halt"
+  let names = ["push", "get", "set", "load", "store", "add", "mul", "xor", "and", "shr", "jump", "halt", "rot"]
+  var len: USize = 0
+  for tok in prog.split(" ") {
+    if tok.is_empty() continue
+    if tok.byte_at(0) in 48..=57 { args[len - 1] = tok.parse_int() else 0 }
+    else { for j in #names { if names[j] == tok { ops[len] = to_int(j); break } }; len++ }
+  }
+}
+
+pub fn run(seed: Int, loops: Int) -> Int {
+  var ops[64], args[64], mem[256], stk[32]
+  assemble(inout ops, inout args)
+  slots := [seed & MASK, 0, 0, loops & MASK]
+  var sp: USize = 0; var at: USize = 0
+  loop {
+    let op = ops[at]; let arg = args[at]; at++
+    if op == 0 { stk[sp] = arg; sp++ }
+    else if op == 1 { stk[sp] = slots[to_usize(arg)]; sp++ }
+    else if op == 2 { sp--; slots[to_usize(arg)] = stk[sp] }
+    else if op == 3 { stk[sp - 1] = mem[to_usize(stk[sp - 1])] }
+    else if op == 4 { sp -= 2; mem[to_usize(stk[sp + 1])] = stk[sp] }
+    else if op == 10 { sp--; if stk[sp] != 0 at = to_usize(arg) }
+    else if op == 11 return slots[1]
+    else {
+      sp--
+      let a = stk[sp - 1]; let b = stk[sp]
+      stk[sp - 1] = op == 5 ? (a + b) & MASK : op == 6 ? mul32(a, b) : op == 7 ? a ^ b : op == 8 ? a & b : op == 12 ? rotl32(a, b) : a >> b
+    }
+  }
+}

@@ -1,0 +1,14 @@
+use arena.kit (dice, fnv_str, fold)
+use std.datetime (Date)
+
+pub fn run(seed: Int, n: Int) -> total: Int {
+  d := dice(seed)
+  for _ in n {
+    let days = d.roll() % 40000
+    let day = Date.from_days(days)
+    let text = day.to_iso_string()
+    let parsed = Date.parse_iso(text) else { return 0 }
+    if parsed.to_days() != days return 0
+    total = fold(total, fnv_str("{text} {day.weekday_iso()}"))
+  }
+}

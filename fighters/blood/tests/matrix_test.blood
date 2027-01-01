@@ -1,0 +1,13 @@
+namespace arena
+
+test "matrix 1" {
+    assert matrix(1, 8) == 0x1937b450
+}
+
+test "matrix 9" {
+    assert matrix(9, 8) == 0x3716b440
+}
+
+test "matrix 2026" {
+    assert matrix(2026, 8) == 0x26c7cb53
+}

@@ -1,0 +1,11 @@
+job sort(seed: u32, n: u32) -> u32 {
+    rank keys, ids by i in n {
+        seed = seed * 1664525u + 1013904223u;
+        yield seed >> 20u;
+    }
+    fold total by i in n times 31u {
+        let id = ids[i];
+        yield id ^ keys[id];
+    }
+    return total;
+}

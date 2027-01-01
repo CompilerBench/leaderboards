@@ -1,0 +1,11 @@
+job dates(seed: u32, n: u32) -> u32 {
+    var total = 0u;
+    each i in n {
+        seed = draw(seed);
+        let days = int(seed % 40000u);
+        let text = iso_date(days);
+        if parse_date(text) != days { return 0u; }
+        total = checksum(total, fnv1a(text + " " + show(iso_weekday(days))));
+    }
+    return total;
+}

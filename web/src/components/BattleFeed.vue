@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useArena } from '../composables/useArena'
-import { headline, margin, reach, shown, verdict } from '../lib/arena'
+import { counts, headline, margin, reach, shown, verdict } from '../lib/arena'
 import type { Token } from '../lib/words'
 import { count, t } from '../lib/words'
 
@@ -21,7 +21,7 @@ const tag = (i: number) => {
   if (bout.axis.value === i && !done(i)) return t('round', { n: i + 1 })
   if (!done(i)) return ''
   const v = verdict(data, picks[0], picks[1], i)
-  if (v !== '=') return t(`axis.${data.axes[i]!.id}.win`, { times: margin(data, picks[0], picks[1], i) })
+  if (v !== '=') return t(`axis.${data.axes[i]!.id}.win`, { times: margin(picks[0], picks[1], i) })
   return t(picks.some((f) => f.loads?.[i] === null) ? 'tape.unmeasured' : 'tape.close')
 }
 /** What the round is made of: the one you point at, or the one being fought. */
@@ -31,6 +31,8 @@ const inside = computed(() => data.axes[open.value]!.parts.map((part, n) => {
   const best = a !== undefined && b !== undefined && Math.max(a, b) > Math.min(a, b) * 1.02 ? (a < b ? 'won1' : 'won2') : ''
   return { id: part.id, best, one: a === undefined ? '?' : shown(a, part.unit), two: b === undefined ? '?' : shown(b, part.unit) }
 }))
+/** Why this round can weigh more than the others. */
+const heavy = computed(() => counts(data, open.value, ...picks))
 const fighting = computed(() => bout.axis.value !== null)
 
 /** The light that walks down the card, one round at a time. */
@@ -75,6 +77,7 @@ watch(bout.log, async () => {
     <div class="inside">
       <h3>{{ t('tape.inside', { axis: t(`axis.${data.axes[open]!.id}`) }) }}</h3>
       <ul :key="open"><li v-for="p in inside" :key="p.id" :class="p.best"><b>{{ p.one }}</b><span>{{ t(`part.${p.id}` as Token) }}</span><b>{{ p.two }}</b></li></ul>
+      <p v-if="heavy">{{ heavy }}</p>
     </div>
     <h2>{{ t('tape.log') }}</h2>
     <ol ref="list" class="log" tabindex="0" :aria-label="t('tape.log')">
@@ -477,6 +480,14 @@ watch(bout.log, async () => {
   align-items: baseline;
   font-size: .74rem;
   line-height: 1.5;
+}
+
+.inside p {
+  margin: .25rem 0 0;
+  text-align: center;
+  font-size: .74rem;
+  font-weight: 700;
+  color: #ffd977;
 }
 
 .inside b {

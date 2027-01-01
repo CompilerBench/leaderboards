@@ -1,0 +1,35 @@
+use jobs.kit
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let dice = Dice.make(seed)
+    let cells = n * n
+    var a = Vec.with_capacity(cells)
+    var b = Vec.with_capacity(cells)
+    var i: i64 = 0
+    while i < cells {
+        a.push((dice.roll() >> 8) % 1000)
+        i += 1
+    }
+    i = 0
+    while i < cells {
+        b.push((dice.roll() >> 8) % 1000)
+        i += 1
+    }
+    var total: i64 = 0
+    var r: i64 = 0
+    while r < n {
+        var c: i64 = 0
+        while c < n {
+            var cell: i64 = 0
+            var k: i64 = 0
+            while k < n {
+                cell += a[r * n + k] * b[k * n + c]
+                k += 1
+            }
+            total = kit.mask(total * 31 + cell)
+            c += 1
+        }
+        r += 1
+    }
+    total
+}

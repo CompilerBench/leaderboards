@@ -1,0 +1,18 @@
+job words(seed: u32, n: u32) -> u32 {
+    let counts = short_counts(n);
+    each i in n {
+        seed = draw(seed);
+        var k = short_key();
+        each j in word_len(seed) {
+            seed = draw(seed);
+            k = key_append(k, letter(seed));
+        }
+        count_insert(counts, k);
+    }
+    let size = count_size(counts);
+    fold total by i in size times 1u {
+        let f = count_at(counts, i);
+        yield count_hash(counts, i) * f * f;
+    }
+    return total ^ size;
+}

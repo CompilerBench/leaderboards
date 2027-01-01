@@ -1,0 +1,60 @@
+const MASK: i64 = 4294967295
+
+pub fn mask(x: i64) -> i64 { x & MASK }
+
+pub struct Dice { x: i64 }
+
+impl Dice {
+    pub fn make(seed: i64) -> Dice { Dice { x: seed & MASK } }
+
+    pub fn roll(self) -> i64 {
+        self.x = (self.x * 1664525 + 1013904223) & MASK
+        self.x
+    }
+
+    pub fn word(self) -> str {
+        let letters = "abcdefghijklmnop"
+        let n = 3 + (self.roll() >> 30)
+        var sb = StringBuilder.with_capacity(n)
+        var i: i64 = 0
+        while i < n {
+            sb.push_byte(str.byte_at(letters, (self.roll() >> 24) & 15))
+            i += 1
+        }
+        sb.finish()
+    }
+}
+
+pub fn fnv(data: str) -> i64 {
+    var h: i64 = 2166136261
+    var i: i64 = 0
+    let n = str.len(data)
+    while i < n {
+        h = mask((h ^ (str.byte_at(data, i) & 255)) * 16777619)
+        i += 1
+    }
+    h
+}
+
+pub fn fnv_bytes(data: Bytes) -> i64 {
+    var h: i64 = 2166136261
+    var i: i64 = 0
+    let n = data.len()
+    while i < n {
+        h = mask((h ^ (data[i] & 255)) * 16777619)
+        i += 1
+    }
+    h
+}
+
+pub fn hex8(n: i64) -> str {
+    let digits = "0123456789abcdef"
+    var v = mask(n)
+    var sb = StringBuilder.with_capacity(8)
+    var shift: i64 = 28
+    while shift >= 0 {
+        sb.push_byte(str.byte_at(digits, (v >> shift) & 15))
+        shift -= 4
+    }
+    sb.finish()
+}

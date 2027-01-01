@@ -1,0 +1,7 @@
+use ./trees as trees
+
+fn check() {
+    assert(trees.run(1 as u32, 4 as u32, 2 as u32) == (0x1675ebf7 as u32))
+    assert(trees.run(9 as u32, 4 as u32, 2 as u32) == (0x176ad8af as u32))
+    assert(trees.run(2026 as u32, 4 as u32, 2 as u32) == (0xa72148fc as u32))
+}

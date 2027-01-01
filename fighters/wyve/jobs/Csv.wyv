@@ -1,0 +1,55 @@
+#import "Kit.wyv"
+
+@interface Csv
++ (UInt32)run:(UInt32)seed count:(UInt32)n;
+@end
+
+@implementation Csv
++ (String *)table:(Dice *)dice count:(UInt32)n
+{
+    Array<String *> *cities = @[@"cairo", @"lima", @"oslo", @"tokyo"];
+    MutableString *out = [MutableString string];
+    [out appendString:@"city,note,amount\r\n"];
+    for (UInt32 i = 0; i < n; i++) {
+        String *city = cities[[dice roll] >> 30];
+        BOOL quoted = [dice roll] >> 31 == 1;
+        String *note = [dice word];
+        if (quoted) { note = [String stringWithFormat:@"%@, \"%@\"", note, [dice word]]; }
+        if ([note containsString:@"\""]) {
+            note = [String stringWithFormat:@"\"%@\"", [note stringByReplacingOccurrencesOfString:@"\"" withString:@"\"\""]];
+        }
+        [out appendFormat:@"%@,%@,%u\r\n", city, note, [dice roll] >> 20];
+    }
+    return out;
+}
++ (Array<String *> *)fields:(String *)line
+{
+    MutableArray<String *> *fields = [MutableArray array];
+    MutableString *field = [MutableString string];
+    BOOL quoted = NO;
+    UInteger i = 0;
+    while (i < line.length) {
+        Byte c = line[i];
+        i += 1;
+        if (c == '"' && quoted && i < line.length && line[i] == '"') { [field appendString:@"\""]; i += 1; }
+        else if (c == '"') { quoted = !quoted; }
+        else if (c == ',' && !quoted) { [fields addObject:field]; [field setString:@""]; }
+        else { [field appendFormat:@"%c", c]; }
+    }
+    [fields addObject:field];
+    return fields;
+}
++ (UInt32)run:(UInt32)seed count:(UInt32)n
+{
+    MutableDictionary<UInteger> *sums = [MutableDictionary dictionary];
+    BOOL isHead = YES;
+    for (String *line in [[Csv table:[Dice diceWithSeed:seed] count:n] linesOfText]) {
+        if (isHead) { isHead = NO; continue; }
+        Array<String *> *row = [Csv fields:line];
+        sums[row[0]] += (UInteger)[row[2] integerValue] + row[1].length;
+    }
+    UInt32 total = 0;
+    for (String *city in @[@"cairo", @"lima", @"oslo", @"tokyo"]) { total = [Wrap fold:total with:(UInt32)sums[city]]; }
+    return total;
+}
+@end

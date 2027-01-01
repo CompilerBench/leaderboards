@@ -1,0 +1,75 @@
+namespace arena
+
+fn city_index(name: [u8]) -> u64 {
+    let s = std.bytes.to_str_ascii(name) catch { _ => return 4 }
+    match s {
+        "cairo" => 0
+        "lima" => 1
+        "oslo" => 2
+        "tokyo" => 3
+        _ => 4
+    }
+}
+
+@overflow(wrap)
+pub fn csv_job(seed: u32, n: u32) -> u32 {
+    let cities: [str; 4] = ["cairo", "lima", "oslo", "tokyo"]
+    let opts = csv.Options.rfc4180()
+    let d = Dice { x: seed }
+    let text = std.bytes.Bytes.with_capacity(n.to_u64() * 28 + 32)
+    text.push_str("city,note,amount\n")
+    let note = std.bytes.Bytes.with_capacity(32)
+    for _ in 0..n {
+        let city = cities[(d.roll() >> 30).to_u64()]
+        let quoted = d.roll() >> 31 == 1
+        note.clear()
+        d.push_word(mut note)
+        if quoted {
+            note.push_str(", \"")
+            d.push_word(mut note)
+            note.push_byte('"')
+        }
+        let amount = d.roll() >> 20
+        let missing = d.roll() >> 29 == 0
+        csv.write_field(mut text, city, opts)
+        text.push_byte(',')
+        csv.write_field(mut text, note, opts)
+        text.push_byte(',')
+        if missing {
+            text.push_str("n/a")
+        } else {
+            text.push_u64(amount.to_u64())
+        }
+        text.push_byte('\n')
+    }
+    let cursor = csv.Cursor.new(0, 1)
+    let rec = csv.OwnedRecord.with_capacity(64)
+    let sums: [u32; 4] = [0; 4]
+    let bad: Vec<u32> = []
+    let row_num: u32 = 0
+    let first = true
+    loop {
+        let step = cursor.next_record(text, opts, mut rec) catch { _ => return 0 }
+        let .Some(_) = step else { break }
+        if first {
+            first = false
+            continue
+        }
+        row_num += 1
+        let amt_str = std.bytes.to_str_ascii(rec.field(2)) catch { _ => return 0 }
+        if amt_str == "n/a" {
+            bad.push(row_num)
+            continue
+        }
+        let ci = city_index(rec.field(0))
+        if ci < 4 {
+            let amt = std.num.parse_u32(amt_str) catch { _ => return 0 }
+            sums[ci] += amt + rec.field(1).len().to_u32()
+        }
+    }
+    let total = fold_u32(sums)
+    for r in bad {
+        total = total * 31 + r
+    }
+    total
+}

@@ -1,0 +1,27 @@
+job regex(seed: u32, n: u32) -> u32 {
+    let r = rng(seed);
+    let b = buffer(n * 21u + 1u);
+    each i in n {
+        let kind = roll(r) >> 30u;
+        if i != 0u { append_text(b, " "); }
+        spell(r, b);
+        if (kind & 1u) == 0u { append_number(b, (roll(r) >> 20u) & 255u); }
+        if kind < 3u {
+            append_text(b, "@"); spell(r, b); append_text(b, ".");
+            if kind == 2u { append_text(b, "xyz"); }
+            else {
+                let offset = (roll(r) % 3u) * 3u;
+                append_text(b, slice("comorgnet", offset, offset + 3u));
+            }
+        }
+    }
+    let re = pattern("[a-z]+[0-9]+@[a-z]+\\.(com|org|net)");
+    let text = contents(b);
+    var total = 0u;
+    var end = match_end(re, text, 0u);
+    while end != 0u {
+        total = checksum(total, end);
+        end = match_end(re, text, end);
+    }
+    return total;
+}

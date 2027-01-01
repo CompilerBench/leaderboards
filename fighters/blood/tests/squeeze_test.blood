@@ -1,0 +1,13 @@
+namespace arena
+
+test "squeeze 1" {
+    assert squeeze(1, 200) == 0x49bb9b88
+}
+
+test "squeeze 9" {
+    assert squeeze(9, 200) == 0x5bc7375a
+}
+
+test "squeeze 2026" {
+    assert squeeze(2026, 200) == 0x42df79ba
+}

@@ -1,0 +1,35 @@
+use "kit.tas"
+
+fn life_step(src: Bytes, mut dst: Bytes, size: i64) {
+    for y in 0..size {
+        let up = (if y == 0 { size - 1 } else { y - 1 }) * size
+        let mid = y * size
+        let dn = (if y + 1 == size { 0 } else { y + 1 }) * size
+        for x in 0..size {
+            let xm = if x == 0 { size - 1 } else { x - 1 }
+            let xp = if x + 1 == size { 0 } else { x + 1 }
+            let near = src[up + xm] + src[up + x] + src[up + xp] +
+                src[mid + xm] + src[mid + xp] +
+                src[dn + xm] + src[dn + x] + src[dn + xp]
+            dst[mid + x] = if near == 3 || (near == 2 && src[mid + x] == 1) { 1 } else { 0 }
+        }
+    }
+}
+
+pub fn job_life(seed: i64, size: i64, rounds: i64) -> i64 {
+    let cells = size * size
+    var rng = KitRng.new(seed)
+    var g0 = Bytes.zeroed(cells)
+    var g1 = Bytes.zeroed(cells)
+    for idx in 0..cells {
+        if (rng.roll() >> 30) == 0 { g0[idx] = 1 }
+    }
+    for r in 0..rounds {
+        if (r & 1) == 0 { life_step(g0, mut g1, size) } else { life_step(g1, mut g0, size) }
+    }
+    var total = 0
+    for c in if (rounds & 1) == 0 { g0 } else { g1 } {
+        total = kit_mask(total * 31 + c)
+    }
+    total
+}

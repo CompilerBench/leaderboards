@@ -1,0 +1,131 @@
+use jobs.kit
+
+fn city_name(idx: i64) -> str {
+    if idx == 0 { return "cairo" }
+    if idx == 1 { return "lima" }
+    if idx == 2 { return "oslo" }
+    "tokyo"
+}
+
+fn write_field(sb: StringBuilder, s: str) {
+    var need_quote: i64 = 0
+    var i: i64 = 0
+    let n = str.len(s)
+    while i < n {
+        let c = str.byte_at(s, i)
+        if c == 44 || c == 34 || c == 10 || c == 13 { need_quote = 1; break }
+        i += 1
+    }
+    if need_quote == 0 {
+        sb.push_str(s)
+        return
+    }
+    sb.push_byte(34)
+    i = 0
+    while i < n {
+        let c = str.byte_at(s, i)
+        if c == 34 { sb.push_byte(34) }
+        sb.push_byte(c)
+        i += 1
+    }
+    sb.push_byte(34)
+}
+
+fn table(dice: Dice, n: i64) -> str {
+    var sb = StringBuilder.with_capacity(n * 32 + 32)
+    sb.push_str("city,note,amount\n")
+    var i: i64 = 0
+    while i < n {
+        let city = city_name(dice.roll() >> 30)
+        let quoted = dice.roll() >> 31
+        var note = dice.word()
+        if quoted != 0 {
+            var nsb = StringBuilder.with_capacity(str.len(note) + 16)
+            nsb.push_str(note)
+            nsb.push_str(", \"")
+            nsb.push_str(dice.word())
+            nsb.push_str("\"")
+            note = nsb.finish()
+        }
+        let amount = dice.roll() >> 20
+        let missing = (dice.roll() >> 29) == 0
+        write_field(sb, city)
+        sb.push_byte(44)
+        write_field(sb, note)
+        sb.push_byte(44)
+        if missing { sb.push_str("n/a") } else { sb.push_i64(amount) }
+        sb.push_byte(10)
+        i += 1
+    }
+    sb.finish()
+}
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let text = table(Dice.make(seed), n)
+    var sums = StrMap.with_capacity(8)
+    var bad = Vec.with_capacity(n)
+    var at: i64 = 0
+    let len = str.len(text)
+    while at < len && str.byte_at(text, at) != 10 { at += 1 }
+    at += 1
+    var row_num: i64 = 0
+    while at < len {
+        var fields = StrVec.with_capacity(3)
+        var col: i64 = 0
+        while col < 3 && at <= len {
+            var fb = StringBuilder.with_capacity(16)
+            if at < len && str.byte_at(text, at) == 34 {
+                at += 1
+                while at < len {
+                    let c = str.byte_at(text, at)
+                    if c == 34 {
+                        if at + 1 < len && str.byte_at(text, at + 1) == 34 {
+                            fb.push_byte(34)
+                            at += 2
+                        } else {
+                            at += 1
+                            break
+                        }
+                    } else {
+                        fb.push_byte(c)
+                        at += 1
+                    }
+                }
+                if at < len && str.byte_at(text, at) == 44 { at += 1 }
+            } else {
+                while at < len && str.byte_at(text, at) != 44 && str.byte_at(text, at) != 10 && str.byte_at(text, at) != 13 {
+                    fb.push_byte(str.byte_at(text, at))
+                    at += 1
+                }
+                if at < len && str.byte_at(text, at) == 44 { at += 1 }
+            }
+            fields.push(fb.finish())
+            col += 1
+        }
+        while at < len && (str.byte_at(text, at) == 13 || str.byte_at(text, at) == 10) { at += 1 }
+        if fields.len() == 3 {
+            row_num += 1
+            let city = fields.get(0)
+            let note = fields.get(1)
+            let raw_amt = fields.get(2)
+            if str.eq(raw_amt, "n/a") == 1 {
+                bad.push(row_num)
+            } else {
+                let amount = str.to_i64(raw_amt)
+                sums.insert(city, sums.get_or(city, 0) + amount + str.len(note))
+            }
+        }
+    }
+    var total: i64 = 0
+    var i: i64 = 0
+    while i < 4 {
+        total = kit.mask(total * 31 + sums.get_or(city_name(i), 0))
+        i += 1
+    }
+    i = 0
+    while i < bad.len() {
+        total = kit.mask(total * 31 + bad[i])
+        i += 1
+    }
+    total
+}

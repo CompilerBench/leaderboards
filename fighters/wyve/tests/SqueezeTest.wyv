@@ -1,0 +1,15 @@
+#import "../jobs/Squeeze.wyv"
+#import "Check.wyv"
+
+@interface SqueezeTest
++ (void)run:(Check *)check;
+@end
+
+@implementation SqueezeTest
++ (void)run:(Check *)check
+{
+    [check that:@"squeeze" gives:0x49bb9b88 not:[Squeeze run:1 count:200]];
+    [check that:@"squeeze" gives:0x5bc7375a not:[Squeeze run:9 count:200]];
+    [check that:@"squeeze" gives:0x42df79ba not:[Squeeze run:2026 count:200]];
+}
+@end

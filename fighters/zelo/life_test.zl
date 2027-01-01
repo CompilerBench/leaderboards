@@ -1,0 +1,7 @@
+use ./life as life
+
+fn check() {
+    assert(life.run(1 as u32, 16 as u32, 4 as u32) == (0x63ecb126 as u32))
+    assert(life.run(9 as u32, 16 as u32, 4 as u32) == (0x0d6b5feb as u32))
+    assert(life.run(2026 as u32, 16 as u32, 4 as u32) == (0xcf00c721 as u32))
+}

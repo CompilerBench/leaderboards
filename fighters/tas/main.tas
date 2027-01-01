@@ -1,0 +1,66 @@
+use "jobs/kit.tas"
+use "jobs/mix.tas"
+use "jobs/nbody.tas"
+use "jobs/matrix.tas"
+use "jobs/sieve.tas"
+use "jobs/sort.tas"
+use "jobs/words.tas"
+use "jobs/route.tas"
+use "jobs/life.tas"
+use "jobs/trees.tas"
+use "jobs/shapes.tas"
+use "jobs/lru.tas"
+use "jobs/snapshots.tas"
+use "jobs/parse.tas"
+use "jobs/vm.tas"
+use "jobs/markdown.tas"
+use "jobs/squeeze.tas"
+use "jobs/regex.tas"
+use "jobs/bigint.tas"
+use "jobs/json.tas"
+use "jobs/digest.tas"
+use "jobs/csv.tas"
+use "jobs/base64.tas"
+use "jobs/dates.tas"
+use "jobs/files.tas"
+
+fn main() -> i64 {
+    while true {
+        var line = Bytes.with_capacity(64)
+        if !std.io.read_line_bytes(mut line) { break }
+        let ws = std.fmt.split_ws(str.from_bytes(line))
+        if ws.len() < 3 { continue }
+        let s = std.fmt.parse_i64(ws[1])
+        let a = std.fmt.parse_i64(ws[2])
+        let b = if ws.len() > 3 { std.fmt.parse_i64(ws[3]) } else { 0 }
+        let ans = match ws[0] {
+            "mix" => job_mix(s, a, b)
+            "nbody" => job_nbody(s, a, b)
+            "matrix" => job_matrix(s, a, b)
+            "sieve" => job_sieve(s, a, b)
+            "sort" => job_sort(s, a, b)
+            "words" => job_words(s, a, b)
+            "route" => job_route(s, a, b)
+            "life" => job_life(s, a, b)
+            "trees" => job_trees(s, a, b)
+            "shapes" => job_shapes(s, a, b)
+            "lru" => job_lru(s, a, b)
+            "snapshots" => job_snapshots(s, a, b)
+            "parse" => job_parse(s, a, b)
+            "vm" => job_vm(s, a, b)
+            "markdown" => job_markdown(s, a, b)
+            "squeeze" => job_squeeze(s, a, b)
+            "regex" => job_regex(s, a, b)
+            "bigint" => job_bigint(s, a, b)
+            "json" => job_json(s, a, b)
+            "digest" => job_digest(s, a, b)
+            "csv" => job_csv(s, a, b)
+            "base64" => job_base64(s, a, b)
+            "dates" => job_dates(s, a, b)
+            "files" => job_files(s, a, b)
+            _ => 0
+        }
+        println(std.fmt.hex(ans, 8))
+    }
+    0
+}

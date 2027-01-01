@@ -1,0 +1,34 @@
+{
+  "name": "TAS",
+  "url": "https://github.com/321sssrt-bit/tas",
+  "safety": {
+    "types": "Compile-time static type checker (typeck) before codegen",
+    "memory": "Runtime bounds checks on Vec, Bytes, and str indexing"
+  },
+  "skins": {
+    "tas": {
+      "name": "tas",
+      "how": "Self-hosted native AArch64 compiler with zero LLVM or libc",
+      "tools": [
+        "tas"
+      ],
+      "version": "tas --version",
+      "says": "TAS ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && tas build --no-pe main.tas -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "mkdir -p build/dev && tas test tests/all_test.tas -o build/dev/tests && build/dev/tests"
+      },
+      "release": {
+        "build": "mkdir -p build/release && tas build --no-pe main.tas -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

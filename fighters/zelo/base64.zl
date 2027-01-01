@@ -1,0 +1,18 @@
+use std.enc as enc
+use ./kit as kit
+
+fn run(seed: u32, n_u: u32) -> u32 {
+    let n = n_u as i64
+    var d = kit.dice_new(seed)
+    var data = Vec<u8>::zeroed(n)
+    for i in 0..n {
+        data[i] = (kit.roll(mut d) >> (24 as u32)) as u8
+    }
+    let encoded = enc.base64_encode(data.as_slice())
+    let decoded = enc.base64_decode(encoded.as_slice())
+    if decoded.len() != n { return 0 as u32 }
+    for i in 0..n {
+        if decoded[i] != data[i] { return 0 as u32 }
+    }
+    kit.fnv_bytes(encoded.as_slice())
+}

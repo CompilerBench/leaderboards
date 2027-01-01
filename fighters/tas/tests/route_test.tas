@@ -1,0 +1,7 @@
+use "../jobs/route.tas"
+
+test "route" {
+    assert_eq(job_route(1, 50, 0), 0x0121baa8)
+    assert_eq(job_route(9, 50, 0), 0x40d3c8e8)
+    assert_eq(job_route(2026, 50, 0), 0x5f766293)
+}

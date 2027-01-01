@@ -1,0 +1,7 @@
+use ./lru as lru
+
+fn check() {
+    assert(lru.run(1 as u32, 10 as u32, 200 as u32) == (0xf352ff62 as u32))
+    assert(lru.run(9 as u32, 10 as u32, 200 as u32) == (0x8b90ff8e as u32))
+    assert(lru.run(2026 as u32, 10 as u32, 200 as u32) == (0x72c6d165 as u32))
+}

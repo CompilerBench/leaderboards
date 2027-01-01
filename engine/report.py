@@ -51,8 +51,6 @@ class Facts:
         self.ids = sorted(self.found["parts"], key=lambda k: (-self.found["scores"].get(k, 50), k))
         self.axes = [a for i, a in enumerate(roster.AXES) if any(self.found["loads"][k][i] is not None for k in self.ids)]
         self.rows = {k: roster.rounds(measured, k, self.lang[k]) for k in self.ids}
-        self.worth = {a: statistics.fmean(math.log(full) for _, _, full in parts) for a, parts in roster.AXES.items()}
-        self.scales = dict(zip(roster.AXES, roster.scales()))
         self.score = self.found["scores"]
         self.range = self.scores()
         self.more = {k: roster.details(measured, k) for k in self.ids}
@@ -61,7 +59,7 @@ class Facts:
         return list(roster.AXES).index(axis)
 
     def loads(self, ident, axis):
-        return [score.load(p, self.scales[axis]) for p in self.rows[ident][self.index(axis)] if p]
+        return [score.load(p) for p in self.rows[ident][self.index(axis)] if p]
 
     def scores(self):
         """Fight again from rounds drawn with replacement. Every implementation gets the same rounds, as they were run together."""
@@ -72,8 +70,8 @@ class Facts:
         seen = {k: [] for k in self.ids}
         for _ in range(RESAMPLES):
             drawn = [dice.randrange(count) for _ in range(count)]
-            loads = {k: [median(row[n] for n in drawn) if row else 0 for row in rows] for k, rows in table.items()}
-            for k, value in score.ladder(loads, self.lang, self.found["call"])[1].items():
+            loads = {k: [median(row[n] for n in drawn) if row else None for row in rows] for k, rows in table.items()}
+            for k, value in score.ladder(loads, self.lang, score.usual(loads, self.lang, [self.index(a) for a in roster.FATAL]))[1].items():
                 seen[k].append(value)
         cut = round(RESAMPLES * .025)
         return {k: (min(sorted(v)[cut], self.score[k]), max(sorted(v)[-cut - 1], self.score[k])) for k, v in seen.items()}
@@ -90,7 +88,7 @@ class Facts:
         out = []
         for k in known:
             low, high = score.interval(self.loads(k, axis)) if self.measured["rounds"] >= score.MIN_ROUNDS else (self.found["loads"][k][i],) * 2
-            out.append((k, *(math.exp((v - best) * self.worth[axis]) for v in (self.found["loads"][k][i], low, high))))
+            out.append((k, *(math.exp(v - best) for v in (self.found["loads"][k][i], low, high))))
         return sorted(out, key=lambda r: (r[1], r[0]))
 
 
@@ -119,7 +117,7 @@ def dots(f, axis):
         y = 12 + n * step
         parts = f.found["parts"][k][i]
         tip = "\n".join([f.name[k], f"{times(at)} the best" if at > 1 else "The best here"] + ([f"95% interval {times(max(low, .01))} to {times(high)}"] if high > low else [])
-                        + [f"{PARTS[p]}: {roster.shown(v, unit)}{' tokens' if unit == 'tokens' else ''}" for v, (p, unit, _) in zip(parts, roster.AXES[axis])])
+                        + [f"{PARTS[p]}: {roster.shown(v, unit)}{' tokens' if unit == 'tokens' else ''}" for v, (p, unit) in zip(parts, roster.AXES[axis])])
         out.append(f'<rect class="hit" x="0" y="{y - 12}" width="{wide}" height="{step}" data-tip="{escape(tip)}"/><g pointer-events="none"><text x="{left - 12}" y="{y + 4}" text-anchor="end">{escape(f.name[k])}</text>')
         if high > low:
             out.append(f'<line class="span" x1="{x(low):.1f}" x2="{x(high):.1f}" y1="{y}" y2="{y}"/>')
@@ -179,7 +177,7 @@ def standings(f):
         rows.append(f'<tr><td class="left">{n}</td><th scope="row">{escape(f.name[k])}</th><td data-v="{f.score[k]}"><b>{f.score[k]:.1f}</b><small>{a:.1f} to {b:.1f}</small></td><td class="plot">{plot}</td>{cells}</tr>')
     return (f'<div class="card scroll"><table class="sortable"><thead><tr><th scope="col">#</th><th scope="col" class="left">Implementation</th><th scope="col" data-down="1" aria-sort="descending"><button type="button">Score</button></th>'
             f'<th scope="col">{low} to {high}</th>{heads}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
-            '<p class="note">Score: 50 is even with the field, 100 is a full win in every metric. Below it, the 95% interval. Lower is better in every other column. '
+            '<p class="note">Score: the points out of 100 against an average rival, where 50 is even. Below it, the 95% interval. Lower is better in every other column. '
             '★ marks the language that leads the whole metric with statistical support. A column shows the average of its parts, or only the first part when their units differ, so a star is not always next to the lowest number. Expressiveness shows tokens. Select a heading to sort.</p>')
 
 
@@ -207,7 +205,6 @@ def jobs(f):
 def duels(f):
     """Every pair. Rows against columns."""
     head = "".join(f'<th scope="col">{escape(f.name[k])}</th>' for k in f.ids)
-    flat = {k: [v or 0 for v in f.found["loads"][k]] for k in f.ids}
     rows = ""
     for a in f.ids:
         cells = ""
@@ -216,7 +213,7 @@ def duels(f):
                 cells += '<td class="self">–</td>'
                 continue
             call = f.found["call"](a, b)
-            s = score.match(flat[a], flat[b], call)["score"]
+            s = score.match(f.found["loads"][a], f.found["loads"][b], f.found["usual"])["score"]
             tone = f"rgb(var(--{'win' if s > 50 else 'loss'}) / {min(.62, abs(s - 50) / 50):.2f})"
             tip = f"{f.name[a]} against {f.name[b]}\nAhead in {call.count('a')}, behind in {call.count('b')}, level in {call.count('=')}"
             cells += f'<td style="background:{tone}" data-tip="{escape(tip)}">{s:.0f}</td>'
@@ -232,14 +229,14 @@ def readings(f):
         rows = ""
         for k in f.ids:
             cells = ""
-            for n, (part, unit, _) in enumerate(kinds):
+            for n, (part, unit) in enumerate(kinds):
                 if f.found["parts"][k][i] is None:
                     cells += "<td>–</td>"
                     continue
                 low, high = score.interval([row[n] for row in f.rows[k][i]])
                 cells += f"<td>{roster.shown(f.found['parts'][k][i][n], unit)}" + (f"<small>{roster.shown(low, unit)} to {roster.shown(high, unit)}</small>" if high > low else "") + "</td>"
             rows += f'<tr><th scope="row">{escape(f.name[k])}</th>{cells}</tr>'
-        head = "".join(f'<th scope="col">{PARTS[p]}</th>' for p, _, _ in kinds)
+        head = "".join(f'<th scope="col">{PARTS[p]}</th>' for p, _ in kinds)
         out += f'<h3 style="margin-top:1.6rem">{NAMES[axis][0]}</h3><div class="card scroll"><table><thead><tr><td></td>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
     return f"<details><summary>All scored readings with 95% intervals</summary>{out}</details>"
 
@@ -277,7 +274,7 @@ def findings(f):
     wide = max(f.axes, key=lambda a: f.spread(a)[-1][1])
     first, last = f.spread(wide)[0], f.spread(wide)[-1]
     out.append(f"<b>The widest gap is in {NAMES[wide][0].lower()}</b>: {escape(f.name[last[0]])} is at {times(last[1])} of {escape(f.name[first[0]])}.")
-    kin = [(math.exp(abs(f.found["loads"][a][i] - f.found["loads"][b][i]) * f.worth[axis]), axis, *sorted((a, b), key=lambda k: f.found["loads"][k][i]))
+    kin = [(math.exp(abs(f.found["loads"][a][i] - f.found["loads"][b][i])), axis, *sorted((a, b), key=lambda k: f.found["loads"][k][i]))
            for axis in f.axes for i in [f.index(axis)] for a in f.ids for b in f.ids
            if a < b and f.lang[a] == f.lang[b] and f.found["call"](a, b)[i] != "="]
     if kin:
@@ -307,10 +304,11 @@ def method(measured):
             ("Order", ("Every language had a machine of its own, all with the same processor and system. There, one run at a time: every round runs all of its implementations in a new shuffled order, and every second round runs it backwards. "
                        "A language is measured again when its programs change, so the dates differ: see <a href=\"#setup\">Versions</a>. " + yardstick(measured) + "How busy a shared machine was can still differ, so gaps of a few percent between languages mean little."
                        if measured.get("parts") else "One run at a time. Every round runs everybody in a new shuffled order, and every second round runs it backwards.")),
-            ("Differences", f"The better median wins a metric, however small the gap. A leader is called clear only when it is ahead of every other language round by round, with the 95% interval of the median gap on one side and more than {score.BAND:.0%} of a full win."),
-            ("Score", "In each metric the lead is log(ratio) / log(full win), at most 1. A full win is 8 times for time and memory, 16 times for disk, and less for source size. "
-                      "A score is 50 plus 50 times the average lead over six metrics, averaged over every other language."),
-            ("Interval of a score", f"Bootstrap over rounds, {RESAMPLES} resamples, with the decisions kept."))
+            ("Differences", f"The better median wins a metric, however small the gap. A leader is called clear only when it is ahead of every other language round by round, with the 95% interval of the median gap on one side and more than {score.BAND:.0%}."),
+            ("Score", "In each metric two implementations split 100 points in proportion: the one that needs half as much gets 67, the other 33. The score of a pair is the average over six metrics. "
+                      "Development loop, peak and memory count for more when the worse of the two is bad: next to nothing extra below the average of all languages, and in step with the number far above it. So a really bad result there decides the pair, whatever the other metrics say. The other three always count once. "
+                      "An overall score is the average against every other language. Twice as good is worth the same in every metric, so a metric where languages differ little, such as source size, moves the score little."),
+            ("Interval of a score", f"Bootstrap over rounds, {RESAMPLES} resamples, every one scored again."))
     return f'<dl class="words">{"".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in rows)}</dl><p>The <a href="{link}" target="_blank" rel="noopener">full rules</a> are part of the repository, and so is the code that applies them.</p>'
 
 

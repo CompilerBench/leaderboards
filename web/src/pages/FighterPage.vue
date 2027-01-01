@@ -11,7 +11,7 @@ import SkinPicker from '../components/SkinPicker.vue'
 import SpeedLines from '../components/SpeedLines.vue'
 import { useArena } from '../composables/useArena'
 import { useTween } from '../composables/useTween'
-import { aboutOf, beltsOf, called, field, find, headline, kitOf, margin, place, reach, shown, team } from '../lib/arena'
+import { aboutOf, beltsOf, called, counts, field, find, headline, kitOf, margin, place, reach, shown, team } from '../lib/arena'
 import { deliver, poster, record, tally } from '../lib/poster'
 import { match } from '../lib/score'
 import { quip } from '../lib/showtime'
@@ -45,7 +45,7 @@ const total = useTween(() => [me.value.skin.score ?? 0], 1100, true)
 const stats = computed(() => data.axes.map((axis, i) => {
   const mine = me.value.loads?.[i]
   const parts = (me.value.skin.parts?.[i] ?? []).map((value, n) => ({ id: axis.parts[n]!.id, value: shown(value, axis.parts[n]!.unit) }))
-  if (typeof mine !== 'number') return { axis, i, parts, value: headline(data, me.value, i), fill: 0, note: t(me.value.loads ? 'tape.unmeasured' : 'page.unmeasured'), gold: false }
+  if (typeof mine !== 'number') return { axis, i, parts, value: headline(data, me.value, i), fill: 0, heavy: '', note: t(me.value.loads ? 'tape.unmeasured' : 'page.unmeasured'), gold: false }
   // This skin against everybody else's best.
   const { rows } = field(data, i, data.fighters.map((f) => (f.lang === lang ? me.value : f)))
   const order = rows.map((f) => (f.lang === lang ? me.value : f)).toSorted((a, b) => a.loads![i]! - b.loads![i]!)
@@ -53,8 +53,8 @@ const stats = computed(() => data.axes.map((axis, i) => {
   const nth = order.indexOf(me.value) + 1
   const gold = data.holders[i] === me.value.id
   const ahead = { n: nth, name: first!.name }
-  const note = gold ? t('page.holder') : nth === 1 ? t('page.top') : mine - first!.loads![i]! < 0.01 ? t('page.level', ahead) : t('page.behind', { ...ahead, times: margin(data, me.value, first!, i) })
-  return { axis, i, parts, value: headline(data, me.value, i), fill: reach(data, mine, i), note, gold }
+  const note = gold ? t('page.holder') : nth === 1 ? t('page.top') : mine - first!.loads![i]! < 0.01 ? t('page.level', ahead) : t('page.behind', { ...ahead, times: margin(me.value, first!, i) })
+  return { axis, i, parts, value: headline(data, me.value, i), fill: reach(data, mine, i), note, gold, heavy: counts(data, i, me.value) }
 }))
 
 const RESULT = [['page.wins', 'page.loses'], 'page.draw', 'page.sparring'] as const
@@ -255,7 +255,7 @@ onBeforeUnmount(() => {
         <li v-for="s in stats" :key="s.i" :class="{ gold: s.gold, hot: hotAxis === s.i }" @pointerenter="hotAxis = s.i" @pointerleave="hotAxis = null">
           <span>{{ t(`axis.${s.axis.id}`) }}<small>{{ s.note }}</small></span><b>{{ s.value }}</b>
           <span class="meter"><s :style="{ transform: `scaleX(${s.fill})` }" /></span>
-          <p v-if="s.parts.length" class="made"><span v-for="p in s.parts" :key="p.id">{{ t(`part.${p.id}` as Token) }} <b>{{ p.value }}</b></span></p>
+          <p v-if="s.parts.length" class="made"><span v-for="p in s.parts" :key="p.id">{{ t(`part.${p.id}` as Token) }} <b>{{ p.value }}</b></span><span v-if="s.heavy" class="heavy">{{ s.heavy }}</span></p>
         </li>
       </ol>
     </section>
@@ -947,6 +947,11 @@ onBeforeUnmount(() => {
   font-size: .76rem;
   line-height: 1.5;
   color: var(--muted);
+}
+
+.stats .made .heavy {
+  color: #ffd977;
+  font-weight: 700;
 }
 
 .stats .made b {

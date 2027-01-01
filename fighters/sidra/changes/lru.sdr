@@ -1,50 +1,66 @@
-use std.map.{Map, mapNew, mapGet, mapInsert, mapRemove, mapLen}
-use jobs.kit.{Rng, withRng, fold}
+use std.map.*
+use jobs.kit.*
 
-data Entry { key: Int, val: Int, since: Int, prev: Cell (Option Entry), next: Cell (Option Entry) }
-
-data Cache { room: Int, index: Map Int Entry, head: Cell (Option Entry), tail: Cell (Option Entry) }
-
-def detach(c: Cache, e: Entry): Void = {
-  let (p, n) = (@e.prev, @e.next);
-  match p { Some(pe) -> pe.next <- n, None -> c.head <- n };
-  match n { Some(ne) -> ne.prev <- p, None -> c.tail <- p };
-  e.prev <- None; e.next <- None
+data Cache {
+  room: Int,
+  index: Map Int Int,
+  keys: MutArray Int,
+  vals: MutArray Int,
+  since: MutArray Int,
+  prev: MutArray Int,
+  next: MutArray Int,
+  used: Cell Int,
 }
 
-def pushBack(c: Cache, e: Entry): Void = {
-  let t = @c.tail;
-  e.prev <- t; e.next <- None;
-  match t { Some(te) -> te.next <- Some(e), None -> c.head <- Some(e) };
-  c.tail <- Some(e)
+def detach(c: Cache, i: Int): Void = {
+  let (p, n) = (arrayGet(c.prev, i), arrayGet(c.next, i));
+  arraySet(c.next, p, n);
+  arraySet(c.prev, n, p)
+}
+
+def linkAfter(c: Cache, p: Int, i: Int): Void = {
+  let n = arrayGet(c.next, p);
+  arraySet(c.prev, i, p); arraySet(c.next, i, n);
+  arraySet(c.next, p, i); arraySet(c.prev, n, i)
 }
 
 def get(c: Cache, key: Int, now: Int): Option Int = match mapGet(c.index, key) {
   None -> None,
-  Some(e) -> {
-    detach(c, e);
-    if (now - e.since >= c.room) { let _ = mapRemove(c.index, key); None }
-    else { pushBack(c, e); Some(e.val) }
+  Some(i) -> {
+    detach(c, i);
+    if (now - arrayGet(c.since, i) >= c.room) {
+      let _ = mapRemove(c.index, key); arraySet(c.keys, i, -1); linkAfter(c, 0, i); None
+    } else { linkAfter(c, arrayGet(c.prev, 0), i); Some(arrayGet(c.vals, i)) }
   },
 }
 
 def put(c: Cache, key: Int, val: Int, now: Int): Void = {
-  if (mapLen(c.index) == c.room) {
-    match @c.head { Some(old) -> { detach(c, old); let _ = mapRemove(c.index, old.key) }, None -> () }
+  let slot = if (@c.used < c.room) { c.used <- @c.used + 1; @c.used }
+  else {
+    let s = arrayGet(c.next, 0);
+    detach(c, s);
+    let _ = mapRemove(c.index, arrayGet(c.keys, s));
+    s
   };
-  let e = Entry { key: key, val: val, since: now, prev: cell None, next: cell None };
-  mapInsert(c.index, key, e);
-  pushBack(c, e)
+  arraySet(c.keys, slot, key);
+  arraySet(c.vals, slot, val);
+  arraySet(c.since, slot, now);
+  mapInsert(c.index, key, slot);
+  linkAfter(c, arrayGet(c.prev, 0), slot)
 }
 
 pub def run(seed: Int, room: Int, steps: Int): Int = withRng(seed, () -> {
-  let c = Cache { room: room, index: mapNew(), head: cell None, tail: cell None };
+  let cap = room + 1;
+  let c = Cache {
+    room, index: mapNew(), used: cell 0,
+    keys: arrayNew(cap, -1), vals: arrayNewZeroed(cap), since: arrayNewZeroed(cap),
+    prev: arrayNewZeroed(cap), next: arrayNewZeroed(cap),
+  };
   let total = cell 0;
   for now in range(0, steps) {
-    let x = Rng.roll();
+    let x = roll();
     let key = (x >>> 8) % (room * 2);
-    let v = match get(c, key, now) { Some(hit) -> hit, None -> { put(c, key, x, now); 1 } };
-    total <- fold(@total, v)
+    total <- fold(@total, get(c, key, now) ?? { put(c, key, x, now); 1 })
   };
   @total
 })

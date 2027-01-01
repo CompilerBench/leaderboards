@@ -15,7 +15,7 @@
       "version": "g++ --version",
       "says": "g++",
       "fetch": null,
-      "packages": "dpkg-query -W libgmp-dev libgtest-dev libssl-dev nlohmann-json3-dev",
+      "packages": "dpkg-query -W libgmp-dev libgtest-dev libssl-dev nlohmann-json3-dev mold",
       "dev": {
         "check": null,
         "build": "make -sj4 dev CXX=g++",
@@ -39,7 +39,7 @@
       "version": "clang++ --version",
       "says": "clang",
       "fetch": null,
-      "packages": "dpkg-query -W libgmp-dev libgtest-dev libssl-dev nlohmann-json3-dev",
+      "packages": "dpkg-query -W libgmp-dev libgtest-dev libssl-dev nlohmann-json3-dev mold",
       "dev": {
         "check": null,
         "build": "make -sj4 dev CXX=clang++",

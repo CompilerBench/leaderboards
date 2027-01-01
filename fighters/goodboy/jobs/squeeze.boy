@@ -1,0 +1,10 @@
+job squeeze(seed: u32, n: u32) -> u32 {
+    bytes data by i in n {
+        let first = draw(seed);
+        seed = draw(first);
+        yield (first & seed) >> 28u;
+    }
+    let packed = huffman_pack(data);
+    if huffman_unpack(packed, n) != data { return 0u; }
+    return fnv1a(huffman_data(packed)) ^ u32(huffman_bits(packed));
+}

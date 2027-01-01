@@ -1,0 +1,7 @@
+use "../jobs/sieve.tas"
+
+test "sieve" {
+    assert_eq(job_sieve(1, 1000, 0), 0x0e64703d)
+    assert_eq(job_sieve(9, 1000, 0), 0xbe299b54)
+    assert_eq(job_sieve(2026, 1000, 0), 0x6be20e43)
+}

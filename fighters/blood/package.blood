@@ -1,0 +1,13 @@
+Package {
+    name: "arena"
+    entry: "arena.main"
+    batches: [
+        Batch { name: "app", include: ["src/*"] }
+        Batch { name: "tests", marks: [.Test, .Leaf], include: ["tests/*"] }
+    ]
+    deps: [
+        Dep { name: "csv", source: .Blood }
+        Dep { name: "regex", source: .Blood }
+        Dep { name: "cache", source: .Blood }
+    ]
+}

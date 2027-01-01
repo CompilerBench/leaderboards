@@ -1,0 +1,55 @@
+#import "Check.wyv"
+#import "Base64Test.wyv"
+#import "BigIntTest.wyv"
+#import "CsvTest.wyv"
+#import "DatesTest.wyv"
+#import "DigestTest.wyv"
+#import "FilesTest.wyv"
+#import "JsonTest.wyv"
+#import "LifeTest.wyv"
+#import "LruTest.wyv"
+#import "MarkdownTest.wyv"
+#import "MatrixTest.wyv"
+#import "MixTest.wyv"
+#import "NBodyTest.wyv"
+#import "ParseTest.wyv"
+#import "RegexTest.wyv"
+#import "RouteTest.wyv"
+#import "ShapesTest.wyv"
+#import "SieveTest.wyv"
+#import "SnapshotsTest.wyv"
+#import "SortTest.wyv"
+#import "SqueezeTest.wyv"
+#import "TreesTest.wyv"
+#import "VmTest.wyv"
+#import "WordsTest.wyv"
+
+int main(void)
+{
+    Check *check = [[Check alloc] init];
+    [Base64Test run:check];
+    [BigIntTest run:check];
+    [CsvTest run:check];
+    [DatesTest run:check];
+    [DigestTest run:check];
+    [FilesTest run:check];
+    [JsonTest run:check];
+    [LifeTest run:check];
+    [LruTest run:check];
+    [MarkdownTest run:check];
+    [MatrixTest run:check];
+    [MixTest run:check];
+    [NBodyTest run:check];
+    [ParseTest run:check];
+    [RegexTest run:check];
+    [RouteTest run:check];
+    [ShapesTest run:check];
+    [SieveTest run:check];
+    [SnapshotsTest run:check];
+    [SortTest run:check];
+    [SqueezeTest run:check];
+    [TreesTest run:check];
+    [VmTest run:check];
+    [WordsTest run:check];
+    return check.wrong == 0 ? 0 : 1;
+}

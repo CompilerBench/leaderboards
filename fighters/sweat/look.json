@@ -1,0 +1,73 @@
+{
+  "color": "#c8ff2e",
+  "tile": "#0b0c0e",
+  "paint": "tile",
+  "entrance": "skid",
+  "victory": "flex",
+  "defeat": "melt",
+  "moves": {
+    "zero-libc": {
+      "name": "Zero Libc",
+      "feature": "Static PIE binaries with no C runtime",
+      "icon": "rocket",
+      "script": "charge dash uppercut backflip",
+      "fx": ["speedlines color=own", "fireball color=own > $boom"]
+    },
+    "effect-guard": {
+      "name": "Effect Guard",
+      "feature": "Explicit algebraic effects and handlers",
+      "icon": "shield",
+      "script": "levitate push",
+      "fx": ["runes color=own", "wave color=own > cage + stamp text=io"]
+    },
+    "cow-slice": {
+      "name": "Zero Copy View",
+      "feature": "Copy on write buffers and safe slices",
+      "icon": "scissors",
+      "script": "flourish dash flurry hopback",
+      "fx": ["aura color=own", "slash n=3 color=own > shatter"]
+    },
+    "realtime-lock": {
+      "name": "Realtime Lock",
+      "feature": "Zero allocation compile time contracts",
+      "icon": "clock",
+      "script": "crouch blink hammer blinkback",
+      "fx": ["grid color=white", "drop shape=anvil > quake + shockwave"]
+    },
+    "quantum-seal": {
+      "name": "Quantum Seal",
+      "feature": "Built in post quantum cryptography",
+      "icon": "guard",
+      "script": "inhale smite",
+      "fx": ["orbit n=4 color=own", "laser color=own > blast + zap"]
+    },
+    "self-hosted": {
+      "name": "Self Hosted",
+      "feature": "Direct native machine code without LLVM",
+      "icon": "bolt",
+      "script": "bounce leap slamdown glide",
+      "fx": ["static color=own", "pillar color=own > $boom + embers"]
+    }
+  },
+  "lines": {
+    "enter": [
+      "No libc. No LLVM. Not even breaking a sweat.",
+      "Every effect declared at the door."
+    ],
+    "hit": [
+      "Zero libc, full impact.",
+      "Checked overflow, unchecked velocity."
+    ],
+    "hurt": [
+      "Caught by forbid unsafe!",
+      "Hold on, let me run sweat fix."
+    ],
+    "win": [
+      "Static, stripped, and still standing.",
+      "Didn't even need a C runtime."
+    ],
+    "lose": [
+      "Back to the sauna for another pass."
+    ]
+  }
+}

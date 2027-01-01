@@ -1,0 +1,7 @@
+use ./snapshots as snapshots
+
+fn check() {
+    assert(snapshots.run(1 as u32, 50 as u32) == (0xe171b969 as u32))
+    assert(snapshots.run(9 as u32, 50 as u32) == (0x099ec980 as u32))
+    assert(snapshots.run(2026 as u32, 50 as u32) == (0x1c7081bd as u32))
+}

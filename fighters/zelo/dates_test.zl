@@ -1,0 +1,7 @@
+use ./dates as dates
+
+fn check() {
+    assert(dates.run(1 as u32, 20 as u32) == (0xcf77366d as u32))
+    assert(dates.run(9 as u32, 20 as u32) == (0x10e41e19 as u32))
+    assert(dates.run(2026 as u32, 20 as u32) == (0x02a64521 as u32))
+}

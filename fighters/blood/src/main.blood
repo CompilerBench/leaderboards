@@ -1,0 +1,54 @@
+namespace arena
+
+fn dispatch(line: str) -> Option<u32> needs { std.sys.Fs } {
+    let trimmed = line.trim()
+    if trimmed.is_empty() { return .None }
+    let parts = trimmed.split(" ")
+    if parts.len() < 3 { return .None }
+    let seed = std.num.parse_u32(parts[1]) catch { _ => return .None }
+    let a = std.num.parse_u32(parts[2]) catch { _ => return .None }
+    let b: u32 = if parts.len() >= 4 { std.num.parse_u32(parts[3]) catch { _ => return .None } } else { 0 }
+    match parts[0] {
+        "mix" => .Some(mix(seed, a))
+        "nbody" => .Some(nbody(seed, a))
+        "matrix" => .Some(matrix(seed, a))
+        "sieve" => .Some(sieve(seed, a))
+        "sort" => .Some(sort(seed, a))
+        "words" => .Some(words(seed, a))
+        "route" => .Some(route(seed, a))
+        "life" => .Some(life(seed, a, b))
+        "trees" => .Some(trees(seed, a, b))
+        "shapes" => .Some(shapes(seed, a))
+        "lru" => .Some(lru(seed, a, b))
+        "snapshots" => .Some(snapshots(seed, a))
+        "parse" => .Some(parse(seed, a, b))
+        "vm" => .Some(vm(seed, a))
+        "markdown" => .Some(markdown(seed, a))
+        "squeeze" => .Some(squeeze(seed, a))
+        "regex" => .Some(regex_job(seed, a))
+        "bigint" => .Some(bigint(seed, a, b))
+        "json" => .Some(json_job(seed, a))
+        "digest" => .Some(digest(seed, a, b))
+        "csv" => .Some(csv_job(seed, a))
+        "base64" => .Some(base64_job(seed, a))
+        "dates" => .Some(dates(seed, a))
+        "files" => .Some(files(seed, a))
+        _ => .None
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Fs } {
+    let reader = std.io.StdinLineReader.new(std.io.Options.default())
+    let out = std.bytes.Bytes.with_capacity(16)
+    loop {
+        let next = reader.next_line() catch { _ => return 1 }
+        let .Some(line) = next else { break }
+        if line.trim().is_empty() { continue }
+        let .Some(ans) = dispatch(line) else { return 2 }
+        out.clear()
+        out.push_hex(ans.to_u64(), 8, .Lower)
+        out.push_byte('\n')
+        std.sys.Stdio.write_out(out) catch { _ => return 1 }
+    }
+    0
+}

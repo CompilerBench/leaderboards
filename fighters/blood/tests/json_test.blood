@@ -1,0 +1,13 @@
+namespace arena
+
+test "json 1" {
+    assert json_job(1, 20) == 0xf791ede3
+}
+
+test "json 9" {
+    assert json_job(9, 20) == 0x3b2fa895
+}
+
+test "json 2026" {
+    assert json_job(2026, 20) == 0x23ed4cba
+}

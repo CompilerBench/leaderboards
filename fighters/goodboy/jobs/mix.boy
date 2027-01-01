@@ -1,0 +1,7 @@
+job mix(x: u32, steps: u32) -> u32 {
+    each i in steps {
+        x = (x ^ (x >> 13u)) * 1597334677u;
+        x = (x ^ (x >> 15u)) + (i ^ 2654435761u);
+    }
+    return x;
+}

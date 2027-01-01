@@ -1,0 +1,13 @@
+use "../jobs/lru.tas"
+
+test "lru_1" {
+    assert_eq(job_lru(1, 10, 200), 0xf352ff62)
+}
+
+test "lru_9" {
+    assert_eq(job_lru(9, 10, 200), 0x8b90ff8e)
+}
+
+test "lru_2026" {
+    assert_eq(job_lru(2026, 10, 200), 0x72c6d165)
+}

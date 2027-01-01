@@ -1,0 +1,7 @@
+use ./mix as mix
+
+fn check() {
+    assert(mix.run(1 as u32, 50 as u32) == (0x18d7f22c as u32))
+    assert(mix.run(9 as u32, 50 as u32) == (0xa3033a3c as u32))
+    assert(mix.run(2026 as u32, 50 as u32) == (0x8ba33c0d as u32))
+}

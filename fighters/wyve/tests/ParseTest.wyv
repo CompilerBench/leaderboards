@@ -1,0 +1,15 @@
+#import "../jobs/Parse.wyv"
+#import "Check.wyv"
+
+@interface ParseTest
++ (void)run:(Check *)check;
+@end
+
+@implementation ParseTest
++ (void)run:(Check *)check
+{
+    [check that:@"parse" gives:0x918887bd not:[Parse run:1 terms:50 rounds:2]];
+    [check that:@"parse" gives:0x2f8d9551 not:[Parse run:9 terms:50 rounds:2]];
+    [check that:@"parse" gives:0x8cbe556f not:[Parse run:2026 terms:50 rounds:2]];
+}
+@end

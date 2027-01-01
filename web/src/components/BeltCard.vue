@@ -18,7 +18,7 @@ const top = computed(() => {
   const value = headline(data, one, props.axis)
   if (!two) return { holder: null, rivals: [], name: one.name, value, note: t('belt.rival') }
   return holder
-    ? { holder, rivals: [], name: holder.name, value, note: t('belt.lead', { times: ratio(times(data, one.loads![props.axis]!, average(rows, props.axis), props.axis)) }) }
+    ? { holder, rivals: [], name: holder.name, value, note: t('belt.lead', { times: ratio(times(one.loads![props.axis]!, average(rows, props.axis))) }) }
     : { holder: null, rivals: [one, two], name: t('belt.close'), value, note: t('belt.necks', { one: one.name, two: two.name }) }
 })
 /** The champion and the average, so the note has a picture. */

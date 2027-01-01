@@ -1,31 +1,77 @@
 import { expect, test } from 'vitest'
-import { called, field, find, headline, load, margin, ratio, reach, shelf, shown, standing, verdict } from '../src/lib/arena'
+import { called, counts, field, find, headline, load, margin, ratio, reach, shelf, shown, standing, verdict } from '../src/lib/arena'
 import { stage } from '../src/lib/bout'
-import { judge, match } from '../src/lib/score'
-import type { Fighter, Verdict } from '../src/lib/types'
+import { judge, match, points } from '../src/lib/score'
+import type { Fighter } from '../src/lib/types'
+import { t } from '../src/lib/words'
 import { published } from './page'
 
 const data = load(published())
 const real = data.real.map((id) => find(data, id)!)
 const blank: Fighter = { ...real[0]!, id: 'blank-only', lang: 'blank', name: 'Blank', loads: null, skin: { id: 'blank-only', name: 'only', how: '' } }
 const swap = (f: Fighter, moves: Fighter['moves']): Fighter => ({ ...f, moves })
-const calls = (text: string) => [...text] as Verdict[]
 const mean = (list: number[]) => list.reduce((sum, n) => sum + n, 0) / list.length
 const NONE = [0, 0, 0, 0, 0, 0]
 
+const SHOW = { draw: data.draw, knockout: 70, usual: data.axes.map(() => null) }
+
 test('five times faster beats 1.1 times quicker to build', () => {
-  const [five, bit] = [Math.log(5) / Math.log(8), Math.log(1.1) / Math.log(8)]
-  const m = judge([0, bit, 0, 0, 0, 0], [0, 0, 0, five, 0, 0], calls('=b=a=='), data.draw)
+  const m = judge([0, Math.log(1.1), 0, 0, 0, 0], [0, 0, 0, Math.log(5), 0, 0], SHOW)
   expect(m.winner).toBe(0)
-  expect(m.score).toBeGreaterThan(55)
-  expect(m.rounds[3]!.damage).toBeGreaterThan(10 * m.rounds[1]!.damage)
+  expect(m.score).toBeGreaterThan(54)
+  expect(m.rounds[3]! - 50).toBeGreaterThan(10 * (50 - m.rounds[1]!))
 })
 
-test('one round stops paying at a full win, and tiny leads add up to a draw', () => {
-  const full = judge(NONE, [1, 0, 0, 0, 0, 0], calls('a====='), data.draw)
-  expect(judge(NONE, [90, 0, 0, 0, 0, 0], calls('a====='), data.draw)).toEqual(full)
-  expect(judge(NONE, [0.05, 0, 0, 0, 0, 0], calls('a====='), data.draw).winner).toBeNull()
-  expect(judge(NONE, NONE.map(() => 1), calls('aaaaaa'), data.draw)).toMatchObject({ score: 100, knockout: true })
+test('half as much takes 67 points of 100, and nobody can take more than the round', () => {
+  expect(points(0, Math.log(2))).toBeCloseTo(200 / 3, 9)
+  expect([points(null, 1), points(1, null), points(1, 1)]).toEqual([50, 50, 50])
+  expect(judge(NONE, [90, 0, 0, 0, 0, 0], SHOW).score).toBeCloseTo(50 + 50 / 6, 9)
+  expect(judge(NONE, [0.05, 0, 0, 0, 0, 0], SHOW).winner).toBeNull()
+  expect(judge(NONE, NONE.map(() => 90), SHOW)).toMatchObject({ score: 100, knockout: true })
+})
+
+test('a bad number counts for more, a usual one does not, and the page says so', () => {
+  const usual = [null, 36_000, null, null, null, null]
+  const row = (seconds: number) => [0, Math.log(seconds * 1000), 0, 0, 0, 0]
+  const [quick, slow] = [judge(row(7.2), row(2), { ...SHOW, usual }), judge(row(90), row(25), { ...SHOW, usual })]
+  expect(quick.rounds[1]).toBeCloseTo(slow.rounds[1]!, 6)
+  expect(quick.weights[1]).toBeCloseTo(1, 1)
+  expect(slow.weights[1]).toBeCloseTo(Math.hypot(1, 2.5), 9)
+  expect(slow.score).toBeLessThan(quick.score - 3)
+  expect(data.axes.filter((_, i) => data.usual[i] !== null).map((a) => a.id)).toEqual(['dev-loop', 'peak', 'memory'])
+  expect(judge([-3, 20, -3, -3, -3, -3], row(5), { ...SHOW, usual }).score).toBeLessThan(1)
+  const [first, last] = data.ladder.map((r) => find(data, r.skin)!).toSorted((a, b) => a.loads![1]! - b.loads![1]!).filter((_, i, all) => i === 0 || i === all.length - 1) as [Fighter, Fighter]
+  const w = match(data, first, last)!.weights[1]!
+  expect(counts(data, 1, first, last)).toBe(w < 1.05 ? '' : t('round.counts', { times: ratio(w) }))
+  expect(w).toBeGreaterThan(1.05)
+  expect(stage(data, [first, last]).rounds[1]!.log).toContain(counts(data, 1, first, last))
+  expect(counts(data, 0, first, last)).toBe('')
+})
+
+test('the life bars follow the score, round by round', () => {
+  for (const a of real) for (const b of real) {
+    const m = match(data, a, b)!
+    expect(m.life).toHaveLength(data.axes.length + 1)
+    let ahead = 0
+    m.life.slice(1).forEach(([mine, theirs], i) => {
+      ahead += (2 * m.rounds[i]! - 100) * m.weights[i]!
+      const over = i === data.axes.length - 1
+      // Whoever has more life has more points so far, and nobody is out before the last round.
+      if (Math.abs(mine - theirs) > 1e-6) expect(Math.sign(mine - theirs)).toBe(Math.sign(ahead))
+      expect(mine).toBeLessThanOrEqual(m.life[i]![0])
+      expect(theirs).toBeLessThanOrEqual(m.life[i]![1])
+      expect(Math.min(mine, theirs) === 0).toBe(over && m.knockout)
+    })
+    const [mine, theirs] = m.life.at(-1)!
+    expect(mine === theirs).toBe(m.winner === null)
+  }
+})
+
+test('a bar runs empty exactly where a knockout begins', () => {
+  const end = (gap: number) => judge(NONE, NONE.map(() => gap), SHOW)
+  const edge = Math.log(70 / 30)
+  expect(end(edge + 1e-6)).toMatchObject({ knockout: true, life: { 6: [expect.closeTo(100 - 30 / 0.7, 3), 0] } })
+  expect(end(edge - 1e-6)).toMatchObject({ knockout: false, life: { 6: [expect.closeTo(100 - 30 / 0.7, 3), 1] } })
 })
 
 test('the page and Python agree on every score', () => {
@@ -68,7 +114,7 @@ test('a stat nobody measured is nobody\'s round', () => {
   data.axes.forEach((_, i) => {
     if (a.loads![i] !== null) return
     expect([verdict(data, a, b, i), headline(data, a, i), reach(data, a.loads![i], i)]).toEqual(['=', '–', 0])
-    expect(stage(data, [a, b]).rounds[i]).toMatchObject({ scored: false, damage: 0 })
+    expect(stage(data, [a, b]).rounds[i]).toMatchObject({ scored: false, power: 0 })
   })
 })
 
@@ -78,18 +124,17 @@ test('moves never change a result', () => {
     const plain = stage(data, [swap(one, {}), swap(two, {})])
     const loaded = stage(data, [swap(one, every), swap(two, two.moves)])
     expect(loaded.outcome).toEqual(plain.outcome)
-    expect(loaded.rounds.map((r) => [r.attacker, r.damage, r.margin])).toEqual(plain.rounds.map((r) => [r.attacker, r.damage, r.margin]))
+    expect(loaded.rounds.map((r) => [r.attacker, r.power, r.margin])).toEqual(plain.rounds.map((r) => [r.attacker, r.power, r.margin]))
   }
 })
 
-test('about a third of all fights in a stat are big wins, and only those get a special move', () => {
-  const pairs = real.flatMap((a, i) => real.slice(i + 1).filter((b) => b.lang !== a.lang).map((b) => [a, b] as const))
+test('about a third of all rounds are big wins, by one split for every stat, and only those get the show', () => {
+  const best = data.ladder.map((r) => find(data, r.skin)!)
+  const pairs = best.flatMap((a, i) => best.slice(i + 1).map((b) => [a, b] as const))
   const bouts = pairs.map((p) => stage(data, p))
-  data.axes.forEach((axis, i) => {
-    const rounds = bouts.map((b) => b.rounds[i]!)
-    const [big, won] = [rounds.filter((r) => r.big).length, rounds.filter((r) => r.scored).length]
-    expect(Math.abs(big - Math.min(Math.round(pairs.length / 3), Math.ceil(won / 2))), axis.id).toBeLessThanOrEqual(pairs.length / 20) // equal gaps fall on the same side
-  })
+  const rounds = bouts.flatMap((b) => b.rounds)
+  expect(Math.abs(rounds.filter((r) => r.big).length - rounds.length / 3)).toBeLessThanOrEqual(rounds.length / 50)
+  expect(Math.abs(bouts.filter((b) => b.outcome.knockout).length - bouts.length / 3)).toBeLessThanOrEqual(bouts.length / 20)
   for (const r of bouts.flatMap((b) => b.rounds)) {
     // Every winner names the move. Only the big ones get the show.
     expect(!!r.special).toBe(r.scored)
@@ -111,7 +156,8 @@ test('a fighter without numbers only spars: turns alternate and nobody wins', ()
     expect(bout.sparring).toBe(true)
     expect(bout.outcome.winner).toBeNull()
     expect(bout.rounds.map((r) => r.attacker)).toEqual([0, 1, 0, 1, 0, 1])
-    expect(bout.rounds.some((r) => r.scored || r.margin || r.damage)).toBe(false)
+    expect(bout.rounds.some((r) => r.scored || r.margin)).toBe(false)
+    expect(bout.life).toEqual([])
   }
 })
 
@@ -139,7 +185,7 @@ test('numbers, reaches and standings read naturally', () => {
   expect([1.05, 4.13, 5000].map(ratio)).toEqual(['1.05×', '4.1×', '5,000×'])
   // A win never reads as 1.00 times better.
   expect([1.0002, 1.003].map(ratio)).toEqual(['1.0002×', '1.003×'])
-  expect(margin(data, real[0]!, real[0]!, 0)).toBe('1.00×')
+  expect(margin(real[0]!, real[0]!, 0)).toBe('1.00×')
   expect(reach(data, data.best[0], 0)).toBe(1)
   expect(reach(data, data.best[0]! + 99, 0)).toBe(0.05)
   expect([standing(data, blank), standing(data, find(data, data.ladder[0]!.id)!)]).toEqual(['0 bouts', '#1'])

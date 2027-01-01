@@ -1,7 +1,7 @@
 use std.codec.{Encode, VObj, (:=)}
-use std.vec.{Vec, vecWithCap, vecPush}
-use json.{toJson, parseDocStrResult, docRoot, docNodeEnd, docNodeLen, docObjectFind, docInt, docBool, docStr}
-use jobs.kit.{Rng, withRng, word, fold}
+use std.vec.*
+use json.*
+use jobs.kit.*
 
 data Person { id: Int, name: String, score: Int, good: Bool, tags: Vec String }
 
@@ -12,28 +12,25 @@ instance Encode Person {
 
 pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let people = vecWithCap(n);
-  for i in range(0, n) {
+  for id in range(0, n) {
     let name = word();
-    let score = Rng.roll() >>> 12;
-    let good = (Rng.roll() >>> 31) == 1;
-    let tagCount = Rng.roll() >>> 30;
-    let tags = vecWithCap(tagCount);
-    for _ in range(0, tagCount) { tags.vecPush(word()) };
-    people.vecPush(Person { id: i, name: name, score: score, good: good, tags: tags })
+    let score = roll() >>> 12;
+    let good = (roll() >>> 31) == 1;
+    let tags = vecWithCap(3);
+    for _ in range(0, roll() >>> 30) { tags.vecPush(word()) };
+    people.vecPush(Person { id, name, score, good, tags })
   };
   match parseDocStrResult(toJson(people)) {
     Err(_) -> 0,
     Ok(doc) -> {
       let root = docRoot(doc);
-      let arrEnd = docNodeEnd(doc, root);
-      for (idx = root + 1, total = 0) {
-        if (idx < arrEnd) {
-          let id = match docObjectFind(doc, idx, "id") { Some(i) -> docInt(doc, i), None -> 0 };
-          let nameLen = match docObjectFind(doc, idx, "name") { Some(i) -> strLen(docStr(doc, i)), None -> 0 };
-          let score = match docObjectFind(doc, idx, "score") { Some(i) -> docInt(doc, i), None -> 0 };
-          let good = match docObjectFind(doc, idx, "good") { Some(i) -> docBool(doc, i), None -> false };
-          let tagsLen = match docObjectFind(doc, idx, "tags") { Some(i) -> docNodeLen(doc, i), None -> 0 };
-          continue(docNodeEnd(doc, idx), fold(total, id + nameLen + tagsLen + (if (good) score else 0)))
+      let end = docNodeEnd(doc, root);
+      for (i = root + 1, total = 0) {
+        if (i < end) {
+          let at = k -> docObjectFind(doc, i, k) ?? 0;
+          let val = docInt(doc, at("id")) + len(docStr(doc, at("name"))) + docNodeLen(doc, at("tags"))
+            + (if (docBool(doc, at("good"))) docInt(doc, at("score")) else 0);
+          continue(docNodeEnd(doc, i), fold(total, val))
         } else total
       }
     },

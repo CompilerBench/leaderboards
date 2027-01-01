@@ -1,0 +1,15 @@
+#import "../jobs/Words.wyv"
+#import "Check.wyv"
+
+@interface WordsTest
++ (void)run:(Check *)check;
+@end
+
+@implementation WordsTest
++ (void)run:(Check *)check
+{
+    [check that:@"words" gives:0x2cf3dbba not:[Words run:1 count:100]];
+    [check that:@"words" gives:0xb3284208 not:[Words run:9 count:100]];
+    [check that:@"words" gives:0xd96834a6 not:[Words run:2026 count:100]];
+}
+@end

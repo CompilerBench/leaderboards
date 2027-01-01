@@ -1,0 +1,79 @@
+{
+  "color": "#ffb545",
+  "tile": "#ffffff",
+  "paint": "ink",
+  "skins": {
+    "native": {
+      "color": "#ffb545",
+      "gear": "visor"
+    }
+  },
+  "entrance": "skid",
+  "victory": "pump",
+  "defeat": "flag",
+  "moves": {
+    "stay": {
+      "name": "Stay",
+      "feature": "Bounds checks on vector access",
+      "icon": "shield",
+      "script": "crouch slide bash hopback",
+      "fx": [
+        "shell color=own",
+        "wave color=own > cage + shockwave"
+      ]
+    },
+    "drop-it": {
+      "name": "Drop It",
+      "feature": "Request-scoped arena reset",
+      "icon": "broom",
+      "script": "whistle dash sweepkick backflip",
+      "fx": [
+        "orbit shape=gear color=steel",
+        "sweep color=own > shatter"
+      ]
+    },
+    "fetch": {
+      "name": "Fetch",
+      "feature": "Automatic stream job dispatch",
+      "icon": "lines",
+      "script": "charge dash flurry blinkback",
+      "fx": [
+        "speedlines color=own",
+        "laser color=own > zap"
+      ]
+    },
+    "zoomies": {
+      "name": "Zoomies",
+      "feature": "Typed loops with a fixed trip count",
+      "icon": "turn",
+      "script": "bounce roll roundhouse glide",
+      "fx": [
+        "orbit shape=logo color=own",
+        "boomerang color=own > blast + quake"
+      ]
+    }
+  },
+  "lines": {
+    "enter": [
+      "I heard there was a loop."
+    ],
+    "taunt": [
+      "Was that your best trick, {them}?"
+    ],
+    "hit": [
+      "Fetch!"
+    ],
+    "hurt": [
+      "Hey, that was my ear."
+    ],
+    "win": [
+      "Who’s a good compiler?"
+    ],
+    "draw": [
+      "Two good dogs."
+    ],
+    "lose": [
+      "One more try. I almost had it."
+    ]
+  }
+}

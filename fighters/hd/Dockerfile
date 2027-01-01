@@ -1,5 +1,5 @@
 FROM debian:trixie-slim AS toolchain
-ARG VERSION=v0.0.16
+ARG VERSION=v0.0.17
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
  && mkdir /opt/hd && curl -fsSL "https://github.com/HerringtonDarkholme/hd-lang/releases/download/$VERSION/hd-$(uname -m)-unknown-linux-gnu.tar.gz" | tar -xz -C /opt/hd \
  && test -x /opt/hd/hd \

@@ -1,0 +1,7 @@
+use ./base64 as base64
+
+fn check() {
+    assert(base64.run(1 as u32, 100 as u32) == (0x591991d7 as u32))
+    assert(base64.run(9 as u32, 100 as u32) == (0xf282c169 as u32))
+    assert(base64.run(2026 as u32, 100 as u32) == (0x0cf7e580 as u32))
+}

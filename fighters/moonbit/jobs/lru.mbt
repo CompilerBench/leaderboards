@@ -26,7 +26,8 @@ fn Cache::put(self : Cache, key : UInt32, value : UInt32) -> Unit {
 ///|
 pub fn lru(seed : UInt32, room : UInt32, steps : UInt32) -> UInt32 {
   let d = Dice::{ x: seed, }
-  let cache = Cache::{ room: room.reinterpret_as_int(), entries: Map([]), }
+  let cap = room.reinterpret_as_int()
+  let cache = Cache::{ room: cap, entries: Map([], capacity=cap), }
   let mut total = 0U
   for _ in 0U..<steps {
     let x = d.roll()

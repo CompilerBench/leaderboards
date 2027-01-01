@@ -1,0 +1,15 @@
+#import "../jobs/Sort.wyv"
+#import "Check.wyv"
+
+@interface SortTest
++ (void)run:(Check *)check;
+@end
+
+@implementation SortTest
++ (void)run:(Check *)check
+{
+    [check that:@"sort" gives:0x4469fb69 not:[Sort run:1 count:100]];
+    [check that:@"sort" gives:0xf1ab87d8 not:[Sort run:9 count:100]];
+    [check that:@"sort" gives:0xd0eca2f6 not:[Sort run:2026 count:100]];
+}
+@end

@@ -1,0 +1,55 @@
+{
+  "color": "#ed4845",
+  "tile": "#0f1a2b",
+  "paint": "tile",
+  "entrance": "skid",
+  "victory": "bow",
+  "defeat": "sit",
+  "moves": {
+    "asm-block": {
+      "name": "Asm Block",
+      "feature": "Portable assembly, left as written",
+      "icon": "flame",
+      "script": "charge leap slamdown backflip",
+      "fx": [
+        "pillar color=own > $boom + burn"
+      ]
+    },
+    "inst-forge": {
+      "name": "Inst Forge",
+      "feature": "Define new machine instructions",
+      "icon": "shield",
+      "script": "levitate push",
+      "fx": [
+        "runes color=own",
+        "wave color=own > shatter + zap"
+      ]
+    },
+    "arena-reset": {
+      "name": "Arena Reset",
+      "feature": "Frees a whole question's memory at once",
+      "icon": "broom",
+      "script": "crouch dash sweepkick",
+      "fx": [
+        "sweep color=own > shockwave + embers"
+      ]
+    }
+  },
+  "lines": {
+    "enter": [
+      "No garbage collector today."
+    ],
+    "hit": [
+      "One instruction. Exactly the one I wrote."
+    ],
+    "hurt": [
+      "Index out of range!"
+    ],
+    "win": [
+      "Written by hand, linked by me."
+    ],
+    "lose": [
+      "Back to the registers."
+    ]
+  }
+}

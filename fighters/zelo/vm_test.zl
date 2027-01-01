@@ -1,0 +1,7 @@
+use ./vm as vm
+
+fn check() {
+    assert(vm.run(1 as u32, 50 as u32) == (0xdda98940 as u32))
+    assert(vm.run(9 as u32, 50 as u32) == (0x7d1037e7 as u32))
+    assert(vm.run(2026 as u32, 50 as u32) == (0x65ab6881 as u32))
+}

@@ -1,0 +1,52 @@
+use std.rt (to_int, to_u8, wrapping_mul)
+
+pub const MASK: Int = 0xFFFFFFFF
+
+pub struct Dice {
+  pub x: Int
+  buf: Bytes
+}
+
+pub fn dice(seed: Int) -> Dice { Dice(x: seed & MASK, buf: Bytes.with_capacity(6)) }
+
+impl Dice {
+  @inline(always)
+  pub fn roll(inout self) -> Int {
+    self.x = (self.x * 1664525 + 1013904223) & MASK
+    self.x
+  }
+
+  pub fn push_word(inout self, inout out: Bytes) {
+    for _ in 3 + (self.roll() >> 30) { out.push(to_u8(97 + ((self.roll() >> 24) & 15))) }
+  }
+
+  pub fn word(inout self) -> String {
+    self.buf.truncate(0)
+    for _ in 3 + (self.roll() >> 30) { let c = to_u8(97 + ((self.roll() >> 24) & 15)); self.buf.push(c) }
+    self.buf.as_string()
+  }
+}
+
+@inline(always)
+pub lcg x = (x * 1664525 + 1013904223) & MASK
+
+@inline(always)
+pub fold(a, v) = (a * 31 + v) & MASK
+
+@inline(always)
+pub mul32(a, b) = wrapping_mul(a, b) & MASK
+
+@inline(always)
+pub rotl32(x, n) = ((x << n) | (x >> (32 - n))) & MASK
+
+pub fn fnv_bytes(ref data: Bytes) -> h: Int = 2166136261 {
+  for b = data h = ((h ^ to_int(b)) * 16777619) & MASK
+}
+
+pub fn fnv_str(ref s: String) -> h: Int = 2166136261 {
+  for i in #s h = ((h ^ to_int(s.byte_at(i))) * 16777619) & MASK
+}
+
+pub fn hex8(v: Int) -> String {
+  String.from_bytes_hex(Bytes.from([to_u8(v >> 24), to_u8(v >> 16), to_u8(v >> 8), to_u8(v)]))
+}

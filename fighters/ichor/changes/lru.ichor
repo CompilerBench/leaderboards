@@ -1,0 +1,67 @@
+use jobs.kit
+
+pub fn run(seed: i64, room: i64, steps: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var keys = Vec.with_capacity(room + 1)
+    var vals = Vec.with_capacity(room + 1)
+    var since = Vec.with_capacity(room + 1)
+    var total: i64 = 0
+    var step: i64 = 0
+    while step < steps {
+        let rolled = dice.roll()
+        let key = (rolled >> 8) % (room * 2)
+        var at: i64 = -1
+        var i: i64 = 0
+        while i < keys.len() {
+            if keys[i] == key { at = i }
+            i += 1
+        }
+        var value: i64 = 1
+        if at >= 0 && step - since[at] >= room {
+            var k = at
+            while k + 1 < keys.len() {
+                keys[k] = keys[k + 1]
+                vals[k] = vals[k + 1]
+                since[k] = since[k + 1]
+                k += 1
+            }
+            keys.pop()
+            vals.pop()
+            since.pop()
+            at = -1
+        }
+        if at >= 0 {
+            value = vals[at]
+            let born = since[at]
+            var k = at
+            while k + 1 < keys.len() {
+                keys[k] = keys[k + 1]
+                vals[k] = vals[k + 1]
+                since[k] = since[k + 1]
+                k += 1
+            }
+            keys[keys.len() - 1] = key
+            vals[vals.len() - 1] = value
+            since[since.len() - 1] = born
+        } else {
+            if keys.len() == room {
+                var k: i64 = 0
+                while k + 1 < keys.len() {
+                    keys[k] = keys[k + 1]
+                    vals[k] = vals[k + 1]
+                    since[k] = since[k + 1]
+                    k += 1
+                }
+                keys.pop()
+                vals.pop()
+                since.pop()
+            }
+            keys.push(key)
+            vals.push(rolled)
+            since.push(step)
+        }
+        total = kit.mask(total * 31 + value)
+        step += 1
+    }
+    total
+}

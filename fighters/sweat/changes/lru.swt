@@ -1,0 +1,15 @@
+use arena.kit (dice, fold)
+use std.collections (LruCache)
+use std.rt (to_usize)
+
+pub fn run(seed: Int, room: Int, steps: Int) -> total: Int {
+  d := dice(seed)
+  var cache: LruCache[Int, (Int, Int)] = LruCache.new(to_usize(room))
+  let mod_k = room * 2
+  for now in steps {
+    let x = d.roll()
+    let key = (x >> 8) % mod_k
+    if cache.get(key) is .some((v, since)) && now - since < room { total = fold(total, v) }
+    else { let _ = cache.put(key, (x, now)); total = fold(total, 1) }
+  }
+}

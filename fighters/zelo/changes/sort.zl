@@ -1,0 +1,21 @@
+use std.sort as srt
+use ./kit as kit
+
+fn run(seed: u32, n_u: u32) -> u32 {
+    let n = n_u as i64
+    var d = kit.dice_new(seed)
+    var recs = Vec<i64>::zeroed(n)
+    for i in 0..n {
+        let key = (kit.roll(mut d) >> (20 as u32)) as i64
+        recs[i] = (key << 32) | (n - 1 - i)
+    }
+    srt.sort_i64(recs[0..n])
+    var total: u32 = 0 as u32
+    for i in 0..n {
+        let rec = recs[i]
+        let key = (rec >> 32) as u32
+        let id = (n - 1 - (rec & 0xffffffff)) as u32
+        total = total * (31 as u32) + (id ^ key)
+    }
+    total
+}

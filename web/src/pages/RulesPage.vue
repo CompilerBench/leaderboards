@@ -4,7 +4,9 @@ import type { Token } from '../lib/words'
 import { t } from '../lib/words'
 
 const { data } = useArena()
-const { measured } = data
+const { measured, big, knockout } = data
+/** Where the show starts right now. Rounded, and the two sides always add up to 100. */
+const lines = big !== null && knockout !== null ? { big: Math.round(big), small: 100 - Math.round(big), ko: Math.round(knockout), rest: 100 - Math.round(knockout) } : null
 </script>
 
 <template>
@@ -32,7 +34,7 @@ const { measured } = data
         <p>{{ t('rules.winner.1') }}</p>
         <p>{{ t('rules.winner.2') }}</p>
         <p>{{ t('rules.winner.3') }}</p>
-        <p>{{ t('rules.winner.4') }}</p>
+        <p>{{ t('rules.winner.4') }} <template v-if="lines">{{ t('rules.winner.now', lines) }}</template></p>
       </section>
       <section>
         <h2 class="shelf-title">{{ t('rules.join') }}</h2>

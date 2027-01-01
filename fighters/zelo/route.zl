@@ -1,0 +1,43 @@
+use std.collections as col
+use ./kit as kit
+
+fn run(seed: u32, n_u: u32) -> u32 {
+    let n = n_u as i64
+    var d = kit.dice_new(seed)
+    var to_arr = Vec<i64>::zeroed(n * 5)
+    var wt_arr = Vec<i64>::zeroed(n * 5)
+    for i in 0..n {
+        let base = i * 5
+        for e in 0..4 {
+            to_arr[base + e] = (kit.roll(mut d) % n_u) as i64
+            wt_arr[base + e] = 1 + ((kit.roll(mut d) >> (24 as u32)) as i64)
+        }
+        to_arr[base + 4] = (i + 1) % n
+        wt_arr[base + 4] = 200
+    }
+    let inf: i64 = 1000000000000
+    var best = Vec<i64>::zeroed(n)
+    for i in 1..n { best[i] = inf }
+    var pq = col.heap_new<i64>()
+    pq.push(0)
+    while !pq.is_empty() {
+        let item = 0 - pq.pop_or(0)
+        let far = item >> 20
+        let at = item & 0xfffff
+        if far > best[at] { continue }
+        let base = at * 5
+        for e in 0..5 {
+            let to = to_arr[base + e]
+            let nd = far + wt_arr[base + e]
+            if nd < best[to] {
+                best[to] = nd
+                pq.push(0 - ((nd << 20) | to))
+            }
+        }
+    }
+    var total: u32 = 0 as u32
+    for i in 0..n {
+        total = total * (31 as u32) + (best[i] as u32)
+    }
+    total
+}

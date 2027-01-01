@@ -1,7 +1,6 @@
 import {
   "moonbit-community/NyaCSV" @csv,
   "moonbitlang/core/bigint",
-  "moonbitlang/core/cmp",
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/json",
   "moonbitlang/core/math",

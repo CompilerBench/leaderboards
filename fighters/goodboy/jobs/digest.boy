@@ -1,0 +1,5 @@
+job digest(seed: u32, n: u32, rounds: u32) -> u32 {
+    var h = sha256(lcg_bytes(seed, n, 1664525u, 1013904223u));
+    each i in rounds { h = sha256(h); }
+    return h[0u] << 24u | h[1u] << 16u | h[2u] << 8u | h[3u];
+}

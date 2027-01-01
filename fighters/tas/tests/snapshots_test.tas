@@ -1,0 +1,13 @@
+use "../jobs/snapshots.tas"
+
+test "snapshots_1" {
+    assert_eq(job_snapshots(1, 50, 0), 0xe171b969)
+}
+
+test "snapshots_9" {
+    assert_eq(job_snapshots(9, 50, 0), 0x099ec980)
+}
+
+test "snapshots_2026" {
+    assert_eq(job_snapshots(2026, 50, 0), 0x1c7081bd)
+}

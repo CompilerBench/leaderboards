@@ -1,0 +1,20 @@
+#import "Kit.wyv"
+
+@interface Sieve
++ (UInt32)run:(UInt32)seed count:(UInteger)n;
+@end
+
+@implementation Sieve
++ (UInt32)run:(UInt32)seed count:(UInteger)n
+{
+    UInteger top = n + seed % 1000;
+    MutableArray<BOOL> *crossed = [MutableArray arrayWithLength:top + 1];
+    UInt32 total = 0;
+    for (UInteger i = 2; i <= top; i++) {
+        if (crossed[i]) { continue; }
+        total = [Wrap fold:total with:(UInt32)i];
+        for (UInteger k = i * i; k <= top; k += i) { crossed[k] = YES; }
+    }
+    return total;
+}
+@end

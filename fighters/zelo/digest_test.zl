@@ -1,0 +1,7 @@
+use ./digest as digest
+
+fn check() {
+    assert(digest.run(1 as u32, 100 as u32, 3 as u32) == (0x096af1d8 as u32))
+    assert(digest.run(9 as u32, 100 as u32, 3 as u32) == (0x26031f4c as u32))
+    assert(digest.run(2026 as u32, 100 as u32, 3 as u32) == (0xe3742221 as u32))
+}

@@ -1,0 +1,34 @@
+{
+  "name": "Nax",
+  "url": "https://github.com/naxlang/nax",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Bounds checks and arenas; pointers are up to you"
+  },
+  "skins": {
+    "nax": {
+      "name": "nax",
+      "how": "Compiled to machine code by its own compiler and linker, .x mode: no garbage collector",
+      "tools": [
+        "nax"
+      ],
+      "version": "nax --version",
+      "says": "nax ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && nax build -o build/dev/arena tests/tests.x",
+        "run": "build/dev/arena",
+        "test": "if [ \"$(find jobs tests -newer build/dev/arena)\" ]; then nax build -o build/dev/arena tests/tests.x; fi && TEST=1 build/dev/arena"
+      },
+      "release": {
+        "build": "mkdir -p build/release && nax build --ldflags -s -o build/release/arena jobs/jobs.x",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

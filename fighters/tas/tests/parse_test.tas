@@ -1,0 +1,13 @@
+use "../jobs/parse.tas"
+
+test "parse_1" {
+    assert_eq(job_parse(1, 50, 2), 0x918887bd)
+}
+
+test "parse_9" {
+    assert_eq(job_parse(9, 50, 2), 0x2f8d9551)
+}
+
+test "parse_2026" {
+    assert_eq(job_parse(2026, 50, 2), 0x8cbe556f)
+}

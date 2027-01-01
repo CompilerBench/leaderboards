@@ -1,0 +1,53 @@
+job sieve(seed: u32, n: u32) -> u32 {
+    let top = n + seed % 1000u;
+    if top < n { panic("sieve too large"); }
+    if top < 2u { return 0u; }
+    if top == 2u { return 2u; }
+    var total = checksum(2u, 3u);
+
+    // The only remaining candidates are 6k-1 and 6k+1. Their slot is p/3.
+    let pairs = (top - 1u) / 6u;
+    var last = 2u * pairs;
+    if top - 6u*pairs >= 5u { last = last + 1u; }
+    let words = (last >> 5u) + 1u;
+    let crossed = new u32[words];
+    crossed[words] = 0u;
+    var fill = words;
+    if fill > 385u { fill = 385u; }
+    // The two residues repeat after a multiple of 2*5*7*11 slots.
+    each i in fill*32u {
+        let p = 3u*i + 1u + (i & 1u);
+        if p%5u == 0u || p%7u == 0u || p%11u == 0u {
+            crossed[i>>5u] = crossed[i>>5u] | (1u << (i&31u));
+        }
+    }
+    var w = fill;
+    while w < words { crossed[w] = crossed[w-fill]; w = w + 1u; }
+    crossed[0u] = (crossed[0u] & 4294967280u) | 1u;
+    each k in last {
+        let i = k + 4u;
+        let p = 3u*i + 1u + (i & 1u);
+        if p > 65535u || p*p > top { break; }
+        if (crossed[i>>5u] & (1u << (i&31u))) == 0u {
+            // For p*p and the next admissible multiple, step by 6*p each.
+            var gap = (2u*p + 1u) / 3u;
+            if (i & 1u) == 0u { gap = (4u*p + 1u) / 3u; }
+            var j = p*p / 3u;
+            while j <= last {
+                crossed[j>>5u] = crossed[j>>5u] | (1u << (j&31u));
+                if j + gap <= last { let h = j + gap; crossed[h>>5u] = crossed[h>>5u] | (1u << (h&31u)); }
+                j = j + 2u*p;
+            }
+        }
+    }
+    crossed[words-1u] = crossed[words-1u] | (4294967294u << (last&31u));
+    each k in words {
+        var bits = 4294967295u ^ crossed[k];
+        while bits != 0u {
+            let i = (k<<5u) + trailing_zeros(bits);
+            total = checksum(total, 3u*i + 1u + (i&1u));
+            bits = bits & (bits-1u);
+        }
+    }
+    return total;
+}

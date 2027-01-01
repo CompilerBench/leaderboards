@@ -1,0 +1,90 @@
+use jobs.kit
+
+fn code_of(word: str) -> i64 {
+    if str.eq(word, "push") == 1 { return 1 }
+    if str.eq(word, "get") == 1 { return 2 }
+    if str.eq(word, "set") == 1 { return 3 }
+    if str.eq(word, "load") == 1 { return 4 }
+    if str.eq(word, "store") == 1 { return 5 }
+    if str.eq(word, "add") == 1 { return 6 }
+    if str.eq(word, "mul") == 1 { return 7 }
+    if str.eq(word, "xor") == 1 { return 8 }
+    if str.eq(word, "and") == 1 { return 9 }
+    if str.eq(word, "shr") == 1 { return 10 }
+    if str.eq(word, "jump") == 1 { return 11 }
+    12
+}
+
+fn assemble(text: str, op: Vec, arg: Vec) {
+    var i: i64 = 0
+    let n = str.len(text)
+    while i < n {
+        while i < n && (str.byte_at(text, i) == 32 || str.byte_at(text, i) == 10) { i += 1 }
+        if i >= n { break }
+        let start = i
+        while i < n && str.byte_at(text, i) != 32 && str.byte_at(text, i) != 10 { i += 1 }
+        let word = str.slice(text, start, i)
+        let c0 = str.byte_at(word, 0)
+        if c0 >= 48 && c0 <= 57 {
+            let at = op.len() - 1
+            arg[at] = str.to_i64(word)
+        } else {
+            op.push(code_of(word))
+            arg.push(0)
+        }
+    }
+}
+
+fn execute(op: Vec, arg: Vec, slots: Vec) -> i64 {
+    var memory = Vec.with_capacity(256)
+    var i: i64 = 0
+    while i < 256 { memory.push(0); i += 1 }
+    var stack = Vec.with_capacity(64)
+    var at: i64 = 0
+    loop {
+        let code = op[at]
+        let value = arg[at]
+        at += 1
+        if code == 1 { stack.push(value) }
+        else if code == 2 { stack.push(slots[value]) }
+        else if code == 3 {
+            let top = stack.pop()
+            slots[value] = top
+        } else if code == 4 {
+            let top = stack.pop()
+            stack.push(memory[top])
+        } else if code == 5 {
+            let where = stack.pop()
+            let got = stack.pop()
+            memory[where] = got
+        } else if code == 11 {
+            let flag = stack.pop()
+            if flag != 0 { at = value }
+        } else if code == 12 {
+            return slots[1]
+        } else {
+            let b = stack.pop()
+            var a = stack.pop()
+            if code == 6 { a = kit.mask(a + b) }
+            else if code == 7 { a = kit.mask(a * b) }
+            else if code == 8 { a = a ^ b }
+            else if code == 9 { a = a & b }
+            else { a = a >> b }
+            stack.push(a)
+        }
+    }
+    0
+}
+
+pub fn run(seed: i64, loops: i64) -> i64 {
+    let text = "get 0 push 1664525 mul push 1013904223 add set 0 get 0 push 13 shr push 255 and set 2 get 2 load get 0 xor get 2 store get 1 get 2 load add set 1 get 3 push 4294967295 add set 3 get 3 jump 0 halt"
+    var op = Vec.with_capacity(64)
+    var arg = Vec.with_capacity(64)
+    assemble(text, op, arg)
+    var slots = Vec.with_capacity(4)
+    slots.push(kit.mask(seed))
+    slots.push(0)
+    slots.push(0)
+    slots.push(loops)
+    execute(op, arg, slots)
+}

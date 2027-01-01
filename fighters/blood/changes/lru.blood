@@ -1,0 +1,29 @@
+namespace arena
+
+@overflow(wrap)
+pub fn lru(seed: u32, room: u32, steps: u32) -> u32 {
+    let d = Dice { x: seed }
+    let cfg = cache.Config {
+        max_entries: room.to_u64(),
+        max_weight: 0,
+        ttl_ns: room.to_u64(),
+        tti_ns: 0,
+        policy: .Lru,
+    }
+    let c: cache.Cache<u32, u32> = cache.Cache.new(cfg) catch { _ => return 0 }
+    let mod_k = room * 2
+    let total: u32 = 0
+    for step in 0..steps {
+        let x = d.roll()
+        let key = (x >> 8) % mod_k
+        let now = step.to_u64()
+        let v: u32 = if c.get_at(key, now) is .Some(found) {
+            found
+        } else {
+            let _ = c.put_at(key, x, now)
+            1
+        }
+        total = total * 31 + v
+    }
+    total
+}

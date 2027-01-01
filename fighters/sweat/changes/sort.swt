@@ -1,0 +1,9 @@
+use arena.kit (MASK, dice, fold)
+use std.collections (sort_ints)
+
+pub fn run(seed: Int, n: Int) -> total: Int {
+  d := dice(seed)
+  records := [((d.roll() >> 20) << 32) | (MASK ^ i) for i in n]
+  sort_ints(inout records)
+  for rec in records total = fold(total, ((rec & MASK) ^ MASK) ^ (rec >> 32))
+}

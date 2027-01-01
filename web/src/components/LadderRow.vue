@@ -12,7 +12,7 @@ const props = defineProps<{ fighter: Fighter; rank: Rank; place: string; axis: n
 const { data } = useArena()
 const belts = computed(() => beltsOf(data, props.fighter))
 const bar = computed(() => (props.axis === null ? props.rank.score / 100 : reach(data, props.fighter.loads![props.axis], props.axis)))
-const gap = computed(() => (props.axis === null || !props.best || props.best === props.fighter ? t('rank.best') : t('rank.behind', { times: margin(data, props.fighter, props.best, props.axis) })))
+const gap = computed(() => (props.axis === null || !props.best || props.best === props.fighter ? t('rank.best') : t('rank.behind', { times: margin(props.fighter, props.best, props.axis) })))
 </script>
 
 <template>

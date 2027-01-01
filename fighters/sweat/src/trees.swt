@@ -1,0 +1,25 @@
+use arena.kit (MASK, lcg)
+
+enum Tree {
+  leaf(Int)
+  branch(Int, Box[Tree], Box[Tree])
+}
+
+fn build(depth: Int, x: Int) -> Tree {
+  if depth == 0 return .leaf(x)
+  let nx = lcg(x)
+  return .branch(x, Box.new(build(depth - 1, nx)), Box.new(build(depth - 1, (nx + 1) & MASK)))
+}
+
+fn sum_tree(ref t: Tree) -> Int {
+  match t {
+    .leaf(v) { v }
+    .branch(v, l, r) { (((sum_tree(l.get()) * 31) ^ sum_tree(r.get())) + v) & MASK }
+  }
+}
+
+pub fn run(seed: Int, depth: Int, rounds: Int) -> total: Int {
+  let kept = build(depth, seed & MASK)
+  for r in rounds total = (total * 33 + sum_tree(build(depth, (seed + r) & MASK))) & MASK
+  total = (total ^ sum_tree(kept)) & MASK
+}

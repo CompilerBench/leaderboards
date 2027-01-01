@@ -1,0 +1,12 @@
+use "../jobs/nbody.tas"
+
+fn nbody_test_close(got: i64, want: i64) -> bool {
+    let diff = got - want
+    diff >= -1 && diff <= 1
+}
+
+test "nbody" {
+    assert(nbody_test_close(job_nbody(1, 10, 0), 0x00347cb1))
+    assert(nbody_test_close(job_nbody(9, 10, 0), 0x0034cda5))
+    assert(nbody_test_close(job_nbody(2026, 10, 0), 0x0037d10c))
+}

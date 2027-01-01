@@ -1,0 +1,57 @@
+use jobs.kit
+
+fn word_lt(a: str, b: str) -> i64 {
+    let la = str.len(a)
+    let lb = str.len(b)
+    let m = if la < lb { la } else { lb }
+    var i: i64 = 0
+    while i < m {
+        let ca = str.byte_at(a, i)
+        let cb = str.byte_at(b, i)
+        if ca != cb { return if ca < cb { 1 } else { 0 } }
+        i += 1
+    }
+    if la < lb { 1 } else { 0 }
+}
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var counts = StrMap.with_capacity(n + 1)
+    var seen = StrVec.with_capacity(n + 1)
+    var i: i64 = 0
+    while i < n {
+        let word = dice.word()
+        if counts.contains(word) == 0 {
+            seen.push(word)
+            counts.insert(word, 0)
+        }
+        counts.insert(word, counts.get_or(word, 0) + 1)
+        i += 1
+    }
+    var used = Bytes.zeroed(seen.len())
+    var total: i64 = 0
+    var pick: i64 = 0
+    let limit = if seen.len() < 10 { seen.len() } else { 10 }
+    while pick < limit {
+        var best: i64 = -1
+        var best_c: i64 = -1
+        var best_w = ""
+        i = 0
+        while i < seen.len() {
+            if used[i] == 0 {
+                let w = seen.get(i)
+                let c = counts.get_or(w, 0)
+                if best < 0 || c > best_c || (c == best_c && word_lt(w, best_w) == 1) {
+                    best = i
+                    best_c = c
+                    best_w = w
+                }
+            }
+            i += 1
+        }
+        used[best] = 1
+        total = kit.mask(total * 31 + kit.fnv(best_w) + best_c)
+        pick += 1
+    }
+    total
+}

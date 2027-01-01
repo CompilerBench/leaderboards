@@ -1,0 +1,27 @@
+namespace arena
+
+@overflow(wrap)
+pub fn sieve(seed: u32, n: u32) -> u32 {
+    let top = (n + seed % 1000).to_u64()
+    let crossed = Vec.filled<bool>(top + 1, false)
+    crossed[0] = true
+    crossed[1] = true
+    let p: u64 = 2
+    while p * p <= top {
+        if !crossed[p] {
+            let m = p * p
+            while m <= top {
+                crossed[m] = true
+                m += p
+            }
+        }
+        p += 1
+    }
+    let total: u32 = 0
+    for i in 2..=top {
+        if !crossed[i] {
+            total = total * 31 + i.to_u32()
+        }
+    }
+    total
+}

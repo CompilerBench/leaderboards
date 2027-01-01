@@ -1,0 +1,50 @@
+namespace arena
+
+const EMAIL_PATTERN: str = r"[a-z]+[0-9]+@[a-z]+\.(?:com|org|net)"
+
+fn build_letter(mut d: Dice, n: u32) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity(n.to_u64() * 18)
+    for i in 0..n {
+        if i > 0 { out.push_byte(' ') }
+        let kind = d.roll() >> 30
+        d.push_word(mut out)
+        if kind == 0 || kind == 2 {
+            out.push_u64(((d.roll() >> 20) & 255).to_u64())
+        }
+        if kind < 3 {
+            out.push_byte('@')
+            d.push_word(mut out)
+            out.push_byte('.')
+            if kind == 2 {
+                out.push_str("xyz")
+            } else {
+                let tld = d.roll() % 3
+                if tld == 0 { out.push_str("com") }
+                else if tld == 1 { out.push_str("org") }
+                else { out.push_str("net") }
+            }
+        }
+    }
+    out
+}
+
+@overflow(wrap)
+pub fn regex_job(seed: u32, n: u32) -> u32 {
+    let d = Dice { x: seed }
+    let letter = build_letter(mut d, n)
+    let opts = regex.CompileOptions {
+        unicode: false,
+        ucp: false,
+        word: false,
+        budget: .Runtime,
+        longest: false,
+        dialect: .Default,
+    }
+    let m = regex.Matcher.compile(EMAIL_PATTERN, opts) catch { _ => return 0 }
+    let spans = regex.find_all_bytes(m, letter)
+    let total: u32 = 0
+    for i in 0..spans.len() {
+        total = total * 31 + spans[i].hi.to_u32()
+    }
+    total
+}

@@ -1,0 +1,61 @@
+use std.str as s
+use ./kit as kit
+
+fn days_from_civil(y0: i64, m: i64, d: i64) -> i64 {
+    let y = if m <= 2 { y0 - 1 } else { y0 }
+    let era = (if y >= 0 { y } else { y - 399 }) / 400
+    let yoe = y - era * 400
+    let mp = if m > 2 { m - 3 } else { m + 9 }
+    let doy = (153 * mp + 2) / 5 + d - 1
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    era * 146097 + doe - 719468
+}
+
+fn fmt_ymd_wd(z0: i64) -> str {
+    let z = z0 + 719468
+    let era = (if z >= 0 { z } else { z - 146096 }) / 146097
+    let doe = z - era * 146097
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
+    let y0 = yoe + era * 400
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+    let mp = (5 * doy + 2) / 153
+    let d = doy - (153 * mp + 2) / 5 + 1
+    let m = if mp < 10 { mp + 3 } else { mp - 9 }
+    let y = if m <= 2 { y0 + 1 } else { y0 }
+    let wd = ((z0 + 3) % 7) + 1
+    var buf = Vec<u8>::zeroed(12)
+    buf[0] = (48 + (y / 1000) % 10) as u8
+    buf[1] = (48 + (y / 100) % 10) as u8
+    buf[2] = (48 + (y / 10) % 10) as u8
+    buf[3] = (48 + y % 10) as u8
+    buf[4] = 45 as u8
+    buf[5] = (48 + m / 10) as u8
+    buf[6] = (48 + m % 10) as u8
+    buf[7] = 45 as u8
+    buf[8] = (48 + d / 10) as u8
+    buf[9] = (48 + d % 10) as u8
+    buf[10] = 32 as u8
+    buf[11] = (48 + wd) as u8
+    s.from_bytes(buf.as_slice())
+}
+
+fn parse_dec(t: str, lo: i64, hi: i64) -> i64 {
+    var v: i64 = 0
+    for i in lo..hi { v = v * 10 + (str_byte_at(t, i) - 48) }
+    v
+}
+
+fn run(seed: u32, n_u: u32) -> u32 {
+    var d = kit.dice_new(seed)
+    var total: u32 = 0 as u32
+    for _ in 0..(n_u as i64) {
+        let days = (kit.roll(mut d) % (40000 as u32)) as i64
+        let text = fmt_ymd_wd(days)
+        let y = parse_dec(text, 0, 4)
+        let m = parse_dec(text, 5, 7)
+        let day = parse_dec(text, 8, 10)
+        if days_from_civil(y, m, day) != days { return 0 as u32 }
+        total = total * (31 as u32) + kit.fnv_str(text)
+    }
+    total
+}

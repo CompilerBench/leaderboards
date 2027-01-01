@@ -1,0 +1,19 @@
+use arena.kit (dice, fold)
+use std.rt (f64_to_int, to_f64, to_usize)
+
+pub fn run(seed: Int, n: Int) -> total: Int {
+  d := dice(seed)
+  let un = to_usize(n); let nn = un * un
+  let a = [to_f64((d.roll() >> 8) % 1000) for _ in nn]
+  bt := List.filled(nn, 0.0)
+  for r in un for c in un bt[c * un + r] = to_f64((d.roll() >> 8) % 1000)
+  for r in un {
+    let ro = r * un
+    for c in un {
+      let co = c * un
+      cell := 0.0
+      for k in un cell += a[ro + k] * bt[co + k]
+      total = fold(total, f64_to_int(cell))
+    }
+  }
+}

@@ -1,0 +1,7 @@
+use ./csv as csv
+
+fn check() {
+    assert(csv.run(1 as u32, 20 as u32) == (0x1ab336bb as u32))
+    assert(csv.run(9 as u32, 20 as u32) == (0x0bbafe57 as u32))
+    assert(csv.run(2026 as u32, 20 as u32) == (0x17b9509d as u32))
+}

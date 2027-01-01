@@ -1,0 +1,35 @@
+namespace arena
+
+@overflow(wrap)
+pub fn life(seed: u32, size_u: u32, rounds: u32) -> u32 {
+    let size = size_u.to_u64()
+    let cells = size * size
+    let d = Dice { x: seed }
+    let grid = Vec.with_capacity<u8>(cells)
+    for _ in 0..cells {
+        grid.push(if d.roll() >> 30 == 0 { 1 } else { 0 })
+    }
+    let next = Vec.filled<u8>(cells, 0)
+    for _ in 0..rounds {
+        for y in 0..size {
+            let up = (if y == 0 { size - 1 } else { y - 1 }) * size
+            let mid = y * size
+            let dn = (if y + 1 == size { 0 } else { y + 1 }) * size
+            for x in 0..size {
+                let lx = if x == 0 { size - 1 } else { x - 1 }
+                let rx = if x + 1 == size { 0 } else { x + 1 }
+                let near = grid[up + lx] + grid[up + x] + grid[up + rx]
+                    + grid[mid + lx] + grid[mid + rx]
+                    + grid[dn + lx] + grid[dn + x] + grid[dn + rx]
+                let alive = grid[mid + x]
+                next[mid + x] = if near == 3 || (near == 2 && alive == 1) { 1 } else { 0 }
+            }
+        }
+        std.mem.swap(mut grid, mut next)
+    }
+    let total: u32 = 0
+    for c in grid {
+        total = total * 31 + c.to_u32()
+    }
+    total
+}

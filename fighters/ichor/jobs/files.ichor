@@ -1,0 +1,27 @@
+use jobs.kit
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var sb = StringBuilder.with_capacity(n * 8)
+    var i: i64 = 0
+    while i < n {
+        sb.push_str(dice.word())
+        sb.push_str("\n")
+        i += 1
+    }
+    let _ = fs.write_text("chore.txt", sb.finish())
+    let text = fs.read_text("chore.txt")
+    let _ = os.unlink("chore.txt")
+    var total: i64 = 0
+    var at: i64 = 0
+    let len = str.len(text)
+    while at < len {
+        let start = at
+        while at < len && str.byte_at(text, at) != 10 { at += 1 }
+        var end = at
+        while end > start && (str.byte_at(text, end - 1) == 13 || str.byte_at(text, end - 1) == 32) { end -= 1 }
+        total = kit.mask(total * 31 + kit.fnv(str.slice(text, start, end)))
+        at += 1
+    }
+    total
+}

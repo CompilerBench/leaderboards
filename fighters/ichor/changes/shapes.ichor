@@ -1,0 +1,45 @@
+use jobs.kit
+
+struct Shape { kind: i64, state: i64 }
+
+impl Shape {
+    fn hit(self, x: i64) -> i64 {
+        let s = self.state
+        if self.kind == 0 {
+            self.state = kit.mask(s + x)
+            return self.state >> 3
+        }
+        if self.kind == 1 {
+            self.state = kit.mask((s ^ x) * 31)
+            return self.state >> 5
+        }
+        if self.kind == 2 {
+            self.state = kit.mask(((s << 5) | (s >> 27)) + x)
+            return self.state
+        }
+        if self.kind == 4 {
+            self.state = kit.mask(s + x) ^ (s >> 7)
+            return self.state >> 1
+        }
+        self.state = kit.mask(s + 1)
+        kit.mask(self.state * x)
+    }
+}
+
+pub fn run(seed: i64, steps: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var shapes: Vec[Shape] = Vec.with_capacity(1024)
+    for i in 0..1024 {
+        let x = dice.roll()
+        shapes.push(Shape { kind: x % 5, state: x })
+    }
+    var x = dice.x
+    for i in 0..steps {
+        let shape = shapes[(x >> 12) & 1023]
+        x = kit.mask(x * 1664525 + 1013904223) ^ shape.hit(x)
+    }
+    for i in 0..shapes.len() {
+        x = kit.mask(x * 33 + shapes[i].hit(1))
+    }
+    x
+}

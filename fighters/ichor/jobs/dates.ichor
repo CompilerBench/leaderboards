@@ -1,0 +1,54 @@
+use jobs.kit
+
+fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    let y2 = if m <= 2 { y - 1 } else { y }
+    let era = y2 / 400
+    let yoe = y2 - era * 400
+    let m2 = if m > 2 { m - 3 } else { m + 9 }
+    let doy = (153 * m2 + 2) / 5 + d - 1
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    era * 146097 + doe - 719468
+}
+
+fn push_2(sb: StringBuilder, v: i64) {
+    if v < 10 { sb.push_byte(48) }
+    sb.push_i64(v)
+}
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var total: i64 = 0
+    var i: i64 = 0
+    while i < n {
+        let days = dice.roll() % 40000
+        let z = days + 719468
+        let era = z / 146097
+        let doe = z - era * 146097
+        let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
+        var y = yoe + era * 400
+        let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+        let mp = (5 * doy + 2) / 153
+        let d = doy - (153 * mp + 2) / 5 + 1
+        let m = if mp < 10 { mp + 3 } else { mp - 9 }
+        if m <= 2 { y += 1 }
+        var sb = StringBuilder.with_capacity(16)
+        sb.push_i64(y)
+        sb.push_byte(45)
+        push_2(sb, m)
+        sb.push_byte(45)
+        push_2(sb, d)
+        let iso = sb.finish()
+        let py = str.to_i64(str.slice(iso, 0, 4))
+        let pm = str.to_i64(str.slice(iso, 5, 7))
+        let pd = str.to_i64(str.slice(iso, 8, 10))
+        if days_from_civil(py, pm, pd) != days { return 0 }
+        let wd = ((days + 3) % 7) + 1
+        var out = StringBuilder.with_capacity(16)
+        out.push_str(iso)
+        out.push_byte(32)
+        out.push_i64(wd)
+        total = kit.mask(total * 31 + kit.fnv(out.finish()))
+        i += 1
+    }
+    total
+}

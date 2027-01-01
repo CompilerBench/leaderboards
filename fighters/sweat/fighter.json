@@ -1,0 +1,34 @@
+{
+  "name": "Sweat",
+  "url": "https://sweat.sh/",
+  "safety": {
+    "types": "Static type, borrow, effect, and contract checker",
+    "memory": "Ownership, RAII, bounds checks, and checked overflow"
+  },
+  "skins": {
+    "sweat": {
+      "name": "sweat",
+      "how": "Self-hosted zero-libc native machine code compiler",
+      "tools": [
+        "sweat"
+      ],
+      "version": "sweat --version",
+      "says": "sweat ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && sweat build . --no-opt --incremental --cache-dir build/cache -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "sweat test . --no-opt --incremental --cache-dir build/cache"
+      },
+      "release": {
+        "build": "mkdir -p build/release && sweat build . --release --strip --cache-dir build/cache -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

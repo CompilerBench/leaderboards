@@ -1,0 +1,15 @@
+#import "../jobs/NBody.wyv"
+#import "Check.wyv"
+
+@interface NBodyTest
++ (void)run:(Check *)check;
+@end
+
+@implementation NBodyTest
++ (void)run:(Check *)check
+{
+    [check that:@"nbody" gives:0x00347cb1 not:[NBody run:1 steps:10]];
+    [check that:@"nbody" gives:0x0034cda5 not:[NBody run:9 steps:10]];
+    [check that:@"nbody" gives:0x0037d10c not:[NBody run:2026 steps:10]];
+}
+@end

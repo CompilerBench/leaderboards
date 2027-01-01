@@ -1,26 +1,24 @@
-use std.map.{mapNew, mapGet, mapInsert, mapEntries}
-use std.vec.{vecLen, vecAt, vecSet}
-use jobs.kit.{withRng, word, fnvStr, fold}
+use std.map.*
+use jobs.kit.*
 
 pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let counts = mapNew();
   for _ in range(0, n) {
     let w = word();
-    let c = match mapGet(counts, w) { Some(v) -> v + 1, None -> 1 };
-    mapInsert(counts, w, c)
+    mapInsert(counts, w, (mapGet(counts, w) ?? 0) + 1)
   };
-  let entries = mapEntries(counts);
-  let m = entries.vecLen();
   let total = cell 0;
-  for i in range(0, if (m < 10) m else 10) {
-    let best = cell i;
-    for j in range(i + 1, m) {
-      let ((wj, cj), (wb, cb)) = (entries.vecAt(j), entries.vecAt(@best));
-      if (cj > cb || (cj == cb && wj < wb)) best <- j
+  for _ in range(0, 10) {
+    let best = cell ("", 0);
+    for (w, c) in counts {
+      let (bw, bc) = @best;
+      if (c > bc || (c == bc && w < bw)) best <- (w, c)
     };
-    let (pw, pc) = entries.vecAt(@best);
-    entries.vecSet(@best, entries.vecAt(i));
-    total <- fold(@total, fnvStr(pw) + pc)
+    let (w, c) = @best;
+    if (c > 0) {
+      let _ = mapRemove(counts, w);
+      total <- fold(@total, fnvStr(w) + c)
+    }
   };
   @total
 })

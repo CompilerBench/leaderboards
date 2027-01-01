@@ -13,16 +13,16 @@ from engine import bench, code, look, numbers, score
 REPO = "https://github.com/CompilerBench/leaderboards"
 JOIN = f"{REPO}/blob/main/CONTRIBUTING.md"
 MIB = 2**20
-# Six stats, one belt each. Every stat is made of parts that weigh the same: name, unit, and how
-# many times better counts as a full win. A full win is the same for everybody and never set per language.
+# Six stats, one belt each. Every stat is made of parts that weigh the same: name and unit.
 AXES = {
-    "expressiveness": (("size", "tokens", 2), ("boilerplate", "x", 1.25), ("change", "tokens", 2)),
-    "dev-loop": (("session", "ms", 8),),
-    "startup": (("time", "ms", 8), ("memory", "MiB", 8)),
-    "peak": tuple((group.lower().replace(" ", "-"), "ms", 8) for group in bench.GROUPS),
-    "memory": tuple((group.lower().replace(" ", "-"), "MiB", 8) for group in bench.GROUPS),
-    "disk": (("deploy", "MiB", 16), ("development", "MiB", 16)),
+    "expressiveness": (("size", "tokens"), ("boilerplate", "x"), ("change", "tokens")),
+    "dev-loop": (("session", "ms"),),
+    "startup": (("time", "ms"), ("memory", "MiB")),
+    "peak": tuple((group.lower().replace(" ", "-"), "ms") for group in bench.GROUPS),
+    "memory": tuple((group.lower().replace(" ", "-"), "MiB") for group in bench.GROUPS),
+    "disk": (("deploy", "MiB"), ("development", "MiB")),
 }
+FATAL = ("dev-loop", "peak", "memory")  # a really bad number here rules a language out, so the round counts for more: see engine/score.py
 LEAST_MIB = 1  # below this, the reading is about page sizes and not about the language
 WORDS = json.loads((bench.ROOT / "web/src/words/english.json").read_text())
 
@@ -59,10 +59,6 @@ def rounds(measured, ident, lang):
     return out
 
 
-def scales():
-    return [[(1 / len(parts), full) for _, _, full in parts] for parts in AXES.values()]
-
-
 def results(measured):
     """Medians, loads, the call for every pair and stat, and who beats everybody else in each stat.
 
@@ -75,20 +71,23 @@ def results(measured):
             continue
         rows = rounds(measured, ident, langs[ident])
         parts[ident] = [[round(median(column), 3) for column in zip(*row)] if row[0] else None for row in rows]
-        loads[ident] = [round(score.load(p, s), 4) if p else None for p, s in zip(parts[ident], scales())]
+        loads[ident] = [round(score.load(p), 6) if p else None for p in parts[ident]]
     calls = {(a, b): "".join(score.verdict(loads[a][i], loads[b][i]) for i in range(len(AXES))) for a, b in combinations(parts, 2)}
     flip = {"a": "b", "b": "a", "=": "="}
     call = lambda a, b: calls[a, b] if (a, b) in calls else "".join(flip[c] for c in calls[b, a])
-    flat = {k: [v or 0 for v in row] for k, row in loads.items()}  # never read: an unmeasured stat is always "="
     holders = []
     for i in range(len(AXES)):
         champions = [a for a in parts if (others := [b for b in parts if langs[b] != langs[a]]) and all(call(a, b)[i] == "a" for b in others)]
         holders.append(min(champions, key=lambda k: (loads[k][i], k), default=None))
-    ranks, scores = score.ladder(flat, langs, call)
-    # What counts as a big win is read off the numbers themselves, stat by stat.
-    fights = [(a, b) for a, b in calls if langs[a] != langs[b]]
-    big = [score.cutoff([abs(loads[a][i] - loads[b][i]) for a, b in fights if calls[a, b][i] != "="], len(fights)) for i in range(len(AXES))]
-    return {"parts": parts, "loads": loads, "calls": calls, "call": call, "holders": holders, "ladder": ranks, "scores": scores, "big": big}
+    usual = score.usual(loads, langs, [list(AXES).index(a) for a in FATAL])
+    ranks, scores = score.ladder(loads, langs, usual)
+    # What counts as a big win and as a knockout is read off these very fights. They only pick the show.
+    fights = list(combinations([row["skin"] for row in ranks], 2))
+    lead = lambda points: max(points, 100 - points)
+    rounds_won = [lead(score.points(loads[a][i], loads[b][i])) for a, b in fights for i in range(len(AXES)) if call(a, b)[i] != "="]
+    ends = [lead(end["score"]) for a, b in fights if (end := score.match(loads[a], loads[b], usual))["winner"] is not None]
+    big, knockout = score.cutoff(rounds_won, len(fights) * len(AXES)), score.cutoff(ends, len(fights))
+    return {"parts": parts, "loads": loads, "calls": calls, "call": call, "holders": holders, "ladder": ranks, "scores": scores, "big": big, "knockout": knockout, "usual": usual}
 
 
 def bonus(measured, fighters):
@@ -135,7 +134,7 @@ def data(measured):
         for ident in sorted(langs[lang], key=lambda k: (-found["scores"].get(k, -1), k)):
             skin = {"id": ident, "name": cards[ident]["skin"], "how": cards[ident]["how"], **its["skins"].get(cards[ident]["kit"], {})}
             if ident in found["parts"]:
-                skin |= {"version": measured["fighters"][ident]["version"], "score": found["scores"].get(ident, 50), "loads": found["loads"][ident],
+                skin |= {"version": measured["fighters"][ident]["version"], "score": found["scores"].get(ident, score.EVEN), "loads": found["loads"][ident],
                          "parts": found["parts"][ident], "more": details(measured, ident)}
             skins.append(skin)
         fighter = {"id": lang, "name": card["name"], "url": card["url"], "code": f"{REPO}/tree/main/fighters/{lang}",
@@ -150,9 +149,9 @@ def data(measured):
     # A rival may be on its way still. Those lines wait.
     rivals = {pair: sides for its in looks.values() for pair, sides in its["rivals"].items() if set(sides) <= {f["id"] for f in fighters}}
     real = [skin["id"] for f in fighters for skin in f["skins"] if "loads" in skin]
-    return {"fighters": fighters, "axes": [{"id": k, "parts": [{"id": p[0], "unit": p[1], "full": p[2]} for p in parts]} for k, parts in AXES.items()],
+    return {"fighters": fighters, "axes": [{"id": k, "parts": [{"id": name, "unit": unit} for name, unit in parts]} for k, parts in AXES.items()],
             "groups": {group.lower().replace(" ", "-"): jobs for group, jobs in bench.GROUPS.items()}, "chores": bench.CHORES,
-            "effects": {key: look.EFFECTS[key] for key in ("combos", "shapes")}, "big": found["big"],
+            "effects": {key: look.EFFECTS[key] for key in ("combos", "shapes")}, "big": found["big"], "knockout": found["knockout"], "usual": found["usual"],
             "show": {key: look.SHOWTIME[key] for key in (*look.STYLES.values(), "anyone")} | {"balloons": look.BALLOONS, "rivals": rivals},
             "real": real, "verdicts": "".join(found["call"](a, b) for a, b in combinations(real, 2)), "holders": found["holders"],
             "bonus": bonus(measured, real), "ladder": found["ladder"], "draw": score.DRAW,
@@ -174,7 +173,7 @@ def headline(axis, parts):
     kinds = AXES[axis]
     if parts is None:
         return "–"
-    return shown(mean(parts) if len({unit for _, unit, _ in kinds}) == 1 else parts[0], kinds[0][1])
+    return shown(mean(parts) if len({unit for _, unit in kinds}) == 1 else parts[0], kinds[0][1])
 
 
 def published():

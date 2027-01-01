@@ -1,0 +1,65 @@
+use arena.kit (Dice, dice, fnv_bytes)
+use std.rt (to_usize)
+
+fn phrase(inout d: Dice, inout out: Bytes) {
+  for i in 3 + (d.roll() >> 29) {
+    if i > 0 { out.push(32) }
+    let k = d.roll() >> 28
+    if k < 2 { let t = k == 0 ? "**" : "`"; out.extend(t); d.push_word(inout out); out.extend(t) }
+    else if k < 4 { out.push(k == 2 ? 60 : 38) }
+    else { d.push_word(inout out) }
+  }
+}
+
+fn inline(ref s: Bytes, a: USize, b: USize, inout out: Bytes) {
+  bold := false; code := false; i := a
+  while i < b {
+    let c = s[i]; i++
+    if c == 42 && i < b && s[i] == 42 { bold = !bold; out.extend(bold ? "<b>" : "</b>"); i++ }
+    else if c == 96 { code = !code; out.extend(code ? "<code>" : "</code>") }
+    else if c == 60 { out.extend("&lt;") }
+    else if c == 38 { out.extend("&amp;") }
+    else { out.push(c) }
+  }
+}
+
+fn wrap(inout out: Bytes, o: String, c: String, ref s: Bytes, a: USize, b: USize) {
+  out.extend(o); inline(s, a, b, inout out); out.extend(c)
+}
+
+pub fn run(seed: Int, blocks: Int) -> Int {
+  d := dice(seed)
+  s := Bytes.with_capacity(to_usize(blocks) * 40)
+  let hashes = ["# ", "## ", "### "]
+  for b in blocks {
+    if b > 0 { s.push(10) }
+    let k = d.roll() >> 29
+    if k == 0 { s.extend(hashes[to_usize((d.roll() >> 30) % 3)]); phrase(inout d, inout s) }
+    else if k < 4 { s.extend("- "); phrase(inout d, inout s) }
+    else if k != 4 { phrase(inout d, inout s) }
+  }
+  let n = #s
+  out := Bytes.with_capacity(n * 2)
+  inside := ""
+  var pos: USize = 0
+  while pos <= n {
+    let nl = s.find_byte(10, pos)
+    let end = nl else n
+    let around = s.starts_with_at("- ", pos) ? "ul" : ""
+    if around != inside {
+      if inside != "" { out.extend("</{inside}>\n") }
+      if around != "" { out.extend("<{around}>\n") }
+      inside = around
+    }
+    if around == "ul" { wrap(inout out, "<li>", "</li>\n", s, pos + 2, end) }
+    else if pos < end && s[pos] == 35 {
+      let sp = s.find_byte(32, pos) else end
+      let lv = sp - pos
+      wrap(inout out, "<h{lv}>", "</h{lv}>\n", s, sp + 1, end)
+    } else if pos < end { wrap(inout out, "<p>", "</p>\n", s, pos, end) }
+    if nl is .none break
+    pos = end + 1
+  }
+  if inside != "" { out.extend("</{inside}>\n") }
+  fnv_bytes(out)
+}

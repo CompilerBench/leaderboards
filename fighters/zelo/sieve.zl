@@ -1,0 +1,16 @@
+fn run(seed: u32, n: u32) -> u32 {
+    let top = (n + (seed % (1000 as u32))) as i64
+    var total: u32 = 0 as u32
+    var crossed = Vec<u8>::zeroed(top + 1)
+    for i in 2..=top {
+        if crossed[i] == (0 as u8) {
+            total = total * (31 as u32) + (i as u32)
+            var k = i * i
+            while k <= top {
+                crossed[k] = 1 as u8
+                k = k + i
+            }
+        }
+    }
+    total
+}

@@ -1,0 +1,13 @@
+namespace arena
+
+test "dates 1" {
+    assert dates(1, 20) == 0xcf77366d
+}
+
+test "dates 9" {
+    assert dates(9, 20) == 0x10e41e19
+}
+
+test "dates 2026" {
+    assert dates(2026, 20) == 0x02a64521
+}

@@ -1,37 +1,28 @@
-use std.vec.{Vec, vecWithCap, vecPush, vecAt}
-use jobs.kit.{Rng, withRng, fold}
+use jobs.kit.*
 
-def step(grid: Vec (Vec Int), size: Int): Vec (Vec Int) = {
-  let out = vecWithCap(size);
+def step(grid: MutArray Int, next: MutArray Int, size: Int): Void = {
+  let at = (r, c) -> arrayGet(grid, r + c);
   for y in range(0, size) {
-    let above = grid.vecAt(if (y == 0) size - 1 else y - 1);
-    let row = grid.vecAt(y);
-    let below = grid.vecAt(if (y + 1 == size) 0 else y + 1);
-    let line = vecWithCap(size);
+    let up = (if (y == 0) size - 1 else y - 1) * size;
+    let mid = y * size;
+    let dn = (if (y + 1 == size) 0 else y + 1) * size;
     for x in range(0, size) {
       let l = if (x == 0) size - 1 else x - 1;
       let r = if (x + 1 == size) 0 else x + 1;
-      let near = above.vecAt(l) + above.vecAt(x) + above.vecAt(r)
-        + row.vecAt(l) + row.vecAt(r)
-        + below.vecAt(l) + below.vecAt(x) + below.vecAt(r);
-      line.vecPush(if (near == 3 || (near == 2 && row.vecAt(x) == 1)) 1 else 0)
-    };
-    out.vecPush(line)
-  };
-  out
+      let near = at(up, l) + at(up, x) + at(up, r)
+        + at(mid, l) + at(mid, r)
+        + at(dn, l) + at(dn, x) + at(dn, r);
+      arraySet(next, mid + x, if (near == 3 || (near == 2 && at(mid, x) == 1)) 1 else 0)
+    }
+  }
 }
 
 pub def run(seed: Int, size: Int, rounds: Int): Int = withRng(seed, () -> {
-  let init = vecWithCap(size);
-  for _ in range(0, size) {
-    let row = vecWithCap(size);
-    for _ in range(0, size) { row.vecPush(if ((Rng.roll() >>> 30) == 0) 1 else 0) };
-    init.vecPush(row)
+  let n = size * size;
+  let (a, b) = (arrayNew(n, 0), arrayNew(n, 0));
+  for i in range(0, n) { arraySet(a, i, if ((roll() >>> 30) == 0) 1 else 0) };
+  let grid = for (r = 0, cur = a, nxt = b) {
+    if (r < rounds) { step(cur, nxt, size); continue(r + 1, nxt, cur) } else cur
   };
-  let grid = for (r = 0, g = init) {
-    if (r < rounds) continue(r + 1, step(g, size)) else g
-  };
-  let total = cell 0;
-  for row in grid { for v in row { total <- fold(@total, v) } };
-  @total
+  foldl(grid, 0, fold)
 })

@@ -1,0 +1,7 @@
+use "../jobs/regex.tas"
+
+test "regex cases" {
+    assert_eq(job_regex(1, 50, 0), 0x87205c18)
+    assert_eq(job_regex(9, 50, 0), 0x6b5d1a4e)
+    assert_eq(job_regex(2026, 50, 0), 0x09eb6b7f)
+}

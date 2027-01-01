@@ -1,0 +1,67 @@
+namespace arena
+
+@derive(Copy)
+struct SnapNode {
+    key: u32
+    left: u32
+    right: u32
+}
+
+const SNAP_NONE: u32 = std.u32.MAX
+
+fn snap_insert(mut nodes: Vec<SnapNode>, root: u32, key: u32) -> u32 {
+    if root == SNAP_NONE {
+        let id = nodes.len().to_u32()
+        nodes.push(SnapNode { key, left: SNAP_NONE, right: SNAP_NONE })
+        return id
+    }
+    let path: Vec<u32> = []
+    let cur = root
+    while cur != SNAP_NONE {
+        let nd = nodes[cur.to_u64()]
+        if key == nd.key { return root }
+        path.push(cur)
+        cur = if key < nd.key { nd.left } else { nd.right }
+    }
+    let child = nodes.len().to_u32()
+    nodes.push(SnapNode { key, left: SNAP_NONE, right: SNAP_NONE })
+    let i = path.len()
+    while i > 0 {
+        i -= 1
+        let orig = nodes[path[i].to_u64()]
+        let copy = if key < orig.key {
+            SnapNode { key: orig.key, left: child, right: orig.right }
+        } else {
+            SnapNode { key: orig.key, left: orig.left, right: child }
+        }
+        child = nodes.len().to_u32()
+        nodes.push(copy)
+    }
+    child
+}
+
+@overflow(wrap)
+pub fn snapshots(seed: u32, n: u32) -> u32 {
+    let count = n.to_u64()
+    let d = Dice { x: seed }
+    let nodes = Vec.with_capacity<SnapNode>(count * 16)
+    let versions = Vec.with_capacity<u32>(count)
+    let tree = SNAP_NONE
+    for _ in 0..count {
+        tree = snap_insert(mut nodes, tree, d.roll() >> 12)
+        versions.push(tree)
+    }
+    let total: u32 = 0
+    for _ in 0..count {
+        let at = versions[(d.roll() % n).to_u64()]
+        let key = d.roll() >> 12
+        let last: u32 = 0
+        while at != SNAP_NONE && last != key {
+            let nd = nodes[at.to_u64()]
+            last = nd.key
+            at = if key < last { nd.left } else { nd.right }
+        }
+        total = total * 31 + last
+    }
+    total
+}

@@ -34,18 +34,18 @@ the numbers. A missing toolchain means 0 bouts, never a zero.
 
 Lower is better in all of them. Each one exists for every language, compiled or not.
 
-| Stat | Parts, equal weight | A full win |
-|---|---|---|
-| Expressiveness | **Size**: tokens in the source, comments removed, counted with the o200k tokenizer | 2 times |
-| | **Boilerplate**: how many times smaller gzip makes the source | 1.25 times |
-| | **Change**: tokens added and removed for eight change requests | 2 times |
-| Dev loop | **Session**: one loop from a clean copy, then ten more, each after an edit. Their times added up | 8 times |
-| Startup | **Time** from process start to the first tiny answer | 8 times |
-| | **Memory** of that process | 8 times |
-| Peak | One reading per group: the geometric mean of its four jobs, warmed up | 8 times |
-| Memory | One reading per group: the most each job needed beyond a program that just started, at least 1 MiB | 8 times |
-| Disk | **To ship it**: the app and everything it needs to run | 16 times |
-| | **To work on it**: toolchain, packages and caches | 16 times |
+| Stat | Parts, equal weight |
+|---|---|
+| Expressiveness | **Size**: tokens in the source, comments removed, counted with the o200k tokenizer |
+| | **Boilerplate**: how many times smaller gzip makes the source |
+| | **Change**: tokens added and removed for eight change requests |
+| Dev loop | **Session**: one loop from a clean copy, then ten more, each after an edit. Their times added up |
+| Startup | **Time** from process start to the first tiny answer |
+| | **Memory** of that process |
+| Peak | One reading per group: the geometric mean of its four jobs, warmed up |
+| Memory | One reading per group: the most each job needed beyond a program that just started, at least 1 MiB |
+| Disk | **To ship it**: the app and everything it needs to run |
+| | **To work on it**: toolchain, packages and caches |
 
 Compile time is part of the dev loop, so nobody needs a compiler to be measured.
 Disk is every file that an image has and the same empty Debian doesn't, plus what grew. Numbers from outside
@@ -130,29 +130,56 @@ when nobody was measured, or when the first two are equal.
 
 A tiny gap can turn around the next time. The results page says so: it calls a
 leader clear only when, over at least 8 paired rounds, the 95% interval of the median gap
-is entirely on one side and above 1% of a full win, which is about 2% in time. The
+is entirely on one side and above 2%. The
 interval is found by counting ranks, so it assumes nothing about the noise.
 
 ## Who wins a fight
 
-    lead  = log(times better) / log(full win), at most 1
-    score = 50 + 50 x the average lead over six stats
+    points = 100 x theirs / (yours + theirs), in each stat
+    score  = the average of your six points, where three stats can count for more
+    weight = sqrt(1 + (the worse number / the average number)^2) in dev loop, peak and memory
+    weight = 1 in expressiveness, startup and disk
 
-Eight times faster is a full lead, five times is 0.77, and 1.1 times is 0.05. So one
-big win beats several tiny losses. An average lead under 0.01 shows as 50 to 50, and is a draw. The life bar
-shows the same leads, so the gap between the two bars is the gap in score. 70 to 30
-or better is a knockout.
+Both numbers are the geometric mean of the stat's parts. Need half as much as your rival and
+you take 67 points, they get 33. An eighth is 89 to 11, and 1.1 times better is 52 to 48. So one
+big win beats several tiny losses, and even a huge one can't take more than 100. A stat nobody
+measured is 50 to 50.
+
+The higher score wins. Scores less than half a point from 50 show as 50 to 50, and are a draw.
+
+The life bars follow the score. Every round costs you the points your rival took, on a scale where
+a bar runs empty exactly at a knockout. Whoever has more life is ahead on points.
+
+In three stats a really bad number rules a language out, whatever else it does well: a wait nobody
+sits through, a program too slow to use, or one too big to run. A split can't say that. It only
+sees how many times worse you are: 2 seconds against 7 and 25 seconds against 91 are both about
+78 to 22, but the first is 5 seconds of waiting and the second is more than a minute. So these
+rounds count for more when the worse of the two is bad. The average is over all languages, each
+with its best skin in that stat. Far below it the weight stays at 1, at the average it is 1.4, and
+far above it grows in step with the number, until the other stats hardly count. There is no limit
+where it starts.
+
+Nobody chooses how much better is a lot, or how bad is too bad. Other languages can move a fight
+only through these three averages. The price is that twice as good splits
+the points the same way in every stat. Languages differ far less in source size than in startup time, so Expressiveness
+moves a score less than the other stats do.
 
 A skin's ladder score is its average against every other language. A language counts
-once, however many skins it has.
+once, however many skins it has. So a language can stand higher than one it loses to.
 
 ## What counts as a big win
 
-A round ends in one of five ways: big win, win, draw, loss or big loss. The gap that
-makes a win big is worked out from the numbers, separately for each stat. Every pair of
-fighters is compared, and the widest third of those fights are big wins. If fewer fights
-had a winner at all, at most half of the wins are big, so a stat where most are equal
-doesn't hand them out for nothing.
+A round ends in one of five ways: big win, win, draw, loss or big loss. Nobody sets where
+big begins. Every time numbers are published, `engine/score.py` takes all rounds between all
+languages, in their best skins, and lines them up by their split. The widest third are big wins.
+It is one split for every stat, so it can be read off the points of a round: 80 to 20 is four
+times better, in any stat. A stat where languages are close together has few big wins, or none.
+If most rounds had no winner, at most half of the wins are big.
+
+A knockout is the same for whole fights: the widest third of all final scores. The rules page of
+the game shows where both begin right now.
+
+Big wins and knockouts are for the show. They never decide who wins.
 
 Every win names a special move. A big win also gets the close-up and the effects. It is worth no extra points: the score
 already counts the size of the gap.

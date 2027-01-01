@@ -1,0 +1,13 @@
+namespace arena
+
+test "mix 1" {
+    assert mix(1, 50) == 0x18d7f22c
+}
+
+test "mix 9" {
+    assert mix(9, 50) == 0xa3033a3c
+}
+
+test "mix 2026" {
+    assert mix(2026, 50) == 0x8ba33c0d
+}

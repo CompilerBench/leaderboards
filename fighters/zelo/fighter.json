@@ -1,0 +1,35 @@
+{
+  "name": "Zelo",
+  "url": "https://github.com/karosLi/zelo",
+  "safety": {
+    "types": "Static type checker, capability checker, and Octagon bounds prover",
+    "memory": "RAII ownership, compile-time DBM bounds proofs, and runtime bounds traps"
+  },
+  "skins": {
+    "zelo": {
+      "name": "zeloc",
+      "how": "Self-hosted pure-Zelo compiler targeting native code via LLVM",
+      "tools": [
+        "zeloc",
+        "cc"
+      ],
+      "version": "zeloc --version",
+      "says": "zeloc ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && zeloc build --dev main.zl -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "zeloc test --dev all_test.zl"
+      },
+      "release": {
+        "build": "mkdir -p build/release && zeloc build --release main.zl -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

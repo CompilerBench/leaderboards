@@ -55,12 +55,8 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
   })
   /** Winner of each axis so far. */
   const wins = computed(() => new Map(seen.value.slice(0, landed.value).filter((r) => r.scored).map((r) => [r.axis, r.attacker as Corner])))
-  /** Life left. It drops when a blow lands, not when the round starts. A knockout takes the rest. */
-  const life = computed(() => [0, 1].map((n) => {
-    const lost = (bout.value?.rounds ?? []).slice(0, landed.value).reduce((sum, r) => sum + (r.attacker !== null && r.attacker !== n ? r.damage : 0), 0)
-    const out = outcome.value?.knockout && outcome.value.winner !== n
-    return out ? 0 : Math.max(0, 100 - lost)
-  }) as [number, number])
+  /** Life left. It drops when a blow lands, not when the round starts. Sparring costs nobody anything. */
+  const life = computed<[number, number]>(() => bout.value?.life[landed.value] ?? [100, 100])
 
   function pose(corner: Corner): 'win' | 'ko' | null {
     const winner = outcome.value?.winner ?? null

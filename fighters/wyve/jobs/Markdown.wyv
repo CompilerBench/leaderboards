@@ -1,0 +1,88 @@
+#import "Kit.wyv"
+
+@interface Markdown
++ (UInt32)run:(UInt32)seed blocks:(UInt32)blocks;
+@end
+
+@implementation Markdown
++ (void)phrase:(Dice *)dice into:(MutableString *)out
+{
+    UInt32 parts = 3 + ([dice roll] >> 29);
+    for (UInt32 i = 0; i < parts; i++) {
+        if (i > 0) { [out appendString:@" "]; }
+        switch ([dice roll] >> 28) {
+            case 0: [out appendFormat:@"**%@**", [dice word]]; break;
+            case 1: [out appendFormat:@"`%@`", [dice word]]; break;
+            case 2: [out appendString:@"<"]; break;
+            case 3: [out appendString:@"&"]; break;
+            default: [out appendString:[dice word]]; break;
+        }
+    }
+}
++ (String *)document:(Dice *)dice blocks:(UInt32)blocks
+{
+    MutableString *out = [MutableString string];
+    for (UInt32 i = 0; i < blocks; i++) {
+        if (i > 0) { [out appendString:@"\n"]; }
+        UInt32 kind = [dice roll] >> 29;
+        if (kind == 4) { continue; }
+        if (kind == 0) { [out appendString:[@"### " substringFromIndex:2 - ([dice roll] >> 30) % 3]]; }
+        if (kind > 0 && kind < 4) { [out appendString:@"- "]; }
+        [Markdown phrase:dice into:out];
+    }
+    return out;
+}
++ (void)inline:(String *)text into:(MutableString *)out
+{
+    BOOL bold = NO, code = NO;
+    UInteger i = 0;
+    while (i < text.length) {
+        Byte c = text[i];
+        i += 1;
+        if (c == '*' && i < text.length && text[i] == '*') {
+            bold = !bold;
+            [out appendString:bold ? @"<b>" : @"</b>"];
+            i += 1;
+        } else if (c == '`') {
+            code = !code;
+            [out appendString:code ? @"<code>" : @"</code>"];
+        } else if (c == '<') {
+            [out appendString:@"&lt;"];
+        } else if (c == '&') {
+            [out appendString:@"&amp;"];
+        } else {
+            [out appendFormat:@"%c", c];
+        }
+    }
+}
++ (String *)render:(String *)text
+{
+    MutableString *out = [MutableString string];
+    BOOL listed = NO;
+    for (String *line in [text componentsSeparatedByString:@"\n"]) {
+        BOOL item = [line hasPrefix:@"- "];
+        if (item != listed) { [out appendString:item ? @"<ul>\n" : @"</ul>\n"]; listed = item; }
+        if (item) {
+            [out appendString:@"<li>"];
+            [Markdown inline:[line substringFromIndex:2] into:out];
+            [out appendString:@"</li>\n"];
+        } else if ([line hasPrefix:@"#"]) {
+            UInteger level = 1;
+            while (line[level] != ' ') { level += 1; }
+            [out appendFormat:@"<h%zu>", level];
+            [Markdown inline:[line substringFromIndex:level + 1] into:out];
+            [out appendFormat:@"</h%zu>\n", level];
+        } else if (line.length > 0) {
+            [out appendString:@"<p>"];
+            [Markdown inline:line into:out];
+            [out appendString:@"</p>\n"];
+        }
+    }
+    if (listed) { [out appendString:@"</ul>\n"]; }
+    return out;
+}
++ (UInt32)run:(UInt32)seed blocks:(UInt32)blocks
+{
+    return [Wrap hash:[Markdown render:[Markdown document:[Dice diceWithSeed:seed] blocks:blocks]]];
+}
+@end

@@ -1,0 +1,13 @@
+namespace arena
+
+test "base64 1" {
+    assert base64_job(1, 100) == 0x591991d7
+}
+
+test "base64 9" {
+    assert base64_job(9, 100) == 0xf282c169
+}
+
+test "base64 2026" {
+    assert base64_job(2026, 100) == 0x0cf7e580
+}

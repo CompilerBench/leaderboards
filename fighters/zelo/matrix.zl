@@ -1,0 +1,29 @@
+use ./kit as kit
+
+fn run(seed: u32, n_u: u32) -> u32 {
+    let n = n_u as i64
+    var d = kit.dice_new(seed)
+    var a = Vec<f64>::zeroed(n * n)
+    var bt = Vec<f64>::zeroed(n * n)
+    for i in 0..(n * n) {
+        a[i] = ((kit.roll(mut d) >> (8 as u32)) % (1000 as u32)) as f64
+    }
+    for r in 0..n {
+        for c in 0..n {
+            bt[c * n + r] = ((kit.roll(mut d) >> (8 as u32)) % (1000 as u32)) as f64
+        }
+    }
+    var total: u32 = 0 as u32
+    for r in 0..n {
+        let ro = r * n
+        for c in 0..n {
+            let co = c * n
+            var cell = 0.0
+            for k in 0..n {
+                cell = cell + a[ro + k] * bt[co + k]
+            }
+            total = total * (31 as u32) + ((cell as i64) as u32)
+        }
+    }
+    total
+}

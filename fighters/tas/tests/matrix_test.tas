@@ -1,0 +1,7 @@
+use "../jobs/matrix.tas"
+
+test "matrix" {
+    assert_eq(job_matrix(1, 8, 0), 0x1937b450)
+    assert_eq(job_matrix(9, 8, 0), 0x3716b440)
+    assert_eq(job_matrix(2026, 8, 0), 0x26c7cb53)
+}

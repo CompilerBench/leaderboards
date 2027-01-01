@@ -1,0 +1,7 @@
+use ./route as route
+
+fn check() {
+    assert(route.run(1 as u32, 50 as u32) == (0x0121baa8 as u32))
+    assert(route.run(9 as u32, 50 as u32) == (0x40d3c8e8 as u32))
+    assert(route.run(2026 as u32, 50 as u32) == (0x5f766293 as u32))
+}

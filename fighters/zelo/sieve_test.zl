@@ -1,0 +1,7 @@
+use ./sieve as sieve
+
+fn check() {
+    assert(sieve.run(1 as u32, 1000 as u32) == (0x0e64703d as u32))
+    assert(sieve.run(9 as u32, 1000 as u32) == (0xbe299b54 as u32))
+    assert(sieve.run(2026 as u32, 1000 as u32) == (0x6be20e43 as u32))
+}

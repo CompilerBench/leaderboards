@@ -1,0 +1,93 @@
+use jobs.kit
+use jobs.mix
+use jobs.nbody
+use jobs.matrix
+use jobs.sieve
+use jobs.sort
+use jobs.words
+use jobs.route
+use jobs.life
+use jobs.trees
+use jobs.shapes
+use jobs.lru
+use jobs.snapshots
+use jobs.parse
+use jobs.vm
+use jobs.markdown
+use jobs.squeeze
+use jobs.regex
+use jobs.bigint
+use jobs.json
+use jobs.digest
+use jobs.csv
+use jobs.base64
+use jobs.dates
+use jobs.files
+
+fn handle_line(line: str) {
+    let len = str.len(line)
+    var parts = StrVec.with_capacity(4)
+    var i: i64 = 0
+    while i < len {
+        while i < len && (str.byte_at(line, i) == 32 || str.byte_at(line, i) == 13 || str.byte_at(line, i) == 9) { i += 1 }
+        if i >= len { break }
+        let start = i
+        while i < len && str.byte_at(line, i) != 32 && str.byte_at(line, i) != 13 && str.byte_at(line, i) != 9 { i += 1 }
+        parts.push(str.slice(line, start, i))
+    }
+    if parts.len() < 3 { return }
+    let job = parts.get(0)
+    let a = str.to_i64(parts.get(1))
+    let b = str.to_i64(parts.get(2))
+    let c = if parts.len() > 3 { str.to_i64(parts.get(3)) } else { 0 }
+    var ans: i64 = 0
+    if str.eq(job, "mix") == 1 { ans = mix.run(a, b) }
+    else if str.eq(job, "nbody") == 1 { ans = nbody.run(a, b) }
+    else if str.eq(job, "matrix") == 1 { ans = matrix.run(a, b) }
+    else if str.eq(job, "sieve") == 1 { ans = sieve.run(a, b) }
+    else if str.eq(job, "sort") == 1 { ans = sort.run(a, b) }
+    else if str.eq(job, "words") == 1 { ans = words.run(a, b) }
+    else if str.eq(job, "route") == 1 { ans = route.run(a, b) }
+    else if str.eq(job, "life") == 1 { ans = life.run(a, b, c) }
+    else if str.eq(job, "trees") == 1 { ans = trees.run(a, b, c) }
+    else if str.eq(job, "shapes") == 1 { ans = shapes.run(a, b) }
+    else if str.eq(job, "lru") == 1 { ans = lru.run(a, b, c) }
+    else if str.eq(job, "snapshots") == 1 { ans = snapshots.run(a, b) }
+    else if str.eq(job, "parse") == 1 { ans = parse.run(a, b, c) }
+    else if str.eq(job, "vm") == 1 { ans = vm.run(a, b) }
+    else if str.eq(job, "markdown") == 1 { ans = markdown.run(a, b) }
+    else if str.eq(job, "squeeze") == 1 { ans = squeeze.run(a, b) }
+    else if str.eq(job, "regex") == 1 { ans = regex.run(a, b) }
+    else if str.eq(job, "bigint") == 1 { ans = bigint.run(a, b, c) }
+    else if str.eq(job, "json") == 1 { ans = json.run(a, b) }
+    else if str.eq(job, "digest") == 1 { ans = digest.run(a, b, c) }
+    else if str.eq(job, "csv") == 1 { ans = csv.run(a, b) }
+    else if str.eq(job, "base64") == 1 { ans = base64.run(a, b) }
+    else if str.eq(job, "dates") == 1 { ans = dates.run(a, b) }
+    else if str.eq(job, "files") == 1 { ans = files.run(a, b) }
+    let _ = os.write_fd_str(1, str.concat(kit.hex8(ans), "\n"))
+}
+
+pub fn main() -> i64 {
+    var line_buf = StringBuilder.with_capacity(128)
+    loop {
+        let chunk = os.read_fd(0, 4096)
+        let n = chunk.len()
+        if n == 0 {
+            if line_buf.len() > 0 { handle_line(line_buf.finish()) }
+            break
+        }
+        var i: i64 = 0
+        while i < n {
+            let c = chunk[i]
+            if c == 10 {
+                handle_line(line_buf.finish())
+                line_buf.clear()
+            } else {
+                line_buf.push_byte(c)
+            }
+            i += 1
+        }
+    }
+    0
+}

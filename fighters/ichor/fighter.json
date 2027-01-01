@@ -1,0 +1,34 @@
+{
+  "name": "Ichor",
+  "url": "https://ichorlang.org/",
+  "safety": {
+    "types": "Static type, move, capability, and Octagon DBM verifier",
+    "memory": "Conservative escape-aware RAII drops and bounds checks"
+  },
+  "skins": {
+    "ichor": {
+      "name": "ichor",
+      "how": "Self-hosted native machine code compiler with zero LLVM or C linker",
+      "tools": [
+        "ichor"
+      ],
+      "version": "ichor --version",
+      "says": "ichor ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "root=$(dirname \"$(command -v ichor)\")/.. && ln -sfn \"$root/std\" std && ln -sfn \"$root/runtime\" runtime && mkdir -p build/dev && ichor build main.ichor -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "ichor test tests/all_test.ichor"
+      },
+      "release": {
+        "build": "root=$(dirname \"$(command -v ichor)\")/.. && ln -sfn \"$root/std\" std && ln -sfn \"$root/runtime\" runtime && mkdir -p build/release && ichor build main.ichor -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

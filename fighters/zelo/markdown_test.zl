@@ -1,0 +1,7 @@
+use ./markdown as markdown
+
+fn check() {
+    assert(markdown.run(1 as u32, 40 as u32) == (0xadd0e289 as u32))
+    assert(markdown.run(9 as u32, 40 as u32) == (0xcea4829b as u32))
+    assert(markdown.run(2026 as u32, 40 as u32) == (0x2030048c as u32))
+}

@@ -1,0 +1,36 @@
+{
+  "color": "#5e5086",
+  "tile": "#ffffff",
+  "entrance": "portal",
+  "victory": "levitate",
+  "moves": {
+    "thunk": {
+      "name": "Thunk",
+      "feature": "Lazy evaluation on demand",
+      "icon": "box",
+      "script": "crouch charge uppercut backflip",
+      "fx": ["gather color=own", "implode > blast + stamp text=seq"]
+    },
+    "pattern-match": {
+      "name": "Pattern Match",
+      "feature": "Pattern matching on constructors",
+      "icon": "target",
+      "script": "flourish dash flurry hopback",
+      "fx": ["clones n=3", "slash n=3 color=own > shatter"]
+    },
+    "bind": {
+      "name": "Bind",
+      "feature": "Monadic bind chains actions",
+      "icon": "link",
+      "script": "levitate pull",
+      "fx": ["orbit n=4", "chain > shockwave"]
+    }
+  },
+  "lines": {
+    "enter": ["Go ahead. Force my hand."],
+    "taunt": ["I can do this forever. Take as many as you like."],
+    "hit": ["Just a left. Maybe a right."],
+    "win": ["You folded left."],
+    "lose": ["I should have been stricter."]
+  }
+}

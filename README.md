@@ -6,10 +6,10 @@ CompilerBench makes real languages do the same 24 jobs on the same kind of machi
 checks every answer, and turns the numbers into fights. Compiled or interpreted, old or
 brand new: pick two and see who wins, and why.
 
-[![Rust lands a big win on Python: 38 times faster at full speed](docs/images/fight.webp)](https://herringtondarkholme.github.io/leaderboards/)
+[![Rust lands a big win on Python: 38 times faster at full speed](docs/images/fight.webp)](https://compilerbench.github.io/leaderboards/)
 
-**[Play it](https://herringtondarkholme.github.io/leaderboards/)** ·
-**[Just the numbers](https://herringtondarkholme.github.io/leaderboards/results/)** ·
+**[Play it](https://compilerbench.github.io/leaderboards/)** ·
+**[Just the numbers](https://compilerbench.github.io/leaderboards/results/)** ·
 **[Add your language](CONTRIBUTING.md)** ·
 **[How it's measured](docs/ARENA.md)**
 

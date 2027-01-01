@@ -1,0 +1,76 @@
+use std.math
+use jobs.kit
+
+pub fn run(seed: i64, steps: i64) -> i64 {
+    let dice = Dice.make(seed)
+    let sun = 4.0 * 3.141592653589793 * 3.141592653589793
+    var x: Vec[f64] = Vec.with_capacity(5)
+    var y: Vec[f64] = Vec.with_capacity(5)
+    var z: Vec[f64] = Vec.with_capacity(5)
+    var vx: Vec[f64] = Vec.with_capacity(5)
+    var vy: Vec[f64] = Vec.with_capacity(5)
+    var vz: Vec[f64] = Vec.with_capacity(5)
+    var mass: Vec[f64] = Vec.with_capacity(5)
+    x.push(0.0); y.push(0.0); z.push(0.0)
+    vx.push(0.0); vy.push(0.0); vz.push(0.0)
+    mass.push(sun)
+    var i: i64 = 1
+    while i < 5 {
+        let far = (3 * i) as f64 + ((dice.roll() >> 24) as f64) / 256.0
+        x.push(far); y.push(0.0); z.push(far / 16.0)
+        vx.push(0.0); vy.push(math.sqrt(sun / far)); vz.push(0.0)
+        mass.push(sun / ((1000 * i) as f64))
+        i += 1
+    }
+    var step: i64 = 0
+    while step < steps {
+        var a: i64 = 0
+        while a < 5 {
+            var b: i64 = a + 1
+            while b < 5 {
+                let dx = x[a] - x[b]
+                let dy = y[a] - y[b]
+                let dz = z[a] - z[b]
+                let near = dx * dx + dy * dy + dz * dz
+                let pull = 0.01 / (near * math.sqrt(near))
+                let p = mass[b] * pull
+                let q = mass[a] * pull
+                vx[a] = vx[a] - dx * p
+                vy[a] = vy[a] - dy * p
+                vz[a] = vz[a] - dz * p
+                vx[b] = vx[b] + dx * q
+                vy[b] = vy[b] + dy * q
+                vz[b] = vz[b] + dz * q
+                b += 1
+            }
+            a += 1
+        }
+        a = 0
+        while a < 5 {
+            x[a] = x[a] + vx[a] * 0.01
+            y[a] = y[a] + vy[a] * 0.01
+            z[a] = z[a] + vz[a] * 0.01
+            a += 1
+        }
+        step += 1
+    }
+    var energy: f64 = 0.0
+    var a: i64 = 0
+    while a < 5 {
+        energy += mass[a] * (vx[a] * vx[a] + vy[a] * vy[a] + vz[a] * vz[a]) / 2.0
+        a += 1
+    }
+    a = 0
+    while a < 5 {
+        var b: i64 = a + 1
+        while b < 5 {
+            let dx = x[a] - x[b]
+            let dy = y[a] - y[b]
+            let dz = z[a] - z[b]
+            energy -= mass[a] * mass[b] / math.sqrt(dx * dx + dy * dy + dz * dz)
+            b += 1
+        }
+        a += 1
+    }
+    (math.abs(energy) * 10000000.0 + 0.5) as i64
+}

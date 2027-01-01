@@ -1,0 +1,105 @@
+use jobs.kit
+
+const BASE: i64 = 1000000000
+
+fn mul_small(limbs: Vec, m: i64) {
+    var carry: i64 = 0
+    var i: i64 = 0
+    while i < limbs.len() {
+        let v = limbs[i] * m + carry
+        limbs[i] = v % BASE
+        carry = v / BASE
+        i += 1
+    }
+    while carry > 0 {
+        limbs.push(carry % BASE)
+        carry = carry / BASE
+    }
+}
+
+fn add_one(limbs: Vec) {
+    var carry: i64 = 1
+    var i: i64 = 0
+    while i < limbs.len() && carry > 0 {
+        let v = limbs[i] + carry
+        limbs[i] = v % BASE
+        carry = v / BASE
+        i += 1
+    }
+    if carry > 0 { limbs.push(carry) }
+}
+
+fn mul_big(a: Vec, b: Vec) -> Vec {
+    let na = a.len()
+    let nb = b.len()
+    var out = Vec.with_capacity(na + nb + 1)
+    var i: i64 = 0
+    while i < na + nb { out.push(0); i += 1 }
+    i = 0
+    while i < na {
+        let ai = a[i]
+        var carry: i64 = 0
+        var j: i64 = 0
+        while j < nb {
+            let v = out[i + j] + ai * b[j] + carry
+            out[i + j] = v % BASE
+            carry = v / BASE
+            j += 1
+        }
+        var k = i + nb
+        while carry > 0 {
+            let v = out[k] + carry
+            out[k] = v % BASE
+            carry = v / BASE
+            k += 1
+        }
+        i += 1
+    }
+    while out.len() > 1 && out[out.len() - 1] == 0 {
+        let _ = out.pop()
+    }
+    out
+}
+
+fn product(dice: Dice, n: i64) -> Vec {
+    var limbs = Vec.with_capacity(n + 1)
+    limbs.push(1)
+    var i: i64 = 0
+    while i < n {
+        mul_small(limbs, dice.roll() | 1)
+        i += 1
+    }
+    limbs
+}
+
+fn to_decimal(limbs: Vec) -> str {
+    var sb = StringBuilder.with_capacity(limbs.len() * 9 + 1)
+    var i = limbs.len() - 1
+    sb.push_i64(limbs[i])
+    i -= 1
+    while i >= 0 {
+        let v = limbs[i]
+        var div: i64 = 100000000
+        while div >= 1 {
+            sb.push_byte(48 + ((v / div) % 10))
+            div = div / 10
+        }
+        i -= 1
+    }
+    sb.finish()
+}
+
+pub fn run(seed: i64, n: i64, rounds: i64) -> i64 {
+    let dice = Dice.make(seed)
+    var total: i64 = 0
+    var r: i64 = 0
+    while r < rounds {
+        let a = product(dice, n)
+        let b = product(dice, n)
+        add_one(b)
+        let prod = mul_big(a, b)
+        total = kit.mask(total * 31 + kit.fnv(to_decimal(prod)))
+        r += 1
+    }
+    total
+}

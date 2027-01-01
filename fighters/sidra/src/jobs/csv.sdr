@@ -1,19 +1,15 @@
-use std.bytes.{Bytes, bytesWithCap, bytesPushChar, bytesPushStr, bytesPushInt, bytesToString}
-use std.map.{mapNew, mapGet, mapInsert}
-use std.str.{strContains, parseInt}
-use std.vec.{Vec, vecNew, vecLen, vecPush, vecAt}
-use jobs.kit.{M, Rng, withRng, word, fold}
+use std.bytes.*
+use std.map.*
+use std.str.*
+use std.vec.*
+use jobs.kit.*
 
 def cityName(i: Int): String = match i { 0 -> "cairo", 1 -> "lima", 2 -> "oslo", _ -> "tokyo" }
 
-def pushQuoted(out: Bytes, val: String): Void =
+def pushCell(out: Bytes, val: String): Void =
   if (strContains(val, "\"") || strContains(val, ",") || strContains(val, "\n")) {
     out.bytesPushChar('"');
-    for i in range(0, strLen(val)) {
-      let c = intToChar(strByteAt(val, i));
-      if (c == '"') out.bytesPushChar('"');
-      out.bytesPushChar(c)
-    };
+    for c in val { if (c == '"') out.bytesPushChar('"'); out.bytesPushChar(c) };
     out.bytesPushChar('"')
   } else out.bytesPushStr(val)
 
@@ -21,35 +17,34 @@ def table(n: Int): String / Rng = {
   let out = bytesWithCap(n * 32);
   out.bytesPushStr("city,note,amount\n");
   for _ in range(0, n) {
-    let city = cityName(Rng.roll() >>> 30);
-    let quoted = (Rng.roll() >>> 31) == 1;
-    let w0 = word();
-    let note = if (quoted) f"{w0}, \"{word()}\"" else w0;
-    let amount = Rng.roll() >>> 20;
-    pushQuoted(out, city); out.bytesPushChar(',');
-    pushQuoted(out, note); out.bytesPushChar(',');
+    let city = cityName(roll() >>> 30);
+    let quoted = (roll() >>> 31) == 1;
+    let w = word();
+    let note = if (quoted) f"{w}, \"{word()}\"" else w;
+    let amount = roll() >>> 20;
+    pushCell(out, city); out.bytesPushChar(',');
+    pushCell(out, note); out.bytesPushChar(',');
     out.bytesPushInt(amount); out.bytesPushChar('\n')
   };
   out.bytesToString()
 }
 
 def readCsv(text: String): Vec (Vec String) = {
-  let (rows, row, field) = (vecNew(), cell vecNew(), cell bytesWithCap(32));
-  let n = strLen(text);
-  let _ = for (i = 0, quoted = false) {
+  let (rows, field, n) = (vecNew(), bytesNew(), len(text));
+  for (i = 0, quoted = false, row = vecNew()) {
     if (i < n) {
       let c = intToChar(strByteAt(text, i));
       if (c == '"') {
-        if (quoted && i + 1 < n && intToChar(strByteAt(text, i + 1)) == '"') {
-          (@field).bytesPushChar('"'); continue(i + 2, true)
-        } else continue(i + 1, !quoted)
+        if (quoted && i + 1 < n && strByteAt(text, i + 1) == 34) {
+          field.bytesPushChar('"'); continue(i + 2, quoted, row)
+        } else continue(i + 1, !quoted, row)
       } else if (!quoted && (c == ',' || c == '\n')) {
-        (@row).vecPush((@field).bytesToString());
-        field <- bytesWithCap(32);
-        if (c == '\n') { rows.vecPush(@row); row <- vecNew() };
-        continue(i + 1, false)
-      } else { (@field).bytesPushChar(c); continue(i + 1, quoted) }
-    } else quoted
+        row.vecPush(field.bytesToString());
+        field.bytesClear();
+        if (c == '\n') { rows.vecPush(row); continue(i + 1, quoted, vecNew()) }
+        else continue(i + 1, quoted, row)
+      } else { field.bytesPushChar(c); continue(i + 1, quoted, row) }
+    }
   };
   rows
 }
@@ -57,15 +52,12 @@ def readCsv(text: String): Vec (Vec String) = {
 pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   let rows = readCsv(table(n));
   let sums = mapNew();
-  for i in range(1, rows.vecLen()) {
+  for i in range(1, len(rows)) {
     let r = rows.vecAt(i);
-    let amount = match parseInt(r.vecAt(2)) { Ok(v) -> v, Err(_) -> 0 };
-    let prev = match mapGet(sums, r.vecAt(0)) { Some(v) -> v, None -> 0 };
-    mapInsert(sums, r.vecAt(0), (prev + amount + strLen(r.vecAt(1))) & M())
+    match parseInt(r.vecAt(2)) {
+      Ok(amount) -> mapInsert(sums, r.vecAt(0), u32((mapGet(sums, r.vecAt(0)) ?? 0) + amount + len(r.vecAt(1)))),
+      Err(_) -> (),
+    }
   };
-  let total = cell 0;
-  for i in range(0, 4) {
-    total <- fold(@total, match mapGet(sums, cityName(i)) { Some(s) -> s, None -> 0 })
-  };
-  @total
+  for (i = 0, t = 0) { if (i < 4) continue(i + 1, fold(t, mapGet(sums, cityName(i)) ?? 0)) else t }
 })

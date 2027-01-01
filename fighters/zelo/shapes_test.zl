@@ -1,0 +1,7 @@
+use ./shapes as shapes
+
+fn check() {
+    assert(shapes.run(1 as u32, 2000 as u32) == (0xe1c9c808 as u32))
+    assert(shapes.run(9 as u32, 2000 as u32) == (0xf7de4a34 as u32))
+    assert(shapes.run(2026 as u32, 2000 as u32) == (0x76c67dff as u32))
+}

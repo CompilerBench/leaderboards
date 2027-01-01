@@ -1,0 +1,58 @@
+use ./kit as kit
+
+fn run(seed: u32, room_u: u32, steps_u: u32) -> u32 {
+    let room = room_u as i64
+    let span = room * 2
+    var d = kit.dice_new(seed)
+    var pos = Map<i64, i64>::new()
+    var keys = Vec<i64>::zeroed(room)
+    var vals = Vec<u32>::zeroed(room)
+    var prev = Vec<i64>::zeroed(room)
+    var next = Vec<i64>::zeroed(room)
+    var head: i64 = -1
+    var tail: i64 = -1
+    var used: i64 = 0
+    var total: u32 = 0 as u32
+    var step: u32 = 0 as u32
+    while step < steps_u {
+        let x = kit.roll(mut d)
+        let k = ((x >> (8 as u32)) % (span as u32)) as i64
+        let idx = pos.get_or(k, -1)
+        var value: u32 = 1 as u32
+        if idx >= 0 {
+            value = vals[idx]
+            if idx != tail {
+                let pr = prev[idx]
+                let nx = next[idx]
+                if pr >= 0 { next[pr] = nx } else { head = nx }
+                if nx >= 0 { prev[nx] = pr }
+                prev[idx] = tail
+                next[idx] = -1
+                if tail >= 0 { next[tail] = idx }
+                tail = idx
+            }
+        } else {
+            var slot: i64 = 0
+            if used < room {
+                slot = used
+                used = used + 1
+            } else {
+                slot = head
+                let _ = pos.remove(keys[slot])
+                let nh = next[slot]
+                head = nh
+                if nh >= 0 { prev[nh] = -1 } else { tail = -1 }
+            }
+            keys[slot] = k
+            vals[slot] = x
+            pos.insert(k, slot)
+            prev[slot] = tail
+            next[slot] = -1
+            if tail >= 0 { next[tail] = slot } else { head = slot }
+            tail = slot
+        }
+        total = total * (31 as u32) + value
+        step = step + (1 as u32)
+    }
+    total
+}

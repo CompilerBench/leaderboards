@@ -1,0 +1,41 @@
+use "kit.tas"
+
+fn words_next(mut rng: KitRng) -> i64 {
+    let n = 3 + (rng.roll() >> 30)
+    var w = 0
+    for i in 0..n { w = (w << 8) | ('a' + ((rng.roll() >> 24) & 15)) }
+    w << (48 - n * 8)
+}
+
+fn words_fnv(w: i64) -> i64 {
+    var h = FNV_INIT
+    for i in 0..6 {
+        let b = (w >> (40 - i * 8)) & 255
+        if b == 0 { break }
+        h = kit_mask((h ^ b) * FNV_PRIME)
+    }
+    h
+}
+
+pub fn job_words(seed: i64, n: i64, unused: i64) -> i64 {
+    var rng = KitRng.new(seed)
+    var counts = HashMap.with_capacity(n)
+    for i in 0..n {
+        let w = words_next(mut rng)
+        counts.insert(w, counts.get_or(w, 0) + 1)
+    }
+    var total = 0
+    let keys = counts.keys()
+    for k in 0..10 {
+        if k == keys.len() { break }
+        var best = -1
+        var bc = 0
+        for w in keys {
+            let c = counts.get_or(w, 0)
+            if c > bc || (c == bc && w < best) { best = w; bc = c }
+        }
+        total = kit_mask(total * 31 + words_fnv(best) + bc)
+        counts.insert(best, 0)
+    }
+    total
+}

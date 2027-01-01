@@ -1,0 +1,30 @@
+#import "Kit.wyv"
+
+@interface Life
++ (UInt32)run:(UInt32)seed size:(UInteger)size rounds:(UInteger)rounds;
+@end
+
+@implementation Life
++ (UInt32)run:(UInt32)seed size:(UInteger)size rounds:(UInteger)rounds
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableArray<Byte> *grid = [MutableArray array];
+    for (UInteger i = 0; i < size * size; i++) { [grid addObject:[dice roll] >> 30 == 0 ? 1 : 0]; }
+    MutableArray<Byte> *next = [MutableArray arrayWithLength:size * size];
+    for (UInteger r = 0; r < rounds; r++) {
+        for (UInteger y = 0; y < size; y++) {
+            UInteger above = (y + size - 1) % size * size, row = y * size, below = (y + 1) % size * size;
+            for (UInteger x = 0; x < size; x++) {
+                UInteger left = x == 0 ? size - 1 : x - 1, right = x + 1 == size ? 0 : x + 1;
+                int near = grid[above + left] + grid[above + x] + grid[above + right] + grid[row + left] + grid[row + right]
+                    + grid[below + left] + grid[below + x] + grid[below + right];
+                next[row + x] = near == 3 || (near == 2 && grid[row + x] == 1) ? 1 : 0;
+            }
+        }
+        [grid setArray:next];
+    }
+    UInt32 total = 0;
+    for (Byte cell in grid) { total = [Wrap fold:total with:cell]; }
+    return total;
+}
+@end

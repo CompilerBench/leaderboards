@@ -1,5 +1,5 @@
-import { called, headline, isBlank, margin, other, verdict } from './arena'
-import { match } from './score'
+import { called, counts, headline, isBlank, margin, other, verdict } from './arena'
+import { match, points } from './score'
 import type { ArenaData, Corner, Fighter, Move } from './types'
 import { say, t } from './words'
 
@@ -13,12 +13,10 @@ export interface Round {
   scored: boolean
   /** The move whose name goes up. Only a big win gets the whole show. It has nothing to do with the stat. */
   special: Special | null
-  /** Life the loser gives up, out of 100. */
-  damage: number
   margin: string
   /** How hard it lands on screen, 0 to 1. It grows with the measured margin. */
   power: number
-  /** Among the widest third of all fights in this stat. That is worth stopping the show for. */
+  /** Among the widest third of all rounds. That is worth stopping the show for. */
   big: boolean
   head: string
   line: string
@@ -26,7 +24,8 @@ export interface Round {
 }
 
 export interface Outcome { winner: Corner | null; knockout: boolean; head: string; line: string; log: string }
-export interface Bout { sparring: boolean; intro: string; rounds: Round[]; outcome: Outcome }
+/** `life` is both bars before the first round and after every round. */
+export interface Bout { sparring: boolean; intro: string; rounds: Round[]; life: [number, number][]; outcome: Outcome }
 
 const named = (lang: string, id: string, move: Move): Special => ({ id, move, name: say(`move.${lang}.${id}`, move.name), feature: say(`move.${lang}.${id}.feature`, move.feature) })
 /** Everything a language can do. */
@@ -54,7 +53,7 @@ export function stage(data: ArenaData, picks: readonly [Fighter, Fighter], roll:
   const [one, two] = [called(picks[0], picks[1]), called(picks[1], picks[0])]
   const name = (corner: Corner) => (corner ? two : one)
   const rounds = data.axes.map(({ id }, axis): Round => {
-    const still = { axis, attacker: null, scored: false, special: null, margin: '', power: 0, big: false, damage: 0 }
+    const still = { axis, attacker: null, scored: false, special: null, margin: '', power: 0, big: false }
     if (sparring) {
       // Turns alternate so nobody can look like the winner.
       const attacker = (axis % 2) as Corner
@@ -76,22 +75,22 @@ export function stage(data: ArenaData, picks: readonly [Fighter, Fighter], roll:
     }
     const attacker: Corner = v === 'a' ? 0 : 1
     const [mine, theirs] = [picks[attacker], picks[other(attacker)]]
-    const lead = margin(data, mine, theirs, axis)
-    const damage = result?.rounds[axis]?.damage ?? 0
-    const big = data.big[axis] !== null && theirs.loads![axis]! - mine.loads![axis]! >= data.big[axis]!
+    const lead = margin(mine, theirs, axis)
+    const gap = Math.abs(result!.rounds[axis]! - 50)
+    const big = data.big !== null && points(mine.loads![axis]!, theirs.loads![axis]!) >= data.big
     const special = draw(attacker)
     const line = t(`axis.${id}.win`, { times: lead })
     tally.wins[attacker]! += 1
     return {
-      ...still, special, attacker, scored: true, damage, big, head: big ? t('round.big') : head, line, margin: lead,
+      ...still, special, attacker, scored: true, big, head: big ? t('round.big') : head, line, margin: lead,
       // A small win never looks like a big one, whatever it was worth.
-      power: big ? Math.min(1, 0.8 + damage * 0.012) : Math.min(0.6, 0.3 + damage * 0.03),
-      log: t(special ? 'bout.hit.log.move' : 'bout.hit.log', {
+      power: big ? Math.min(1, 0.8 + gap * 0.004) : Math.min(0.6, 0.3 + gap * 0.01),
+      log: [t(special ? 'bout.hit.log.move' : 'bout.hit.log', {
         ...words, name: name(attacker), move: special?.name ?? '', win: line, mine: headline(data, mine, axis), theirs: headline(data, theirs, axis),
-      }),
+      }), counts(data, axis, mine, theirs)].filter(Boolean).join(' '),
     }
   })
-  return { sparring, intro: t(sparring ? 'bout.sparring.intro' : 'bout.intro'), rounds, outcome: decide() }
+  return { sparring, intro: t(sparring ? 'bout.sparring.intro' : 'bout.intro'), rounds, life: result?.life ?? [], outcome: decide() }
 
   function decide(): Outcome {
     if (!result) return { winner: null, knockout: false, head: t('bout.nocontest'), line: t('bout.nocontest.line'), log: t('bout.nocontest.log') }

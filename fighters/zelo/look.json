@@ -1,0 +1,57 @@
+{
+  "color": "#10b981",
+  "tile": "#0b1120",
+  "paint": "tile",
+  "entrance": "beam",
+  "victory": "levitate",
+  "defeat": "sit",
+  "moves": {
+    "octagon-proof": {
+      "name": "Octagon Proof",
+      "feature": "Static bounds verifier elides checks",
+      "icon": "shield",
+      "script": "flourish dash uppercut hopback",
+      "fx": ["grid color=white", "slash n=3 color=own > $boom"]
+    },
+    "capability-gate": {
+      "name": "Capability Gate",
+      "feature": "Explicit typed effect capabilities",
+      "icon": "checks",
+      "script": "levitate push",
+      "fx": ["runes color=own", "wave color=own > cage + stamp text=with"]
+    },
+    "fixed-point": {
+      "name": "Fixed Point",
+      "feature": "Self-hosted bootstrap fixed point",
+      "icon": "rocket",
+      "script": "charge leap slamdown backflip",
+      "fx": ["speedlines color=own", "fireball color=own > pillar color=own + quake"]
+    },
+    "lazy-dfa": {
+      "name": "Lazy Automaton",
+      "feature": "Linear regex matcher with SIMD anchors",
+      "icon": "split",
+      "script": "blink flurry blinkback",
+      "fx": ["clones n=4", "fork color=own > shatter + zap"]
+    }
+  },
+  "lines": {
+    "enter": [
+      "I compile myself. Who compiles you?",
+      "Declare your capabilities before swinging."
+    ],
+    "hit": [
+      "Proven in bounds. Zero checks left.",
+      "Compiled straight to machine code."
+    ],
+    "hurt": [
+      "Missing capability! Checking my graph."
+    ],
+    "win": [
+      "Fixed point verified. Still standing."
+    ],
+    "lose": [
+      "Back to the octagon verifier."
+    ]
+  }
+}

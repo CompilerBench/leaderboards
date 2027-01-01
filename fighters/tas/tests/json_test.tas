@@ -1,0 +1,7 @@
+use "../jobs/json.tas"
+
+test "json cases" {
+    assert_eq(job_json(1, 20, 0), 0xf791ede3)
+    assert_eq(job_json(9, 20, 0), 0x3b2fa895)
+    assert_eq(job_json(2026, 20, 0), 0x23ed4cba)
+}

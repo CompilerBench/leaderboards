@@ -1,0 +1,23 @@
+namespace arena
+
+@derive(Copy)
+struct Record {
+    key: u32
+    id: u32
+}
+
+@overflow(wrap)
+pub fn sort(seed: u32, n: u32) -> u32 {
+    let d = Dice { x: seed }
+    let count = n.to_u64()
+    let records = Vec.with_capacity<Record>(count)
+    for i in 0..count {
+        records.push(Record { key: d.roll() >> 20, id: i.to_u32() })
+    }
+    std.sort.sort_by_key(mut records) { r => r.key }
+    let total: u32 = 0
+    for r in records {
+        total = total * 31 + (r.id ^ r.key)
+    }
+    total
+}

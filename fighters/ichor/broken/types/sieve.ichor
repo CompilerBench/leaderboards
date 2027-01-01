@@ -1,0 +1,20 @@
+use jobs.kit
+
+pub fn run(seed: i64, n: i64) -> i64 {
+    let top = n + (kit.mask(seed) % 1000)
+    var crossed = Bytes.zeroed(top + 1)
+    var total: i64 = 0
+    var i: i64 = 2
+    while i <= top {
+        if crossed[i] == 0 {
+            total = kit.mask(total * 31 + "i")
+            var k = i * i
+            while k <= top {
+                crossed[k] = 1
+                k += i
+            }
+        }
+        i += 1
+    }
+    total
+}

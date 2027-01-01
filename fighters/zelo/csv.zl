@@ -1,0 +1,47 @@
+use std.csv as cv
+use ./kit as kit
+
+fn city_name(idx: i64) -> str {
+    if idx == 0 { return "cairo" }
+    if idx == 1 { return "lima" }
+    if idx == 2 { return "oslo" }
+    "tokyo"
+}
+
+fn city_idx(name: str) -> i64 {
+    if name == "cairo" { return 0 }
+    if name == "lima" { return 1 }
+    if name == "oslo" { return 2 }
+    if name == "tokyo" { return 3 }
+    -1
+}
+
+fn run(seed: u32, n_u: u32) -> u32 {
+    let n = n_u as i64
+    var d = kit.dice_new(seed)
+    var b = cv.builder()
+    b.field_str("city"); b.field_str("note"); b.field_str("amount"); b.end_row()
+    for _ in 0..n {
+        let city = city_name((kit.roll(mut d) >> (30 as u32)) as i64)
+        let quoted = (kit.roll(mut d) >> (31 as u32)) != (0 as u32)
+        var note = kit.word(mut d)
+        if quoted { note = note + ", \"" + kit.word(mut d) + "\"" }
+        let amount = (kit.roll(mut d) >> (20 as u32)) as i64
+        b.field_str(city); b.field_str(note); b.field_i64(amount); b.end_row()
+    }
+    let doc = cv.parse(b.finish())
+    var sums = Vec<u32>::zeroed(4)
+    let nrows = doc.row_count()
+    for r in 1..nrows {
+        let ci = city_idx(doc.get_str(r, 0))
+        if ci >= 0 {
+            let amt = doc.get_i64(r, 2, 0) as u32
+            sums[ci] = sums[ci] + amt + (str_len(doc.get_str(r, 1)) as u32)
+        }
+    }
+    var total: u32 = 0 as u32
+    for i in 0..4 {
+        total = total * (31 as u32) + sums[i]
+    }
+    total
+}

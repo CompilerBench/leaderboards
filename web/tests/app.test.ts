@@ -275,6 +275,57 @@ test('character select goes by name, whatever the ladder says, and holds nothing
 const names = () => all('.hud .name').map((e) => e.textContent)
 const others = () => raw.fighters.filter((f) => f.id !== one && f.id !== two) as [RawFighter, RawFighter]
 
+const seek = async (what: string) => {
+  const field = $('.seek input') as HTMLInputElement
+  field.value = what
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  await nextTick()
+  await nextTick()
+}
+const hit = async (q: string, key: string) => {
+  $(q).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+  await nextTick()
+  await nextTick()
+}
+
+test('the search finds a language by name first, then by skin, then by any part of its name', async () => {
+  const data = published()
+  data.fighters.push(rookie('quokka', 'Quokka'), rookie('mini-quo', 'Mini Quo'), { ...rookie('host', 'Host'), skins: [{ id: 'host-zap', name: 'Zapper', how: 'Native code' }] })
+  open(data)
+  await click('.controls .pick')
+  const found = async (what: string) => { await seek(what); return all('.tile b').map((b) => b.textContent) }
+  expect(await found(' QUO')).toEqual(['Quokka'])
+  expect(await found('zap')).toEqual(['Host'])
+  expect(await found('ni qu')).toEqual(['Mini Quo'])
+  expect(text('.pick-card.c1 h3')).toBe('Mini Quo')
+  expect(await found('no such language')).toEqual([])
+  expect(text('.nobody')).toBe(english['select.nobody'])
+  expect(await found('')).toHaveLength(data.fighters.length)
+})
+
+test('two languages can be picked from the search without touching the mouse', async () => {
+  open(published(), `?p1=${one}&p2=${two}`)
+  const [first, second] = others()
+  await click('.controls .pick')
+  await hit('.select', '/')
+  expect(document.activeElement).toBe($('.seek input'))
+  await hit('.seek input', 'Enter') // Nothing typed, nobody picked.
+  expect(all('.pick-card .stamp')).toHaveLength(0)
+  await seek(first.name)
+  await hit('.seek input', 'Enter')
+  expect(text('.select header p')).toContain('Player 2')
+  expect(($('.seek input') as HTMLInputElement).value).toBe('')
+  await seek('x')
+  await hit('.seek input', 'Escape') // The first Esc only empties the field.
+  expect(($('.seek input') as HTMLInputElement).value).toBe('')
+  expect(text('.select header p')).toContain('Player 2')
+  await seek(second.name)
+  await hit('.seek input', 'Enter')
+  await vi.advanceTimersByTimeAsync(1000)
+  expect($('.stage').classList.contains('picking')).toBe(false)
+  expect(names()).toEqual([first.name, second.name])
+})
+
 test('pointing only introduces somebody, and the ring waits until both are picked', async () => {
   open(published(), `?p1=${one}&p2=${two}`)
   const before = names()

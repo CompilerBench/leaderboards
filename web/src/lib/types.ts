@@ -65,7 +65,7 @@ export interface RawSkin {
   badge?: Mark
   version?: string
   score?: number
-  /** One per stat, lower is better, 1 apart is a full win. Null where nothing was measured. */
+  /** One per stat, lower is better. Logarithms, so a difference is how many times apart. Null where nothing was measured. */
   loads?: (number | null)[]
   parts?: (number[] | null)[]
   more?: More
@@ -124,7 +124,7 @@ export interface Move {
 }
 
 /** One round, and the belt that goes with it. Its words are in src/words. */
-export interface Axis { id: AxisId; parts: { id: string; unit: Unit; full: number }[] }
+export interface Axis { id: AxisId; parts: { id: string; unit: Unit }[] }
 /** One place per language. `skin` is the one that earned it. */
 export interface Rank { id: string; skin: string; score: number; wins: number; losses: number; draws: number }
 
@@ -137,8 +137,12 @@ export interface RawData {
   chores: string[]
   /** What moves are made of. See engine/assets/effects.json. */
   effects: { combos: Record<string, string>; shapes: Record<string, string> }
-  /** How far apart two loads must be for a big win, per round. Null while nobody won one. */
-  big: (number | null)[]
+  /** From this many points out of 100 a round is a big win: the widest third of all rounds. Null while nobody won one. */
+  big: number | null
+  /** The same for whole fights: from this score on it is a knockout. */
+  knockout: number | null
+  /** Per stat, the average over all languages where a really bad number rules you out: the worse the worse one is, the more that round counts. Null where a round always counts once. */
+  usual: (number | null)[]
   show: Showtime
   /** Measured skins, in the order `verdicts` uses. */
   real: string[]
@@ -148,7 +152,7 @@ export interface RawData {
   holders: (string | null)[]
   bonus: { holder: string | null; values: Record<string, number> }
   ladder: Rank[]
-  /** An average lead under this is a draw. */
+  /** Closer to 50 than this is a draw. */
   draw: number
   measured: { rounds: number; date: string; system: string; arch: string; cpu: string; cpus: number; ci_run: string | null }
   join: string
@@ -157,6 +161,8 @@ export interface RawData {
 export interface ArenaData extends Omit<RawData, 'fighters'> {
   /** One per language, in its best skin. */
   fighters: Fighter[]
+  /** How far behind the best the radar centre is, per stat. */
+  span: number[]
   /** Every skin of every language. The best ones are the same objects as in `fighters`. */
   skins: Fighter[]
   /** The best measured load per round. */

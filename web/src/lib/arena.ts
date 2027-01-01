@@ -1,10 +1,9 @@
 import type { ArenaData, Fighter, Rank, RawData, Unit, Verdict } from './types'
 import type { Corner } from './types'
+import { weight } from './score'
 import { count, decimal, say, t } from './words'
 
 const SHELF = 6
-/** The radar centre is two full wins behind the best. */
-const SPAN = 2
 
 export function load(raw: RawData): ArenaData {
   const teams = raw.fighters.map(({ skins, ...language }) => skins.map((skin): Fighter => (
@@ -14,7 +13,12 @@ export function load(raw: RawData): ArenaData {
     const all = skins.flatMap((f) => f.loads?.[i] ?? [])
     return all.length ? Math.min(...all) : null
   })
-  return { ...raw, fighters: teams.map((team) => team[0]!), skins, best }
+  // The average fighter reaches half way in every stat, whatever the unit.
+  const span = best.map((top, i) => {
+    const behind = skins.flatMap((f) => (typeof f.loads?.[i] === 'number' ? f.loads[i]! - top! : []))
+    return (2 * behind.reduce((sum, b) => sum + b, 0)) / behind.length || 1
+  })
+  return { ...raw, fighters: teams.map((team) => team[0]!), skins, best, span }
 }
 
 export const isBlank = (f: Fighter) => !f.loads
@@ -66,7 +70,7 @@ export function headline(data: ArenaData, f: Fighter, axis: number): string {
 /** 1 is the best measured fighter, 0.05 the floor. */
 export function reach(data: ArenaData, value: number | null | undefined, axis: number): number {
   if (value === null || value === undefined) return 0
-  return Math.min(1, Math.max(0.05, 1 - (value - (data.best[axis] ?? value)) / SPAN))
+  return Math.min(1, Math.max(0.05, 1 - (value - (data.best[axis] ?? value)) / data.span[axis]!))
 }
 
 /** A letter for how close to the best that is, one per fifth of the chart. */
@@ -85,13 +89,16 @@ export function verdict(data: ArenaData, a: Fighter, b: Fighter, axis: number): 
 }
 
 /** How many times apart two loads are. */
-export function times(data: ArenaData, a: number, b: number, axis: number): number {
-  const { parts } = data.axes[axis]!
-  return Math.exp((Math.abs(a - b) * parts.reduce((sum, p) => sum + Math.log(p.full), 0)) / parts.length)
-}
+export const times = (a: number, b: number) => Math.exp(Math.abs(a - b))
 /** A tiny lead gets the digits it needs. It never reads as 1.00 times better. */
 export const ratio = (n: number) => `${n >= 10 ? count(Math.round(n)) : decimal(n, n > 1 && n < 1.0005 ? 4 : n > 1 && n < 1.005 ? 3 : n < 1.1 ? 2 : 1)}×`
-export const margin = (data: ArenaData, a: Fighter, b: Fighter, axis: number) => ratio(times(data, a.loads![axis]!, b.loads![axis]!, axis))
+/** What a round counts, in words, when these are in it. Empty while it counts like any other. One fighter alone gives the least it can be. */
+export const counts = (data: ArenaData, axis: number, ...fighters: Fighter[]) => {
+  const loads = fighters.map((f) => f.loads?.[axis] ?? null)
+  const w = loads.includes(null) ? 1 : weight(Math.max(...(loads as number[])), data.usual[axis])
+  return w < 1.05 ? '' : t(fighters.length > 1 ? 'round.counts' : 'round.counts.least', { times: ratio(w) })
+}
+export const margin = (a: Fighter, b: Fighter, axis: number) => ratio(times(a.loads![axis]!, b.loads![axis]!))
 
 /** Everybody measured in one round, best first. The holder leads. */
 export function field(data: ArenaData, axis: number, fighters = data.fighters) {
