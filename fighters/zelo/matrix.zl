@@ -2,41 +2,46 @@ use ./kit as kit
 
 fn run(seed: u32, n_u: u32) -> u32 {
     let n = n_u as i64
+    let np = (n + 3) & (-4)
     var d = kit.dice_new(seed)
-    var a = Vec<f64>::zeroed(n * n)
-    var bt = Vec<f64>::zeroed(n * n)
-    for i in 0..(n * n) {
-        a[i] = ((kit.roll(mut d) >> 8) % 1000) as f64
+    var a = Vec<f64>::zeroed(np * np)
+    var bt = Vec<f64>::zeroed(np * np)
+    for r in 0..n {
+        for c in 0..n { a[r * np + c] = ((kit.roll(mut d) >> 8) % 1000) as f64 }
     }
     for r in 0..n {
-        for c in 0..n {
-            bt[c * n + r] = ((kit.roll(mut d) >> 8) % 1000) as f64
+        for c in 0..n { bt[c * np + r] = ((kit.roll(mut d) >> 8) % 1000) as f64 }
+    }
+    var out = Vec<u32>::zeroed(np * np)
+    var r: i64 = 0
+    while r < np {
+        let r0 = r * np; let r1 = r0 + np; let r2 = r1 + np; let r3 = r2 + np
+        var c: i64 = 0
+        while c < np {
+            let c0 = c * np; let c1 = c0 + np; let c2 = c1 + np; let c3 = c2 + np
+            var s00 = 0.0; var s01 = 0.0; var s02 = 0.0; var s03 = 0.0
+            var s10 = 0.0; var s11 = 0.0; var s12 = 0.0; var s13 = 0.0
+            var s20 = 0.0; var s21 = 0.0; var s22 = 0.0; var s23 = 0.0
+            var s30 = 0.0; var s31 = 0.0; var s32 = 0.0; var s33 = 0.0
+            for k in 0..n {
+                let a0 = a[r0 + k]; let a1 = a[r1 + k]; let a2 = a[r2 + k]; let a3 = a[r3 + k]
+                let b0 = bt[c0 + k]; let b1 = bt[c1 + k]; let b2 = bt[c2 + k]; let b3 = bt[c3 + k]
+                s00 += a0 * b0; s01 += a0 * b1; s02 += a0 * b2; s03 += a0 * b3
+                s10 += a1 * b0; s11 += a1 * b1; s12 += a1 * b2; s13 += a1 * b3
+                s20 += a2 * b0; s21 += a2 * b1; s22 += a2 * b2; s23 += a2 * b3
+                s30 += a3 * b0; s31 += a3 * b1; s32 += a3 * b2; s33 += a3 * b3
+            }
+            out[r0 + c] = (s00 as i64) as u32; out[r0 + c + 1] = (s01 as i64) as u32; out[r0 + c + 2] = (s02 as i64) as u32; out[r0 + c + 3] = (s03 as i64) as u32
+            out[r1 + c] = (s10 as i64) as u32; out[r1 + c + 1] = (s11 as i64) as u32; out[r1 + c + 2] = (s12 as i64) as u32; out[r1 + c + 3] = (s13 as i64) as u32
+            out[r2 + c] = (s20 as i64) as u32; out[r2 + c + 1] = (s21 as i64) as u32; out[r2 + c + 2] = (s22 as i64) as u32; out[r2 + c + 3] = (s23 as i64) as u32
+            out[r3 + c] = (s30 as i64) as u32; out[r3 + c + 1] = (s31 as i64) as u32; out[r3 + c + 2] = (s32 as i64) as u32; out[r3 + c + 3] = (s33 as i64) as u32
+            c += 4
         }
+        r += 4
     }
     var total: u32 = 0
-    for r in 0..n {
-        let ro = r * n
-        for c in 0..n {
-            let co = c * n
-            var s0 = 0.0
-            var s1 = 0.0
-            var s2 = 0.0
-            var s3 = 0.0
-            var k: i64 = 0
-            while k + 3 < n {
-                s0 = s0 + a[ro + k] * bt[co + k]
-                s1 = s1 + a[ro + k + 1] * bt[co + k + 1]
-                s2 = s2 + a[ro + k + 2] * bt[co + k + 2]
-                s3 = s3 + a[ro + k + 3] * bt[co + k + 3]
-                k = k + 4
-            }
-            var cell = (s0 + s1) + (s2 + s3)
-            while k < n {
-                cell = cell + a[ro + k] * bt[co + k]
-                k = k + 1
-            }
-            total = total * 31 + ((cell as i64) as u32)
-        }
+    for i in 0..n {
+        for j in 0..n { total = total * 31 + out[i * np + j] }
     }
     total
 }

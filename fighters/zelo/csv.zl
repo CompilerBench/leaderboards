@@ -42,7 +42,7 @@ fn run(seed: u32, n_u: u32) -> u32 {
         }
     }
     var total: u32 = 0
-    for i in 0..4 {
+    for i in 0..sums.len() {
         total = total * 31 + sums[i]
     }
     total

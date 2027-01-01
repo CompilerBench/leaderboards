@@ -1,3 +1,4 @@
+use std.collections as col
 use ./kit as kit
 
 fn next_word(mut d: kit.Dice) -> i64 {
@@ -22,34 +23,14 @@ fn fnv_word(k: i64) -> u32 {
 
 fn run(seed: u32, n_u: u32) -> u32 {
     let n = n_u as i64
-    let cap = if n < 65536 { n } else { 65536 }
     var d = kit.dice_new(seed)
-    var m = Map<i64, i64>::with_capacity(cap)
-    var keys = Vec<i64>::with_capacity(cap)
-    var cnts = Vec<u32>::with_capacity(cap)
-    for _ in 0..n {
-        let k = next_word(mut d)
-        let idx = m.get_or(k, -1)
-        if idx < 0 {
-            m.insert(k, cnts.len())
-            keys.push(k)
-            cnts.push(1)
-        } else {
-            cnts[idx] = cnts[idx] + 1
-        }
-    }
-    let klen = cnts.len()
-    let top = if klen < 10 { klen } else { 10 }
+    var m = col.counter_with_capacity(if n < 40000 { n } else { 40000 })
+    for _ in 0..n { let _ = m.inc(next_word(mut d)) }
+    let top = m.most_common_slots(10)
     var total: u32 = 0
-    for _ in 0..top {
-        var best: i64 = 0
-        for j in 1..klen {
-            if cnts[j] > cnts[best] || (cnts[j] == cnts[best] && keys[j] < keys[best]) {
-                best = j
-            }
-        }
-        total = total * 31 + fnv_word(keys[best]) + cnts[best]
-        cnts[best] = 0
+    for i in 0..top.len() {
+        let s = top[i]
+        total = total * 31 + fnv_word(m.slot_key(s)) + m.slot_count(s)
     }
     total
 }

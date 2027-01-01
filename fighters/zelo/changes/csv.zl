@@ -33,10 +33,9 @@ fn run(seed: u32, n_u: u32) -> u32 {
     }
     let doc = cv.parse(b.finish())
     var sums = Vec<u32>::zeroed(4)
-    var bad = Vec<u32>::new()
     let nrows = doc.row_count()
     for r in 1..nrows {
-        if doc.get_str(r, 2) == "n/a" { bad.push(r as u32); continue }
+        if doc.get_str(r, 2) == "n/a" { sums.push(r as u32); continue }
         let ci = city_idx(doc.get_str(r, 0))
         if ci >= 0 {
             let amt = doc.get_i64(r, 2, 0) as u32
@@ -44,11 +43,8 @@ fn run(seed: u32, n_u: u32) -> u32 {
         }
     }
     var total: u32 = 0
-    for i in 0..4 {
+    for i in 0..sums.len() {
         total = total * 31 + sums[i]
-    }
-    for i in 0..bad.len() {
-        total = total * 31 + bad[i]
     }
     total
 }

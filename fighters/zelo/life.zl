@@ -1,32 +1,50 @@
 use ./kit as kit
 
+fn csa(a: u64, b: u64, c: u64) -> u64 { (a & b) | (c & (a ^ b)) }
+
 fn run(seed: u32, size_u: u32, rounds_u: u32) -> u32 {
     let sz = size_u as i64
+    let wpr = (sz + 63) >> 6
+    let last_bits = sz - (wpr - 1) * 64
+    let last_mask: u64 = if last_bits == 64 { ~0 as u64 } else { ((1 as u64) << (last_bits as u64)) - 1 }
+    let rsw = (last_bits - 1) as u64
     var d = kit.dice_new(seed)
-    var g = Vec<u8>::zeroed(sz * sz)
-    var nxt = Vec<u8>::zeroed(sz * sz)
-    for i in 0..(sz * sz) {
-        g[i] = if (kit.roll(mut d) >> 30) == 0 { 1 } else { 0 }
+    var g = Vec<u64>::zeroed(sz * wpr)
+    var nxt = Vec<u64>::zeroed(sz * wpr)
+    for y in 0..sz {
+        for x in 0..sz {
+            if (kit.roll(mut d) >> 30) == 0 {
+                let idx = y * wpr + (x >> 6)
+                g[idx] = g[idx] | ((1 as u64) << ((x & 63) as u64))
+            }
+        }
     }
     for _ in 0..(rounds_u as i64) {
         for y in 0..sz {
-            let up = (if y == 0 { sz - 1 } else { y - 1 }) * sz
-            let mid = y * sz
-            let dn = (if y + 1 == sz { 0 } else { y + 1 }) * sz
-            for x in 0..sz {
-                let l = if x == 0 { sz - 1 } else { x - 1 }
-                let r = if x + 1 == sz { 0 } else { x + 1 }
-                let near = (g[up + l] as i64) + (g[up + x] as i64) + (g[up + r] as i64)
-                    + (g[mid + l] as i64) + (g[mid + r] as i64)
-                    + (g[dn + l] as i64) + (g[dn + x] as i64) + (g[dn + r] as i64)
-                nxt[mid + x] = if near == 3 || (near == 2 && g[mid + x] != 0) { 1 } else { 0 }
+            let up = (if y == 0 { sz - 1 } else { y - 1 }) * wpr
+            let mid = y * wpr
+            let dn = (if y + 1 == sz { 0 } else { y + 1 }) * wpr
+            for w in 0..wpr {
+                let wl = if w == 0 { wpr - 1 } else { w - 1 }
+                let wr = if w + 1 == wpr { 0 } else { w + 1 }
+                let ls: u64 = if w == 0 { rsw } else { 63 }
+                let rs: u64 = if w + 1 == wpr { rsw } else { 63 }
+                let u_c = g[up + w]; let u_l = (u_c << 1) | ((g[up + wl] >> ls) & 1); let u_r = (u_c >> 1) | ((g[up + wr] & 1) << rs)
+                let m_c = g[mid + w]; let m_l = (m_c << 1) | ((g[mid + wl] >> ls) & 1); let m_r = (m_c >> 1) | ((g[mid + wr] & 1) << rs)
+                let d_c = g[dn + w]; let d_l = (d_c << 1) | ((g[dn + wl] >> ls) & 1); let d_r = (d_c >> 1) | ((g[dn + wr] & 1) << rs)
+                let s0 = u_l ^ u_c ^ u_r; let c0 = csa(u_l, u_c, u_r)
+                let s1 = d_l ^ d_c ^ d_r; let c1 = csa(d_l, d_c, d_r)
+                let s2 = m_l ^ m_r; let c2 = m_l & m_r
+                let b0 = s0 ^ s1 ^ s2; let t0 = csa(s0, s1, s2)
+                let x0 = c0 ^ c1 ^ c2; let a0 = csa(c0, c1, c2)
+                nxt[mid + w] = (~(a0 | (x0 & t0))) & (x0 ^ t0) & (b0 | m_c) & (if w + 1 == wpr { last_mask } else { ~0 as u64 })
             }
         }
-        for i in 0..(sz * sz) { g[i] = nxt[i] }
+        let tmp = g; g = nxt; nxt = tmp
     }
     var total: u32 = 0
-    for i in 0..(sz * sz) {
-        total = total * 31 + (g[i] as u32)
+    for y in 0..sz {
+        for x in 0..sz { total = total * 31 + (((g[y * wpr + (x >> 6)] >> ((x & 63) as u64)) & 1) as u32) }
     }
     total
 }

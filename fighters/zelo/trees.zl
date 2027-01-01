@@ -1,38 +1,39 @@
-struct TreeNode {
-    val: u32,
-    left: i32,
-    right: i32,
-}
-
-fn build_tree(mut a: Vec<TreeNode>, depth: i64, x: u32) -> i32 {
-    let id = a.len() as i32
-    a.push(TreeNode { val: x, left: -1, right: -1 })
-    if depth > 0 {
-        let nx = x * 1664525 + 1013904223
-        let l = build_tree(mut a, depth - 1, nx)
-        let r = build_tree(mut a, depth - 1, nx + 1)
-        a[id as i64] = TreeNode { val: x, left: l, right: r }
+fn fill_tree(mut a: Vec<u32>, depth: i64, seed: u32) {
+    a[1] = seed
+    var level: i64 = 1
+    var start: i64 = 1
+    while level <= depth {
+        let next = start << 1
+        for i in 0..start {
+            let nx = a[start + i] * 1664525 + 1013904223
+            a[next + (i << 1)] = nx
+            a[next + (i << 1) + 1] = nx + 1
+        }
+        start = next
+        level += 1
     }
-    id
 }
 
-fn sum_tree(a: Slice<TreeNode>, id: i32) -> u32 {
-    let n = a[id as i64]
-    if n.left < 0 { return n.val }
-    ((sum_tree(a, n.left) * 31) ^ sum_tree(a, n.right)) + n.val
+fn sum_tree(mut a: Vec<u32>, depth: i64) -> u32 {
+    var i = (1 << depth) - 1
+    while i >= 1 {
+        let li = i << 1
+        a[i] = ((a[li] * 31) ^ a[li + 1]) + a[i]
+        i -= 1
+    }
+    a[1]
 }
 
 fn run(seed: u32, depth_u: u32, rounds_u: u32) -> u32 {
     let depth = depth_u as i64
-    let cap = (1 << (depth + 1)) - 1
-    var kept_a = Vec<TreeNode>::with_capacity(cap)
-    let kept = build_tree(mut kept_a, depth, seed)
-    var tmp = Vec<TreeNode>::with_capacity(cap)
+    let sz = 1 << (depth + 1)
+    var kept = Vec<u32>::zeroed(sz)
+    fill_tree(mut kept, depth, seed)
+    var tmp = Vec<u32>::zeroed(sz)
     var total: u32 = 0
     for r in 0..(rounds_u as i64) {
-        tmp.clear()
-        let root = build_tree(mut tmp, depth, seed + (r as u32))
-        total = total * 33 + sum_tree(tmp.as_slice(), root)
+        fill_tree(mut tmp, depth, seed + (r as u32))
+        total = total * 33 + sum_tree(mut tmp, depth)
     }
-    total ^ sum_tree(kept_a.as_slice(), kept)
+    total ^ sum_tree(mut kept, depth)
 }

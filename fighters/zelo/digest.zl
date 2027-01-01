@@ -5,18 +5,22 @@ fn run(seed: u32, n_u: u32, rounds_u: u32) -> u32 {
     let n = n_u as i64
     var d = kit.dice_new(seed)
     var data = Vec<u8>::zeroed(n)
-    for i in 0..n {
-        data[i] = (kit.roll(mut d) >> 24) as u8
-    }
+    for i in 0..n { data[i] = (kit.roll(mut d) >> 24) as u8 }
     var hash = Vec<u8>::zeroed(32)
-    let _ = cr.sha256_into(data.as_slice(), hash[0..32])
     var tmp = Vec<u8>::zeroed(32)
-    for _ in 0..(rounds_u as i64) {
-        let _ = cr.sha256_into(hash.as_slice(), tmp[0..32])
-        for i in 0..32 { hash[i] = tmp[i] }
+    let _ = cr.sha256_into(data.as_slice(), hash[0..32])
+    let rounds = rounds_u as i64
+    var r: i64 = 0
+    while r < rounds {
+        if (r & 1) == 0 {
+            let _ = cr.sha256_into(hash.as_slice(), tmp[0..32])
+        } else {
+            let _ = cr.sha256_into(tmp.as_slice(), hash[0..32])
+        }
+        r = r + 1
     }
-    ((hash[0] as u32) << 24)
-        | ((hash[1] as u32) << 16)
-        | ((hash[2] as u32) << 8)
-        | (hash[3] as u32)
+    if (rounds & 1) == 0 {
+        return ((hash[0] as u32) << 24) | ((hash[1] as u32) << 16) | ((hash[2] as u32) << 8) | (hash[3] as u32)
+    }
+    ((tmp[0] as u32) << 24) | ((tmp[1] as u32) << 16) | ((tmp[2] as u32) << 8) | (tmp[3] as u32)
 }

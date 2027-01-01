@@ -1,53 +1,111 @@
 use ./kit as kit
 
-struct SnapNode {
-    key: u32,
-    left: i32,
-    right: i32,
+struct SnapNode { key: u32, left: i32, right: i32 }
+
+fn snap_insert(mut a: Vec<u64>, mut path: Vec<i64>, root: i64, k: u32) -> i64 {
+    let ku = k as u64
+    if root == 0 {
+        let id = a.len()
+        a.push(ku << 44)
+        return id
+    }
+    path.clear()
+    var cur = root
+    while cur != 0 {
+        let v = a[cur]
+        let ck = v >> 44
+        if ku == ck { return root }
+        path.push(cur)
+        cur = if ku < ck { ((v >> 22) & 0x3fffff) as i64 } else { (v & 0x3fffff) as i64 }
+    }
+    var child = a.len()
+    a.push(ku << 44)
+    var i = path.len() - 1
+    while i >= 0 {
+        let v = a[path[i]]
+        let ck = v >> 44
+        let l = (v >> 22) & 0x3fffff
+        let r = v & 0x3fffff
+        let nv = if ku < ck { (ck << 44) | ((child as u64) << 22) | r } else { (ck << 44) | (l << 22) | (child as u64) }
+        child = a.len()
+        a.push(nv)
+        i -= 1
+    }
+    child
 }
 
-fn snap_insert(mut a: Vec<SnapNode>, node: i32, k: u32) -> i32 {
-    if node < 0 {
+fn snap_insert_wide(mut a: Vec<SnapNode>, mut path: Vec<i32>, root: i32, k: u32) -> i32 {
+    if root < 0 {
         let id = a.len() as i32
         a.push(SnapNode { key: k, left: -1, right: -1 })
         return id
     }
-    let cur = a[node as i64]
-    if k < cur.key {
-        let l = snap_insert(mut a, cur.left, k)
-        let id = a.len() as i32
-        a.push(SnapNode { key: cur.key, left: l, right: cur.right })
-        return id
+    path.clear()
+    var cur = root
+    while cur >= 0 {
+        let nd = a[cur as i64]
+        if k == nd.key { return root }
+        path.push(cur)
+        cur = if k < nd.key { nd.left } else { nd.right }
     }
-    if k > cur.key {
-        let r = snap_insert(mut a, cur.right, k)
+    var child = a.len() as i32
+    a.push(SnapNode { key: k, left: -1, right: -1 })
+    var i = path.len() - 1
+    while i >= 0 {
+        let nd = a[path[i] as i64]
         let id = a.len() as i32
-        a.push(SnapNode { key: cur.key, left: cur.left, right: r })
-        return id
+        a.push(if k < nd.key { SnapNode { key: nd.key, left: child, right: nd.right } } else { SnapNode { key: nd.key, left: nd.left, right: child } })
+        child = id
+        i -= 1
     }
-    node
+    child
 }
 
 fn run(seed: u32, n_u: u32) -> u32 {
     let n = n_u as i64
     var d = kit.dice_new(seed)
-    var a = Vec<SnapNode>::with_capacity(n * 22)
+    var total: u32 = 0
+    if n <= 200000 {
+        var a = Vec<u64>::with_capacity(n * 18 + 2)
+        a.push(0)
+        var path = Vec<i64>::with_capacity(64)
+        var versions = Vec<u32>::with_capacity(n)
+        var root: i64 = 0
+        for _ in 0..n {
+            root = snap_insert(mut a, mut path, root, kit.roll(mut d) >> 12)
+            versions.push(root as u32)
+        }
+        for _ in 0..n {
+            var node = versions[(kit.roll(mut d) % n_u) as i64] as i64
+            let key = (kit.roll(mut d) >> 12) as u64
+            var last: u64 = 0
+            while node != 0 {
+                let v = a[node]
+                last = v >> 44
+                if last == key { break }
+                node = (if key < last { (v >> 22) & 0x3fffff } else { v & 0x3fffff }) as i64
+            }
+            total = total * 31 + (last as u32)
+        }
+        return total
+    }
+    var a = Vec<SnapNode>::with_capacity(n * 18 + 2)
+    var path = Vec<i32>::with_capacity(64)
     var versions = Vec<i32>::with_capacity(n)
     var root: i32 = -1
     for _ in 0..n {
-        root = snap_insert(mut a, root, kit.roll(mut d) >> 12)
+        root = snap_insert_wide(mut a, mut path, root, kit.roll(mut d) >> 12)
         versions.push(root)
     }
-    var total: u32 = 0
     for _ in 0..n {
         var node = versions[(kit.roll(mut d) % n_u) as i64]
         let key = kit.roll(mut d) >> 12
         var last: u32 = 0
         while node >= 0 {
-            let cur = a[node as i64]
-            last = cur.key
+            let nd = a[node as i64]
+            last = nd.key
             if last == key { break }
-            node = if key < last { cur.left } else { cur.right }
+            node = if key < last { nd.left } else { nd.right }
         }
         total = total * 31 + last
     }

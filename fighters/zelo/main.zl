@@ -25,13 +25,29 @@ use ./base64 as base64
 use ./dates as dates
 use ./files as files
 
+fn next_u32(line: str, n: i64, mut pos: i64) -> u32 {
+    while pos < n && str_byte_at(line, pos) <= 32 { pos += 1 }
+    var acc: u32 = 0
+    while pos < n {
+        let ch = str_byte_at(line, pos)
+        if ch < 48 || ch > 57 { break }
+        acc = acc * 10 + ((ch - 48) as u32)
+        pos += 1
+    }
+    acc
+}
+
 fn dispatch(line: str) -> u32 with fs {
-    let parts = s.split_ws(line)
-    if parts.len() < 3 { return 0 }
-    let job = parts[0]
-    let a = s.parse_u64_or(parts[1], 0) as u32
-    let b = s.parse_u64_or(parts[2], 0) as u32
-    let c = if parts.len() > 3 { s.parse_u64_or(parts[3], 0) as u32 } else { 0 }
+    let n = str_len(line)
+    var i: i64 = 0
+    while i < n && str_byte_at(line, i) <= 32 { i += 1 }
+    let j0 = i
+    while i < n && str_byte_at(line, i) > 32 { i += 1 }
+    if i == j0 { return 0 }
+    let job = line[j0..i]
+    let a = next_u32(line, n, mut i)
+    let b = next_u32(line, n, mut i)
+    let c = next_u32(line, n, mut i)
     if job == "mix" { return mix.run(a, b) }
     if job == "nbody" { return nbody.run(a, b) }
     if job == "matrix" { return matrix.run(a, b) }
@@ -61,7 +77,7 @@ fn dispatch(line: str) -> u32 with fs {
 
 fn main() -> i64 with io, fs {
     while true {
-        let line = s.trim(io.read_line())
+        let line = io.read_line()
         if str_len(line) == 0 {
             if io.eof() { break }
             continue

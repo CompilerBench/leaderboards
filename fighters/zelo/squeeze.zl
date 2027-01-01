@@ -1,15 +1,23 @@
 use ./kit as kit
 
-struct HNode {
-    count: i64,
-    id: i64,
-    left: i64,
-    right: i64,
+struct HNode { count: i64, id: i64, left: i64, right: i64 }
+
+fn insert_desc(mut active: Vec<i64>, nodes: Vec<HNode>, nid: i64) {
+    let nd = nodes[nid]
+    var pos = active.len()
+    active.push(nid)
+    while pos > 0 {
+        let p = nodes[active[pos - 1]]
+        if p.count > nd.count || (p.count == nd.count && p.id > nd.id) { break }
+        active[pos] = active[pos - 1]
+        pos -= 1
+    }
+    active[pos] = nid
 }
 
 fn build_codes(nodes: Vec<HNode>, idx: i64, bits: i64, size: i64, mut cb: Vec<i64>, mut cs: Vec<i64>) {
     let nd = nodes[idx]
-    if nd.left >= 0 && nd.right >= 0 {
+    if nd.left >= 0 {
         build_codes(nodes, nd.left, bits << 1, size + 1, mut cb, mut cs)
         build_codes(nodes, nd.right, (bits << 1) | 1, size + 1, mut cb, mut cs)
     } else {
@@ -26,71 +34,76 @@ fn run(seed: u32, n_u: u32) -> u32 {
     for i in 0..n {
         let b = ((kit.roll(mut d) & kit.roll(mut d)) >> 28) as i64
         data[i] = b as u8
-        counts[b] = counts[b] + 1
+        counts[b] += 1
     }
-    var nodes = Vec<HNode>::new()
-    var active = Vec<i64>::new()
+    var nodes = Vec<HNode>::with_capacity(64)
+    var active = Vec<i64>::with_capacity(32)
     for i in 0..256 {
         if counts[i] > 0 {
             let id = nodes.len()
             nodes.push(HNode { count: counts[i], id: i, left: -1, right: -1 })
-            active.push(id)
+            insert_desc(mut active, nodes, id)
         }
     }
     var made: i64 = 256
     while active.len() > 1 {
-        let al = active.len()
-        for i in 0..al {
-            var best = i
-            for j in (i + 1)..al {
-                let nb = nodes[active[best]]
-                let nj = nodes[active[j]]
-                if nj.count > nb.count || (nj.count == nb.count && nj.id > nb.id) { best = j }
-            }
-            if best != i {
-                let t = active[i]; active[i] = active[best]; active[best] = t
-            }
-        }
-        let a_idx = active.pop()
-        let b_idx = active.pop()
+        let a_i = active.pop(); let b_i = active.pop()
         let nid = nodes.len()
-        nodes.push(HNode { count: nodes[a_idx].count + nodes[b_idx].count, id: made, left: a_idx, right: b_idx })
-        active.push(nid)
-        made = made + 1
+        nodes.push(HNode { count: nodes[a_i].count + nodes[b_i].count, id: made, left: a_i, right: b_i })
+        insert_desc(mut active, nodes, nid)
+        made += 1
     }
     let root = active[0]
     var cb = Vec<i64>::zeroed(256)
     var cs = Vec<i64>::zeroed(256)
     build_codes(nodes, root, 0, 0, mut cb, mut cs)
-    var packed = Vec<u8>::new()
-    var hold: u64 = 0
-    var held: i64 = 0
-    var total: i64 = 0
+    var packed = Vec<u8>::with_capacity(n)
+    var hold: u64 = 0; var held: i64 = 0; var total: i64 = 0
     for i in 0..n {
-        let b = data[i] as i64
-        let sz = cs[b]
+        let b = data[i] as i64; let sz = cs[b]
         hold = (hold << (sz as u64)) | (cb[b] as u64)
-        held = held + sz
-        total = total + sz
+        held += sz; total += sz
         while held >= 8 {
-            held = held - 8
+            held -= 8
             packed.push((hold >> (held as u64)) as u8)
             hold = hold & (((1 as u64) << (held as u64)) - 1)
         }
     }
     if held > 0 { packed.push((hold << ((8 - held) as u64)) as u8) }
-    var cur = root
-    var ok = true
-    var oi: i64 = 0
-    for i in 0..total {
-        let bit = ((packed[i >> 3] as i64) >> (7 - (i & 7))) & 1
-        let ch = if bit != 0 { nodes[cur].right } else { nodes[cur].left }
-        if nodes[ch].left < 0 {
-            if oi >= n || data[oi] != (nodes[ch].id as u8) { ok = false; break }
-            oi = oi + 1
-            cur = root
-        } else {
-            cur = ch
+    var max_len: i64 = 0
+    for i in 0..256 { if cs[i] > max_len { max_len = cs[i] } }
+    var ok = true; var oi: i64 = 0
+    if max_len > 0 && max_len <= 15 {
+        let tsz = 1 << max_len
+        var lut = Vec<u32>::zeroed(tsz)
+        for sym in 0..256 {
+            let sz = cs[sym]
+            if sz > 0 {
+                let sh = max_len - sz; let base = cb[sym] << sh
+                let ent = ((sz << 8) | sym) as u32
+                for k in 0..(1 << sh) { lut[base + k] = ent }
+            }
+        }
+        let plen = packed.len(); let mask = (tsz - 1) as u64
+        var bpos: i64 = 0; var bits: u64 = 0; var avail: i64 = 0; var rem = total
+        while rem > 0 {
+            while avail < max_len && bpos < plen {
+                bits = (bits << 8) | (packed[bpos] as u64); bpos += 1; avail += 8
+            }
+            let idx = (if avail >= max_len { bits >> ((avail - max_len) as u64) } else { bits << ((max_len - avail) as u64) }) & mask
+            let ent = lut[idx as i64] as i64; let sz = ent >> 8
+            if oi >= n || data[oi] != ((ent & 255) as u8) { ok = false; break }
+            oi += 1; avail -= sz; rem -= sz
+            bits = bits & (if avail > 0 { ((1 as u64) << (avail as u64)) - 1 } else { 0 })
+        }
+    } else {
+        var cur = root
+        for i in 0..total {
+            let ch = if (((packed[i >> 3] as i64) >> (7 - (i & 7))) & 1) != 0 { nodes[cur].right } else { nodes[cur].left }
+            if nodes[ch].left < 0 {
+                if oi >= n || data[oi] != (nodes[ch].id as u8) { ok = false; break }
+                oi += 1; cur = root
+            } else { cur = ch }
         }
     }
     if ok && oi == n { kit.fnv_bytes(packed.as_slice()) ^ (total as u32) } else { 0 }
