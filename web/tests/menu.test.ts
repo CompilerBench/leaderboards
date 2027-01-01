@@ -51,6 +51,12 @@ test('there is one language menu, and it is in there', () => {
   expect($('#menu').contains($('.bar select'))).toBe(true)
 })
 
+test('the group chat is in there too, and opens beside the game', () => {
+  const chat = $('#menu .chat')
+  expect(chat.textContent).toBe(english['nav.chat'])
+  expect(['href', 'target', 'rel'].map((name) => chat.getAttribute(name))).toEqual([published().chat, '_blank', 'noopener'])
+})
+
 test('Esc, the cross and a tap beside it close the menu, and the button gets the focus back', async () => {
   for (const close of [() => press('Escape'), () => $('.bar .shut').click(), () => $('.menu').click()]) {
     await open()

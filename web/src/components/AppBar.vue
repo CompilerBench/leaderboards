@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useArena } from '../composables/useArena'
 import type { Route } from '../composables/useRoute'
 import { TONGUES, speak, t, tongue } from '../lib/words'
 
 const props = defineProps<{ route: Route }>()
+const { data } = useArena()
 /** On a phone the pages and the language live in a panel at the side. On a wide screen they are simply in the bar. */
 const open = defineModel<boolean>('open', { default: false })
 const TABS = [['arena', '#/'], ['rankings', '#/rankings'], ['rules', '#/rules']] as const
@@ -66,6 +68,7 @@ onBeforeUnmount(() => {
         <nav :aria-label="t('nav.main')">
           <a v-for="[page, href] in TABS" :key="page" :href="href" :aria-current="route.page === page ? 'page' : undefined" @click="tap(href)">{{ t(`nav.${page}`) }}</a>
         </nav>
+        <a class="chat" :href="data.chat" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5H20V16H11L6.500 20V16H4ZM8.500 10.500H8.510M12 10.500H12.010M15.500 10.500H15.510" /></svg>{{ t('nav.chat') }}</a>
         <label v-if="TONGUES.length > 1" class="tongue">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18" /></svg><span class="sr">{{ t('nav.language') }}</span>
           <select :value="tongue" @change="speak(($event.target as HTMLSelectElement).value)"><option v-for="l in TONGUES" :key="l.code" :value="l.code" :lang="l.web">{{ l.name }}</option></select>
@@ -173,6 +176,31 @@ onBeforeUnmount(() => {
     transition: color .2s, border-color .2s, box-shadow .2s;
   }
 }
+.bar .chat {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--muted);
+  font: 700 .9rem/1 var(--shout);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bar .chat:hover {
+  color: var(--ink);
+}
+
+.bar .chat svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .tongue {
   display: flex;
   align-items: center;
@@ -229,6 +257,38 @@ onBeforeUnmount(() => {
 .burger,
 .bar .shut {
   display: none;
+}
+
+/* Just wider than a phone there is only room for its icon. */
+@media (min-width:42.01rem) and (max-width:64rem) {
+  .bar {
+    gap: .7rem;
+    padding: 0 .8rem;
+  }
+
+  .bar nav {
+    gap: 0;
+  }
+
+  .bar nav a {
+    padding: 0 .65rem;
+  }
+
+  .bar .chat {
+    padding: .5rem .2rem;
+    font-size: 0;
+  }
+}
+
+@media (min-width:42.01rem) and (max-width:50rem) {
+  .bar {
+    gap: .4rem;
+  }
+
+  .bar nav a {
+    padding: 0 .4rem;
+    font-size: .86rem;
+  }
 }
 
 /* One row: the name, and two buttons that bring their own room. engine/page.py draws the same height before this is here. */
@@ -379,6 +439,19 @@ onBeforeUnmount(() => {
     opacity: .4;
   }
 
+  .bar .chat {
+    gap: .7rem;
+    min-height: 2.75rem;
+    margin: 0 1rem 1rem 0;
+    color: var(--ink);
+    font-size: 1.1rem;
+  }
+
+  .bar .chat svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
   .tongue {
     gap: .7rem;
     margin: 0 1rem 0 0;
@@ -420,7 +493,7 @@ onBeforeUnmount(() => {
     transition: transform .24s cubic-bezier(.3, .9, .3, 1);
   }
 
-  .open .drawer :is(nav a, .tongue) {
+  .open .drawer :is(nav a, .chat, .tongue) {
     animation: menu-tab .34s cubic-bezier(.2, 1.3, .4, 1) .05s backwards;
   }
 
@@ -432,8 +505,12 @@ onBeforeUnmount(() => {
     animation-delay: .13s;
   }
 
-  .open .drawer .tongue {
+  .open .drawer .chat {
     animation-delay: .17s;
+  }
+
+  .open .drawer .tongue {
+    animation-delay: .21s;
   }
 
   @keyframes menu-tab {

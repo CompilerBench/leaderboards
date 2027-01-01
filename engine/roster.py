@@ -12,6 +12,7 @@ from engine import bench, code, look, numbers, score
 
 REPO = "https://github.com/CompilerBench/leaderboards"
 JOIN = f"{REPO}/blob/main/CONTRIBUTING.md"
+CHAT = "https://x.com/i/chat/group_join/g2139139534470230141/ubJ1NA8h6j"  # the group chat on X. The README links to it too
 MIB = 2**20
 # Six stats, one belt each. Every stat is made of parts that weigh the same: name and unit.
 AXES = {
@@ -155,7 +156,7 @@ def data(measured):
             "show": {key: look.SHOWTIME[key] for key in (*look.STYLES.values(), "anyone")} | {"balloons": look.BALLOONS, "rivals": rivals},
             "real": real, "verdicts": "".join(found["call"](a, b) for a, b in combinations(real, 2)), "holders": found["holders"],
             "bonus": bonus(measured, real), "ladder": found["ladder"], "draw": score.DRAW,
-            "measured": {"rounds": measured["rounds"], "date": measured["finished"][:10], **measured["machine"]}, "join": JOIN}
+            "measured": {"rounds": measured["rounds"], "date": measured["finished"][:10], **measured["machine"]}, "join": JOIN, "chat": CHAT}
 
 
 def shown(value, unit):

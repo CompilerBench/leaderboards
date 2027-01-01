@@ -156,6 +156,7 @@ export interface RawData {
   draw: number
   measured: { rounds: number; date: string; system: string; arch: string; cpu: string; cpus: number; ci_run: string | null }
   join: string
+  chat: string
 }
 
 export interface ArenaData extends Omit<RawData, 'fighters'> {

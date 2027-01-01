@@ -11,7 +11,8 @@ brand new: pick two and see who wins, and why.
 **[Play it](https://compilerbench.github.io/leaderboards/)** ·
 **[Just the numbers](https://compilerbench.github.io/leaderboards/results/)** ·
 **[Add your language](CONTRIBUTING.md)** ·
-**[How it's measured](docs/ARENA.md)**
+**[How it's measured](docs/ARENA.md)** ·
+**[Join the chat on X](https://x.com/i/chat/group_join/g2139139534470230141/ubJ1NA8h6j)**
 
 ## Six rounds decide a fight
 

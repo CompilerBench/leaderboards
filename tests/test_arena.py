@@ -527,6 +527,10 @@ class ReportTests(unittest.TestCase):
         for link in links:
             self.assertIn('target="_blank" rel="noopener"', link)
 
+    def test_the_readme_and_the_page_link_to_the_same_group_chat(self):
+        self.assertIn(f"]({roster.CHAT})", (bench.ROOT / "README.md").read_text())
+        self.assertEqual(roster.CHAT, roster.data(MEASURED)["chat"])
+
     def test_the_same_numbers_give_the_same_page(self):
         self.assertEqual(report.build(MEASURED), report.build(MEASURED))
 
