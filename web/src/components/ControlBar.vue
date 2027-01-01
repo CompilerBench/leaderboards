@@ -6,6 +6,8 @@ import { copy } from '../lib/storage'
 import { t } from '../lib/words'
 import PlayPad from './PlayPad.vue'
 
+/** Random draws the fighters here. The stage belongs to the whole page, so the page draws that. */
+const emit = defineEmits<{ random: [] }>()
 const { picks, picking, select, cancel, bout, play, shuffle, remember, announce } = useArena()
 const label = computed(() => t(({ idle: 'controls.fight', running: 'controls.skip', done: 'controls.rematch' } as const)[bout.status.value]))
 const playing = computed(() => play.status.value !== 'off')
@@ -49,7 +51,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', press))
       <span v-else key="plain">{{ t('play.start') }}</span>
     </button>
     <button type="button" class="pick" data-key="S" aria-keyshortcuts="S" :aria-expanded="!!picking" aria-controls="select" @click="picking ? cancel() : select()">{{ t('select.open') }}</button>
-    <button type="button" class="random" data-key="R" aria-keyshortcuts="R" @click="shuffle">{{ t('controls.random') }}</button>
+    <button type="button" class="random" data-key="R" aria-keyshortcuts="R" @click="shuffle(), emit('random')">{{ t('controls.random') }}</button>
     <button type="button" class="share" @click="share">{{ t('controls.share') }}</button>
     <slot />
     <!-- Only inside a post: the whole site. -->

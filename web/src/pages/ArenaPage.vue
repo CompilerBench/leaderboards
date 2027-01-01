@@ -13,7 +13,7 @@ import type { Fighter } from '../lib/types'
 import { t } from '../lib/words'
 
 defineProps<{ stage: number }>()
-defineEmits<{ stage: [n: number] }>()
+defineEmits<{ stage: [n: number]; random: [] }>()
 const { data, seat, enter, eager, bout, play, cancel } = useArena()
 const show = ref<HTMLElement>()
 /** Long enough for both to walk on. */
@@ -56,7 +56,7 @@ onBeforeUnmount(() => {
       <div ref="show" class="show">
         <BattleStage :stage="stage" />
         <BattleFeed />
-        <ControlBar><StagePicker :stage="stage" @pick="$emit('stage', $event)" /></ControlBar>
+        <ControlBar @random="$emit('random')"><StagePicker :stage="stage" @pick="$emit('stage', $event)" /></ControlBar>
       </div>
       <h2 class="shelf-title">{{ t('arena.belts') }}</h2>
       <div class="belts"><BeltCard v-for="(_, i) in data.axes" :key="i" :axis="i" /></div>

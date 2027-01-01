@@ -1,5 +1,5 @@
 import { ref, watchEffect } from 'vue'
-import { place } from '../lib/places'
+import { elsewhere, place } from '../lib/places'
 import { keep } from '../lib/storage'
 
 /** The stage is also the colour theme of the whole page. */
@@ -11,5 +11,7 @@ export function useTheme() {
     stage.value = n
     keep('stage', String(n))
   }
-  return { stage, pick }
+  /** The Random button. Only a choice is remembered, so the next visit doesn't know about this. */
+  function roam() { stage.value = elsewhere(stage.value) }
+  return { stage, pick, roam }
 }
