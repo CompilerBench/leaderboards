@@ -31,7 +31,7 @@ fn snap_insert(mut a: Vec<SnapNode>, node: i32, k: u32) -> i32 {
 fn run(seed: u32, n_u: u32) -> u32 {
     let n = n_u as i64
     var d = kit.dice_new(seed)
-    var a = Vec<SnapNode>::with_capacity(n * 18)
+    var a = Vec<SnapNode>::with_capacity(n * 22)
     var versions = Vec<i32>::with_capacity(n)
     var root: i32 = -1
     for _ in 0..n {

@@ -18,12 +18,12 @@
       "packages": null,
       "dev": {
         "check": null,
-        "build": "mkdir -p build/dev && zeloc build --dev main.zl -o build/dev/arena",
+        "build": "mkdir -p build/dev && zeloc build --dev --no-c-runtime main.zl -o build/dev/arena",
         "run": "build/dev/arena",
         "test": "zeloc test --dev all_test.zl"
       },
       "release": {
-        "build": "mkdir -p build/release && zeloc build --release main.zl -o build/release/arena",
+        "build": "mkdir -p build/release && zeloc build --release --no-c-runtime main.zl -o build/release/arena",
         "run": "build/release/arena"
       },
       "ships": [

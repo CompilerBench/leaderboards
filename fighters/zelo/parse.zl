@@ -65,9 +65,14 @@ fn p_factor(mut p: Parser) -> u32 {
 
 fn p_term(mut p: Parser) -> u32 {
     var v = p_factor(mut p)
-    while p_peek(mut p) == 42 {
-        p.at = p.at + 1
-        v = v * p_factor(mut p)
+    while true {
+        let c = p_peek(mut p)
+        if c == 42 {
+            p.at = p.at + 1
+            v = v * p_factor(mut p)
+        } else {
+            break
+        }
     }
     v
 }

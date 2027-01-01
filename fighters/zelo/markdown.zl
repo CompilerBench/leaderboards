@@ -71,18 +71,20 @@ fn run(seed: u32, blocks_u: u32) -> u32 {
     }
     let dlen = doc.len()
     var out = Vec<u8>::new()
-    var listed = false
+    var inside: i64 = 0
     var pos: i64 = 0
     while true {
         var end = pos
         while end < dlen && doc[end] != 10 { end = end + 1 }
         let llen = end - pos
-        let item = llen >= 2 && doc[pos] == 45 && doc[pos + 1] == 32
-        if item != listed {
-            s.push_str(mut out, if item { "<ul>\n" } else { "</ul>\n" })
-            listed = item
+        var around: i64 = 0
+        if llen >= 2 && doc[pos] == 45 && doc[pos + 1] == 32 { around = 1 }
+        if around != inside {
+            if inside == 1 { s.push_str(mut out, "</ul>\n") }
+            if around == 1 { s.push_str(mut out, "<ul>\n") }
+            inside = around
         }
-        if item {
+        if around == 1 {
             s.push_str(mut out, "<li>")
             push_inline(doc.as_slice(), pos + 2, end, mut out)
             s.push_str(mut out, "</li>\n")
@@ -101,6 +103,6 @@ fn run(seed: u32, blocks_u: u32) -> u32 {
         if end >= dlen { break }
         pos = end + 1
     }
-    if listed { s.push_str(mut out, "</ul>\n") }
+    if inside == 1 { s.push_str(mut out, "</ul>\n") }
     kit.fnv_bytes(out.as_slice())
 }
