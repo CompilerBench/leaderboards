@@ -19,9 +19,9 @@
       "packages": null,
       "dev": {
         "check": null,
-        "build": "mkdir -p build/dev && wyvec exe main.wyv --quick -o build/dev/arena",
+        "build": "mkdir -p build/dev && { wyvec exe tests/All.wyv --quick -o build/dev/tests & } && wyvec exe main.wyv --quick -o build/dev/arena && wait $!",
         "run": "build/dev/arena",
-        "test": "wyvec run tests/All.wyv"
+        "test": "wyvec exe tests/All.wyv --quick -o build/dev/tests && build/dev/tests"
       },
       "release": {
         "build": "mkdir -p build/release && wyvec exe main.wyv -o build/release/arena",
