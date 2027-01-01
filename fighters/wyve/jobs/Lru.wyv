@@ -7,8 +7,6 @@
 @end
 
 @interface Lru
-+ (void)unlink:(UInteger)at in:(MutableArray<Entry> *)entries;
-+ (void)link:(UInteger)at in:(MutableArray<Entry> *)entries;
 + (UInt32)run:(UInt32)seed room:(UInteger)room steps:(UInt32)steps;
 @end
 

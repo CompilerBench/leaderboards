@@ -23,51 +23,41 @@
 #import "jobs/Vm.wyv"
 #import "jobs/Words.wyv"
 
-@interface Arena
-+ (UInt32)run:(String *)job seed:(UInt32)seed with:(UInt32)b and:(UInt32)c;
-@end
-
-@implementation Arena
-+ (UInt32)run:(String *)job seed:(UInt32)seed with:(UInt32)b and:(UInt32)c
-{
-    if ([job isEqualToString:@"mix"]) { return [Mix run:seed steps:b]; }
-    if ([job isEqualToString:@"nbody"]) { return [NBody run:seed steps:b]; }
-    if ([job isEqualToString:@"matrix"]) { return [Matrix run:seed size:b]; }
-    if ([job isEqualToString:@"sieve"]) { return [Sieve run:seed count:b]; }
-    if ([job isEqualToString:@"sort"]) { return [Sort run:seed count:b]; }
-    if ([job isEqualToString:@"words"]) { return [Words run:seed count:b]; }
-    if ([job isEqualToString:@"route"]) { return [Route run:seed places:b]; }
-    if ([job isEqualToString:@"life"]) { return [Life run:seed size:b rounds:c]; }
-    if ([job isEqualToString:@"trees"]) { return [Trees run:seed depth:b rounds:c]; }
-    if ([job isEqualToString:@"shapes"]) { return [Shapes run:seed steps:b]; }
-    if ([job isEqualToString:@"lru"]) { return [Lru run:seed room:b steps:c]; }
-    if ([job isEqualToString:@"snapshots"]) { return [Snapshots run:seed count:b]; }
-    if ([job isEqualToString:@"parse"]) { return [Parse run:seed terms:b rounds:c]; }
-    if ([job isEqualToString:@"vm"]) { return [Vm run:seed loops:b]; }
-    if ([job isEqualToString:@"markdown"]) { return [Markdown run:seed blocks:b]; }
-    if ([job isEqualToString:@"squeeze"]) { return [Squeeze run:seed count:b]; }
-    if ([job isEqualToString:@"regex"]) { return [Regex run:seed pieces:b]; }
-    if ([job isEqualToString:@"bigint"]) { return [BigInt run:seed count:b rounds:c]; }
-    if ([job isEqualToString:@"json"]) { return [Json run:seed count:b]; }
-    if ([job isEqualToString:@"digest"]) { return [Digest run:seed count:b rounds:c]; }
-    if ([job isEqualToString:@"csv"]) { return [Csv run:seed count:b]; }
-    if ([job isEqualToString:@"base64"]) { return [Base64 run:seed count:b]; }
-    if ([job isEqualToString:@"dates"]) { return [Dates run:seed count:b]; }
-    if ([job isEqualToString:@"files"]) { return [Files run:seed count:b]; }
-    return 0;
-}
-@end
-
 int main(void)
 {
     while (YES) {
         @autoreleasepool {
-            String *line = [Input readLine];
-            if (line.length == 0) { return 0; }
-            Array<String *> *words = [[line stringByTrimmingWhitespace] componentsSeparatedByString:@" "];
+            Array<String *> *words = [[[Input readLine] stringByTrimmingWhitespace] componentsSeparatedByString:@" "];
+            String *job = words[0];
+            if (job.length == 0) { return 0; }
             UInt32 numbers[3] = {0, 0, 0};
             for (UInteger i = 1; i < words.count; i++) { numbers[i - 1] = (UInt32)[words[i] integerValue]; }
-            Log(@"%08x", [Arena run:words[0] seed:numbers[0] with:numbers[1] and:numbers[2]]);
+            UInt32 seed = numbers[0], n = numbers[1], m = numbers[2], answer = 0;
+            if ([job isEqualToString:@"mix"]) { answer = [Mix run:seed steps:n]; }
+            else if ([job isEqualToString:@"nbody"]) { answer = [NBody run:seed steps:n]; }
+            else if ([job isEqualToString:@"matrix"]) { answer = [Matrix run:seed size:n]; }
+            else if ([job isEqualToString:@"sieve"]) { answer = [Sieve run:seed count:n]; }
+            else if ([job isEqualToString:@"sort"]) { answer = [Sort run:seed count:n]; }
+            else if ([job isEqualToString:@"words"]) { answer = [Words run:seed count:n]; }
+            else if ([job isEqualToString:@"route"]) { answer = [Route run:seed places:n]; }
+            else if ([job isEqualToString:@"life"]) { answer = [Life run:seed size:n rounds:m]; }
+            else if ([job isEqualToString:@"trees"]) { answer = [Trees run:seed depth:n rounds:m]; }
+            else if ([job isEqualToString:@"shapes"]) { answer = [Shapes run:seed steps:n]; }
+            else if ([job isEqualToString:@"lru"]) { answer = [Lru run:seed room:n steps:m]; }
+            else if ([job isEqualToString:@"snapshots"]) { answer = [Snapshots run:seed count:n]; }
+            else if ([job isEqualToString:@"parse"]) { answer = [Parse run:seed terms:n rounds:m]; }
+            else if ([job isEqualToString:@"vm"]) { answer = [Vm run:seed loops:n]; }
+            else if ([job isEqualToString:@"markdown"]) { answer = [Markdown run:seed blocks:n]; }
+            else if ([job isEqualToString:@"squeeze"]) { answer = [Squeeze run:seed count:n]; }
+            else if ([job isEqualToString:@"regex"]) { answer = [Regex run:seed pieces:n]; }
+            else if ([job isEqualToString:@"bigint"]) { answer = [BigInt run:seed count:n rounds:m]; }
+            else if ([job isEqualToString:@"json"]) { answer = [Json run:seed count:n]; }
+            else if ([job isEqualToString:@"digest"]) { answer = [Digest run:seed count:n rounds:m]; }
+            else if ([job isEqualToString:@"csv"]) { answer = [Csv run:seed count:n]; }
+            else if ([job isEqualToString:@"base64"]) { answer = [Base64 run:seed count:n]; }
+            else if ([job isEqualToString:@"dates"]) { answer = [Dates run:seed count:n]; }
+            else if ([job isEqualToString:@"files"]) { answer = [Files run:seed count:n]; }
+            Log(@"%08x", answer);
         }
     }
 }

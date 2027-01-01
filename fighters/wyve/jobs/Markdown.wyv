@@ -1,10 +1,6 @@
 #import "Kit.wyv"
 
 @interface Markdown
-+ (void)phrase:(Dice *)dice into:(MutableString *)out;
-+ (String *)document:(Dice *)dice blocks:(UInt32)blocks;
-+ (void)inline:(String *)text into:(MutableString *)out;
-+ (String *)render:(String *)text;
 + (UInt32)run:(UInt32)seed blocks:(UInt32)blocks;
 @end
 

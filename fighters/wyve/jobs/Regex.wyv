@@ -1,7 +1,6 @@
 #import "Kit.wyv"
 
 @interface Regex
-+ (String *)letter:(Dice *)dice pieces:(UInt32)n;
 + (UInt32)run:(UInt32)seed pieces:(UInt32)n;
 @end
 

@@ -8,8 +8,6 @@ typedef enum : int { OpPush, OpGet, OpSet, OpLoad, OpStore, OpAdd, OpMul, OpXor,
 @end
 
 @interface Vm
-+ (Array<Instruction> *)assemble:(String *)text;
-+ (UInt32)execute:(Array<Instruction> *)code slots:(MutableArray<UInt32> *)slots;
 + (UInt32)run:(UInt32)seed loops:(UInt32)loops;
 @end
 

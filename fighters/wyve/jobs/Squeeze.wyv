@@ -11,9 +11,6 @@
 @end
 
 @interface Squeeze
-+ (Array<Branch> *)plant:(Array<Byte> *)data;
-+ (void)code:(Array<Branch> *)tree at:(UInteger)at bits:(UInt64)bits size:(UInt32)size into:(MutableArray<Code> *)table;
-+ (Array<Byte> *)unpack:(Array<Byte> *)packed bits:(UInteger)total tree:(Array<Branch> *)tree;
 + (UInt32)run:(UInt32)seed count:(UInteger)n;
 @end
 

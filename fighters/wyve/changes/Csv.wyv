@@ -1,9 +1,6 @@
 #import "Kit.wyv"
 
 @interface Csv
-+ (String *)table:(Dice *)dice count:(UInt32)n;
-/// The fields of a line. What is in quotes may have commas in it, and two quotes for one.
-+ (Array<String *> *)fields:(String *)line;
 + (UInt32)run:(UInt32)seed count:(UInt32)n;
 @end
 

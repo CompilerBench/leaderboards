@@ -1,7 +1,6 @@
 #import "Kit.wyv"
 
 @interface Json
-+ (JSON *)people:(Dice *)dice count:(UInt32)n;
 + (UInt32)run:(UInt32)seed count:(UInt32)n;
 @end
 

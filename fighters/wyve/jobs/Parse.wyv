@@ -4,14 +4,10 @@
 @property (copy) String *text;
 @property UInteger at;
 @property UInt32 x;
-- (Byte)peek;
-- (UInt32)factor;
-- (UInt32)term;
 - (UInt32)expression;
 @end
 
 @interface Parse
-+ (String *)sheet:(UInt32)seed terms:(UInt32)terms;
 + (UInt32)run:(UInt32)seed terms:(UInt32)terms rounds:(UInt32)rounds;
 @end
 

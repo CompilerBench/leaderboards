@@ -2,9 +2,6 @@
 
 /// A whole number of any size: nine decimal digits in each place, the lowest first.
 @interface BigInt
-+ (Array<UInt64> *)product:(Dice *)dice count:(UInt32)n;
-+ (Array<UInt64> *)multiply:(Array<UInt64> *)a by:(Array<UInt64> *)b;
-+ (String *)text:(Array<UInt64> *)a;
 + (UInt32)run:(UInt32)seed count:(UInt32)n rounds:(UInt32)rounds;
 @end
 
