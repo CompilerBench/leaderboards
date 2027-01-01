@@ -21,21 +21,18 @@ data Parser { text: String, end: Int, at: Cell Int, x: Int }
 
 def bump(p: Parser): Void = p.at <- @p.at + 1
 
-def peek(p: Parser): Char = {
-  while (@p.at < p.end && strByteAt(p.text, @p.at) == 32) { bump(p) };
-  if (@p.at < p.end) intToChar(strByteAt(p.text, @p.at)) else '\0'
-}
+def peek(p: Parser): Char =
+  for (i = @p.at) {
+    if (i < p.end && strByteAt(p.text, i) == 32) continue(i + 1)
+    else { p.at <- i; if (i < p.end) intToChar(strByteAt(p.text, i)) else '\0' }
+  }
 
 def factor(p: Parser): Int / Fail Void = match peek(p) {
   'x' -> { bump(p); p.x },
   '(' -> { bump(p); let v = expr(p); let _ = peek(p); bump(p); v },
-  _ -> {
-    let n = cell 0;
-    while (@p.at < p.end && isDigitByte(strByteAt(p.text, @p.at))) {
-      n <- @n * 10 + strByteAt(p.text, @p.at) - 48;
-      bump(p)
-    };
-    @n
+  _ -> for (i = @p.at, n = 0) {
+    if (i < p.end && isDigitByte(strByteAt(p.text, i))) continue(i + 1, n * 10 + strByteAt(p.text, i) - 48)
+    else { p.at <- i; n }
   },
 }
 
@@ -58,14 +55,12 @@ def expr(p: Parser): Int / Fail Void =
   }
 
 pub def run(seed: Int, terms: Int, rounds: Int): Int = {
-  let text = sheet(seed, terms);
-  let end = len(text);
-  let s = u32(seed);
-  let total = cell 0;
-  for r in range(0, rounds) {
-    let p = Parser { text, end, at: cell 0, x: u32(s + r) };
-    let val = match expr(p) { v -> v, effect Fail.fail(_) -> 57005 };
-    total <- u32(@total * 33 + val)
-  };
-  @total
+  let (text, s) = (sheet(seed, terms), u32(seed));
+  for (r = 0, total = 0) {
+    if (r < rounds) {
+      let p = Parser { text, end: len(text), at: cell 0, x: u32(s + r) };
+      let val = match expr(p) { v -> v, effect Fail.fail(_) -> 57005 };
+      continue(r + 1, u32(total * 33 + val))
+    } else total
+  }
 }

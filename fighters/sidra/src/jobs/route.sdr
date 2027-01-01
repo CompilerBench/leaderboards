@@ -46,16 +46,19 @@ pub def run(seed: Int, n: Int): Int = withRng(seed, () -> {
   arraySet(best, 0, 0);
   let queue = vecWithCap(n * 2);
   heapPush(queue, Step { far: 0, at: 0 });
-  while (len(queue) > 0) {
-    let cur = heapPop(queue);
-    if (cur.far <= arrayGet(best, cur.at)) {
-      for edge in roads.vecAt(cur.at) {
-        let nd = cur.far + edge.cost;
-        if (nd < arrayGet(best, edge.to)) {
-          arraySet(best, edge.to, nd);
-          heapPush(queue, Step { far: nd, at: edge.to })
+  for () {
+    if (len(queue) > 0) {
+      let cur = heapPop(queue);
+      if (cur.far <= arrayGet(best, cur.at)) {
+        for edge in roads.vecAt(cur.at) {
+          let nd = cur.far + edge.cost;
+          if (nd < arrayGet(best, edge.to)) {
+            arraySet(best, edge.to, nd);
+            heapPush(queue, Step { far: nd, at: edge.to })
+          }
         }
-      }
+      };
+      continue()
     }
   };
   foldl(best, 0, fold)

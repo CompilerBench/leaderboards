@@ -25,11 +25,12 @@ def plant(buf: Bytes): Tree = {
     let c = arrayGet(counts, i);
     if (c > 0) nodes.vecPush((c, i, Leaf(i)))
   };
-  let made = cell 256;
-  while (len(nodes) > 1) {
-    let ((ca, _, a), (cb, _, b)) = (popMin(nodes), popMin(nodes));
-    nodes.vecPush((ca + cb, @made, Fork(a, b)));
-    made <- @made + 1
+  for (made = 256) {
+    if (len(nodes) > 1) {
+      let ((ca, _, a), (cb, _, b)) = (popMin(nodes), popMin(nodes));
+      nodes.vecPush((ca + cb, made, Fork(a, b)));
+      continue(made + 1)
+    }
   };
   let (_, _, tree) = nodes.vecAt(0);
   tree
@@ -41,21 +42,20 @@ def fill(node: Tree, bits: Int, size: Int, table: MutArray Code): Void = match n
 }
 
 def pack(buf: Bytes, table: MutArray Code): (Bytes, Int) = {
-  let out = bytesWithCap(len(buf));
-  let (hold, held, total) = (cell 0, cell 0, cell 0);
-  for b in buf {
-    let code = arrayGet(table, b);
-    hold <- (@hold << code.size) | code.bits;
-    held <- @held + code.size;
-    total <- @total + code.size;
-    while (@held >= 8) {
-      held <- @held - 8;
-      out.bytesPushByte(@hold >>> @held);
-      hold <- @hold & ((1 << @held) - 1)
+  let (out, n) = (bytesWithCap(len(buf)), len(buf));
+  for (i = 0, hold = 0, held = 0, total = 0) {
+    if (held >= 8) {
+      let r = held - 8;
+      out.bytesPushByte(hold >>> r);
+      continue(i, hold & ((1 << r) - 1), r, total)
+    } else if (i < n) {
+      let code = arrayGet(table, bytesGet(buf, i));
+      continue(i + 1, (hold << code.size) | code.bits, held + code.size, total + code.size)
+    } else {
+      if (held > 0) out.bytesPushByte(hold << (8 - held));
+      (out, total)
     }
-  };
-  if (@held > 0) out.bytesPushByte(@hold << (8 - @held));
-  (out, @total)
+  }
 }
 
 def unpack(packed: Bytes, total: Int, tree: Tree): Bytes = {

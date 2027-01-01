@@ -1,4 +1,5 @@
 use std.bytes.*
+use std.fmt.fmtZeroPad
 use std.vec.*
 use jobs.kit.*
 
@@ -6,13 +7,17 @@ use jobs.kit.*
 def base: Int = 1000000000
 
 def scale(limbs: Vec Int, by: Int, add: Int): Void = {
-  let carry = cell add;
-  for i in range(0, len(limbs)) {
-    let v = limbs.vecAt(i) * by + @carry;
-    limbs.vecSet(i, v % base);
-    carry <- v / base
-  };
-  while (@carry > 0) { limbs.vecPush(@carry % base); carry <- @carry / base }
+  let n = len(limbs);
+  for (i = 0, c = add) {
+    if (i < n) {
+      let v = limbs.vecAt(i) * by + c;
+      limbs.vecSet(i, v % base);
+      continue(i + 1, v / base)
+    } else if (c > 0) {
+      limbs.vecPush(c % base);
+      continue(i, c / base)
+    }
+  }
 }
 
 def mulBig(a: Vec Int, b: Vec Int): Vec Int = {
@@ -21,19 +26,22 @@ def mulBig(a: Vec Int, b: Vec Int): Vec Int = {
   for _ in range(0, na + nb + 1) { out.vecPush(0) };
   for i in range(0, na) {
     let ai = a.vecAt(i);
-    let carry = cell 0;
-    for j in range(0, nb) {
-      let v = out.vecAt(i + j) + ai * b.vecAt(j) + @carry;
-      out.vecSet(i + j, v % base);
-      carry <- v / base
+    let carry = for (j = 0, c = 0) {
+      if (j < nb) {
+        let v = out.vecAt(i + j) + ai * b.vecAt(j) + c;
+        out.vecSet(i + j, v % base);
+        continue(j + 1, v / base)
+      } else c
     };
-    if (@carry > 0) {
-      let v = out.vecAt(i + nb) + @carry;
+    if (carry > 0) {
+      let v = out.vecAt(i + nb) + carry;
       out.vecSet(i + nb, v % base);
       if (v >= base) out.vecSet(i + nb + 1, out.vecAt(i + nb + 1) + v / base)
     }
   };
-  while (len(out) > 1 && out.vecAt(len(out) - 1) == 0) { let _ = out.vecPop() };
+  for () {
+    if (len(out) > 1 && out.vecAt(len(out) - 1) == 0) { let _ = out.vecPop(); continue() }
+  };
   out
 }
 
@@ -41,7 +49,7 @@ def toDecimal(limbs: Vec Int): Bytes = {
   let n = len(limbs);
   let out = bytesWithCap(n * 9);
   out.bytesPushInt(limbs.vecAt(n - 1));
-  for k in range(1, n) { out.bytesPushStr(f"{limbs.vecAt(n - 1 - k):09}") };
+  for k in range(1, n) { fmtZeroPad(limbs.vecAt(n - 1 - k), 9, out) };
   out
 }
 
@@ -52,12 +60,12 @@ def product(n: Int): Vec Int / Rng = {
   limbs
 }
 
-pub def run(seed: Int, n: Int, rounds: Int): Int = withRng(seed, () -> {
-  let total = cell 0;
-  for _ in range(0, rounds) {
-    let (a, b) = (product(n), product(n));
-    scale(b, 1, 1);
-    total <- fold(@total, fnvBytes(toDecimal(mulBig(a, b))))
-  };
-  @total
-})
+pub def run(seed: Int, n: Int, rounds: Int): Int = withRng(seed, () ->
+  for (r = 0, total = 0) {
+    if (r < rounds) {
+      let (a, b) = (product(n), product(n));
+      scale(b, 1, 1);
+      continue(r + 1, fold(total, fnvBytes(toDecimal(mulBig(a, b)))))
+    } else total
+  }
+)
