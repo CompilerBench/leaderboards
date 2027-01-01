@@ -1,0 +1,8 @@
+function run_digest(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let data=String();
+    for i in range(0,n){data.append_byte((unsigned char)(rng.next()>>24));}
+    let hash=hashlib_sha256(move data);
+    for i in range(0,rounds){let step=hashlib_sha256(hash.take());hash.append_owned(move step);}
+    let x=0;for i in range(0,4){x=x*256+(long long)hash.byte_at(i);}return x;
+}

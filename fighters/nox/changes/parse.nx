@@ -1,0 +1,65 @@
+class Formula {
+    private let text:String;
+    private let at:long long;
+    private let x:long long;
+    public let failed:bool;
+    public constructor(s:string,v:long long){self.text=String.from(s);self.at=0;self.x=v;self.failed=false;}
+    private function peek():long long {
+        while self.at<self.text.length() && self.text.byte_at(self.at)==' ' {self.at=self.at+1;}
+        if self.at==self.text.length(){return 0;}
+        return (long long)self.text.byte_at(self.at);
+    }
+    private function atom():long long {
+        let c=self.peek();
+        self.at=self.at+1;
+        if c=='(' {let value=self.sum();self.at=self.at+1;return value;}
+        if c=='x' {return self.x;}
+        let value=c-48;
+        while self.peek()>=48 && self.peek()<=57 {value=value*10+self.peek()-48;self.at=self.at+1;}
+        return value;
+    }
+    private function product():long long {
+        let v=self.atom();
+        while self.peek()=='*' || self.peek()=='/' {
+            let op=self.peek();
+            self.at=self.at+1;
+            let b=self.atom();
+            if op=='/' {if b==0 {self.failed=true;}else{v=v/b;}continue;}
+            v=low(wrapping_mul(v,b));
+        }
+        return v;
+    }
+    public function sum():long long {
+        let v=self.product();
+        while self.peek()=='+' || self.peek()=='-' {
+            let op=self.peek();
+            self.at=self.at+1;
+            let b=self.product();
+            if op=='+'{v=low(v+b);}else{v=low(v-b);}
+        }
+        return v;
+    }
+}
+function run_parse(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let text=String();
+    let depth=0;
+    let ops="+-*/";
+    for i in range(0,n){
+        if i>0 {text.append(" ");text.append_byte(ops[(rng.next()>>28)&3]);text.append(" ");}
+        if (rng.next()>>30)==0 && depth<8 {text.append("(");depth=depth+1;}
+        let v=rng.next();
+        if (v>>28)==0 {text.append("x");}else{text.append_i64((v>>8)&65535);}
+        if (rng.next()>>30)==0 && depth>0 {text.append(")");depth=depth-1;}
+    }
+    text.append_repeat(")",depth);
+    let source=text.to_string();
+    let h=0;
+    for i in range(0,rounds){
+        let parser=Formula(source,low(seed+i));
+        let answer=parser.sum();
+        if parser.failed {answer=57005;}
+        h=low(h*33+answer);
+    }
+    return h;
+}

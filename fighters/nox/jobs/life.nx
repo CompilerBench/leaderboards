@@ -1,0 +1,22 @@
+function run_life(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let area=n*n;
+    let grid:long long[]=vector(2*area);
+    for i in range(0,area){let v=0;if (rng.next()>>30)==0{v=1;}push(grid,v);}
+    for i in range(0,area){push(grid,0);}
+    let start=0;
+    for t in range(0,rounds){
+        for y in range(0,n){for x in range(0,n){
+            let i=y*n+x;
+            let count=0-grid[start+i];
+            for dy in range(0,3){for dx in range(0,3){
+                count=count+grid[start+((y+dy+n-1)%n)*n+(x+dx+n-1)%n];
+            }}
+            let value=0;
+            if count==3 || (count==2 && grid[start+i]==1){value=1;}
+            grid[area-start+i]=value;
+        }}
+        start=area-start;
+    }
+    let h=0;for i in range(start,start+area){h=fold(h,grid[i]);}return h;
+}

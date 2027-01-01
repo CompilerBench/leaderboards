@@ -1,0 +1,81 @@
+class Writer {
+    private let x:long long;
+    public constructor(seed:long long){self.x=seed;}
+    public function next():long long {self.x=roll(self.x);return self.x;}
+    public function phrase():string {
+        let s=String();
+        let count=3+(self.next()>>29);
+        for i in range(0,count){
+            if i>0 {s.append(" ");}
+            let style=self.next()>>28;
+            if style==2 {s.append("<");continue;}
+            if style==3 {s.append("&");continue;}
+            if style==0 {s.append("**");}
+            if style==1 {s.append_byte(96);}
+            let size=3+(self.next()>>30);
+            for j in range(0,size){s.append_byte((unsigned char)(97+((self.next()>>24)&15)));}
+            if style==0 {s.append("**");}
+            if style==1 {s.append_byte(96);}
+        }
+        return s.to_string();
+    }
+}
+function run_markdown(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Writer(seed);
+    let doc=String();
+    for i in range(0,n){
+        if i>0 {doc.append("\n");}
+        let kind=rng.next()>>29;
+        if kind==0 {
+            doc.append_repeat("#",1+(rng.next()>>30)%3);
+            doc.append(" ");
+        }else {if kind<4 {doc.append("- ");}}
+        if kind!=4 {doc.append(rng.phrase());}
+    }
+    let text=move doc;
+    let out=String();
+    let start=0;
+    let inside=0;
+    for end in range(0,text.length()+1){
+        if end<(long long)text.length() && text.byte_at(end)!=10 {continue;}
+        let around=0;
+        if end>start && text.byte_at(start)=='-' {around=1;}
+        if inside!=around {
+            if inside==1 {out.append("</ul>\n");}
+            if around==1 {out.append("<ul>\n");}
+            inside=around;
+        }
+        if around==1 {out.append("<li>");start=start+2;}
+        else {if start<end && text.byte_at(start)=='#' {
+            let at=start;
+            while text.byte_at(start)=='#' {start=start+1;}
+            around=start-at+2;
+            start=start+1;
+            out.append("<h");out.append_i64(around-2);out.append(">");
+        }
+        else {if start<end {out.append("<p>");}
+        else {start=end+1;continue;}}}
+        let bold=false;
+        let code=false;
+        while start<end {
+            let c=text.byte_at(start);
+            if c=='*' && start+1<end && text.byte_at(start+1)=='*' {
+                if bold {out.append("</b>");}else{out.append("<b>");}
+                bold=!bold;
+                start=start+1;
+            }else {if c==96 {
+                if code {out.append("</code>");}else{out.append("<code>");}
+                code=!code;
+            }else {if c=='<' {out.append("&lt;");}
+            else {if c=='&' {out.append("&amp;");}
+            else {out.append_byte(c);}}}}
+            start=start+1;
+        }
+        if around==1 {out.append("</li>\n");}
+        else {if around==0 {out.append("</p>\n");}
+        else {out.append("</h");out.append_i64(around-2);out.append(">\n");}}
+        start=end+1;
+    }
+    if inside==1 {out.append("</ul>\n");}
+    return hashBytes(move out);
+}

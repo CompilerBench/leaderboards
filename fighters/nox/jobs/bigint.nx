@@ -1,0 +1,14 @@
+function run_bigint(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let h=0;
+    for r in range(0,rounds){
+        let a=BigInt.one();
+        let b=BigInt.one();
+        for i in range(0,n){a.assign(a.mul_long(rng.next()|1));}
+        for i in range(0,n){b.assign(b.mul_long(rng.next()|1));}
+        let product=a.mul(b.add_long(1));
+        let s=product.to_string();
+        h=fold(h,hashBytes(move s));
+    }
+    return h;
+}

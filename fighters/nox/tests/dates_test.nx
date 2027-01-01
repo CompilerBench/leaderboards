@@ -1,0 +1,5 @@
+function test_dates():void {
+    if run_dates(1,20,0)!=0xcf77366d {sys_exit(1);}
+    if run_dates(9,20,0)!=0x10e41e19 {sys_exit(1);}
+    if run_dates(2026,20,0)!=0x02a64521 {sys_exit(1);}
+}

@@ -1,0 +1,5 @@
+function test_json():void {
+    if run_json(1,20,0)!=0xf791ede3 {sys_exit(1);}
+    if run_json(9,20,0)!=0x3b2fa895 {sys_exit(1);}
+    if run_json(2026,20,0)!=0x23ed4cba {sys_exit(1);}
+}

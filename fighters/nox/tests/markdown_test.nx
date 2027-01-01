@@ -1,0 +1,5 @@
+function test_markdown():void {
+    if run_markdown(1,40,0)!=0xadd0e289 {sys_exit(1);}
+    if run_markdown(9,40,0)!=0xcea4829b {sys_exit(1);}
+    if run_markdown(2026,40,0)!=0x2030048c {sys_exit(1);}
+}

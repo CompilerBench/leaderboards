@@ -1,0 +1,27 @@
+struct Shape {
+    kind:long long;
+    state:long long;
+    function hit(x:long long):long long {
+        let s=self.state;
+        if self.kind==0 {self.state=low(s+x);return self.state>>3;}
+        if self.kind==1 {self.state=low((s^x)*31);return self.state>>5;}
+        if self.kind==2 {self.state=low(s*32+(s>>27)+x);return self.state;}
+        self.state=low(s+1);
+        return low(wrapping_mul(self.state,x));
+    }
+}
+function run_shapes(seed:long long,n:long long,rounds:long long):long long {
+    let objects=Vector<Shape>();
+    let x=seed;
+    for i in range(0,1024){x=roll(x);objects.push(Shape(x>>30,x));}
+    for i in range(0,n+1024){
+        let at=i-n;
+        let argx=1;
+        if i<n {at=(x>>12)&1023;argx=x;}
+        let shape=objects.at(at);
+        let v=shape.hit(argx);
+        objects.set(at,shape);
+        if i<n {x=roll(x)^v;}else{x=low(x*33+v);}
+    }
+    return x;
+}

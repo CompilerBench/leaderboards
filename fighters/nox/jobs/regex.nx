@@ -1,0 +1,37 @@
+function run_regex(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let text=String();
+    for i in range(0,n){
+        let kind=rng.next()>>30;
+        text.append(rng.word());
+        if kind==0 || kind==2 {text.append_i64((rng.next()>>20)&255);}
+        if kind<3 {
+            text.append("@");text.append(rng.word());text.append(".");
+            if kind==2 {text.append("xyz");}
+            else {
+                let t=rng.next()%3;
+                if t==0{text.append("com");}else{if t==1{text.append("org");}else{text.append("net");}}
+            }
+        }
+        text.append(" ");
+    }
+    let pattern=linear_compile("[a-z]+[0-9]+@[a-z]+[.](com|org|net)");
+    let re=pattern.take();
+    let h=0;
+    let start=0;
+    while start<text.length(){
+        let end=start+512;
+        if end>=text.length(){end=text.length();}else{end=text.find(" ",end)+1;}
+        let chunk=text.substring(start,end);
+        let pos=0;
+        while pos<chunk.length(){
+            let found=re.search_from(chunk.clone(),pos,0);
+            if found.is_none(){break;}
+            let m=found.take();
+            pos=m.end;
+            h=fold(h,start+pos);
+        }
+        start=end;
+    }
+    return h;
+}

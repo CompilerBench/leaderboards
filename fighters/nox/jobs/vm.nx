@@ -1,0 +1,44 @@
+function run_vm(seed:long long,n:long long,rounds:long long):long long {
+    let program=String.from("get 0 push 1664525 mul push 1013904223 add set 0 get 0 push 13 shr push 255 and set 2 get 2 load get 0 xor get 2 store get 1 get 2 load add set 1 get 3 push 4294967295 add set 3 get 3 jump 0 halt");
+    let names=String.from("push get set load store add mul xor and shr jump halt ");
+    let list=names.split();
+    let codes=HashMap<string,long long>();
+    let count=list.length();
+    for i in range(0,count){codes.put(part(list.pop(0)),i);}
+    let words=program.split();
+    let ops:long long[]=vector(count);
+    let args:long long[]=vector(count);
+    while words.length()>0 {
+        let token=part(words.pop(0));
+        let code=codes.get_or(token,-1);
+        if code<0 {args[len(args)-1]=decimal(token);}else{push(ops,code);push(args,0);}
+    }
+    let slots:long long[4]=[0,0,0,0];
+    slots[0]=seed;
+    slots[3]=n;
+    let mem:long long[]=vector(256);for i in range(0,256){push(mem,0);}
+    let stack:long long[]=vector(64);for i in range(0,64){push(stack,0);}
+    let sp=0;
+    let pc=0;
+    while true {
+        let op=ops[pc];
+        let argn=args[pc];
+        pc=pc+1;
+        if op==11 {break;}
+        if op==0 {stack[sp]=argn;sp=sp+1;continue;}
+        if op==1 {stack[sp]=slots[argn];sp=sp+1;continue;}
+        if op==3 {stack[sp-1]=mem[stack[sp-1]];continue;}
+        sp=sp-1;
+        let b=stack[sp];
+        if op==2 {slots[argn]=b;continue;}
+        if op==10 {if b!=0 {pc=argn;}continue;}
+        let a=stack[sp-1];
+        if op==4 {mem[b]=a;sp=sp-1;}
+        if op==5 {stack[sp-1]=low(a+b);}
+        if op==6 {stack[sp-1]=low(wrapping_mul(a,b));}
+        if op==7 {stack[sp-1]=a^b;}
+        if op==8 {stack[sp-1]=a&b;}
+        if op==9 {stack[sp-1]=a>>b;}
+    }
+    return slots[1];
+}

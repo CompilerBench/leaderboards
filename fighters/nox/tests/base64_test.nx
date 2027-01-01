@@ -1,0 +1,5 @@
+function test_base64():void {
+    if run_base64(1,100,0)!=0x591991d7 {sys_exit(1);}
+    if run_base64(9,100,0)!=0xf282c169 {sys_exit(1);}
+    if run_base64(2026,100,0)!=0x0cf7e580 {sys_exit(1);}
+}

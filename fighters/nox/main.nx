@@ -1,0 +1,40 @@
+import "suite.nx";
+function chooseJob(name:string,x:long long,a:long long,b:long long):long long {
+    if name=="mix" {return run_mix(x,a,b);}
+    if name=="nbody" {return run_nbody(x,a,b);}
+    if name=="matrix" {return run_matrix(x,a,b);}
+    if name=="sieve" {return run_sieve(x,a,b);}
+    if name=="sort" {return run_sort(x,a,b);}
+    if name=="words" {return run_words(x,a,b);}
+    if name=="route" {return run_route(x,a,b);}
+    if name=="life" {return run_life(x,a,b);}
+    if name=="trees" {return run_trees(x,a,b);}
+    if name=="shapes" {return run_shapes(x,a,b);}
+    if name=="lru" {return run_lru(x,a,b);}
+    if name=="snapshots" {return run_snapshots(x,a,b);}
+    if name=="parse" {return run_parse(x,a,b);}
+    if name=="vm" {return run_vm(x,a,b);}
+    if name=="markdown" {return run_markdown(x,a,b);}
+    if name=="squeeze" {return run_squeeze(x,a,b);}
+    if name=="regex" {return run_regex(x,a,b);}
+    if name=="bigint" {return run_bigint(x,a,b);}
+    if name=="json" {return run_json(x,a,b);}
+    if name=="digest" {return run_digest(x,a,b);}
+    if name=="csv" {return run_csv(x,a,b);}
+    if name=="base64" {return run_base64(x,a,b);}
+    if name=="dates" {return run_dates(x,a,b);}
+    if name=="files" {return run_files(x,a,b);}
+    sys_exit(2);
+    return 0;
+}
+while true {
+    let line=sys_stdin_readline();
+    if line.is_none(){break;}
+    let text=line.take();
+    let fields=text.split();
+    let b=0;
+    if fields.length()>3 {b=decimal(part(fields.pop(3)));}
+    let answer=String.from(hexAnswer(chooseJob(part(fields.pop(0)),decimal(part(fields.pop(0))),decimal(part(fields.pop(0))),b)));
+    answer.append("\n");
+    sys_stdout_write(answer.to_string());
+}

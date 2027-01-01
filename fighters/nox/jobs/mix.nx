@@ -1,0 +1,8 @@
+function run_mix(seed:long long,n:long long,rounds:long long):long long {
+    let x=seed;
+    for i in range(0,n){
+        x=low((x^(x>>13))*1597334677);
+        x=low((x^(x>>15))+(i^2654435761));
+    }
+    return x;
+}

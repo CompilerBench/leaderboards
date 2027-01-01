@@ -1,0 +1,31 @@
+function run_words(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let counts=HashMap<string,long long>();
+    for i in range(0,n){
+        let s=rng.word();
+        let c=counts.get_or(s,0);
+        counts.put(s,c+1);
+    }
+    let h=0;
+    let best=Vector<long long>();
+    for i in range(0,counts.length()){
+        let pos=0;
+        while pos<best.length(){
+            let j=best.at(pos);
+            if counts.value_at(i)>counts.value_at(j) || (counts.value_at(i)==counts.value_at(j) && pyi_str_cmp(counts.key_at(i),counts.key_at(j))<0){break;}
+            pos=pos+1;
+        }
+        if pos<10 {
+            best.push(i);
+            let k=best.length()-1;
+            while k>pos {best.set(k,best.at(k-1));k=k-1;}
+            best.set(pos,i);
+            if best.length()>10 {best.pop();}
+        }
+    }
+    for k in range(0,best.length()){
+        let i=best.at(k);
+        h=fold(h,hashText(counts.key_at(i))+counts.value_at(i));
+    }
+    return h;
+}

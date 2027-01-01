@@ -1,0 +1,14 @@
+function run_sieve(seed:long long,n:long long,rounds:long long):long long {
+    let top=n+seed%1000;
+    let flags:bool[]=vector(top+1);
+    for i in range(0,top+1){push(flags,false);}
+    let h=0;
+    for i in range(2,top+1){
+        if !flags[i] {
+            h=fold(h,"i");
+            let j=i*i;
+            while j<=top {flags[j]=true;j=j+i;}
+        }
+    }
+    return h;
+}

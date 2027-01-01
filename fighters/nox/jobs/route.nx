@@ -1,0 +1,27 @@
+function run_route(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let dst:long long[]=vector(n*5);
+    let cost:long long[]=vector(n*5);
+    let dist:long long[]=vector(n);
+    for i in range(0,n){
+        for j in range(0,4){push(dst,rng.next()%n);push(cost,1+(rng.next()>>24));}
+        push(dst,(i+1)%n);
+        push(cost,200);
+        push(dist,2147483647);
+    }
+    let queue=MinHeap<long long>();
+    dist[0]=0;
+    queue.push(0);
+    while queue.length()>0 {
+        let o=queue.pop();
+        let item=o.unwrap();
+        let u=item%n;
+        if item/n!=dist[u]{continue;}
+        for k in range(u*5,u*5+5){
+            let v=dst[k];
+            let d=dist[u]+cost[k];
+            if d<dist[v]{dist[v]=d;queue.push(d*n+v);}
+        }
+    }
+    let h=0;for i in range(0,n){h=fold(h,dist[i]);}return h;
+}

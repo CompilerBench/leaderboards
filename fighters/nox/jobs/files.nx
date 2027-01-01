@@ -1,0 +1,20 @@
+function run_files(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);let text=String();let path=PyPath("chore.txt");
+    for i in range(0,n){text.append(rng.word());text.append("\n");}
+    let written=path.write_text(text.to_string());
+    written.unwrap();
+    let result=path.read_text();
+    let data=result.take();
+    let deleted=path.unlink();
+    deleted.unwrap();
+    let h=0;
+    let start=0;
+    for i in range(0,data.length()){
+        if data.byte_at(i)==10 {
+            let line=data.substring(start,i);
+            h=fold(h,hashBytes(move line));
+            start=i+1;
+        }
+    }
+    return h;
+}

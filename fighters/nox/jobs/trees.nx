@@ -1,0 +1,28 @@
+struct Branch {value:long long;left:long long;right:long long;}
+class BinaryTree {
+    private let nodes:Vector<Branch>;
+    public constructor(){self.nodes=Vector<Branch>();}
+    public function make(depth:long long,x:long long):long long {
+        let l=-1;
+        let r=-1;
+        if depth>0 {let v=roll(x);l=self.make(depth-1,v);r=self.make(depth-1,low(v+1));}
+        self.nodes.push(Branch(x,l,r));
+        return self.nodes.length()-1;
+    }
+    public const function sum(index:long long):long long {
+        let node=self.nodes.at(index);
+        if node.left<0 {return node.value;}
+        return low((self.sum(node.left)*31^self.sum(node.right))+node.value);
+    }
+}
+function run_trees(seed:long long,n:long long,rounds:long long):long long {
+    let kept=BinaryTree();
+    let root=kept.make(n,seed);
+    let h=0;
+    for i in range(0,rounds){
+        let tree=BinaryTree();
+        let node=tree.make(n,low(seed+i));
+        h=low(h*33+tree.sum(node));
+    }
+    return h^kept.sum(root);
+}

@@ -1,0 +1,18 @@
+function run_dates(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let h=0;
+    let origin=datetime_date(1970,1,1);
+    let epoch=origin.take();
+    for i in range(0,n){
+        let days=rng.next()%40000;
+        let day=datetime_date_add(epoch,datetime_timedelta(days,0,0));
+        let text=datetime_date_isoformat(day);
+        let parsed=datetime_date_fromisoformat(text.to_string());
+        let restored=parsed.take();
+        let check=datetime_date_isoformat(restored);
+        if check.to_string()!=text.to_string(){sys_exit(1);}
+        text.append(" ");text.append_i64(datetime_date_isoweekday(restored));
+        h=fold(h,hashBytes(move text));
+    }
+    return h;
+}
