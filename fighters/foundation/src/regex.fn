@@ -1,0 +1,31 @@
+package arena
+
+import regex as expressions
+
+import std.buffer
+import std.text
+
+fn letter(&dice Dice, n u64) buffer.Buffer {
+    const ends = ["com", "org", "net"]
+    var out = buffer.New()
+    for i in 0..n {
+        if i > 0 { out.AddText(" ") }
+        const kind = dice.roll() >> 30
+        out.AddText(dice.word())
+        if kind == 0 || kind == 2 { out.AddText(f"${dice.roll() >> 20 & 255}") }
+        if kind < 3 {
+            out.AddText(f"@${dice.word()}.")
+            out.AddText(if kind == 2 { "xyz" } else { text.Copy(ends[usize.From(dice.roll() % 3)]) })
+        }
+    }
+    out
+}
+
+fn regex(seed u64, n u64) u64 {
+    var dice = Dice { x = seed }
+    const pattern = expressions.Compile("[a-z]+[0-9]+@[a-z]+\\.(?:com|org|net)") else { return 0 }
+    const mail = letter(&dice, n).Text() else { return 0 }
+    var total u64 = 0
+    pattern.Each(mail, fn(found expressions.Match) void capture(&total) { total = total * 31 + found.Span(0).End & Mask })
+    total
+}

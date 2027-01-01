@@ -1,0 +1,19 @@
+package arena
+
+import std.array
+
+fn sieve(seed u64, n usize) u64 {
+    const top = n + usize.From(seed % 1000)
+    var crossed = array.Filled<bool>(top + 1, false)
+    var total u64 = 0
+    for i in 2..top + 1 {
+        if crossed[i] continue
+        total = total * 31 + "i" & Mask
+        var k = i * i
+        while k <= top {
+            crossed[k] = true
+            k += i
+        }
+    }
+    total
+}

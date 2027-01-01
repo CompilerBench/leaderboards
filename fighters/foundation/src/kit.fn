@@ -1,0 +1,43 @@
+package arena
+
+import std.buffer
+import std.math
+
+const Mask u64 = 4294967295
+
+struct Dice {
+    x u64
+
+    fn roll(&self) u64 {
+        self.x = (self.x * 1664525 + 1013904223) & Mask
+        self.x
+    }
+
+    fn word(&self) String {
+        var out = buffer.New()
+        for _ in 0..(self.roll() >> 30) + 3 { out.Push((self.roll() >> 24 & 15) + 97) }
+        const word = out.Text() else { "" }
+        word
+    }
+}
+
+fn real(value u64) f64 {
+    const exact = f64.From(value) else { 0.0 }
+    exact
+}
+
+fn signed(value u64) i64 {
+    const same = i64.From(value) else { 0 }
+    same
+}
+
+fn whole(value f64) u64 {
+    const cut = u64.From(math.Trunc(value)) else { 0 }
+    cut
+}
+
+fn fnv(value buffer.Buffer) u64 {
+    var hash u64 = 2166136261
+    for i in 0..value.Len() { hash = (hash ^ value.At(i)) * 16777619 & Mask }
+    hash
+}

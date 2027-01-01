@@ -1,0 +1,17 @@
+package arena
+
+import std.buffer
+import std.date
+
+fn dates(seed u64, n u64) u64 {
+    var dice = Dice { x = seed }
+    var total u64 = 0
+    for _ in 0..n {
+        const days = i64.From(dice.roll() % 40000) else { 0 }
+        const day = date.FromDays(days)
+        const back = date.Parse(day.Text(), "%Y-%m-%d") else { return 0 }
+        if back.Date().Days() != days return 0
+        total = total * 31 + fnv(buffer.FromText(f"${day.Text()} ${day.Weekday()}")) & Mask
+    }
+    total
+}

@@ -1,0 +1,107 @@
+package arena
+
+import std.array
+import std.parse
+import std.split
+
+const Program = """
+    get 0 push 1664525 mul push 1013904223 add set 0
+    get 0 push 13 shr push 255 and set 2
+    get 2 load get 0 xor get 2 store
+    get 1 get 2 load add set 1
+    get 3 push 4294967295 add set 3
+    get 3 jump 0 halt
+    """
+
+enum Op {
+    Push(u64)
+    Get(usize)
+    Set(usize)
+    Load
+    Store
+    Add
+    Mul
+    Xor
+    And
+    Shr
+    Jump(usize)
+    Halt
+}
+
+fn assemble(source String) array.Array<Op> {
+    var code = array.New<Op>()
+    var tokens = split.Fields(source)
+    for i in 0..tokens.Len() {
+        const arg = parse.U64(tokens[(i + 1) % tokens.Len()]) else { 0 }
+        match tokens[i] {
+            "push": code.Push(.Push(arg))
+            "get": code.Push(.Get(usize.From(arg)))
+            "set": code.Push(.Set(usize.From(arg)))
+            "jump": code.Push(.Jump(usize.From(arg)))
+            "load": code.Push(.Load)
+            "store": code.Push(.Store)
+            "add": code.Push(.Add)
+            "mul": code.Push(.Mul)
+            "xor": code.Push(.Xor)
+            "and": code.Push(.And)
+            "shr": code.Push(.Shr)
+            "halt": code.Push(.Halt)
+            _: {}
+        }
+    }
+    code
+}
+
+fn execute(code [Op], &slots [u64]) u64 {
+    const zero u64 = 0
+    var memory = [zero; 256]
+    var stack = [zero; 64]
+    var top usize = 0
+    var at usize = 0
+    while at < len(code) {
+        const op = code[at]
+        at += 1
+        match op {
+            Push(value): {
+                stack[top] = value
+                top += 1
+            }
+            Get(slot): {
+                stack[top] = slots[slot]
+                top += 1
+            }
+            Set(slot): {
+                top -= 1
+                slots[slot] = stack[top]
+            }
+            Load: { stack[top - 1] = memory[usize.From(stack[top - 1])] }
+            Store: {
+                top -= 2
+                memory[usize.From(stack[top + 1])] = stack[top]
+            }
+            Jump(target): {
+                top -= 1
+                if stack[top] != 0 { at = target }
+            }
+            Halt: { return slots[1] }
+            _: {
+                top -= 1
+                const a = stack[top - 1]
+                const b = stack[top]
+                stack[top - 1] = match op {
+                    Add: a + b & Mask
+                    Mul: a * b & Mask
+                    Xor: a ^ b
+                    And: a & b
+                    _: a >> b
+                }
+            }
+        }
+    }
+    0
+}
+
+fn vm(seed u64, loops u64) u64 {
+    var slots = [seed, 0, 0, loops]
+    execute(assemble(Program), &slots)
+}

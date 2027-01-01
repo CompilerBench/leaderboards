@@ -1,0 +1,13 @@
+package arena
+
+import std.buffer
+import std.encoding
+
+fn base64(seed u64, n u64) u64 {
+    var dice = Dice { x = seed }
+    var data = buffer.New()
+    for _ in 0..n { data.Push(dice.roll() >> 24) }
+    const letters = encoding.Encode(data, .Base64)
+    const back = encoding.Decode(letters, .Base64) else { return 0 }
+    if back.Equal(data) { fnv(buffer.FromText(letters)) } else { 0 }
+}

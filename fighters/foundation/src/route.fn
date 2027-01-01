@@ -1,0 +1,41 @@
+package arena
+
+import std.array
+import std.buffer
+import std.heap
+
+struct Road {
+    to usize
+    cost i64
+}
+
+fn route(seed u64, n usize) u64 {
+    var dice = Dice { x = seed }
+    var roads = array.New<Road>()
+    for i in 0..n {
+        for _ in 0..4 {
+            const to = usize.From(dice.roll()) % n
+            roads.Push(Road { to = to cost = 1 + signed(dice.roll() >> 24) })
+        }
+        roads.Push(Road { to = (i + 1) % n cost = 200 })
+    }
+    var best = array.Filled<i64>(n, 4294967295)
+    best[0] = 0
+    var queue = heap.New<usize>()
+    discard queue.Push(0, 0)
+    while true {
+        var far i64 = 0
+        discard queue.Peek(fn(_ usize, priority i64) void capture(&far) { far = priority })
+        const at = queue.Pop() else { break }
+        if far > best[at] continue
+        for road in roads[at * 5..at * 5 + 5] {
+            if far + road.cost < best[road.to] {
+                best[road.to] = far + road.cost
+                discard queue.Push(road.to, far + road.cost)
+            }
+        }
+    }
+    var total u64 = 0
+    for far in best { total = total * 31 + buffer.Unsigned(far) & Mask }
+    total
+}

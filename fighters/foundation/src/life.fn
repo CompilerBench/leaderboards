@@ -1,0 +1,30 @@
+package arena
+
+import std.array
+
+fn step(grid [u8], size usize) array.Array<u8> {
+    const last = size - 1
+    var out = array.Filled<u8>(size * size, 0)
+    for y in 0..size {
+        const above = (y + size - 1) % size * size
+        const row = y * size
+        const below = (y + 1) % size * size
+        for x in 0..size {
+            const left = if x == 0 { last } else { x - 1 }
+            const right = if x < last { x + 1 } else { usize.From(0) }
+            const near = grid[above + left] + grid[above + x] + grid[above + right] + grid[row + left] + grid[row + right] + grid[below + left] + grid[below + x] + grid[below + right]
+            if near == 3 || near == 2 && grid[row + x] == 1 { out[row + x] = 1 }
+        }
+    }
+    out
+}
+
+fn life(seed u64, size usize, rounds u64) u64 {
+    var dice = Dice { x = seed }
+    var grid = array.New<u8>()
+    for _ in 0..size * size { grid.Push(if dice.roll() >> 30 == 0 { 1 } else { 0 }) }
+    for _ in 0..rounds { grid = step(grid, size) }
+    var total u64 = 0
+    for cell in grid { total = total * 31 + u64.From(cell) & Mask }
+    total
+}

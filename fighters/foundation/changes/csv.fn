@@ -1,0 +1,51 @@
+package arena
+
+import csv as tables
+import std.array
+import std.map
+import std.parse
+import std.text
+import vec
+
+fn table(&dice Dice, n u64) String {
+    const cities = ["cairo", "lima", "oslo", "tokyo"]
+    var out = "city,note,amount\n"
+    for _ in 0..n {
+        var row = vec.New<String>()
+        row.Push(text.Copy(cities[usize.From(dice.roll() >> 30)]))
+        const quoted = dice.roll() >> 31 == 1
+        var note = dice.word()
+        if quoted { note += f", \"${dice.word()}\"" }
+        row.Push($note)
+        const amount = dice.roll() >> 20
+        row.Push(if dice.roll() >> 29 == 0 { "n/a" } else { f"${amount}" })
+        out += tables.Line(row, tables.Options {})
+    }
+    out
+}
+
+fn csv(seed u64, n u64) u64 {
+    var dice = Dice { x = seed }
+    var sums = map.NewText<u64>()
+    var bad = array.New<u64>()
+    const rows = tables.Parse(table(&dice, n), tables.Options {}) else { return 0 }
+    rows.Each(fn(line usize, row vec.Vec<String>) void capture(&sums, &bad) {
+        if line == 0 return
+        const city = row.At(0, text.Copy) else { return }
+        const note = row.At(1, text.Copy) else { return }
+        const written = row.At(2, text.Copy) else { return }
+        const amount = parse.U64(written) else {
+            bad.Push(u64.From(line))
+            return
+        }
+        const at = sums.Place($city, 0)
+        sums[at] += amount + text.ByteLen(note)
+    })
+    var total u64 = 0
+    for city in ["cairo", "lima", "oslo", "tokyo"] {
+        const at = sums.Place(text.Copy(city), 0)
+        total = total * 31 + sums[at] & Mask
+    }
+    for number in bad { total = total * 31 + number & Mask }
+    total
+}

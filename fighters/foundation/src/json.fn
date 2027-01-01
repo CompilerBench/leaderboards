@@ -1,0 +1,56 @@
+package arena
+
+import std.json as data
+import std.parse
+import std.text
+
+fn people(&dice Dice, n u64) data.Value {
+    var all = data.NewArray()
+    for i in 0..n {
+        var person = data.NewObject()
+        discard person.Set("id", .Number(f"${i}"))
+        discard person.Set("name", .Text(dice.word()))
+        discard person.Set("score", .Number(f"${dice.roll() >> 12}"))
+        discard person.Set("good", .Bool(dice.roll() >> 31 == 1))
+        var tags = data.NewArray()
+        for _ in 0..dice.roll() >> 30 { tags.Add(.Text(dice.word())) }
+        discard person.Set("tags", .Array($tags))
+        all.Add(.Object($person))
+    }
+    .Array($all)
+}
+
+fn take(&person data.Object, name String) u64 {
+    const value = person.Take(name) else { return 0 }
+    match value {
+        Number(digits): {
+            const number = parse.U64(digits) else { 0 }
+            number
+        }
+        Text(letters): text.ByteLen(letters)
+        Array(tags): tags.Len()
+        Bool(good): if good { 1 } else { 0 }
+        _: 0
+    }
+}
+
+fn json(seed u64, n u64) u64 {
+    var dice = Dice { x = seed }
+    const written = data.Stringify(people(&dice, n)) else { return 0 }
+    const read = data.Parse(written) else { return 0 }
+    var everybody = match read {
+        Array(all): all
+        _: data.NewArray()
+    }
+    var total u64 = 0
+    while true {
+        const entry = everybody.PopFront() else { break }
+        var person = match entry {
+            Object(fields): fields
+            _: data.NewObject()
+        }
+        total = total * 31 + take(&person, "id") + take(&person, "name") + take(&person, "tags") & Mask
+        total = total + take(&person, "good") * take(&person, "score") & Mask
+    }
+    total
+}

@@ -1,0 +1,22 @@
+package arena
+
+import bigint as whole
+
+import std.buffer
+
+fn product(&dice Dice, n u64) whole.Int {
+    var value = whole.FromU64(1)
+    for _ in 0..n { value = value.Mul(whole.FromU64(dice.roll() | 1)) }
+    value
+}
+
+fn bigint(seed u64, n u64, rounds u64) u64 {
+    var dice = Dice { x = seed }
+    var total u64 = 0
+    for _ in 0..rounds {
+        const a = product(&dice, n)
+        const b = product(&dice, n)
+        total = total * 31 + fnv(buffer.FromText(a.Mul(b.Add(whole.FromU64(1))).Text())) & Mask
+    }
+    total
+}

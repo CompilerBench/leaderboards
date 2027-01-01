@@ -1,0 +1,63 @@
+package arena
+
+import std.array
+import std.math
+
+struct Body {
+    x f64
+    y f64
+    z f64
+    vx f64
+    vy f64
+    vz f64
+    mass f64
+}
+
+fn nbody(seed u64, steps u64) u64 {
+    var dice = Dice { x = seed }
+    const planets u64 = 4
+    const sun = 4.0 * math.Pi() * math.Pi()
+    var bodies = array.New<Body>()
+    bodies.Push(Body { x = 0.0 y = 0.0 z = 0.0 vx = 0.0 vy = 0.0 vz = 0.0 mass = sun })
+    for i in 1..planets + 1 {
+        const far = 3.0 * real(i) + real(dice.roll() >> 24) / 256.0
+        bodies.Push(Body { x = far y = 0.0 z = far / 16.0 vx = 0.0 vy = math.Sqrt(sun / far) vz = 0.0 mass = sun / (1000.0 * real(i)) })
+    }
+    for _ in 0..steps {
+        for i in 0..bodies.Len() {
+            for j in i + 1..bodies.Len() {
+                const x = bodies[i].x - bodies[j].x
+                const y = bodies[i].y - bodies[j].y
+                const z = bodies[i].z - bodies[j].z
+                const near = x * x + y * y + z * z
+                const pull = 0.01 / (near * math.Sqrt(near))
+                const p = bodies[j].mass * pull
+                const q = bodies[i].mass * pull
+                bodies[i].vx -= x * p
+                bodies[i].vy -= y * p
+                bodies[i].vz -= z * p
+                bodies[j].vx += x * q
+                bodies[j].vy += y * q
+                bodies[j].vz += z * q
+            }
+        }
+        for &body in bodies {
+            body.x += body.vx * 0.01
+            body.y += body.vy * 0.01
+            body.z += body.vz * 0.01
+        }
+    }
+    var energy = 0.0
+    for i in 0..bodies.Len() {
+        const a = bodies[i]
+        energy += a.mass * (a.vx * a.vx + a.vy * a.vy + a.vz * a.vz) / 2.0
+        for j in i + 1..bodies.Len() {
+            const b = bodies[j]
+            const x = a.x - b.x
+            const y = a.y - b.y
+            const z = a.z - b.z
+            energy -= a.mass * b.mass / math.Sqrt(x * x + y * y + z * z)
+        }
+    }
+    whole(math.Abs(energy) * 10000000.0 + 0.5) & Mask
+}

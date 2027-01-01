@@ -21,6 +21,7 @@ SYNTAX = {
     ".cs": (SLASHES, rf'""".*?"""|@"[^"]*"|{QUOTED}|{LETTER}'),
     ".zig": (SLASHES, rf"{QUOTED}|{LETTER}|\\\\[^\n]*"),
     ".blood": (r"//[^\n]*", rf'"""(?:\\.|[^\\])*?"""|r#".*?"#|r"[^"]*"|{QUOTED}|{LETTER}'),
+    ".fn": (SLASHES, rf'""".*?"""|{QUOTED}|{LETTER}'),
     ".ts": (SLASHES, rf"{QUOTED}|{TEXTS}|`(?:\\.|[^`\\])*`|{PATTERN}"),
     ".lade": (rf"\A#![^\n]*|{SLASHES}", rf"{QUOTED}|{TEXTS}|`(?:\\.|[^`\\])*`|{PATTERN}"),
     ".dart": (SLASHES, rf"'''.*?'''|{QUOTED}|{TEXTS}"),
@@ -31,7 +32,7 @@ SYNTAX = {
     ".hd": (HASH, rf'"""(?:\\.|[^\\])*?"""|{QUOTED}|{LETTER}'),
     ".hs": (rf"(?<!{HS_SYMBOL})--+(?!{HS_SYMBOL})[^\n]*" r"|\{-(?:\{-.*?-\}|(?!\{-|-\}).)*-\}",
             rf"\{{-#.*?#-\}}|{QUOTED}|(?<![\w']){LETTER}"),  # compiler pragmas are source
-    **{end: (HASH, QUOTED) for end in (".toml", ".rbs", ".ini", ".clang-tidy")},
+    **{end: (HASH, QUOTED) for end in (".package", ".toml", ".rbs", ".ini", ".clang-tidy")},
     "Steepfile": (HASH, rf"{QUOTED}|{TEXTS}"),
     "Makefile": (HASH, QUOTED),
     **{end: (r"<!--.*?-->", QUOTED) for end in (".xml", ".csproj")},

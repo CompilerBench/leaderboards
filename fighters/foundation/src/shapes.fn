@@ -1,0 +1,66 @@
+package arena
+
+import std.array
+import std.bits
+
+contract Shape {
+    fn Hit(&self, x u64) u64
+}
+
+struct Adder implements Shape {
+    state u64
+
+    fn Hit(&self, x u64) u64 {
+        self.state = self.state + x & Mask
+        self.state >> 3
+    }
+}
+
+struct Scaler implements Shape {
+    state u64
+
+    fn Hit(&self, x u64) u64 {
+        self.state = (self.state ^ x) * 31 & Mask
+        self.state >> 5
+    }
+}
+
+struct Turner implements Shape {
+    state u64
+
+    fn Hit(&self, x u64) u64 {
+        self.state = bits.Left32(self.state, 5) + x & Mask
+        self.state
+    }
+}
+
+struct Counter implements Shape {
+    state u64
+
+    fn Hit(&self, x u64) u64 {
+        self.state = self.state + 1 & Mask
+        self.state * x & Mask
+    }
+}
+
+fn shape(x u64) own Shape {
+    match x >> 30 {
+        0: own Adder { state = x }
+        1: own Scaler { state = x }
+        2: own Turner { state = x }
+        _: own Counter { state = x }
+    }
+}
+
+fn shapes(seed u64, steps u64) u64 {
+    var dice = Dice { x = seed }
+    var all = array.New<own Shape>()
+    for _ in 0..1024 { all.Push(shape(dice.roll())) }
+    var x = dice.x
+    for _ in 0..steps {
+        const at = usize.From(x >> 12 & 1023)
+        x = (x * 1664525 + 1013904223 & Mask) ^ all[at].Hit(x)
+    }
+    for &one in all { x = x * 33 + one.Hit(1) & Mask }
+    x
+}

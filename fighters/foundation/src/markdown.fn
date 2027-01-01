@@ -1,0 +1,96 @@
+package arena
+
+import std.buffer
+import std.split
+import std.text
+
+fn phrase(&dice Dice) String {
+    var out = buffer.New()
+    for i in 0..(dice.roll() >> 29) + 3 {
+        if i > 0 { out.AddText(" ") }
+        const piece = match dice.roll() >> 28 {
+            0: f"**${dice.word()}**"
+            1: f"`${dice.word()}`"
+            2: "<"
+            3: "&"
+            _: dice.word()
+        }
+        out.AddText(piece)
+    }
+    const line = out.Text() else { "" }
+    line
+}
+
+fn document(&dice Dice, blocks u64) buffer.Buffer {
+    var out = buffer.New()
+    for i in 0..blocks {
+        if i > 0 { out.AddText("\n") }
+        const piece = match dice.roll() >> 29 {
+            0: text.Repeat("#", 1 + (dice.roll() >> 30) % 3) + " " + phrase(&dice)
+            1 | 2 | 3: "- " + phrase(&dice)
+            4: ""
+            _: phrase(&dice)
+        }
+        out.AddText(piece)
+    }
+    out
+}
+
+fn inline(&out buffer.Buffer, source buffer.Buffer) void {
+    var bold = false
+    var code = false
+    var at usize = 0
+    while at < source.Len() {
+        const c = source.At(at)
+        if c == 42 && at + 1 < source.Len() && source.At(at + 1) == 42 {
+            bold = !bold
+            out.AddText(if bold { "<b>" } else { "</b>" })
+            at += 1
+        } else if c == 96 {
+            code = !code
+            out.AddText(if code { "<code>" } else { "</code>" })
+        } else if c == 60 {
+            out.AddText("&lt;")
+        } else if c == 38 {
+            out.AddText("&amp;")
+        } else {
+            out.Push(c)
+        }
+        at += 1
+    }
+}
+
+fn wrap(&out buffer.Buffer, tag String, source buffer.Buffer) void {
+    out.AddText(f"<${tag}>")
+    inline(&out, source)
+    out.AddText(f"</${tag}>\n")
+}
+
+fn render(source String) buffer.Buffer {
+    var out = buffer.New()
+    var listed = false
+    for line in split.Split(source, "\n") {
+        const item = text.StartsWith(line, "- ")
+        if item != listed {
+            out.AddText(if item { "<ul>\n" } else { "</ul>\n" })
+            listed = item
+        }
+        const bytes = buffer.FromText(line)
+        if item {
+            wrap(&out, "li", bytes.Part(2, bytes.Len()))
+        } else if text.StartsWith(line, "#") {
+            const level = text.Find(line, " ") else { 0 }
+            wrap(&out, f"h${level}", bytes.Part(usize.From(level) + 1, bytes.Len()))
+        } else if bytes.Len() > 0 {
+            wrap(&out, "p", bytes)
+        }
+    }
+    if listed { out.AddText("</ul>\n") }
+    out
+}
+
+fn markdown(seed u64, blocks u64) u64 {
+    var dice = Dice { x = seed }
+    const source = document(&dice, blocks).Text() else { return 0 }
+    fnv(render(source))
+}

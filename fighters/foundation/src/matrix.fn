@@ -1,0 +1,22 @@
+package arena
+
+import std.array
+
+fn matrix(seed u64, n usize) u64 {
+    var dice = Dice { x = seed }
+    var a = array.Filled<f64>(n * n, 0.0)
+    var turned = array.Filled<f64>(n * n, 0.0)
+    for i in 0..n * n { a[i] = real((dice.roll() >> 8) % 1000) }
+    for i in 0..n {
+        for j in 0..n { turned[j * n + i] = real((dice.roll() >> 8) % 1000) }
+    }
+    var total u64 = 0
+    for i in 0..n {
+        for j in 0..n {
+            var cell = 0.0
+            for k in 0..n { cell += a[i * n + k] * turned[j * n + k] }
+            total = total * 31 + whole(cell) & Mask
+        }
+    }
+    total
+}

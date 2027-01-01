@@ -1,0 +1,88 @@
+package arena
+
+import std.buffer
+import std.text
+
+fn sheet(seed u64, terms u64) buffer.Buffer {
+    const signs = [" + ", " - ", " * ", " + "]
+    var dice = Dice { x = seed }
+    var out = buffer.New()
+    var depth u64 = 0
+    for i in 0..terms {
+        if i > 0 { out.AddText(signs[usize.From(dice.roll() >> 28 & 3)]) }
+        if dice.roll() >> 30 == 0 && depth < 8 {
+            out.AddText("(")
+            depth += 1
+        }
+        const value = dice.roll()
+        out.AddText(if value >> 28 == 0 { "x" } else { f"${value >> 8 & 65535}" })
+        if dice.roll() >> 30 == 0 && depth > 0 {
+            out.AddText(")")
+            depth -= 1
+        }
+    }
+    out.AddText(text.Repeat(")", depth))
+    out
+}
+
+struct Parser {
+    at usize
+    x u64
+
+    fn peek(&self, source buffer.Buffer) u64 {
+        while self.at < source.Len() && source.At(self.at) == 32 { self.at += 1 }
+        if self.at < source.Len() { source.At(self.at) } else { 0 }
+    }
+
+    fn factor(&self, source buffer.Buffer) u64 {
+        const c = self.peek(source)
+        if c == 120 {
+            self.at += 1
+            return self.x
+        }
+        if c == 40 {
+            self.at += 1
+            const inner = self.expression(source)
+            discard self.peek(source)
+            self.at += 1
+            return inner
+        }
+        var value u64 = 0
+        while self.at < source.Len() && source.At(self.at) >= 48 && source.At(self.at) <= 57 {
+            value = value * 10 + source.At(self.at) - 48
+            self.at += 1
+        }
+        value
+    }
+
+    fn term(&self, source buffer.Buffer) u64 {
+        var value = self.factor(source)
+        while self.peek(source) == 42 {
+            self.at += 1
+            value = value * self.factor(source) & Mask
+        }
+        value
+    }
+
+    fn expression(&self, source buffer.Buffer) u64 {
+        var value = self.term(source)
+        var c = self.peek(source)
+        while c == 43 || c == 45 {
+            self.at += 1
+            const next = self.term(source)
+            value = (if c == 43 { value + next } else { value + Mask + 1 - next }) & Mask
+            c = self.peek(source)
+        }
+        value
+    }
+}
+
+fn parse(seed u64, terms u64, rounds u64) u64 {
+    const source = sheet(seed, terms)
+    var total u64 = 0
+    for r in 0..rounds {
+        var parser = Parser { at = 0 x = seed + r & Mask }
+        total = total * 33 + parser.expression(source) & Mask
+    }
+    total
+}

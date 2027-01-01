@@ -1,0 +1,82 @@
+package arena
+
+import std.array
+import std.buffer
+import std.heap
+
+struct Branch {
+    count u64
+    left usize
+    right usize
+}
+
+struct Code {
+    bits u64
+    size u64
+}
+
+fn grow(data buffer.Buffer) array.Array<Branch> {
+    var nodes = array.New<Branch>()
+    for _ in 0..256 { nodes.Push(Branch { count = 0 left = 0 right = 0 }) }
+    for i in 0..data.Len() { nodes[usize.From(data.At(i))].count += 1 }
+    var open = heap.New<usize>()
+    for id in 0..nodes.Len() { if nodes[id].count > 0 { discard open.Push(id, signed(nodes[id].count)) } }
+    while open.Len() > 1 {
+        const left = open.Pop() else { break }
+        const right = open.Pop() else { break }
+        const count = nodes[left].count + nodes[right].count
+        discard open.Push(nodes.Len(), signed(count))
+        nodes.Push(Branch { count = count left = left right = right })
+    }
+    nodes
+}
+
+fn codes(nodes [Branch], at usize, code Code, &table [Code]) void {
+    if at < 256 {
+        table[at] = code
+        return
+    }
+    codes(nodes, nodes[at].left, Code { bits = code.bits << 1 size = code.size + 1 }, &table)
+    codes(nodes, nodes[at].right, Code { bits = code.bits << 1 | 1 size = code.size + 1 }, &table)
+}
+
+fn squeeze(seed u64, n u64) u64 {
+    var dice = Dice { x = seed }
+    var data = buffer.New()
+    for _ in 0..n {
+        const a = dice.roll()
+        data.Push((a & dice.roll()) >> 28)
+    }
+    const nodes = grow(data)
+    const root = nodes.Len() - 1
+    var table = array.Filled<Code>(256, Code { bits = 0 size = 0 })
+    codes(nodes, root, Code { bits = 0 size = 0 }, &table)
+    var packed = buffer.New()
+    var hold u64 = 0
+    var held u64 = 0
+    var total u64 = 0
+    for i in 0..data.Len() {
+        const code = table[usize.From(data.At(i))]
+        hold = hold << code.size | code.bits
+        held += code.size
+        total += code.size
+        while held >= 8 {
+            held -= 8
+            packed.Push(hold >> held)
+            hold = hold & (1 << held) - 1
+        }
+    }
+    if held > 0 { packed.Push(hold << 8 - held) }
+    var at = root
+    var place usize = 0
+    for i in 0..total {
+        const bit = packed.At(usize.From(i >> 3)) >> (7 - (i & 7)) & 1
+        at = if bit == 1 { nodes[at].right } else { nodes[at].left }
+        if at < 256 {
+            if at != usize.From(data.At(place)) return 0
+            place += 1
+            at = root
+        }
+    }
+    if place == data.Len() { fnv(packed) ^ total } else { 0 }
+}

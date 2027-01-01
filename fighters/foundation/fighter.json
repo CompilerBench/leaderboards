@@ -1,0 +1,30 @@
+{
+  "name": "Foundation",
+  "url": "https://lang.foundation",
+  "safety": {
+    "types": "Static type and ownership checker",
+    "memory": "One owner per value, checked indexes and arithmetic"
+  },
+  "skins": {
+    "foundation": {
+      "name": "foundation",
+      "how": "Compiled to machine code, by Forge while you edit and by LLVM for release",
+      "tools": ["foundation", "foundationc"],
+      "version": "foundationc version",
+      "says": "foundation",
+      "fetch": "foundation package prepare .",
+      "packages": "foundationc package locked .",
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && foundationc build . --backend forge --incremental-cache build/cache -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "foundationc test . --backend forge --incremental-cache build/cache"
+      },
+      "release": {
+        "build": "mkdir -p build/release && foundationc build . -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": ["build/release/arena"]
+    }
+  }
+}

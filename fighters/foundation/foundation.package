@@ -1,0 +1,10 @@
+format foundation.package/v1
+name arena
+version 0.1.0
+language 2
+source src
+test_source tests
+dependency bigint ^0.1.0 registry foundation
+dependency regex ^0.1.2 registry foundation
+dependency csv ^0.1.1 registry foundation
+dependency vec ^0.1.1 registry foundation

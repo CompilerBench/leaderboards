@@ -1,0 +1,39 @@
+{
+  "color": "#ff397e",
+  "tile": "#121016",
+  "paint": "tile",
+  "entrance": "assemble",
+  "victory": "levitate",
+  "defeat": "sit",
+  "moves": {
+    "one-owner": {
+      "name": "One Owner",
+      "feature": "One owner per value, no lifetimes",
+      "icon": "shield",
+      "script": "crouch dash hammer backflip",
+      "fx": ["aura color=own", "slash color=own > shockwave color=own"]
+    },
+    "forge-strike": {
+      "name": "Forge Strike",
+      "feature": "Its own code generator while you edit",
+      "icon": "flame",
+      "script": "charge leap slamdown backflip",
+      "fx": ["heartbeat color=fire", "pillar color=fire > $boom + embers"]
+    },
+    "checked-math": {
+      "name": "Checked Math",
+      "feature": "Checked arithmetic and indexes",
+      "icon": "checks",
+      "script": "flourish dash uppercut hopback",
+      "fx": ["grid color=own", "slash n=3 color=own > $boom"]
+    }
+  },
+  "lines": {
+    "enter": ["I brought my own compiler. I wrote it too.", "Who owns this ring? Exactly one of us."],
+    "taunt": ["You can borrow my corner. Give it back."],
+    "hit": ["That one was transferred to you."],
+    "hurt": ["Index out of bounds. Mine, apparently."],
+    "win": ["Released in reverse order. Good night."],
+    "lose": ["Fine. I will profile this."]
+  }
+}

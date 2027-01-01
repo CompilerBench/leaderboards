@@ -1,0 +1,56 @@
+package arena
+
+import std.format
+import std.io
+import std.parse
+import std.split
+import std.text
+
+fn answer(job String, a u64, b u64, c u64) u64 {
+    const n = usize.From(b)
+    match job {
+        "mix": mix(a, b)
+        "nbody": nbody(a, b)
+        "matrix": matrix(a, n)
+        "sieve": sieve(a, n)
+        "sort": sort(a, b)
+        "words": words(a, b)
+        "route": route(a, n)
+        "life": life(a, n, c)
+        "trees": trees(a, b, c)
+        "shapes": shapes(a, b)
+        "lru": lru(a, n, c)
+        "snapshots": snapshots(a, n)
+        "parse": parse(a, b, c)
+        "vm": vm(a, b)
+        "markdown": markdown(a, b)
+        "squeeze": squeeze(a, b)
+        "regex": regex(a, b)
+        "bigint": bigint(a, b, c)
+        "json": json(a, b)
+        "digest": digest(a, b, c)
+        "csv": csv(a, b)
+        "base64": base64(a, b)
+        "dates": dates(a, b)
+        "files": files(a, b)
+        _: 0
+    }
+}
+
+fn main() i32 {
+    const zero u64 = 0
+    while true {
+        const reading = spawn io.ReadStdinLine()
+        const next = $reading.wait() else { return 1 }
+        const line = next else { break }
+        const words = split.Fields(line)
+        var numbers = [zero; 3]
+        for i in 1..words.Len() {
+            const number = parse.U64(words[i]) else { return 1 }
+            numbers[i - 1] = number
+        }
+        const digits = format.U64Base(answer(words[0], numbers[0], numbers[1], numbers[2]), 16)
+        discard io.WriteStdoutText(text.Repeat("0", 8 - text.ByteLen(digits)) + digits + "\n")
+    }
+    0
+}

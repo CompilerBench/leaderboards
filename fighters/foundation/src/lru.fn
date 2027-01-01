@@ -1,0 +1,72 @@
+package arena
+
+import std.array
+import std.map
+
+struct Entry {
+    key u64
+    value u64
+    before usize
+    after usize
+}
+
+struct Cache {
+    room usize
+    places map.Map<u64, usize>
+    entries array.Array<Entry>
+
+    fn unlink(&self, at usize) void {
+        const entry = self.entries[at]
+        self.entries[entry.before].after = entry.after
+        self.entries[entry.after].before = entry.before
+    }
+
+    fn link(&self, at usize) void {
+        const last = self.entries[0].before
+        self.entries[at].before = last
+        self.entries[at].after = 0
+        self.entries[last].after = at
+        self.entries[0].before = at
+    }
+
+    fn get(&self, key u64) Option<u64> {
+        const at = self.places.Get(key, fn(at usize) usize { at })?
+        self.unlink(at)
+        self.link(at)
+        .Some(self.entries[at].value)
+    }
+
+    fn put(&self, key u64, value u64) void {
+        var at = self.entries.Len()
+        if at > self.room {
+            at = self.entries[0].after
+            self.unlink(at)
+            discard self.places.Remove(self.entries[at].key)
+            self.entries[at] = Entry { key = key value = value before = 0 after = 0 }
+        } else {
+            self.entries.Push(Entry { key = key value = value before = 0 after = 0 })
+        }
+        self.link(at)
+        discard self.places.Set(key, at)
+    }
+}
+
+fn newCache(room usize) Cache {
+    Cache { room = room places = map.New<u64, usize>(map.Words()) entries = array.Filled<Entry>(1, Entry { key = 0 value = 0 before = 0 after = 0 }) }
+}
+
+fn lru(seed u64, room usize, steps u64) u64 {
+    var dice = Dice { x = seed }
+    var cache = newCache(room)
+    var total u64 = 0
+    for _ in 0..steps {
+        const x = dice.roll()
+        const key = (x >> 8) % (u64.From(room) * 2)
+        const value = cache.get(key) else {
+            cache.put(key, x)
+            1
+        }
+        total = total * 31 + value & Mask
+    }
+    total
+}

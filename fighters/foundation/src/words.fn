@@ -1,0 +1,18 @@
+package arena
+
+import std.buffer
+import std.map
+
+fn words(seed u64, n u64) u64 {
+    var dice = Dice { x = seed }
+    var counts = map.NewText<u64>()
+    for _ in 0..n {
+        const at = counts.Place(dice.word(), 0)
+        counts[at] += 1
+    }
+    var total u64 = 0
+    counts.Each(fn(word String, count u64) void capture(&total) {
+        total = total + fnv(buffer.FromText(word)) * count * count & Mask
+    })
+    total ^ u64.From(counts.Len())
+}

@@ -1,0 +1,21 @@
+package arena
+
+import std.buffer
+import std.fs
+
+fn files(seed u64, n u64) u64 {
+    var dice = Dice { x = seed }
+    var lines = ""
+    for _ in 0..n { lines += dice.word() + "\n" }
+    discard fs.WriteTextAtomic("chore.txt", lines, 1048576)
+    const opened = fs.OpenLines("chore.txt") else { return 0 }
+    var reader = opened
+    var total u64 = 0
+    while true {
+        const next = reader.Next() else { return 0 }
+        const line = next else { break }
+        total = total * 31 + fnv(buffer.FromText(line)) & Mask
+    }
+    discard fs.RemoveFile("chore.txt")
+    total
+}

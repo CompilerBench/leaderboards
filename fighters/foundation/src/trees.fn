@@ -1,0 +1,27 @@
+package arena
+
+struct Tree {
+    value u64
+    left Option<own Tree>
+    right Option<own Tree>
+}
+
+fn plant(depth u64, x u64) own Tree {
+    if depth == 0 return own Tree { value = x left = .None right = .None }
+    const next = (x * 1664525 + 1013904223) & Mask
+    own Tree { value = x left = .Some(plant(depth - 1, next)) right = .Some(plant(depth - 1, next + 1 & Mask)) }
+}
+
+fn sum($tree own Tree) u64 {
+    const Tree { value left right } = tree
+    const first = left else { return value }
+    const second = right else { return value }
+    (sum($first) * 31 & Mask ^ sum($second)) + value & Mask
+}
+
+fn trees(seed u64, depth u64, rounds u64) u64 {
+    const kept = plant(depth, seed)
+    var total u64 = 0
+    for r in 0..rounds { total = total * 33 + sum(plant(depth, seed + r & Mask)) & Mask }
+    total ^ sum($kept)
+}

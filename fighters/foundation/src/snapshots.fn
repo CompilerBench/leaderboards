@@ -1,0 +1,43 @@
+package arena
+
+import std.array
+
+struct Node {
+    key u64
+    left usize
+    right usize
+}
+
+fn insert(&nodes array.Array<Node>, at usize, key u64) usize {
+    var node = Node { key = key left = 0 right = 0 }
+    if at != 0 {
+        node = nodes[at]
+        if key == node.key return at
+        if key < node.key { node.left = insert(&nodes, node.left, key) } else { node.right = insert(&nodes, node.right, key) }
+    }
+    nodes.Push(node)
+    nodes.Len() - 1
+}
+
+fn snapshots(seed u64, n usize) u64 {
+    var dice = Dice { x = seed }
+    var nodes = array.Filled<Node>(1, Node { key = 0 left = 0 right = 0 })
+    var versions = array.New<usize>()
+    var tree usize = 0
+    for _ in 0..n {
+        tree = insert(&nodes, tree, dice.roll() >> 12)
+        versions.Push(tree)
+    }
+    var total u64 = 0
+    for _ in 0..n {
+        var at = versions[usize.From(dice.roll()) % n]
+        const key = dice.roll() >> 12
+        var last u64 = 0
+        while at != 0 && last != key {
+            last = nodes[at].key
+            at = if key < last { nodes[at].left } else { nodes[at].right }
+        }
+        total = total * 31 + last & Mask
+    }
+    total
+}
