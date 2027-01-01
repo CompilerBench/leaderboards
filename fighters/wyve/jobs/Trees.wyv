@@ -1,0 +1,47 @@
+#import "Kit.wyv"
+
+@interface Tree : Object
+@property (strong) Tree *left;
+@property (strong) Tree *right;
+@property UInt32 value;
++ (Tree *)treeWithDepth:(UInt32)depth value:(UInt32)x;
+- (UInt32)sum;
+@end
+
+@interface Trees
++ (UInt32)run:(UInt32)seed depth:(UInt32)depth rounds:(UInt32)rounds;
+@end
+
+@implementation Tree
++ (Tree *)treeWithDepth:(UInt32)depth value:(UInt32)x
+{
+    Tree *t = [[Tree alloc] init];
+    t.value = x;
+    if (depth > 0) {
+        UInt32 next = [Wrap low:(UInt64)x * 1664525 + 1013904223];
+        t.left = [Tree treeWithDepth:depth - 1 value:next];
+        t.right = [Tree treeWithDepth:depth - 1 value:[Wrap low:(UInt64)next + 1]];
+    }
+    return t;
+}
+- (UInt32)sum
+{
+    if (self.left == nil) { return self.value; }
+    return [Wrap low:(((UInt64)[self.left sum] * 31) ^ [self.right sum]) + self.value];
+}
+@end
+
+@implementation Trees
++ (UInt32)run:(UInt32)seed depth:(UInt32)depth rounds:(UInt32)rounds
+{
+    Tree *kept = [Tree treeWithDepth:depth value:seed];
+    UInt32 total = 0;
+    for (UInt32 r = 0; r < rounds; r++) {
+        @autoreleasepool {
+            Tree *t = [Tree treeWithDepth:depth value:[Wrap low:(UInt64)seed + r]];
+            total = [Wrap low:(UInt64)total * 33 + [t sum]];
+        }
+    }
+    return total ^ [kept sum];
+}
+@end

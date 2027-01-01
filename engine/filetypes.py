@@ -15,7 +15,7 @@ HASH = r"\#[^\n]*"
 UNTYPED = r"\#(?!:|\s*@)[^\n]*"  # a comment that holds types for the checker is source, not a comment
 # suffix or file name: (comments, things that may hold a comment sign)
 SYNTAX = {
-    **{end: (SLASHES, rf"{QUOTED}|{LETTER}|`[^`]*`") for end in (".c", ".h", ".go", ".java", ".rs", ".swift", ".mod", ".sdr", ".pion", ".grace", ".odin")},
+    **{end: (SLASHES, rf"{QUOTED}|{LETTER}|`[^`]*`") for end in (".c", ".h", ".go", ".java", ".rs", ".swift", ".mod", ".sdr", ".pion", ".grace", ".odin", ".wyv")},
     **{end: (SLASHES, rf"{QUOTED}|{LETTER}|[#$]\|[^\n]*") for end in (".mbt", ".pkg")},
     ".cs": (SLASHES, rf'""".*?"""|@"[^"]*"|{QUOTED}|{LETTER}'),
     ".zig": (SLASHES, rf"{QUOTED}|{LETTER}|\\\\[^\n]*"),

@@ -1,0 +1,16 @@
+#import "Kit.wyv"
+
+@interface Mix
++ (UInt32)run:(UInt32)x steps:(UInt32)steps;
+@end
+
+@implementation Mix
++ (UInt32)run:(UInt32)x steps:(UInt32)steps
+{
+    for (UInt32 i = 0; i < steps; i++) {
+        x = [Wrap low:(UInt64)(x ^ x >> 13) * 1597334677];
+        x = [Wrap low:(UInt64)(x ^ x >> 15) + (i ^ 2654435761)];
+    }
+    return x;
+}
+@end

@@ -1,0 +1,35 @@
+{
+  "name": "Wyve",
+  "url": "https://wyve-lang.github.io/",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Bounds checks, overflow checks, and counted objects"
+  },
+  "skins": {
+    "wyve": {
+      "name": "wyvec",
+      "how": "Compiled to machine code through LLVM, without a runtime",
+      "tools": [
+        "wyvec",
+        "clang"
+      ],
+      "version": "wyvec --version",
+      "says": "wyvec",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && wyvec exe main.wyv --quick -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "wyvec run tests/All.wyv"
+      },
+      "release": {
+        "build": "mkdir -p build/release && wyvec exe main.wyv -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

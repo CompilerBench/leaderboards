@@ -1,0 +1,19 @@
+#import "Kit.wyv"
+
+@interface Digest
++ (UInt32)run:(UInt32)seed count:(UInteger)n rounds:(UInt32)rounds;
+@end
+
+@implementation Digest
++ (UInt32)run:(UInt32)seed count:(UInteger)n rounds:(UInt32)rounds
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableArray<Byte> *bytes = [MutableArray array];
+    for (UInteger i = 0; i < n; i++) { [bytes addObject:(Byte)([dice roll] >> 24)]; }
+    Data *data = [[Data dataWithBytes:bytes length:n] SHA256Hash];
+    for (UInt32 r = 0; r < rounds; r++) { data = [data SHA256Hash]; }
+    UInt32 first = 0;
+    for (UInteger i = 0; i < 4; i++) { first = first << 8 | data.bytes[i]; }
+    return first;
+}
+@end

@@ -1,0 +1,15 @@
+#import "../jobs/Route.wyv"
+#import "Check.wyv"
+
+@interface RouteTest
++ (void)run:(Check *)check;
+@end
+
+@implementation RouteTest
++ (void)run:(Check *)check
+{
+    [check that:@"route" gives:0x0121baa8 not:[Route run:1 places:50]];
+    [check that:@"route" gives:0x40d3c8e8 not:[Route run:9 places:50]];
+    [check that:@"route" gives:0x5f766293 not:[Route run:2026 places:50]];
+}
+@end

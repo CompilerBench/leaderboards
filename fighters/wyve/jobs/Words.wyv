@@ -1,0 +1,20 @@
+#import "Kit.wyv"
+
+@interface Words
++ (UInt32)run:(UInt32)seed count:(UInteger)n;
+@end
+
+@implementation Words
++ (UInt32)run:(UInt32)seed count:(UInteger)n
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableDictionary<String *, UInt32> *counts = [MutableDictionary dictionary];
+    for (UInteger i = 0; i < n; i++) { counts[[dice word]] += 1; }
+    UInt32 total = 0;
+    for (String *word in counts) {
+        UInt32 times = counts[word];
+        total = [Wrap low:total + (UInt64)[Wrap hash:word] * times * times];
+    }
+    return total ^ (UInt32)counts.count;
+}
+@end

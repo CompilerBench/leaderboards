@@ -1,0 +1,15 @@
+#import "../jobs/Shapes.wyv"
+#import "Check.wyv"
+
+@interface ShapesTest
++ (void)run:(Check *)check;
+@end
+
+@implementation ShapesTest
++ (void)run:(Check *)check
+{
+    [check that:@"shapes" gives:0xe1c9c808 not:[Shapes run:1 steps:2000]];
+    [check that:@"shapes" gives:0xf7de4a34 not:[Shapes run:9 steps:2000]];
+    [check that:@"shapes" gives:0x76c67dff not:[Shapes run:2026 steps:2000]];
+}
+@end

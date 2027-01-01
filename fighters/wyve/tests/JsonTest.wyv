@@ -1,0 +1,15 @@
+#import "../jobs/Json.wyv"
+#import "Check.wyv"
+
+@interface JsonTest
++ (void)run:(Check *)check;
+@end
+
+@implementation JsonTest
++ (void)run:(Check *)check
+{
+    [check that:@"json" gives:0xf791ede3 not:[Json run:1 count:20]];
+    [check that:@"json" gives:0x3b2fa895 not:[Json run:9 count:20]];
+    [check that:@"json" gives:0x23ed4cba not:[Json run:2026 count:20]];
+}
+@end

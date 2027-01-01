@@ -1,0 +1,15 @@
+#import "../jobs/Digest.wyv"
+#import "Check.wyv"
+
+@interface DigestTest
++ (void)run:(Check *)check;
+@end
+
+@implementation DigestTest
++ (void)run:(Check *)check
+{
+    [check that:@"digest" gives:0x096af1d8 not:[Digest run:1 count:100 rounds:3]];
+    [check that:@"digest" gives:0x26031f4c not:[Digest run:9 count:100 rounds:3]];
+    [check that:@"digest" gives:0xe3742221 not:[Digest run:2026 count:100 rounds:3]];
+}
+@end

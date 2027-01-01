@@ -1,0 +1,73 @@
+#import "jobs/Base64.wyv"
+#import "jobs/BigInt.wyv"
+#import "jobs/Csv.wyv"
+#import "jobs/Dates.wyv"
+#import "jobs/Digest.wyv"
+#import "jobs/Files.wyv"
+#import "jobs/Json.wyv"
+#import "jobs/Life.wyv"
+#import "jobs/Lru.wyv"
+#import "jobs/Markdown.wyv"
+#import "jobs/Matrix.wyv"
+#import "jobs/Mix.wyv"
+#import "jobs/NBody.wyv"
+#import "jobs/Parse.wyv"
+#import "jobs/Regex.wyv"
+#import "jobs/Route.wyv"
+#import "jobs/Shapes.wyv"
+#import "jobs/Sieve.wyv"
+#import "jobs/Snapshots.wyv"
+#import "jobs/Sort.wyv"
+#import "jobs/Squeeze.wyv"
+#import "jobs/Trees.wyv"
+#import "jobs/Vm.wyv"
+#import "jobs/Words.wyv"
+
+@interface Arena
++ (UInt32)run:(String *)job seed:(UInt32)seed with:(UInt32)b and:(UInt32)c;
+@end
+
+@implementation Arena
++ (UInt32)run:(String *)job seed:(UInt32)seed with:(UInt32)b and:(UInt32)c
+{
+    if ([job isEqualToString:@"mix"]) { return [Mix run:seed steps:b]; }
+    if ([job isEqualToString:@"nbody"]) { return [NBody run:seed steps:b]; }
+    if ([job isEqualToString:@"matrix"]) { return [Matrix run:seed size:b]; }
+    if ([job isEqualToString:@"sieve"]) { return [Sieve run:seed count:b]; }
+    if ([job isEqualToString:@"sort"]) { return [Sort run:seed count:b]; }
+    if ([job isEqualToString:@"words"]) { return [Words run:seed count:b]; }
+    if ([job isEqualToString:@"route"]) { return [Route run:seed places:b]; }
+    if ([job isEqualToString:@"life"]) { return [Life run:seed size:b rounds:c]; }
+    if ([job isEqualToString:@"trees"]) { return [Trees run:seed depth:b rounds:c]; }
+    if ([job isEqualToString:@"shapes"]) { return [Shapes run:seed steps:b]; }
+    if ([job isEqualToString:@"lru"]) { return [Lru run:seed room:b steps:c]; }
+    if ([job isEqualToString:@"snapshots"]) { return [Snapshots run:seed count:b]; }
+    if ([job isEqualToString:@"parse"]) { return [Parse run:seed terms:b rounds:c]; }
+    if ([job isEqualToString:@"vm"]) { return [Vm run:seed loops:b]; }
+    if ([job isEqualToString:@"markdown"]) { return [Markdown run:seed blocks:b]; }
+    if ([job isEqualToString:@"squeeze"]) { return [Squeeze run:seed count:b]; }
+    if ([job isEqualToString:@"regex"]) { return [Regex run:seed pieces:b]; }
+    if ([job isEqualToString:@"bigint"]) { return [BigInt run:seed count:b rounds:c]; }
+    if ([job isEqualToString:@"json"]) { return [Json run:seed count:b]; }
+    if ([job isEqualToString:@"digest"]) { return [Digest run:seed count:b rounds:c]; }
+    if ([job isEqualToString:@"csv"]) { return [Csv run:seed count:b]; }
+    if ([job isEqualToString:@"base64"]) { return [Base64 run:seed count:b]; }
+    if ([job isEqualToString:@"dates"]) { return [Dates run:seed count:b]; }
+    if ([job isEqualToString:@"files"]) { return [Files run:seed count:b]; }
+    return 0;
+}
+@end
+
+int main(void)
+{
+    while (YES) {
+        @autoreleasepool {
+            String *line = [Input readLine];
+            if (line.length == 0) { return 0; }
+            Array<String *> *words = [[line stringByTrimmingWhitespace] componentsSeparatedByString:@" "];
+            UInt32 numbers[3] = {0, 0, 0};
+            for (UInteger i = 1; i < words.count; i++) { numbers[i - 1] = (UInt32)[words[i] integerValue]; }
+            Log(@"%08x", [Arena run:words[0] seed:numbers[0] with:numbers[1] and:numbers[2]]);
+        }
+    }
+}

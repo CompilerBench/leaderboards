@@ -1,0 +1,15 @@
+#import "../jobs/Base64.wyv"
+#import "Check.wyv"
+
+@interface Base64Test
++ (void)run:(Check *)check;
+@end
+
+@implementation Base64Test
++ (void)run:(Check *)check
+{
+    [check that:@"base64" gives:0x591991d7 not:[Base64 run:1 count:100]];
+    [check that:@"base64" gives:0xf282c169 not:[Base64 run:9 count:100]];
+    [check that:@"base64" gives:0x0cf7e580 not:[Base64 run:2026 count:100]];
+}
+@end
