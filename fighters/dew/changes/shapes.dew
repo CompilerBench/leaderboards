@@ -1,0 +1,71 @@
+local enum Shape {
+    Adder(U32)
+    Scaler(U32)
+    Turner(U32)
+    Counter(U32)
+    Mixer(U32)
+}
+
+local fn make_shape(x: U32) -> Shape {
+    match x % 5u32 {
+        0u32 => Shape::Adder(x)
+        1u32 => Shape::Scaler(x)
+        2u32 => Shape::Turner(x)
+        3u32 => Shape::Counter(x)
+        _ => Shape::Mixer(x)
+    }
+}
+
+local fn shape_hit(shapes: &Array<Shape>, idx: U32, x: U32) -> U32 {
+    match shapes[idx] {
+        Adder(s) => {
+            let ns = s + x
+            shapes[idx] = Shape::Adder(ns)
+            ns >> 3u32
+        }
+        Scaler(s) => {
+            let ns = (s ^ x) * 31u32
+            shapes[idx] = Shape::Scaler(ns)
+            ns >> 5u32
+        }
+        Turner(s) => {
+            let ns = rotl32(s, 5u32) + x
+            shapes[idx] = Shape::Turner(ns)
+            ns
+        }
+        Counter(s) => {
+            let ns = s + 1u32
+            shapes[idx] = Shape::Counter(ns)
+            ns * x
+        }
+        Mixer(s) => {
+            let ns = (s + x) ^ (s >> 7u32)
+            shapes[idx] = Shape::Mixer(ns)
+            ns >> 1u32
+        }
+    }
+}
+
+fn job_shapes(seed: U32, steps: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let shapes: Array<Shape> = []
+    shapes.reserve(1024u32)
+    var i = 0u32
+    while i < 1024u32 {
+        let _ = shapes.push(make_shape(dice.roll()))
+        i = i + 1u32
+    }
+    var x = dice.x
+    var s = 0u32
+    while s < steps {
+        let h = shape_hit(&shapes, (x >> 12u32) & 1023u32, x)
+        x = (x * 1664525u32 + 1013904223u32) ^ h
+        s = s + 1u32
+    }
+    i = 0u32
+    while i < 1024u32 {
+        x = x * 33u32 + shape_hit(&shapes, i, 1u32)
+        i = i + 1u32
+    }
+    x
+}

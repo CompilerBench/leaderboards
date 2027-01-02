@@ -1,0 +1,59 @@
+local struct WordSpan {
+    start: U32
+    len: U32
+    hash: U32
+}
+
+fn job_words(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let map = StringMap::new::<U32>()
+    let pool: Array<U8> = []
+    let spans: Array<WordSpan> = []
+    let counts: Array<U32> = []
+    let buf: Array<U8> = []
+    var i = 0u32
+    while i < n {
+        buf.clear()
+        let len = dice.word_into(&buf)
+        match map.get_slice_opt(&buf, 0u32, len) {
+            Some(idx) => {
+                counts[idx] = counts[idx] + 1u32
+            }
+            None => {
+                let start = pool.length
+                var j = 0u32
+                while j < len {
+                    let _ = pool.push(buf[j])
+                    j = j + 1u32
+                }
+                let idx = spans.length
+                let _ = spans.push(WordSpan::{ start: start; len: len; hash: fnv_bytes(&buf) })
+                let _ = counts.push(1u32)
+                let _ = map.put_slice(&buf, 0u32, len, idx)
+            }
+        }
+        i = i + 1u32
+    }
+    var total = 0u32
+    let limit = if spans.length < 10u32 { spans.length } else { 10u32 }
+    var k = 0u32
+    while k < limit {
+        var best = 0u32
+        var found = false
+        i = 0u32
+        while i < spans.length {
+            if counts[i] > 0u32 {
+                if !found || counts[i] > counts[best] || (counts[i] == counts[best] &&
+                    bytes_slice_compare(&pool, spans[i].start, spans[i].start + spans[i].len, spans[best].start, spans[best].start + spans[best].len) < 0) {
+                    best = i
+                    found = true
+                }
+            }
+            i = i + 1u32
+        }
+        total = total * 31u32 + spans[best].hash + counts[best]
+        counts[best] = 0u32
+        k = k + 1u32
+    }
+    total
+}

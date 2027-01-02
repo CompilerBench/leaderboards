@@ -1,0 +1,80 @@
+{
+  "color": "#1565c0",
+  "tile": "#ffffff",
+  "paint": "tile",
+  "tags": {
+    "runs": ["native"],
+    "built": ["homegrown"],
+    "memory": ["arenas"],
+    "style": ["imperative"]
+  },
+  "entrance": "drop",
+  "victory": "bow",
+  "defeat": "melt",
+  "moves": {
+    "direct-ssa": {
+      "name": "Direct to SSA",
+      "feature": "Lowers straight to SSA with no AST",
+      "icon": "bolt",
+      "script": "charge dash uppercut",
+      "fx": [
+        "gather color=sky",
+        "laser color=own > blast + speedlines"
+      ]
+    },
+    "scratch-reclaim": {
+      "name": "Scratch Reclaim",
+      "feature": "LIFO region storage, no GC",
+      "icon": "blocks",
+      "script": "crouch leap slamdown",
+      "fx": [
+        "wave color=ice > splash + quake"
+      ]
+    },
+    "formal-proof": {
+      "name": "Strict Proof",
+      "feature": "Formal verification before codegen",
+      "icon": "checks",
+      "script": "flourish blink smite",
+      "fx": [
+        "runes color=gold",
+        "pillar color=sky > $boom"
+      ]
+    },
+    "checked-trap": {
+      "name": "Checked Trap",
+      "feature": "Bounds checks on every array access",
+      "icon": "shield",
+      "script": "charge push",
+      "fx": [
+        "shell color=own",
+        "shockwave color=ice > shatter"
+      ]
+    }
+  },
+  "lines": {
+    "enter": [
+      "No AST, no GC, no libc. Just clean drops.",
+      "Compiled myself before breakfast."
+    ],
+    "taunt": [
+      "Still waiting on your linker?",
+      "Nice syntax tree. Did you really need it?"
+    ],
+    "hit": [
+      "Lowered straight to SSA.",
+      "Reclaimed on exit."
+    ],
+    "hurt": [
+      "Trapped cleanly.",
+      "Check failed. Still sound."
+    ],
+    "win": [
+      "Static binary, zero baggage.",
+      "Proved before a single byte ran."
+    ],
+    "lose": [
+      "Evaporating. Back with the next tide."
+    ]
+  }
+}

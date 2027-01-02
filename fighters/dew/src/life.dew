@@ -1,0 +1,53 @@
+local fn life_step(src: &Array<U8>, dst: &Array<U8>, size: U32) -> Unit {
+    var y = 0u32
+    while y < size {
+        let up = (if y == 0u32 { size - 1u32 } else { y - 1u32 }) * size
+        let row = y * size
+        let dn = (if y + 1u32 == size { 0u32 } else { y + 1u32 }) * size
+        var x = 0u32
+        while x < size {
+            let lt = if x == 0u32 { size - 1u32 } else { x - 1u32 }
+            let rt = if x + 1u32 == size { 0u32 } else { x + 1u32 }
+            let near = u32_from_u8(src[up + lt]) + u32_from_u8(src[up + x]) + u32_from_u8(src[up + rt]) +
+                u32_from_u8(src[row + lt]) + u32_from_u8(src[row + rt]) +
+                u32_from_u8(src[dn + lt]) + u32_from_u8(src[dn + x]) + u32_from_u8(src[dn + rt])
+            dst[row + x] = if near == 3u32 || (near == 2u32 && src[row + x] != 0u8) { 1u8 } else { 0u8 }
+            x = x + 1u32
+        }
+        y = y + 1u32
+    }
+}
+
+fn job_life(seed: U32, size: U32, rounds: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let cells = size * size
+    let a: Array<U8> = []
+    let b: Array<U8> = []
+    a.reserve(cells)
+    b.reserve(cells)
+    var i = 0u32
+    while i < cells {
+        let _ = a.push(if (dice.roll() >> 30u32) == 0u32 { 1u8 } else { 0u8 })
+        let _ = b.push(0u8)
+        i = i + 1u32
+    }
+    var r = 0u32
+    var flip = false
+    while r < rounds {
+        if !flip {
+            life_step(&a, &b, size)
+        } else {
+            life_step(&b, &a, size)
+        }
+        flip = !flip
+        r = r + 1u32
+    }
+    let out = if flip { &b } else { &a }
+    var total = 0u32
+    i = 0u32
+    while i < cells {
+        total = total * 31u32 + u32_from_u8(out[i])
+        i = i + 1u32
+    }
+    total
+}

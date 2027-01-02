@@ -1,0 +1,31 @@
+fn job_digest(seed: U32, n: U32, rounds: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let data: Array<U8> = []
+    data.reserve(n)
+    var i = 0u32
+    while i < n {
+        let _ = data.push(u8_from_u32_trunc(dice.roll() >> 24u32))
+        i = i + 1u32
+    }
+    let a: Array<U8> = []
+    let b: Array<U8> = []
+    let _ = sha256(&data, &a)
+    var r = 0u32
+    var flip = false
+    while r < rounds {
+        if !flip {
+            b.clear()
+            let _ = sha256(&a, &b)
+        } else {
+            a.clear()
+            let _ = sha256(&b, &a)
+        }
+        flip = !flip
+        r = r + 1u32
+    }
+    let out = if flip { &b } else { &a }
+    (u32_from_u8(out[0u32]) << 24u32) |
+        (u32_from_u8(out[1u32]) << 16u32) |
+        (u32_from_u8(out[2u32]) << 8u32) |
+        u32_from_u8(out[3u32])
+}

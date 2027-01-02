@@ -1,0 +1,31 @@
+struct SortRecord {
+    key: U32
+    id: U32
+}
+
+#impl(ord)
+fn SortRecord::cmp(a: &SortRecord, b: &SortRecord) -> I32 {
+    if a.key != b.key {
+        return if a.key < b.key { -1 } else { 1 }
+    }
+    if a.id > b.id { -1 } else if a.id < b.id { 1 } else { 0 }
+}
+
+fn job_sort(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let records: Array<SortRecord> = []
+    records.reserve(n)
+    var i = 0u32
+    while i < n {
+        let _ = records.push(SortRecord::{ key: dice.roll() >> 20u32; id: i })
+        i = i + 1u32
+    }
+    let _ = Array::sort(&records)
+    var total = 0u32
+    i = 0u32
+    while i < n {
+        total = total * 31u32 + (records[i].id ^ records[i].key)
+        i = i + 1u32
+    }
+    total
+}

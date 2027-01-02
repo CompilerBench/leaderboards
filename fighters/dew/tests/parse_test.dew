@@ -1,0 +1,5 @@
+test "parse" {
+    assert(job_parse(1u32, 50u32, 2u32) == 0x918887bdu32)
+    assert(job_parse(9u32, 50u32, 2u32) == 0x2f8d9551u32)
+    assert(job_parse(2026u32, 50u32, 2u32) == 0x8cbe556fu32)
+}

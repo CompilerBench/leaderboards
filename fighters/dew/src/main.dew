@@ -1,0 +1,78 @@
+local fn next_tok(line: &Array<U8>, pos: &Array<U32>) -> ByteSpan {
+    let n = line.length
+    var i = pos[0u32]
+    while i < n && line[i] <= 32u8 {
+        i = i + 1u32
+    }
+    let start = i
+    while i < n && line[i] > 32u8 {
+        i = i + 1u32
+    }
+    pos[0u32] = i
+    ByteSpan::new(start, i)
+}
+
+local fn next_u32(line: &Array<U8>, pos: &Array<U32>) -> U32 {
+    let sp = next_tok(line, pos)
+    match parse_u32_decimal_slice(line, sp.start(), sp.end()) {
+        Some(v) => v
+        None => 0u32
+    }
+}
+
+local fn dispatch(line: &Array<U8>) -> Option<U32> {
+    let pos: Array<U32> = [0u32]
+    let cmd = next_tok(line, &pos)
+    if cmd.is_empty() { return None }
+    let a = next_u32(line, &pos)
+    let b = next_u32(line, &pos)
+    let c = next_u32(line, &pos)
+    if cmd.eq_str(line, "mix") { return Some(job_mix(a, b)) }
+    if cmd.eq_str(line, "nbody") { return Some(job_nbody(a, b)) }
+    if cmd.eq_str(line, "matrix") { return Some(job_matrix(a, b)) }
+    if cmd.eq_str(line, "sieve") { return Some(job_sieve(a, b)) }
+    if cmd.eq_str(line, "sort") { return Some(job_sort(a, b)) }
+    if cmd.eq_str(line, "words") { return Some(job_words(a, b)) }
+    if cmd.eq_str(line, "route") { return Some(job_route(a, b)) }
+    if cmd.eq_str(line, "life") { return Some(job_life(a, b, c)) }
+    if cmd.eq_str(line, "trees") { return Some(job_trees(a, b, c)) }
+    if cmd.eq_str(line, "shapes") { return Some(job_shapes(a, b)) }
+    if cmd.eq_str(line, "lru") { return Some(job_lru(a, b, c)) }
+    if cmd.eq_str(line, "snapshots") { return Some(job_snapshots(a, b)) }
+    if cmd.eq_str(line, "parse") { return Some(job_parse(a, b, c)) }
+    if cmd.eq_str(line, "vm") { return Some(job_vm(a, b)) }
+    if cmd.eq_str(line, "markdown") { return Some(job_markdown(a, b)) }
+    if cmd.eq_str(line, "squeeze") { return Some(job_squeeze(a, b)) }
+    if cmd.eq_str(line, "regex") { return Some(job_regex(a, b)) }
+    if cmd.eq_str(line, "bigint") { return Some(job_bigint(a, b, c)) }
+    if cmd.eq_str(line, "json") { return Some(job_json(a, b)) }
+    if cmd.eq_str(line, "digest") { return Some(job_digest(a, b, c)) }
+    if cmd.eq_str(line, "csv") { return Some(job_csv(a, b)) }
+    if cmd.eq_str(line, "base64") { return Some(job_base64(a, b)) }
+    if cmd.eq_str(line, "dates") { return Some(job_dates(a, b)) }
+    if cmd.eq_str(line, "files") { return Some(job_files(a, b)) }
+    None
+}
+
+pub fn main() -> U32 {
+    let stdin = Reader::stdin()
+    let stdout = Writer::stdout()
+    let line: Array<U8> = []
+    let out: Array<U8> = []
+    while true {
+        line.clear()
+        match stdin.read_line_trim_cr(&line, 4096u32) {
+            Ok(Some(_)) => {
+                if dispatch(&line) is Some(ans) {
+                    out.clear()
+                    let _ = append_u32_hex_padded(&out, ans, false)
+                    let _ = out.push(b'\n')
+                    let _ = stdout.write_all(&out)
+                    let _ = stdout.flush()
+                }
+            }
+            _ => { break }
+        }
+    }
+    0u32
+}

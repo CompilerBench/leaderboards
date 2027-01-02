@@ -1,0 +1,95 @@
+local const VM_PROGRAM: String = "get 0 push 1664525 mul push 1013904223 add set 0\nget 0 push 13 shr push 255 and set 2\nget 2 load get 0 xor get 2 store\nget 1 get 2 load add set 1\nget 3 push 4294967295 add set 3\nget 3 jump 0 halt\n"
+
+local const OP_PUSH: U32 = 1u32
+local const OP_GET: U32 = 2u32
+local const OP_SET: U32 = 3u32
+local const OP_LOAD: U32 = 4u32
+local const OP_STORE: U32 = 5u32
+local const OP_ADD: U32 = 6u32
+local const OP_MUL: U32 = 7u32
+local const OP_XOR: U32 = 8u32
+local const OP_AND: U32 = 9u32
+local const OP_SHR: U32 = 10u32
+local const OP_JUMP: U32 = 11u32
+local const OP_HALT: U32 = 12u32
+
+local fn vm_assemble(src: String, ops: &Array<U32>, args: &Array<U32>) -> Unit {
+    let bytes: Array<U8> = []
+    let _ = bytes_append_string(&bytes, src)
+    let n = bytes.length
+    var i = 0u32
+    while i < n {
+        while i < n && bytes[i] <= 32u8 { i = i + 1u32 }
+        if i >= n { break }
+        let start = i
+        while i < n && bytes[i] > 32u8 { i = i + 1u32 }
+        if bytes[start] >= b'0' && bytes[start] <= b'9' {
+            if parse_u32_decimal_slice(&bytes, start, i) is Some(v) {
+                args[args.length - 1u32] = v
+            }
+        } else {
+            let op = if bytes_slice_eq_str(&bytes, start, i, "push") { OP_PUSH }
+                else if bytes_slice_eq_str(&bytes, start, i, "get") { OP_GET }
+                else if bytes_slice_eq_str(&bytes, start, i, "set") { OP_SET }
+                else if bytes_slice_eq_str(&bytes, start, i, "load") { OP_LOAD }
+                else if bytes_slice_eq_str(&bytes, start, i, "store") { OP_STORE }
+                else if bytes_slice_eq_str(&bytes, start, i, "add") { OP_ADD }
+                else if bytes_slice_eq_str(&bytes, start, i, "mul") { OP_MUL }
+                else if bytes_slice_eq_str(&bytes, start, i, "xor") { OP_XOR }
+                else if bytes_slice_eq_str(&bytes, start, i, "and") { OP_AND }
+                else if bytes_slice_eq_str(&bytes, start, i, "shr") { OP_SHR }
+                else if bytes_slice_eq_str(&bytes, start, i, "jump") { OP_JUMP }
+                else { OP_HALT }
+            let _ = ops.push(op)
+            let _ = args.push(0u32)
+        }
+    }
+}
+
+fn job_vm(seed: U32, loops: U32) -> U32 {
+    let ops: Array<U32> = []
+    let args: Array<U32> = []
+    vm_assemble(VM_PROGRAM, &ops, &args)
+    let mem: Array<U32> = []
+    let _ = buffer_append_zero_words(&mem, 256u32)
+    let slots: Array<U32> = [seed, 0u32, 0u32, loops]
+    let stack: Array<U32> = []
+    var at = 0u32
+    while true {
+        let op = ops[at]
+        let arg = args[at]
+        at = at + 1u32
+        match op {
+            OP_PUSH => { let _ = stack.push(arg); }
+            OP_GET => { let _ = stack.push(slots[arg]); }
+            OP_SET => { slots[arg] = stack[stack.length - 1u32]; let _ = stack.truncate(stack.length - 1u32); }
+            OP_LOAD => { let a = stack[stack.length - 1u32]; stack[stack.length - 1u32] = mem[a]; }
+            OP_STORE => {
+                let w = stack[stack.length - 1u32]
+                let v = stack[stack.length - 2u32]
+                let _ = stack.truncate(stack.length - 2u32)
+                mem[w] = v
+            }
+            OP_JUMP => {
+                let c = stack[stack.length - 1u32]
+                let _ = stack.truncate(stack.length - 1u32)
+                if c != 0u32 { at = arg }
+            }
+            OP_HALT => { return slots[1u32] }
+            _ => {
+                let b = stack[stack.length - 1u32]
+                let a = stack[stack.length - 2u32]
+                let _ = stack.truncate(stack.length - 1u32)
+                let r = match op {
+                    OP_ADD => a + b
+                    OP_MUL => a * b
+                    OP_XOR => a ^ b
+                    OP_AND => a & b
+                    _ => a >> b
+                }
+                stack[stack.length - 1u32] = r
+            }
+        }
+    }
+    0u32
+}

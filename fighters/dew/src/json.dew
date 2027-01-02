@@ -1,0 +1,73 @@
+fn job_json(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let buf: Array<U8> = []
+    let word: Array<U8> = []
+    let st = JsonState::new()
+    let _ = st.write_arr_begin(&buf)
+    var i = 0u32
+    while i < n {
+        let _ = st.write_obj_begin(&buf)
+        let _ = st.write_key(&buf, "id")
+        let _ = st.write_u64(&buf, u64_from_u32(i))
+        let _ = st.write_key(&buf, "name")
+        word.clear()
+        let _ = dice.word_into(&word)
+        let _ = st.write_bytes(&buf, &word)
+        let _ = st.write_key(&buf, "score")
+        let _ = st.write_u64(&buf, u64_from_u32(dice.roll() >> 12u32))
+        let _ = st.write_key(&buf, "good")
+        let _ = st.write_bool(&buf, (dice.roll() >> 31u32) == 1u32)
+        let _ = st.write_key(&buf, "tags")
+        let _ = st.write_arr_begin(&buf)
+        let ntags = dice.roll() >> 30u32
+        var t = 0u32
+        while t < ntags {
+            word.clear()
+            let _ = dice.word_into(&word)
+            let _ = st.write_bytes(&buf, &word)
+            t = t + 1u32
+        }
+        let _ = st.write_arr_end(&buf)
+        let _ = st.write_obj_end(&buf)
+        i = i + 1u32
+    }
+    let _ = st.write_arr_end(&buf)
+
+    let tokens: Array<U32> = []
+    let doc = match JsonDoc::parse(&buf, &tokens) {
+        Ok(d) => d
+        Err(_) => { return 0u32 }
+    }
+    let ntok = doc.token_count()
+    var total = 0u32
+    var pos = 1u32
+    while pos < ntok && json_token_kind(&tokens, pos) != JSON_ARR_END {
+        let person = doc.val(pos)
+        let id = match person.get("id") {
+            Some(v) => match v.as_u64() { Some(u) => u32_low(u); None => 0u32 }
+            None => 0u32
+        }
+        word.clear()
+        if person.get("name") is Some(v) {
+            let _ = v.decode_string(&word)
+        }
+        let tags_len = match person.get("tags") {
+            Some(v) => v.len()
+            None => 0u32
+        }
+        total = total * 31u32 + id + word.length + tags_len
+        let good = match person.get("good") {
+            Some(v) => match v.as_bool() { Some(b) => b; None => false }
+            None => false
+        }
+        if good {
+            let score = match person.get("score") {
+                Some(v) => match v.as_u64() { Some(u) => u32_low(u); None => 0u32 }
+                None => 0u32
+            }
+            total = total + score
+        }
+        pos = json_skip(&tokens, pos)
+    }
+    total
+}

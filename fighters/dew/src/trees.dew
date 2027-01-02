@@ -1,0 +1,45 @@
+local const TREE_NONE: U32 = 0xFFFFFFFFu32
+
+local struct TreeNode {
+    left: U32
+    right: U32
+    value: U32
+}
+
+local recursive fn tree_build(depth: U32, x: U32, nodes: &Array<TreeNode>) -> U32 {
+    if depth == 0u32 {
+        let idx = nodes.length
+        let _ = nodes.push(TreeNode::{ left: TREE_NONE; right: TREE_NONE; value: x })
+        return idx
+    }
+    let nx = x * 1664525u32 + 1013904223u32
+    let l = tree_build(depth - 1u32, nx, nodes)
+    let r = tree_build(depth - 1u32, nx + 1u32, nodes)
+    let idx = nodes.length
+    let _ = nodes.push(TreeNode::{ left: l; right: r; value: x })
+    idx
+}
+
+local recursive fn tree_sum(idx: U32, nodes: &Array<TreeNode>) -> U32 {
+    let nd = nodes[idx]
+    if nd.left == TREE_NONE { return nd.value }
+    ((tree_sum(nd.left, nodes) * 31u32) ^ tree_sum(nd.right, nodes)) + nd.value
+}
+
+local fn tree_round(depth: U32, seed: U32) -> U32 {
+    let nodes: Array<TreeNode> = []
+    let root = tree_build(depth, seed, &nodes)
+    tree_sum(root, &nodes)
+}
+
+fn job_trees(seed: U32, depth: U32, rounds: U32) -> U32 {
+    let kept_nodes: Array<TreeNode> = []
+    let kept = tree_build(depth, seed, &kept_nodes)
+    var total = 0u32
+    var r = 0u32
+    while r < rounds {
+        total = total * 33u32 + tree_round(depth, seed + r)
+        r = r + 1u32
+    }
+    total ^ tree_sum(kept, &kept_nodes)
+}

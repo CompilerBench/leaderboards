@@ -1,0 +1,20 @@
+fn job_lru(seed: U32, room: U32, steps: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let cache = LruCache::new::<U32, U32>(room)
+    var total = 0u32
+    var now = 0u32
+    while now < steps {
+        let x = dice.roll()
+        let key = (x >> 8u32) % (room * 2u32)
+        let val = match cache.get_opt(key) {
+            Some(v) => v
+            None => {
+                let _ = cache.put(key, x)
+                1u32
+            }
+        }
+        total = total * 31u32 + val
+        now = now + 1u32
+    }
+    total
+}

@@ -1,0 +1,5 @@
+test "files" {
+    assert(job_files(1u32, 20u32) == 0x8540c784u32)
+    assert(job_files(9u32, 20u32) == 0x49280aa7u32)
+    assert(job_files(2026u32, 20u32) == 0xf8275eeeu32)
+}

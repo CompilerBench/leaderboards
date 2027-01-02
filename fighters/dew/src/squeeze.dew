@@ -1,0 +1,120 @@
+local const HUFF_NONE: U32 = 0xFFFFFFFFu32
+
+local struct HuffNode {
+    count: U32
+    id: U32
+    left: U32
+    right: U32
+}
+
+local fn huff_less(nodes: &Array<HuffNode>, a: U32, b: U32) -> Bool {
+    let na = nodes[a]
+    let nb = nodes[b]
+    if na.count != nb.count { return na.count < nb.count }
+    na.id < nb.id
+}
+
+local fn huff_pop_min(nodes: &Array<HuffNode>, active: &Array<U32>) -> U32 {
+    var best_i = 0u32
+    var i = 1u32
+    while i < active.length {
+        if huff_less(nodes, active[i], active[best_i]) { best_i = i }
+        i = i + 1u32
+    }
+    let idx = active[best_i]
+    let last = active.length - 1u32
+    active[best_i] = active[last]
+    let _ = active.truncate(last)
+    idx
+}
+
+local recursive fn huff_codes(nodes: &Array<HuffNode>, idx: U32, bits: U32, size: U32, cb: &Array<U32>, cl: &Array<U32>) -> Unit {
+    let nd = nodes[idx]
+    if nd.left != HUFF_NONE && nd.right != HUFF_NONE {
+        huff_codes(nodes, nd.left, bits << 1u32, size + 1u32, cb, cl);
+        huff_codes(nodes, nd.right, (bits << 1u32) | 1u32, size + 1u32, cb, cl);
+    } else {
+        cb[nd.id] = bits
+        cl[nd.id] = size
+    }
+}
+
+fn job_squeeze(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let data: Array<U8> = []
+    data.reserve(n)
+    let counts: Array<U32> = []
+    let _ = buffer_append_zero_words(&counts, 256u32)
+    var i = 0u32
+    while i < n {
+        let b = (dice.roll() & dice.roll()) >> 28u32
+        let _ = data.push(u8_from_u32_trunc(b))
+        counts[b] = counts[b] + 1u32
+        i = i + 1u32
+    }
+    let nodes: Array<HuffNode> = []
+    let active: Array<U32> = []
+    i = 0u32
+    while i < 256u32 {
+        if counts[i] > 0u32 {
+            let idx = nodes.length
+            let _ = nodes.push(HuffNode::{ count: counts[i]; id: i; left: HUFF_NONE; right: HUFF_NONE })
+            let _ = active.push(idx)
+        }
+        i = i + 1u32
+    }
+    var made = 256u32
+    while active.length > 1u32 {
+        let a = huff_pop_min(&nodes, &active)
+        let b = huff_pop_min(&nodes, &active)
+        let idx = nodes.length
+        let _ = nodes.push(HuffNode::{ count: nodes[a].count + nodes[b].count; id: made; left: a; right: b })
+        let _ = active.push(idx)
+        made = made + 1u32
+    }
+    let root = active[0u32]
+    let cb: Array<U32> = []
+    let cl: Array<U32> = []
+    let _ = buffer_append_zero_words(&cb, 256u32)
+    let _ = buffer_append_zero_words(&cl, 256u32)
+    huff_codes(&nodes, root, 0u32, 0u32, &cb, &cl)
+
+    let packed: Array<U8> = []
+    var hold = 0u32
+    var held = 0u32
+    var total = 0u32
+    i = 0u32
+    while i < n {
+        let sym = u32_from_u8(data[i])
+        let sz = cl[sym]
+        hold = (hold << sz) | cb[sym]
+        held = held + sz
+        total = total + sz
+        while held >= 8u32 {
+            held = held - 8u32
+            let _ = packed.push(u8_from_u32_trunc(hold >> held))
+            hold = hold & ((1u32 << held) - 1u32)
+        }
+        i = i + 1u32
+    }
+    if held > 0u32 {
+        let _ = packed.push(u8_from_u32_trunc(hold << (8u32 - held)))
+    }
+
+    let out: Array<U8> = []
+    out.reserve(n)
+    var cur = root
+    i = 0u32
+    while i < total {
+        let bit = (u32_from_u8(packed[i >> 3u32]) >> (7u32 - (i & 7u32))) & 1u32
+        let child = if bit != 0u32 { nodes[cur].right } else { nodes[cur].left }
+        if nodes[child].left == HUFF_NONE {
+            let _ = out.push(u8_from_u32_trunc(nodes[child].id))
+            cur = root
+        } else {
+            cur = child
+        }
+        i = i + 1u32
+    }
+    if bytes_buf_equal(&out, &data) { fnv_bytes(&packed) ^ total } else { 0u32 }
+}

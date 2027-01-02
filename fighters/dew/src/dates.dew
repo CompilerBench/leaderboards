@@ -1,0 +1,38 @@
+local fn append_2d(out: &Array<U8>, v: U32) -> Unit {
+    let _ = out.push(b'0' + u8_from_u32_trunc(v / 10u32))
+    let _ = out.push(b'0' + u8_from_u32_trunc(v % 10u32))
+}
+
+local fn append_4d(out: &Array<U8>, v: U32) -> Unit {
+    append_2d(out, v / 100u32)
+    append_2d(out, v % 100u32)
+}
+
+fn job_dates(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let buf: Array<U8> = []
+    var total = 0u32
+    var i = 0u32
+    while i < n {
+        let days = dice.roll() % 40000u32
+        let secs = reinterpret::<I64>(u64_from_u32(days) * 86400u64)
+        let dt = time_from_epoch(secs)
+        buf.clear()
+        append_4d(&buf, reinterpret::<U32>(dt.year))
+        let _ = buf.push(b'-')
+        append_2d(&buf, dt.month)
+        let _ = buf.push(b'-')
+        append_2d(&buf, dt.day)
+        let py = match parse_i32_decimal_slice(&buf, 0u32, 4u32) { Some(v) => v; None => 0 }
+        let pm = match parse_u32_decimal_slice(&buf, 5u32, 7u32) { Some(v) => v; None => 0u32 }
+        let pd = match parse_u32_decimal_slice(&buf, 8u32, 10u32) { Some(v) => v; None => 0u32 }
+        let back = time_to_epoch(DateTimeUtc::{ year: py; month: pm; day: pd; hour: 0u32; minute: 0u32; second: 0u32; weekday: 0u32 })
+        if back != secs { return 0u32 }
+        let iso_wd = if dt.weekday == 0u32 { 7u32 } else { dt.weekday }
+        let _ = buf.push(b' ')
+        let _ = append_u32_decimal(&buf, iso_wd)
+        total = total * 31u32 + fnv_bytes(&buf)
+        i = i + 1u32
+    }
+    total
+}

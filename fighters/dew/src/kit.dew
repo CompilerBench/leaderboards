@@ -1,0 +1,37 @@
+struct Dice {
+    mut x: U32
+}
+
+fn Dice::new(seed: U32) -> Dice {
+    Dice::{ x: seed }
+}
+
+fn Dice::roll(self: &Dice) -> U32 {
+    self.x = self.x * 1664525u32 + 1013904223u32
+    self.x
+}
+
+fn Dice::word_into(self: &Dice, out: &Array<U8>) -> U32 {
+    let n = 3u32 + (self.roll() >> 30u32)
+    var i = 0u32
+    while i < n {
+        let ch = u8_from_u32_trunc(97u32 + ((self.roll() >> 24u32) & 15u32))
+        let _ = out.push(ch)
+        i = i + 1u32
+    }
+    n
+}
+
+fn fnv_slice(data: &Array<U8>, start: U32, end: U32) -> U32 {
+    var h = 2166136261u32
+    var i = start
+    while i < end {
+        h = (h ^ u32_from_u8(data[i])) * 16777619u32
+        i = i + 1u32
+    }
+    h
+}
+
+fn fnv_bytes(data: &Array<U8>) -> U32 {
+    fnv_slice(data, 0u32, data.length)
+}

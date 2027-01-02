@@ -1,0 +1,40 @@
+fn job_regex(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let text: Array<U8> = []
+    var i = 0u32
+    while i < n {
+        if i > 0u32 { let _ = text.push(b' '); }
+        let kind = dice.roll() >> 30u32
+        let _ = dice.word_into(&text)
+        if kind == 0u32 || kind == 2u32 {
+            let _ = append_u32_decimal(&text, (dice.roll() >> 20u32) & 255u32)
+        }
+        if kind < 3u32 {
+            let _ = text.push(b'@')
+            let _ = dice.word_into(&text)
+            let _ = text.push(b'.')
+            let tld = if kind == 2u32 {
+                "xyz"
+            } else {
+                match dice.roll() % 3u32 {
+                    0u32 => "com"
+                    1u32 => "org"
+                    _ => "net"
+                }
+            }
+            let _ = bytes_append_string(&text, tld)
+        }
+        i = i + 1u32
+    }
+    let re = Regex::new()
+    let _ = re.compile("[a-z]+[0-9]+@[a-z]+\\.(com|org|net)")
+    let spans: Array<U64> = []
+    let count = re.find_all(&text, &spans)
+    var total = 0u32
+    i = 0u32
+    while i < count {
+        total = total * 31u32 + ByteSpan::from_raw(spans[i]).end()
+        i = i + 1u32
+    }
+    total
+}

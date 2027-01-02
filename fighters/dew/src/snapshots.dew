@@ -1,0 +1,58 @@
+local const SNAP_NONE: U32 = 0xFFFFFFFFu32
+
+local struct SnapNode {
+    key: U32
+    left: U32
+    right: U32
+}
+
+local recursive fn snap_insert(nodes: &Array<SnapNode>, idx: U32, key: U32) -> U32 {
+    if idx == SNAP_NONE {
+        let out = nodes.length
+        let _ = nodes.push(SnapNode::{ key: key; left: SNAP_NONE; right: SNAP_NONE })
+        return out
+    }
+    let nd = nodes[idx]
+    if key < nd.key {
+        let nl = snap_insert(nodes, nd.left, key)
+        let out = nodes.length
+        let _ = nodes.push(SnapNode::{ key: nd.key; left: nl; right: nd.right })
+        return out
+    }
+    if key > nd.key {
+        let nr = snap_insert(nodes, nd.right, key)
+        let out = nodes.length
+        let _ = nodes.push(SnapNode::{ key: nd.key; left: nd.left; right: nr })
+        return out
+    }
+    idx
+}
+
+fn job_snapshots(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let nodes: Array<SnapNode> = []
+    let versions: Array<U32> = []
+    versions.reserve(n)
+    var tree = SNAP_NONE
+    var i = 0u32
+    while i < n {
+        tree = snap_insert(&nodes, tree, dice.roll() >> 12u32)
+        let _ = versions.push(tree)
+        i = i + 1u32
+    }
+    var total = 0u32
+    i = 0u32
+    while i < n {
+        var cur = versions[dice.roll() % n]
+        let key = dice.roll() >> 12u32
+        var last = 0u32
+        while cur != SNAP_NONE && last != key {
+            let nd = nodes[cur]
+            last = nd.key
+            cur = if key < last { nd.left } else { nd.right }
+        }
+        total = total * 31u32 + last
+        i = i + 1u32
+    }
+    total
+}

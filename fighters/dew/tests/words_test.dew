@@ -1,0 +1,5 @@
+test "words" {
+    assert(job_words(1u32, 100u32) == 0x2cf3dbbau32)
+    assert(job_words(9u32, 100u32) == 0xb3284208u32)
+    assert(job_words(2026u32, 100u32) == 0xd96834a6u32)
+}

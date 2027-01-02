@@ -1,0 +1,96 @@
+local fn city_name(idx: U32) -> String {
+    match idx {
+        0u32 => "cairo"
+        1u32 => "lima"
+        2u32 => "oslo"
+        _ => "tokyo"
+    }
+}
+
+local fn city_index(buf: &Array<U8>) -> U32 {
+    if bytes_buf_eq_str(buf, "cairo") { 0u32 }
+    else if bytes_buf_eq_str(buf, "lima") { 1u32 }
+    else if bytes_buf_eq_str(buf, "oslo") { 2u32 }
+    else { 3u32 }
+}
+
+local fn csv_table(dice: &Dice, n: U32, out: &Array<U8>) -> Unit {
+    let wst: Array<U32> = []
+    let w = CsvWriter::default(out, &wst)
+    let _ = w.field("city")
+    let _ = w.field("note")
+    let _ = w.field("amount")
+    let _ = w.end_row()
+    let note: Array<U8> = []
+    let amt: Array<U8> = []
+    var i = 0u32
+    while i < n {
+        let city = dice.roll() >> 30u32
+        let quoted = dice.roll() >> 31u32
+        note.clear()
+        let _ = dice.word_into(&note)
+        if quoted != 0u32 {
+            let _ = bytes_append_string(&note, ", \"")
+            let _ = dice.word_into(&note)
+            let _ = note.push(b'"')
+        }
+        let amount = dice.roll() >> 20u32
+        let _ = w.field(city_name(city))
+        let _ = w.field_bytes(&note)
+        if (dice.roll() >> 29u32) == 0u32 {
+            let _ = w.field("n/a")
+        } else {
+            amt.clear()
+            let _ = append_u32_decimal(&amt, amount)
+            let _ = w.field_bytes(&amt)
+        }
+        let _ = w.end_row()
+        i = i + 1u32
+    }
+}
+
+fn job_csv(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let data: Array<U8> = []
+    csv_table(&dice, n, &data)
+    let reader = CsvReader::default()
+    let fields: Array<U32> = []
+    let _ = reader.next_row(&data, &fields)
+    let sums: Array<U32> = [0u32, 0u32, 0u32, 0u32]
+    let bad: Array<U32> = []
+    let city_buf: Array<U8> = []
+    let note_buf: Array<U8> = []
+    let amt_buf: Array<U8> = []
+    var row_num = 0u32
+    while true {
+        match reader.next_row(&data, &fields) {
+            Some(_) => {}
+            None => { break }
+        }
+        row_num = row_num + 1u32
+        city_buf.clear()
+        note_buf.clear()
+        amt_buf.clear()
+        let _ = reader.decode_field(&data, &fields, 0u32, &city_buf)
+        let _ = reader.decode_field(&data, &fields, 1u32, &note_buf)
+        let _ = reader.decode_field(&data, &fields, 2u32, &amt_buf)
+        let amount = match parse_u32_decimal_bytes(&amt_buf) {
+            Some(v) => v
+            None => { let _ = bad.push(row_num); continue }
+        }
+        let ci = city_index(&city_buf)
+        sums[ci] = sums[ci] + amount + note_buf.length
+    }
+    var total = 0u32
+    var i = 0u32
+    while i < 4u32 {
+        total = total * 31u32 + sums[i]
+        i = i + 1u32
+    }
+    i = 0u32
+    while i < bad.length {
+        total = total * 31u32 + bad[i]
+        i = i + 1u32
+    }
+    total
+}
