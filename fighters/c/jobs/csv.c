@@ -1,74 +1,54 @@
-#include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-
 #include "kit.h"
 
 static const char *const cities[] = {"cairo", "lima", "oslo", "tokyo"};
 
-static void cell(Text *out, const char *text, char end) {
-    if (strpbrk(text, "\",\n")) {
-        put(out, "\"", 1);
-        for (; *text; text++) say(out, *text == '"' ? "\"\"" : "%c", *text);
-        put(out, "\"", 1);
-    } else {
-        put(out, text, strlen(text));
-    }
-    put(out, &end, 1);
+static void cell(Buf *o, const char *s, num n, char end) {
+    if (memchr(s, '"', n) || memchr(s, ',', n)) {
+        bch(o, '"');
+        for (num i = 0; i < n; i++) { if (s[i] == '"') bch(o, '"'); bch(o, s[i]); }
+        bch(o, '"');
+    } else bput(o, s, n);
+    bch(o, end);
 }
 
-static Text table(uint32_t dice, uint32_t n) {
-    Text out = blank();
-    put(&out, "city,note,amount\n", 17);
-    while (n--) {
-        char text[8], note[24];
-        const char *city = cities[roll(&dice) >> 30];
-        uint32_t quoted = roll(&dice) >> 31;
-        size_t len = word(&dice, note);
-        if (quoted) {
-            word(&dice, text);
-            snprintf(note + len, sizeof note - len, ", \"%s\"", text);
-        }
-        cell(&out, city, ',');
-        cell(&out, note, ',');
-        say(&out, "%u\n", roll(&dice) >> 20);
-    }
-    return out;
+static num rcell(const char **p, char *o) {
+    num n = 0;
+    if (**p == '"') {
+        for (++*p; **p != '"' || (*p)[1] == '"'; ++*p) { if (**p == '"') ++*p; o[n++] = **p; }
+        ++*p;
+    } else while (**p && **p != ',' && **p != '\n') o[n++] = *(*p)++;
+    if (**p) ++*p;
+    return o[n] = 0, n;
 }
 
-/* Reads one cell, moves past the comma or line end after it, and leaves the plain text in out. */
-static void read(const char **at, Text *out) {
-    out->len = 0;
-    put(out, "", 0);
-    if (**at == '"') {
-        for (++*at; **at != '"' || (*at)[1] == '"'; ++*at) {
-            if (**at == '"') ++*at;
-            put(out, *at, 1);
-        }
-        ++*at;
-    } else {
-        size_t len = strcspn(*at, ",\n");
-        put(out, *at, len);
-        *at += len;
+num csv(num d, num n, num u) {
+    (void)u;
+    Buf out = bnew(n * 32 + 32);
+    blit(&out, "city,note,amount\n");
+    for (num r = 0; r < n; r++) {
+        const char *c = cities[roll(&d) >> 30];
+        num q = roll(&d) >> 31;
+        char note[24], ex[8];
+        num nl = word(&d, note);
+        if (q) { num el = word(&d, ex); note[nl++] = ',', note[nl++] = ' ', note[nl++] = '"'; for (num k = 0; k < el; k++) note[nl++] = ex[k]; note[nl++] = '"'; }
+        cell(&out, c, (num)strlen(c), ','), cell(&out, note, nl, ',');
+        num amt = roll(&d) >> 20;
+        bnum(&out, amt), bch(&out, '\n');
     }
-    ++*at;
-}
-
-uint32_t csv(uint32_t seed, uint32_t n, uint32_t unused) {
-    (void)unused;
-    Text text = table(seed, n), city = blank(), note = blank(), amount = blank();
-    uint32_t sums[4] = {0}, total = 0;
-    for (const char *at = strchr(text.at, '\n') + 1; *at;) {
-        read(&at, &city);
-        read(&at, &note);
-        read(&at, &amount);
-        for (int i = 0; i < 4; i++)
-            if (strcmp(city.at, cities[i]) == 0) sums[i] += (uint32_t)(strtoul(amount.at, NULL, 10) + note.len);
+    bch(&out, 0);
+    num *sums = zeros(n + 4, 4), ns = 4, total = 0;
+    char c[16], note[32], amt[16];
+    const char *at = strchr(out.at, '\n') + 1;
+    for (num r = 0; r < n; r++) {
+        rcell(&at, c);
+        num nl = rcell(&at, note);
+        rcell(&at, amt);
+        int i = 0;
+        while (strcmp(c, cities[i]) != 0) i++;
+        sums[i] += (num)strtoul(amt, NULL, 10) + nl;
     }
-    for (int i = 0; i < 4; i++) total = total * 31 + sums[i];
-    free(text.at);
-    free(city.at);
-    free(note.at);
-    free(amount.at);
+    for (num i = 0; i < ns; i++) total = fold(total, sums[i]);
+    drop(sums), drop(out.at);
     return total;
 }

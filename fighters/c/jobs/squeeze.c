@@ -1,90 +1,42 @@
-#include <assert.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "kit.h"
 
-typedef struct Node {
-    uint32_t count, id;
-    const struct Node *left, *right;
-} Node;
-
-typedef struct {
-    uint32_t bits, size;
-} Code;
-
-/* The rarest node comes last. Older nodes break ties. */
-static int by_count(const void *a, const void *b) {
-    const Node *p = *(const Node *const *)a, *q = *(const Node *const *)b;
-    if (p->count != q->count) return p->count < q->count ? 1 : -1;
-    return p->id < q->id ? 1 : -1;
-}
-
-static const Node *plant(const uint8_t *data, uint32_t n, Node *nodes) {
-    const Node *open[256];
-    uint32_t len = 0;
-    for (uint32_t i = 0; i < 256; i++) nodes[i] = (Node){0, i, NULL, NULL};
-    for (uint32_t i = 0; i < n; i++) nodes[data[i]].count++;
-    for (uint32_t i = 0; i < 256; i++)
-        if (nodes[i].count) open[len++] = &nodes[i];
-    for (uint32_t id = 256; len > 1; id++) {
-        qsort(open, len, sizeof *open, by_count);
-        const Node *left = open[--len], *right = open[--len];
-        nodes[id] = (Node){left->count + right->count, id, left, right};
-        open[len++] = &nodes[id];
+num squeeze(num d, num n, num u) {
+    (void)u;
+    byte *data = need(n + 4), *pk = zeros(n + 16, 1), *out = pk;
+    ulong w[512] = {0}, hold = 0;
+    for (num i = 0; i < n; i++) { num a = roll(&d); byte b = (byte)((a & roll(&d)) >> 28); data[i] = b, w[b] = (w[b] | b) + 512; }
+    int par[512] = {0}, top = 256;
+    for (; top < 511; top++) {
+        ulong l = take(w, (num)top), r = take(w, (num)top);
+        if (!r) break;
+        par[l & 511] = top * 2, par[r & 511] = top * 2 + 1, w[top] = ((l >> 9) + (r >> 9)) << 9 | (ulong)top;
     }
-    assert(len == 1);
-    return open[0];
-}
-
-static void codes(const Node *node, Code code, Code *table) {
-    if (!node->left) {
-        table[node->id] = code;
-        return;
+    num cb[512] = {0}, cl[512] = {0}, hi = 0, held = 0;
+    for (int k = top - 1; k >= 0; k--)
+        if (par[k]) {
+            num p = (num)(par[k] >> 1);
+            cb[k] = cb[p] << 1 | (num)(par[k] & 1), cl[k] = cl[p] + 1;
+            if (k < 256 && cl[k] > hi) hi = cl[k];
+        }
+    for (num i = 0; i < n; i++) {
+        byte c = data[i];
+        hold = hold << cl[c] | cb[c], held += cl[c];
+        if (held >= 32) { num v = __builtin_bswap32((num)(hold >> (held -= 32))); memcpy(out, &v, 4), out += 4; }
     }
-    codes(node->left, (Code){code.bits << 1, code.size + 1}, table);
-    codes(node->right, (Code){code.bits << 1 | 1, code.size + 1}, table);
-}
-
-static uint32_t pack(const uint8_t *data, uint32_t n, const Code *table, uint8_t *out) {
-    uint32_t hold = 0, held = 0, total = 0;
-    for (uint32_t i = 0; i < n; i++) {
-        Code code = table[data[i]];
-        hold = hold << code.size | code.bits;
-        held += code.size;
-        total += code.size;
-        while (held >= 8) *out++ = (uint8_t)(hold >> (held -= 8));
+    num bits = (num)((out - pk) * 8 + held), tsz = 1u << hi, mask = tsz - 1, at = 0, ok = 1;
+    while (held >= 8) *out++ = (byte)(hold >> (held -= 8));
+    if (held) *out++ = (byte)(hold << (8 - held));
+    ushort *dec = zeros(tsz, 2);
+    for (num i = 0; i < 256; i++)
+        if (cl[i]) for (num s = hi - cl[i], k = cb[i] << s, e = (cb[i] + 1) << s; k < e; k++) dec[k] = (ushort)(cl[i] << 8 | i);
+    hold = held = 0;
+    for (num i = 0; i < n; i++) {
+        if (held < 32) { num v; memcpy(&v, pk + at, 4); hold = hold << 32 | __builtin_bswap32(v), held += 32, at += 4; }
+        ushort e = dec[(hold >> (held - hi)) & mask];
+        if ((byte)e != data[i]) { ok = 0; break; }
+        held -= e >> 8;
     }
-    if (held) *out = (uint8_t)(hold << (8 - held));
-    return total;
-}
-
-static void unpack(const uint8_t *packed, uint32_t total, const Node *tree, uint8_t *out) {
-    const Node *node = tree;
-    for (uint32_t i = 0; i < total; i++) {
-        node = packed[i >> 3] >> (7 - (i & 7)) & 1 ? node->right : node->left;
-        if (node->left) continue;
-        *out++ = (uint8_t)node->id;
-        node = tree;
-    }
-}
-
-uint32_t squeeze(uint32_t dice, uint32_t n, uint32_t unused) {
-    (void)unused;
-    uint8_t *data = need(n), *packed = need(n * 2 + 1), *back = need(n);
-    for (uint32_t i = 0; i < n; i++) {
-        uint32_t first = roll(&dice);
-        data[i] = (uint8_t)((first & roll(&dice)) >> 28);
-    }
-    Node nodes[512];
-    Code table[256];
-    const Node *tree = plant(data, n, nodes);
-    codes(tree, (Code){0, 0}, table);
-    uint32_t total = pack(data, n, table, packed);
-    unpack(packed, total, tree, back);
-    uint32_t answer = memcmp(data, back, n) ? 0 : fnv(packed, (total + 7) / 8) ^ total;
-    free(data);
-    free(packed);
-    free(back);
-    return answer;
+    num ans = ok ? fnv(pk, (bits + 7) / 8) ^ bits : 0;
+    drop(dec), drop(pk), drop(data);
+    return ans;
 }

@@ -1,72 +1,36 @@
-#include <assert.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "kit.h"
 
-typedef struct {
-    uint32_t to, cost;
-} Road;
+typedef struct { num to, cost; } Road;
+typedef struct { num at, nxt; } Stop;
 
-typedef struct {
-    uint32_t far, at;
-} Stop;
-
-/* A binary heap with the nearest stop on top. */
-typedef struct {
-    Stop *stops;
-    uint32_t len, room;
-} Heap;
-
-static void push(Heap *heap, Stop stop) {
-    if (heap->len == heap->room) heap->stops = grow(heap->stops, (heap->room = heap->room * 2 + 64) * sizeof(Stop));
-    uint32_t i = heap->len++;
-    for (; i && stop.far < heap->stops[(i - 1) / 2].far; i = (i - 1) / 2) heap->stops[i] = heap->stops[(i - 1) / 2];
-    heap->stops[i] = stop;
-}
-
-static Stop pop(Heap *heap) {
-    Stop first = heap->stops[0], last = heap->stops[--heap->len];
-    uint32_t i = 0, down;
-    while ((down = 2 * i + 1) < heap->len) {
-        if (down + 1 < heap->len && heap->stops[down + 1].far < heap->stops[down].far) down++;
-        if (heap->stops[down].far >= last.far) break;
-        heap->stops[i] = heap->stops[down];
-        i = down;
+num route(num d, num n, num u) {
+    (void)u;
+    Road(*rd)[5] = need((size_t)n * sizeof *rd);
+    for (num i = 0; i < n; i++) {
+        for (int k = 0; k < 4; k++) { num to = roll(&d) % n; rd[i][k] = (Road){to, 1 + (roll(&d) >> 24)}; }
+        rd[i][4] = (Road){(i + 1) % n, 200};
     }
-    heap->stops[i] = last;
-    return first;
-}
-
-uint32_t route(uint32_t dice, uint32_t n, uint32_t unused) {
-    (void)unused;
-    assert(n > 0);
-    Road(*roads)[5] = need(n * sizeof *roads);
-    for (uint32_t i = 0; i < n; i++) {
-        for (int k = 0; k < 4; k++) {
-            uint32_t to = roll(&dice) % n;
-            roads[i][k] = (Road){to, 1 + (roll(&dice) >> 24)};
+    num *best = need((size_t)n * 4), cap = n * 4 + 16, used = 2, ring[512] = {1}, total = 0;
+    memset(best, 255, (size_t)n * 4), best[0] = 0;
+    Stop *st = need((size_t)cap * sizeof *st);
+    st[1] = (Stop){0, 0};
+    for (num far = 0, emp = 0; emp < 512; far++, emp++)
+        while (ring[far & 511]) {
+            emp = 0;
+            Stop s = st[ring[far & 511]];
+            ring[far & 511] = s.nxt;
+            if (best[s.at] != far) continue;
+            for (int k = 0; k < 5; k++) {
+                Road r = rd[s.at][k];
+                num dist = far + r.cost;
+                if (dist < best[r.to]) {
+                    best[r.to] = dist;
+                    if (used == cap) st = grow(st, (size_t)(cap *= 2) * sizeof *st);
+                    st[used] = (Stop){r.to, ring[dist & 511]}, ring[dist & 511] = used++;
+                }
+            }
         }
-        roads[i][4] = (Road){(i + 1) % n, 200};
-    }
-    uint32_t *best = need(n * sizeof *best), total = 0;
-    memset(best, 255, n * sizeof *best);
-    best[0] = 0;
-    Heap queue = {0};
-    push(&queue, (Stop){0, 0});
-    while (queue.len) {
-        Stop stop = pop(&queue);
-        if (stop.far > best[stop.at]) continue;
-        for (Road *road = roads[stop.at]; road < roads[stop.at] + 5; road++) {
-            uint32_t far = stop.far + road->cost;
-            if (far >= best[road->to]) continue;
-            best[road->to] = far;
-            push(&queue, (Stop){far, road->to});
-        }
-    }
-    for (uint32_t i = 0; i < n; i++) total = total * 31 + best[i];
-    free(queue.stops);
-    free(best);
-    free(roads);
+    for (num i = 0; i < n; i++) total = fold(total, best[i]);
+    drop(st), drop(best), drop(rd);
     return total;
 }

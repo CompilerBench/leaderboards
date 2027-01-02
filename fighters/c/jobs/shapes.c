@@ -1,34 +1,21 @@
-#include <stdlib.h>
-
 #include "kit.h"
 
-typedef struct Shape {
-    uint32_t (*hit)(struct Shape *, uint32_t);
-    uint32_t state;
-} Shape;
+static inline num hit(ulong *slot, num x) {
+    ulong e = *slot;
+    num v = (num)e, k = (num)(e >> 32), vx = v ^ x;
+    num a = (v + x) & -(num)(k == 0);
+    num b = ((vx << 5) - vx) & -(num)(k == 1);
+    num c = ((v << 5 | v >> 27) + x) & -(num)(k == 2);
+    num m3 = -(num)(k == 3), d = (v + 1) & m3;
+    *slot = (ulong)((a | b) | (c | d)) | (ulong)k << 32;
+    return (a >> 3 | b >> 5) | (c | ((v + 1) * x & m3));
+}
 
-static uint32_t add(Shape *s, uint32_t x) { return (s->state += x) >> 3; }
-static uint32_t scale(Shape *s, uint32_t x) { return (s->state = (s->state ^ x) * 31) >> 5; }
-static uint32_t turn(Shape *s, uint32_t x) { return s->state = (s->state << 5 | s->state >> 27) + x; }
-static uint32_t count(Shape *s, uint32_t x) { return ++s->state * x; }
-
-static uint32_t (*const kinds[])(Shape *, uint32_t) = {add, scale, turn, count};
-
-uint32_t shapes(uint32_t x, uint32_t steps, uint32_t unused) {
-    (void)unused;
-    Shape *all[1024];
-    for (int i = 0; i < 1024; i++) {
-        x = next(x);
-        all[i] = need(sizeof(Shape));
-        *all[i] = (Shape){kinds[x >> 30], x};
-    }
-    while (steps--) {
-        Shape *s = all[x >> 12 & 1023];
-        x = next(x) ^ s->hit(s, x);
-    }
-    for (int i = 0; i < 1024; i++) {
-        x = x * 33 + all[i]->hit(all[i], 1);
-        free(all[i]);
-    }
+num shapes(num x, num steps, num u) {
+    (void)u;
+    ulong all[1024];
+    for (int i = 0; i < 1024; i++) x = next(x), all[i] = x | (ulong)(x >> 30) << 32;
+    while (steps--) x = next(x) ^ hit(&all[x >> 12 & 1023], x);
+    for (int i = 0; i < 1024; i++) x = x * 33 + hit(&all[i], 1);
     return x;
 }

@@ -1,30 +1,45 @@
-#include <stdlib.h>
-
 #include "kit.h"
 
-static void step(const uint8_t *grid, uint8_t *out, size_t size) {
-    for (size_t y = 0; y < size; y++) {
-        const uint8_t *row = grid + y * size;
-        const uint8_t *above = grid + (y ? y - 1 : size - 1) * size, *below = grid + (y + 1) % size * size;
-        for (size_t x = 0; x < size; x++) {
-            size_t left = x ? x - 1 : size - 1, right = x + 1 < size ? x + 1 : 0;
-            int near = above[left] + above[x] + above[right] + row[left] + row[right] + below[left] + below[x] + below[right];
-            out[y * size + x] = near == 3 || (near == 2 && row[x]);
-        }
-    }
-}
+typedef byte u8x16 __attribute__((vector_size(16), aligned(1)));
+#define V(p) (*(const u8x16 *)(p))
+#define H(p) (V((p) - 1) + V(p) + V((p) + 1))
 
-uint32_t life(uint32_t dice, uint32_t width, uint32_t rounds) {
-    const size_t size = width;
-    uint8_t *grid = zeros(size, size), *next = zeros(size, size), *swap;
-    for (size_t i = 0; i < size * size; i++) grid[i] = roll(&dice) >> 30 == 0;
-    while (rounds--) {
-        step(grid, next, size);
-        swap = grid, grid = next, next = swap;
+num life(num d, num width, num rounds) {
+    size_t sz = width, st = (sz + 17) & ~(size_t)15;
+    num total = 0;
+    byte *g = zeros((sz + 2) * st + 16, 1), *nxt = zeros((sz + 2) * st + 16, 1), *h = need(3 * st + 16);
+    for (size_t y = 1; y <= sz; y++) {
+        byte *row = g + y * st + 1;
+        size_t x = 0;
+        if (sz >= 4) {
+            u32x4 v = lcg4(&d);
+            for (; x + 4 <= sz; x += 4, d = v[3], v = adv4(v))
+                row[x] = v[0] >> 30 == 0, row[x + 1] = v[1] >> 30 == 0, row[x + 2] = v[2] >> 30 == 0, row[x + 3] = v[3] >> 30 == 0;
+        }
+        for (; x < sz; x++) row[x] = roll(&d) >> 30 == 0;
     }
-    uint32_t total = 0;
-    for (size_t i = 0; i < size * size; i++) total = total * 31 + grid[i];
-    free(grid);
-    free(next);
+    u8x16 three, one;
+    memset(&three, 3, 16), memset(&one, 1, 16);
+    while (rounds--) {
+        for (size_t y = 1; y <= sz; y++) g[y * st] = g[y * st + sz], g[y * st + sz + 1] = g[y * st + 1];
+        memcpy(g, g + sz * st, sz + 2), memcpy(g + (sz + 1) * st, g + st, sz + 2);
+        byte *ha = h, *hr = h + st, *hb = h + 2 * st;
+        for (size_t x = 0; x < sz; x += 16) *(u8x16 *)(ha + x) = H(g + 1 + x), *(u8x16 *)(hr + x) = H(g + st + 1 + x);
+        for (size_t y = 1; y <= sz; y++) {
+            const byte *r = g + y * st + 1, *b = g + (y + 1) * st + 1;
+            byte *o = nxt + y * st + 1;
+            for (size_t x = 0; x < sz; x += 16) {
+                u8x16 vb = H(b + x), c = V(r + x), s = V(ha + x) + V(hr + x) + vb - c;
+                *(u8x16 *)(hb + x) = vb, *(u8x16 *)(o + x) = (u8x16)(((s | c) == three) & one);
+            }
+            byte *t = ha; ha = hr, hr = hb, hb = t;
+        }
+        byte *sw = g; g = nxt, nxt = sw;
+    }
+    for (size_t y = 1; y <= sz; y++)
+        for (size_t x = 1; x <= sz; x++) total = fold(total, g[y * st + x]);
+    drop(h), drop(g), drop(nxt);
     return total;
 }
+#undef V
+#undef H

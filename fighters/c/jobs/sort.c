@@ -1,25 +1,25 @@
-#include <stdlib.h>
-
 #include "kit.h"
 
-typedef struct {
-    uint32_t key, id;
-} Record;
-
-/* qsort may reorder equal records, so the id settles ties. */
-static int by_key(const void *a, const void *b) {
-    const Record *p = a, *q = b;
-    if (p->key != q->key) return p->key < q->key ? -1 : 1;
-    return p->id < q->id ? -1 : p->id > q->id;
-}
-
-uint32_t sort(uint32_t dice, uint32_t n, uint32_t unused) {
-    (void)unused;
-    Record *items = need(n * sizeof *items);
-    for (uint32_t i = 0; i < n; i++) items[i] = (Record){roll(&dice) >> 20, i};
-    qsort(items, n, sizeof *items, by_key);
-    uint32_t total = 0;
-    for (uint32_t i = 0; i < n; i++) total = total * 31 + (items[i].id ^ items[i].key);
-    free(items);
+num sort(num d, num n, num u) {
+    (void)u;
+    ushort *keys = need((size_t)n * 2);
+    num *out = need((size_t)n * 4), pos[4097] = {0}, total = 0, i = 0;
+    if (n >= 4) {
+        u32x4 v = lcg4(&d);
+        for (; i + 4 <= n; i += 4) {
+            u32x4 k = v >> 20;
+            num k0 = k[0], k1 = k[1], k2 = k[2], k3 = k[3];
+            keys[i] = (ushort)k0, keys[i + 1] = (ushort)k1, keys[i + 2] = (ushort)k2, keys[i + 3] = (ushort)k3;
+            pos[k0 + 1]++, pos[k1 + 1]++, pos[k2 + 1]++, pos[k3 + 1]++;
+            d = v[3], v = adv4(v);
+        }
+    }
+    for (; i < n; i++) pos[(keys[i] = (ushort)(roll(&d) >> 20)) + 1]++;
+    for (i = 1; i < 4097; i++) pos[i] += pos[i - 1];
+    for (i = 0; i < n; i++) out[pos[keys[i]]++] = i ^ keys[i];
+    for (i = 0; i + 4 <= n; i += 4)
+        total = total * 923521 + out[i] * 29791 + out[i + 1] * 961 + out[i + 2] * 31 + out[i + 3];
+    for (; i < n; i++) total = fold(total, out[i]);
+    drop(keys), drop(out);
     return total;
 }

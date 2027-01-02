@@ -1,75 +1,37 @@
-#include <stdlib.h>
-
 #include "kit.h"
 
-static Text sheet(uint32_t dice, uint32_t terms) {
-    Text text = blank();
-    uint32_t open = 0;
-    for (uint32_t i = 0; i < terms; i++) {
-        if (i) say(&text, " %c ", "+-*+"[roll(&dice) >> 28 & 3]);
-        if (roll(&dice) >> 30 == 0 && open < 8) put(&text, "(", 1), open++;
-        uint32_t value = roll(&dice);
-        if (value >> 28) say(&text, "%u", value >> 8 & 65535);
-        else put(&text, "x", 1);
-        if (roll(&dice) >> 30 == 0 && open) put(&text, ")", 1), open--;
+typedef struct { num sum, sign, prod; byte op; } Frame;
+
+static num value(const char *s, num x) {
+    Frame st[9], c = {0, 0, 0, '+'};
+    int dep = 0;
+    for (;;) {
+        byte ch = (byte)*s++;
+        num v = x;
+        if (ch == ' ') continue;
+        if (ch == '(') { st[dep++] = c, c = (Frame){0, 0, 0, '+'}; continue; }
+        if (ch == ')' || !ch) { v = c.sum + c.sign * c.prod; if (!ch) return v; c = st[--dep]; }
+        else if (ch < '0') { c.op = ch; continue; }
+        else if (ch <= '9') { v = ch - '0'; while ((byte)*s >= '0' && (byte)*s <= '9') v = v * 10 + (num)(*s++ - '0'); }
+        if (c.op == '*') c.prod *= v;
+        else c.sum += c.sign * c.prod, c.sign = 44 - c.op, c.prod = v;
     }
-    while (open--) put(&text, ")", 1);
-    return text;
 }
 
-typedef struct {
-    const char *at;
-    uint32_t x;
-} Parser;
-
-/* Skips blanks and returns the next character, or 0 at the end. */
-static char peek(Parser *p) {
-    while (*p->at == ' ') p->at++;
-    return *p->at;
-}
-
-static uint32_t expression(Parser *p);
-
-static uint32_t factor(Parser *p) {
-    uint32_t value = 0;
-    char c = peek(p);
-    if (c == 'x') {
-        p->at++;
-        return p->x;
+num parse(num seed, num terms, num rounds) {
+    static const char signs[4][3] = {" + ", " - ", " * ", " + "};
+    Buf out = bnew(terms * 11 + 16);
+    num d = seed, open = 0, total = 0;
+    for (num i = 0; i < terms; i++) {
+        if (i) bput(&out, signs[roll(&d) >> 28 & 3], 3);
+        if (roll(&d) >> 30 == 0 && open < 8) bch(&out, '('), open++;
+        num v = roll(&d);
+        if (v >> 28) bnum(&out, v >> 8 & 65535); else bch(&out, 'x');
+        if (roll(&d) >> 30 == 0 && open) bch(&out, ')'), open--;
     }
-    if (c == '(') {
-        p->at++;
-        value = expression(p);
-        peek(p);
-        p->at++;
-        return value;
-    }
-    while (*p->at >= '0' && *p->at <= '9') value = value * 10 + (uint32_t)(*p->at++ - '0');
-    return value;
-}
-
-static uint32_t term(Parser *p) {
-    uint32_t value = factor(p);
-    while (peek(p) == '*') {
-        p->at++;
-        value *= factor(p);
-    }
-    return value;
-}
-
-static uint32_t expression(Parser *p) {
-    uint32_t value = term(p);
-    for (char c = peek(p); c == '+' || c == '-'; c = peek(p)) {
-        p->at++;
-        value = c == '+' ? value + term(p) : value - term(p);
-    }
-    return value;
-}
-
-uint32_t parse(uint32_t seed, uint32_t terms, uint32_t rounds) {
-    Text text = sheet(seed, terms);
-    uint32_t total = 0;
-    for (uint32_t r = 0; r < rounds; r++) total = total * 33 + expression(&(Parser){text.at, seed + r});
-    free(text.at);
+    while (open--) bch(&out, ')');
+    bch(&out, 0);
+    for (num r = 0; r < rounds; r++) total = total * 33 + value(out.at, seed + r);
+    drop(out.at);
     return total;
 }
