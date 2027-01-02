@@ -8,8 +8,8 @@ import { BARE, DEFEATS, ENTRANCES, GROUPS, POSES, VICTORIES, clash, perform, tra
 import type { Defense, Scene } from '../src/motion/moves'
 import { EFFECTS, direct, flair } from '../src/motion/show'
 import type { Cue } from '../src/motion/show'
-import { ULTIMATES, breakout } from '../src/motion/ultimate'
-import type { Breakout } from '../src/motion/ultimate'
+import { ULTIMATES, breakout, ways } from '../src/motion/ultimate'
+import type { Breakout, Ultimate } from '../src/motion/ultimate'
 
 /** What happens when somebody presses a name. Everything is made again each time, so luck shows too. */
 export type Act =
@@ -52,9 +52,11 @@ function effect(line: string, role: string, combos: Record<string, string>): Act
   return { kind: 'swing', round: round({ head: line }), scene: now, cues: direct([line], combos, mine.lands, mine.ms) }
 }
 
-/** A round as the fight itself would show it. */
-function real(r: Round, combos: Record<string, string>, out = false): Act {
-  return { kind: 'swing', round: r, ...swing(r, combos), ...(r.big && { pose: perform(POSES[Math.floor(Math.random() * POSES.length)]!) }), ...(out && { finale: breakout(r.special?.move ?? BARE, combos) }) }
+/** A round as the fight itself would show it. `out`: it breaks out of the ring, in this way or by luck. */
+function real(r: Round, combos: Record<string, string>, out?: Ultimate | 'any'): Act {
+  const move = r.special?.move ?? BARE
+  const finale = out && { ...breakout(move, combos), ...ways(move, combos).find((w) => w.name === out) }
+  return { kind: 'swing', round: r, ...swing(r, combos), ...(r.big && { pose: perform(POSES[Math.floor(Math.random() * POSES.length)]!) }), ...(finale && { finale }) }
 }
 
 /** Everything there is to look at. `me` is who shows their own special moves. */
@@ -74,10 +76,10 @@ export function sections(data: ArenaData, me: Fighter): Section[] {
       item('attack', 'big win', 'about 22%', () => real(round({ margin: '5.6×', power: 0.94, big: true, special: any(), head: 'Big win' }), combos)),
     ] },
     { title: 'Breaks out of the ring', about: 'about 11%, once per fight. Any move that does this, and a different one each time', items: ULTIMATES.map((name) => {
-      const some = data.fighters.flatMap((f) => specials(f)).filter((s) => breakout(s.move, combos).name === name)
-      return item('breakout', name, `${some.length} special moves do this`, () => { const s = some[Math.floor(Math.random() * some.length)] ?? null; return real(round({ margin: '38×', power: 0.99, big: true, special: s, head: s?.name ?? name }), combos, true) })
+      const some = data.fighters.flatMap((f) => specials(f)).filter((s) => ways(s.move, combos).some((w) => w.name === name))
+      return item('breakout', name, `${some.length} special moves do this`, () => { const s = some[Math.floor(Math.random() * some.length)] ?? null; return real(round({ margin: '38×', power: 0.99, big: true, special: s, head: s?.name ?? name }), combos, name) })
     }) },
-    { title: `Breakouts of ${me.name}`, about: 'its own moves', items: own.map((s) => item(`breakout ${me.lang}`, s.name, `${breakout(s.move, combos).name}: ${s.move.script} · ${s.move.fx.join(' · ')}`, () => real(round({ margin: '38×', power: 0.99, big: true, special: s, head: s.name }), combos, true))) },
+    { title: `Breakouts of ${me.name}`, about: 'its own moves', items: own.map((s) => item(`breakout ${me.lang}`, s.name, `${ways(s.move, combos).map((w) => w.name).join(' or ')}: ${s.move.script} · ${s.move.fx.join(' · ')}`, () => real(round({ margin: '38×', power: 0.99, big: true, special: s, head: s.name }), combos, 'any'))) },
     { title: `Special moves of ${me.name}`, about: 'as a big win', items: own.map((s) => item(`special ${me.lang}`, s.name, s.move.script, () => real(round({ margin: '5.6×', power: 0.94, big: true, special: s, head: s.name }), combos))) },
     ...Object.entries(GROUPS).map(([group, words]): Section => ({
       title: group, about: ABOUT[group] ?? '',

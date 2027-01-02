@@ -7,7 +7,7 @@ import { stage } from '../src/lib/bout'
 import type { Fighter } from '../src/lib/types'
 import { GROUPS, KIN, PLAIN, WORDS, clash, hit, perform } from '../src/motion/moves'
 import { EFFECTS, flair } from '../src/motion/show'
-import { ODDS, SHOVE, STRIKE_MS, TILT, ULTIMATES, breakout, knock, lights, plan, shove, spill } from '../src/motion/ultimate'
+import { ODDS, SHOVE, STRIKE_MS, TILT, ULTIMATES, breakout, knock, lights, plan, shove, spill, ways } from '../src/motion/ultimate'
 import { createThrower, pieces } from '../src/page/panels'
 import { canCopy } from '../src/page/paper'
 import { shards } from '../src/page/storm'
@@ -45,7 +45,7 @@ test('a fight has one ultimate at most, and it is the biggest win', () => {
 
 test('the page is hit by what the move is made of', () => {
   const { combos } = data.effects
-  const of = (script: string, ...fx: string[]) => breakout({ script, fx }, combos)
+  const of = (script: string, ...fx: string[]) => breakout({ script, fx }, combos, () => 0.99)
   expect(of('dash jab', 'runes', 'fireball color=fire > burn color=toxic')).toMatchObject({ name: 'fire', color: 'toxic' })
   expect(of('dash jab', '$judgement').name).toBe('crack')
   expect(of('dash jab', 'zap color=sky > blast').name).toBe('bolt')
@@ -53,8 +53,15 @@ test('the page is hit by what the move is made of', () => {
   expect(of('dash roundhouse', 'blast').name).toBe('cut')
   expect(of('push', 'stamp').name).toBe('wave')
   const count = new Map<string, number>()
-  for (const move of data.fighters.flatMap((f) => Object.values(f.moves))) { const { name } = breakout(move, combos); count.set(name, (count.get(name) ?? 0) + 1) }
+  for (const move of data.fighters.flatMap((f) => Object.values(f.moves))) { const all = ways(move, combos); for (const { name } of all) count.set(name, (count.get(name) ?? 0) + 1 / all.length) }
   expect([...count.keys()].toSorted()).toEqual(ULTIMATES.toSorted())
+  // All of them get their turn, and no kind is most of what you see.
+  const moves = [...count.values()].reduce((a, b) => a + b)
+  for (const [name, n] of count) expect(n / moves, name).toBeLessThan(0.2)
+  // A move with two ways to break a page does not always do the same.
+  const dash = { script: 'dash jab', fx: ['scroll', 'laser > shatter'] }
+  expect(ways(dash, combos).map((w) => w.name)).toEqual(['peel', 'melt', 'shards'])
+  expect(new Set([0, 0.5, 0.99].map((luck) => breakout(dash, combos, () => luck).name)).size).toBe(3)
   // No two are quite the same size.
   const wide = [0, 0.5, 0.99].map((luck) => spill(800, breakout({ script: 'push', fx: [] }, combos, () => luck).size))
   expect(wide).toEqual([400, 480, expect.closeTo(558, 0)])

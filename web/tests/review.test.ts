@@ -14,5 +14,7 @@ test('the review page has every move and every effect, and can play all of them'
   for (const { id, act } of items) {
     const it = act()
     if (it.kind === 'swing') expect(it.scene.ms, id).toBeGreaterThan(0)
+    // A way to break the page is exactly that one, whatever else its move could do.
+    if (it.kind === 'swing' && id.startsWith('breakout/')) expect(it.finale?.name, id).toBe(id.slice(9))
   }
 })

@@ -253,22 +253,22 @@ would have been right.
 The biggest win of a fight can be an ultimate: the move breaks out of the ring and hits the page around it. There is never
 more than one in a fight, and about one round in ten is one. Whether there is one is drawn when the fight starts. It changes no result.
 
-What the page feels is read off the move itself, from the last of its effects that can do something to a page:
+What the page feels is read off the move itself. Every effect of a move that is in this table is a way to break it, and one of them is drawn:
 
 | What happens to the stage and the page | Effects that say so |
 |---|---|
 | slabs sink and tilt, and it glows between them | `quake` `spikes` `crater` `pillar` `crack` |
-| a short circuit: rows slip, colours come apart, the light goes out | `zap` `static` `chain` |
+| a short circuit: rows slip, colours come apart, the light goes out | `zap` `static` `chain` `fork` |
 | sliced, and the halves slide apart | `slash` `sweep` `boomerang` `whip` `snake` |
 | holes burn into it like into paper | `burn` `fireball` `embers` |
-| it freezes over, and the ice falls off | `freeze` `snow` |
+| it freezes over, and the ice falls off | `freeze` `snow` `shell` |
 | it turns into water | `wave` `splash` `bubbles` `ripple` `tornado` |
 | a black hole pulls it in | `implode` `dark` `warp` |
-| it breaks into pieces | `shatter` `fountain` `fireworks` `volley` `swarm` `cage` `rain` `fork` |
-| big pixels, and some of them are missing | `glitch` `coderain` `grid` |
+| it breaks into pieces | `shatter` `fountain` `fireworks` `volley` |
+| big pixels, and some of them are missing | `glitch` `coderain` `grid` `swarm` |
 | it was wallpaper: strips fold down, and there are bricks behind them | `scroll` `throw` `clones` `petals` |
-| it gets soft and runs down | `laser` `stream` `steam` |
-| it was sheet metal, and now it has a dent | `press` `drop` `roller` `bounce` |
+| it gets soft and runs down | `laser` `stream` `steam` `rain` |
+| it was sheet metal, and now it has a dent | `press` `drop` `roller` `bounce` `cage` |
 
 A move with none of these goes by its blow: a slam cracks the page, a swing cuts it, and anything else makes rings.
 The colour is that of the effect.

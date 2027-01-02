@@ -12,27 +12,27 @@ const DOES = {
   /** The page cracks from where the blow landed. */
   crack: ['quake', 'spikes', 'crater', 'pillar', 'crack'],
   /** Lightning jumps from there to the panels. */
-  bolt: ['zap', 'static', 'chain'],
+  bolt: ['zap', 'static', 'chain', 'fork'],
   /** Long cuts, and the two halves slip a little. */
   cut: ['slash', 'sweep', 'boomerang', 'whip', 'snake', 'crescent'],
   /** It burns its way out from there. */
   fire: ['burn', 'fireball', 'embers', 'surge'],
   /** Ice grows over everything. */
-  frost: ['freeze', 'snow'],
+  frost: ['freeze', 'snow', 'shell'],
   /** Like a stone in a pond. */
   wave: ['wave', 'splash', 'bubbles', 'ripple', 'tornado', 'gale'],
   /** Light and letters bend towards a hole. */
   void: ['implode', 'dark', 'eclipse', 'warp'],
   /** Whatever broke or was thrown flies out and hits the page. */
-  shards: ['shatter', 'fountain', 'fireworks', 'volley', 'swarm', 'cage', 'rain', 'fork'],
+  shards: ['shatter', 'fountain', 'fireworks', 'volley'],
   /** Fewer and bigger pixels, until somebody finds the other ones again. */
-  pixel: ['glitch', 'coderain', 'grid'],
+  pixel: ['glitch', 'coderain', 'grid', 'swarm'],
   /** It was only wallpaper. It comes off in strips, and there are bricks behind it. */
   peel: ['scroll', 'throw', 'clones', 'petals'],
   /** It gets soft and runs down. */
-  melt: ['laser', 'stream', 'steam'],
+  melt: ['laser', 'stream', 'steam', 'rain'],
   /** It was a sheet of metal, and somebody hit it. */
-  dent: ['press', 'drop', 'roller', 'bounce'],
+  dent: ['press', 'drop', 'roller', 'bounce', 'cage'],
 } satisfies Record<string, EffectName[]>
 export type Ultimate = keyof typeof DOES
 export const ULTIMATES = Object.keys(DOES) as Ultimate[]
@@ -41,14 +41,21 @@ const SWINGS = /\b(\w*kick|roundhouse|cyclone|lariat|hook)\b/
 
 /** How a move breaks out of the ring, in which colour, and how far: 1 to 1.4, by luck. */
 export interface Breakout { name: Ultimate; color: string; size: number }
-/** Read off the move itself, so the page is hit by the same thing as the fighter: the last of its effects that can do something to a page, or else the blow. */
-export function breakout({ script, fx }: { script: string; fx: string[] }, combos: Record<string, string>, roll: Dice = Math.random): Breakout {
-  const size = 1 + roll() * 0.4
-  for (const { name, color } of direct(fx, combos, [], 0).toReversed()) {
+/** Everything this move can do to the page, read off the move itself, so the page is hit by the same thing as the fighter. Without such an effect it is the blow. */
+export function ways({ script, fx }: { script: string; fx: string[] }, combos: Record<string, string>): Omit<Breakout, 'size'>[] {
+  const all = new Map<Ultimate, string>()
+  for (const { name, color } of direct(fx, combos, [], 0)) {
     const kind = ULTIMATES.find((k) => (DOES[k] as string[]).includes(name))
-    if (kind) return { name: kind, color, size }
+    if (kind) all.set(kind, color)
   }
-  return { name: SLAMS.test(script) ? 'crack' : SWINGS.test(script) ? 'cut' : 'wave', color: 'own', size }
+  if (!all.size) all.set(SLAMS.test(script) ? 'crack' : SWINGS.test(script) ? 'cut' : 'wave', 'own')
+  return [...all].map(([name, color]) => ({ name, color }))
+}
+/** One of them, by luck, so the same move does not break the page the same way every time. */
+export function breakout(move: { script: string; fx: string[] }, combos: Record<string, string>, roll: Dice = Math.random): Breakout {
+  const size = 1 + roll() * 0.4
+  const all = ways(move, combos)
+  return { ...all[Math.floor(roll() * all.length)]!, size }
 }
 
 /** How often the biggest win fills the page, in fights where somebody won big. */
