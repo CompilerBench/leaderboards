@@ -12,7 +12,7 @@ const coming = new Map<string, Promise<unknown>>()
 /** The program a language wrote for a job. Null when it shares a file with other jobs, or can't be had. */
 export async function program(lang: string, job: string): Promise<Program | null> {
   if (!shelf()[lang]) {
-    if (!coming.has(lang)) coming.set(lang, run(import.meta.env.DEV ? `assets/code/${lang}.js` : find('code', lang)))
+    if (!coming.has(lang)) coming.set(lang, run(import.meta.env.MODE === 'development' ? `assets/code/${lang}.js` : find('code', lang)))
     await coming.get(lang)
     coming.delete(lang)
   }
@@ -45,7 +45,7 @@ let model: Promise<typeof parse | null> | null = null
  */
 export async function colour(code: readonly Piece[]): Promise<[Paint, string][] | null> {
   if (!('gpu' in navigator)) return null
-  model ??= kit.CompilerBenchColours ? Promise.resolve(kit.CompilerBenchColours) : (import.meta.env.DEV ? import('../colours') : run(find('colours'))).then(() => kit.CompilerBenchColours ?? null)
+  model ??= kit.CompilerBenchColours ? Promise.resolve(kit.CompilerBenchColours) : (import.meta.env.MODE === 'development' ? import('../colours') : run(find('colours'))).then(() => kit.CompilerBenchColours ?? null)
   const parse = await model
   try {
     const spans = await parse?.(code.map(([, text]) => text).join(''))
