@@ -32,6 +32,8 @@ export function link(page: Route['page'], id = ''): string {
   const asked = new URLSearchParams(window.location.search).has('l') ? `?l=${tongue.value}` : ''
   return BASE + (path && `${path}/`) + asked
 }
+/** The same numbers on a page without the game. engine/report.py writes it, and the browser loads it like any other site. */
+export const plain = () => `${BASE}results/${onDisk() ? 'index.html' : ''}`
 export const linkTo = (to: Route) => link(to.page, 'id' in to ? to.id : 'belt' in to ? to.belt : 'pair' in to ? to.pair : '')
 /** Whoever fights, it is the same arena. */
 export const same = (a: Route, b: Route) => a.page === b.page && (a.page === 'arena' || linkTo(a) === linkTo(b))

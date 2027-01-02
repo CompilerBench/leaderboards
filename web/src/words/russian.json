@@ -47,6 +47,8 @@
 "nav.category": "Категории",
 "nav.rules": "Правила",
 "nav.chat": "Чат",
+"nav.plain": "Для HR",
+"nav.plain.about": "Те же цифры, но без подколок",
 "nav.language": "Язык",
 "nav.menu": "Меню",
 "nav.close": "Закрыть",
