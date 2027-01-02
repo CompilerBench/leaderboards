@@ -1,0 +1,5 @@
+test "vm" {
+    assert(job_vm(1u32, 50u32) == 0xdda98940u32)
+    assert(job_vm(9u32, 50u32) == 0x7d1037e7u32)
+    assert(job_vm(2026u32, 50u32) == 0x65ab6881u32)
+}

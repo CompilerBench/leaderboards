@@ -1,0 +1,49 @@
+fn job_route(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let to: Array<U32> = []
+    let cost: Array<U32> = []
+    let best: Array<U32> = []
+    to.reserve(n * 5u32)
+    cost.reserve(n * 5u32)
+    best.reserve(n)
+    var i = 0u32
+    while i < n {
+        var e = 0u32
+        while e < 4u32 {
+            let _ = to.push(dice.roll() % n)
+            let _ = cost.push(1u32 + (dice.roll() >> 24u32))
+            e = e + 1u32
+        }
+        let _ = to.push((i + 1u32) % n)
+        let _ = cost.push(200u32)
+        let _ = best.push(0xFFFFFFFFu32)
+        i = i + 1u32
+    }
+    best[0u32] = 0u32
+    let q = BinaryHeap::new::<U64>()
+    let _ = q.push(u32_pair(0u32, 0u32))
+    while !q.is_empty() {
+        let item = q.pop(0u64)
+        let far = u32_high(item)
+        let at = u32_low(item)
+        if far > best[at] { continue }
+        let base = at * 5u32
+        var e = 0u32
+        while e < 5u32 {
+            let dst = to[base + e]
+            let nd = far + cost[base + e]
+            if nd < best[dst] {
+                best[dst] = nd
+                let _ = q.push(u32_pair(dst, nd))
+            }
+            e = e + 1u32
+        }
+    }
+    var total = 0u32
+    i = 0u32
+    while i < n {
+        total = total * 31u32 + best[i]
+        i = i + 1u32
+    }
+    total
+}

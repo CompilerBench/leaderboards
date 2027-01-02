@@ -1,0 +1,5 @@
+test "markdown" {
+    assert(job_markdown(1u32, 40u32) == 0xadd0e289u32)
+    assert(job_markdown(9u32, 40u32) == 0xcea4829bu32)
+    assert(job_markdown(2026u32, 40u32) == 0x2030048cu32)
+}

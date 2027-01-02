@@ -1,0 +1,21 @@
+fn job_sieve(seed: U32, n: U32) -> U32 {
+    let top = n + seed % 1000u32
+    let crossed: Array<U8> = []
+    let _ = buffer_append_zeros(&crossed, top + 1u32)
+    var total = 0u32
+    var i = 2u32
+    while i <= top {
+        if crossed[i] == 0u8 {
+            total = total * 31u32 + i
+            if i <= top / i {
+                var k = i * i
+                while k <= top {
+                    crossed[k] = 1u8
+                    k = k + i
+                }
+            }
+        }
+        i = i + 1u32
+    }
+    total
+}

@@ -1,0 +1,34 @@
+{
+  "name": "Dew",
+  "url": "https://dewdrop.sh/",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Bounds checks and deterministic LIFO region storage, no garbage collector"
+  },
+  "skins": {
+    "dew": {
+      "name": "dew",
+      "how": "Self-hosted direct-to-SSA compiler, static zero-libc native binary",
+      "tools": [
+        "dew"
+      ],
+      "version": "dew --version",
+      "says": "dewdrop",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && dew build --opt=debug -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "dew test --opt=debug"
+      },
+      "release": {
+        "build": "mkdir -p build/release && dew build --opt=release --strip -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+test "trees" {
+    assert(job_trees(1u32, 4u32, 2u32) == 0x1675ebf7u32)
+    assert(job_trees(9u32, 4u32, 2u32) == 0x176ad8afu32)
+    assert(job_trees(2026u32, 4u32, 2u32) == 0xa72148fcu32)
+}

@@ -1,0 +1,5 @@
+test "regex" {
+    assert(job_regex(1u32, 50u32) == 0x87205c18u32)
+    assert(job_regex(9u32, 50u32) == 0x6b5d1a4eu32)
+    assert(job_regex(2026u32, 50u32) == 0x09eb6b7fu32)
+}

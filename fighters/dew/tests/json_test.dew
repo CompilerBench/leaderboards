@@ -1,0 +1,5 @@
+test "json" {
+    assert(job_json(1u32, 20u32) == 0xf791ede3u32)
+    assert(job_json(9u32, 20u32) == 0x3b2fa895u32)
+    assert(job_json(2026u32, 20u32) == 0x23ed4cbau32)
+}

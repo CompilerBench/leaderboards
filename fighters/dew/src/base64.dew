@@ -1,0 +1,15 @@
+fn job_base64(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let data: Array<U8> = []
+    data.reserve(n)
+    var i = 0u32
+    while i < n {
+        let _ = data.push(u8_from_u32_trunc(dice.roll() >> 24u32))
+        i = i + 1u32
+    }
+    let enc: Array<U8> = []
+    let _ = Base64::encode(&data, &enc)
+    let dec: Array<U8> = []
+    let ok = Base64::decode(&enc, &dec)
+    if ok && bytes_buf_equal(&dec, &data) { fnv_bytes(&enc) } else { 0u32 }
+}

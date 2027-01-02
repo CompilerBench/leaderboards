@@ -1,0 +1,23 @@
+fn job_files(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let out: Array<U8> = []
+    var i = 0u32
+    while i < n {
+        let _ = dice.word_into(&out)
+        let _ = out.push(b'\n')
+        i = i + 1u32
+    }
+    let _ = fs_write_all("chore.txt", &out)
+    let content: Array<U8> = []
+    let _ = fs_read_all("chore.txt", &content, 16777216u32)
+    let _ = fs_unlink("chore.txt")
+    let sc = LineScanner::new(content.length)
+    var total = 0u32
+    while true {
+        match sc.next(&content) {
+            Some(sp) => { total = total * 31u32 + fnv_slice(&content, sp.start(), sp.end()) }
+            None => { break }
+        }
+    }
+    total
+}

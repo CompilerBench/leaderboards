@@ -1,0 +1,10 @@
+fn job_mix(seed: U32, steps: U32) -> U32 {
+    var x = seed
+    var i = 0u32
+    while i < steps {
+        x = (x ^ (x >> 13u32)) * 1597334677u32
+        x = (x ^ (x >> 15u32)) + (i ^ 2654435761u32)
+        i = i + 1u32
+    }
+    x
+}

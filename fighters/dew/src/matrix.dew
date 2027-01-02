@@ -1,0 +1,42 @@
+fn job_matrix(seed: U32, n: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let size = n * n
+    let a: Array<F64> = []
+    let bt: Array<F64> = []
+    a.reserve(size)
+    bt.reserve(size)
+    var i = 0u32
+    while i < size {
+        let _ = a.push(f64_from_u32((dice.roll() >> 8u32) % 1000u32))
+        let _ = bt.push(0.0)
+        i = i + 1u32
+    }
+    var r = 0u32
+    while r < n {
+        var c = 0u32
+        while c < n {
+            bt[c * n + r] = f64_from_u32((dice.roll() >> 8u32) % 1000u32)
+            c = c + 1u32
+        }
+        r = r + 1u32
+    }
+    var total = 0u32
+    r = 0u32
+    while r < n {
+        let roff = r * n
+        var c = 0u32
+        while c < n {
+            let coff = c * n
+            var cell = 0.0
+            var k = 0u32
+            while k < n {
+                cell = cell + a[roff + k] * bt[coff + k]
+                k = k + 1u32
+            }
+            total = total * 31u32 + u32_low(f64_trunc_u64(cell))
+            c = c + 1u32
+        }
+        r = r + 1u32
+    }
+    total
+}

@@ -1,0 +1,112 @@
+local fn build_sheet(seed: U32, terms: U32, out: &Array<U8>) -> Unit {
+    let dice = Dice::new(seed)
+    var depth = 0u32
+    var i = 0u32
+    while i < terms {
+        if i > 0u32 {
+            let op = (dice.roll() >> 28u32) & 3u32
+            let s = match op {
+                0u32 => " + "
+                1u32 => " - "
+                2u32 => " * "
+                _ => " + "
+            }
+            let _ = bytes_append_string(out, s)
+        }
+        if (dice.roll() >> 30u32) == 0u32 && depth < 8u32 {
+            let _ = out.push(b'(')
+            depth = depth + 1u32
+        }
+        let val = dice.roll()
+        if (val >> 28u32) != 0u32 {
+            let _ = append_u32_decimal(out, (val >> 8u32) & 65535u32)
+        } else {
+            let _ = out.push(b'x')
+        }
+        if (dice.roll() >> 30u32) == 0u32 && depth > 0u32 {
+            let _ = out.push(b')')
+            depth = depth - 1u32
+        }
+        i = i + 1u32
+    }
+    while depth > 0u32 {
+        let _ = out.push(b')')
+        depth = depth - 1u32
+    }
+}
+
+local fn p_peek(text: &Array<U8>, st: &Array<U32>) -> U8 {
+    let n = text.length
+    var at = st[0u32]
+    while at < n && text[at] == b' ' {
+        at = at + 1u32
+    }
+    st[0u32] = at
+    if at < n { text[at] } else { 0u8 }
+}
+
+local recursive fn p_factor(text: &Array<U8>, st: &Array<U32>, x: U32) -> U32 {
+    let c = p_peek(text, st)
+    if c == b'x' {
+        st[0u32] = st[0u32] + 1u32
+        return x
+    }
+    if c == b'(' {
+        st[0u32] = st[0u32] + 1u32
+        let v = p_expr(text, st, x)
+        let _ = p_peek(text, st)
+        st[0u32] = st[0u32] + 1u32
+        return v
+    }
+    let n = text.length
+    var at = st[0u32]
+    var v = 0u32
+    while at < n && text[at] >= b'0' && text[at] <= b'9' {
+        v = v * 10u32 + u32_from_u8(text[at] - b'0')
+        at = at + 1u32
+    }
+    st[0u32] = at
+    v
+}
+
+local recursive fn p_term(text: &Array<U8>, st: &Array<U32>, x: U32) -> U32 {
+    var v = p_factor(text, st, x)
+    while p_peek(text, st) == b'*' {
+        st[0u32] = st[0u32] + 1u32
+        v = v * p_factor(text, st, x)
+    }
+    v
+}
+
+local recursive fn p_expr(text: &Array<U8>, st: &Array<U32>, x: U32) -> U32 {
+    var v = p_term(text, st, x)
+    while true {
+        let c = p_peek(text, st)
+        if c == b'+' {
+            st[0u32] = st[0u32] + 1u32
+            v = v + p_term(text, st, x)
+        } else if c == b'-' {
+            st[0u32] = st[0u32] + 1u32
+            v = v - p_term(text, st, x)
+        } else {
+            break
+        }
+    }
+    v
+}
+
+fn job_parse(seed: U32, terms: U32, rounds: U32) -> U32 {
+    let text: Array<U8> = []
+    build_sheet(seed, terms, &text)
+    let st: Array<U32> = [0u32, 0u32]
+    var total = 0u32
+    var r = 0u32
+    while r < rounds {
+        st[0u32] = 0u32
+        st[1u32] = 0u32
+        let val = p_expr(&text, &st, seed + r)
+        total = total * 33u32 + val
+        r = r + 1u32
+    }
+    total
+}

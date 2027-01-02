@@ -1,0 +1,5 @@
+test "route" {
+    assert(job_route(1u32, 50u32) == 0x0121baa8u32)
+    assert(job_route(9u32, 50u32) == 0x40d3c8e8u32)
+    assert(job_route(2026u32, 50u32) == 0x5f766293u32)
+}

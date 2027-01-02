@@ -1,0 +1,153 @@
+local fn md_phrase(dice: &Dice, out: &Array<U8>) -> Unit {
+    let n = 3u32 + (dice.roll() >> 29u32)
+    var i = 0u32
+    while i < n {
+        if i > 0u32 { let _ = out.push(b' '); }
+        let dress = dice.roll() >> 28u32
+        if dress == 0u32 {
+            let _ = bytes_append_string(out, "**")
+            let _ = dice.word_into(out)
+            let _ = bytes_append_string(out, "**")
+        } else if dress == 1u32 {
+            let _ = out.push(b'`')
+            let _ = dice.word_into(out)
+            let _ = out.push(b'`')
+        } else if dress == 2u32 {
+            let _ = out.push(b'<')
+        } else if dress == 3u32 {
+            let _ = out.push(b'&')
+        } else {
+            let _ = dice.word_into(out)
+        }
+        i = i + 1u32
+    }
+}
+
+local fn md_doc(dice: &Dice, blocks: U32, out: &Array<U8>) -> Unit {
+    var i = 0u32
+    while i < blocks {
+        if i > 0u32 { let _ = out.push(b'\n'); }
+        let kind = dice.roll() >> 29u32
+        if kind == 0u32 {
+            let lvl = 1u32 + ((dice.roll() >> 30u32) % 3u32)
+            var h = 0u32
+            while h < lvl { let _ = out.push(b'#'); h = h + 1u32; }
+            let _ = out.push(b' ')
+            md_phrase(dice, out);
+        } else if kind < 4u32 {
+            let _ = bytes_append_string(out, "- ")
+            md_phrase(dice, out);
+        } else if kind == 5u32 {
+            let _ = bytes_append_string(out, "| ")
+            let cols = 2u32 + (dice.roll() >> 31u32)
+            var c = 0u32
+            while c < cols {
+                if c > 0u32 { let _ = bytes_append_string(out, " | "); }
+                md_phrase(dice, out);
+                c = c + 1u32
+            }
+            let _ = bytes_append_string(out, " |");
+        } else if kind != 4u32 {
+            md_phrase(dice, out);
+        }
+        i = i + 1u32
+    }
+}
+
+local fn md_inline(src: &Array<U8>, start: U32, end: U32, out: &Array<U8>) -> Unit {
+    var bold = false
+    var code = false
+    var at = start
+    while at < end {
+        let c = src[at]
+        if c == b'*' && at + 1u32 < end && src[at + 1u32] == b'*' {
+            bold = !bold
+            let _ = bytes_append_string(out, if bold { "<b>" } else { "</b>" })
+            at = at + 2u32
+        } else if c == b'`' {
+            code = !code
+            let _ = bytes_append_string(out, if code { "<code>" } else { "</code>" })
+            at = at + 1u32
+        } else if c == b'<' {
+            let _ = bytes_append_string(out, "&lt;")
+            at = at + 1u32
+        } else if c == b'&' {
+            let _ = bytes_append_string(out, "&amp;")
+            at = at + 1u32
+        } else {
+            let _ = out.push(c)
+            at = at + 1u32
+        }
+    }
+}
+
+local fn md_render(src: &Array<U8>, out: &Array<U8>) -> Unit {
+    let n = src.length
+    var pos = 0u32
+    var inside = 0u32
+    while true {
+        var end = pos
+        while end < n && src[end] != b'\n' { end = end + 1u32 }
+        let len = end - pos
+        let around = if len >= 2u32 && src[pos] == b'-' && src[pos + 1u32] == b' ' { 1u32 }
+            else if len >= 2u32 && src[pos] == b'|' && src[pos + 1u32] == b' ' { 2u32 }
+            else { 0u32 }
+        if around != inside {
+            if inside == 1u32 { let _ = bytes_append_string(out, "</ul>\n"); }
+            else if inside == 2u32 { let _ = bytes_append_string(out, "</table>\n"); }
+            if around == 1u32 { let _ = bytes_append_string(out, "<ul>\n"); }
+            else if around == 2u32 { let _ = bytes_append_string(out, "<table>\n"); }
+            inside = around
+        }
+        if around == 1u32 {
+            let _ = bytes_append_string(out, "<li>")
+            md_inline(src, pos + 2u32, end, out)
+            let _ = bytes_append_string(out, "</li>\n")
+        } else if around == 2u32 {
+            let _ = bytes_append_string(out, "<tr>")
+            var cs = pos + 2u32
+            let ce = end - 2u32
+            while true {
+                var sep = cs
+                while sep + 2u32 < ce && !(src[sep] == b' ' && src[sep + 1u32] == b'|' && src[sep + 2u32] == b' ') {
+                    sep = sep + 1u32
+                }
+                let cell_end = if sep + 2u32 < ce { sep } else { ce }
+                let _ = bytes_append_string(out, "<td>")
+                md_inline(src, cs, cell_end, out)
+                let _ = bytes_append_string(out, "</td>")
+                if cell_end == ce { break }
+                cs = sep + 3u32
+            }
+            let _ = bytes_append_string(out, "</tr>\n")
+        } else if len > 0u32 && src[pos] == b'#' {
+            var sp = pos
+            while sp < end && src[sp] != b' ' { sp = sp + 1u32 }
+            let lvl = sp - pos
+            let _ = bytes_append_string(out, "<h")
+            let _ = append_u32_decimal(out, lvl)
+            let _ = out.push(b'>')
+            md_inline(src, sp + 1u32, end, out)
+            let _ = bytes_append_string(out, "</h")
+            let _ = append_u32_decimal(out, lvl)
+            let _ = bytes_append_string(out, ">\n")
+        } else if len > 0u32 {
+            let _ = bytes_append_string(out, "<p>")
+            md_inline(src, pos, end, out)
+            let _ = bytes_append_string(out, "</p>\n")
+        }
+        if end >= n { break }
+        pos = end + 1u32
+    }
+    if inside == 1u32 { let _ = bytes_append_string(out, "</ul>\n"); }
+    else if inside == 2u32 { let _ = bytes_append_string(out, "</table>\n"); }
+}
+
+fn job_markdown(seed: U32, blocks: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let doc: Array<U8> = []
+    let html: Array<U8> = []
+    md_doc(&dice, blocks, &doc)
+    md_render(&doc, &html)
+    fnv_bytes(&html)
+}

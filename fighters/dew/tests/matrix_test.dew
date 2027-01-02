@@ -1,0 +1,5 @@
+test "matrix" {
+    assert(job_matrix(1u32, 8u32) == 0x1937b450u32)
+    assert(job_matrix(9u32, 8u32) == 0x3716b440u32)
+    assert(job_matrix(2026u32, 8u32) == 0x26c7cb53u32)
+}

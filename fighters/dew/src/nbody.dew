@@ -1,0 +1,75 @@
+fn job_nbody(seed: U32, steps: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let sun = 4.0 * MATH_PI * MATH_PI
+    let px: Array<F64> = [0.0]
+    let py: Array<F64> = [0.0]
+    let pz: Array<F64> = [0.0]
+    let vx: Array<F64> = [0.0]
+    let vy: Array<F64> = [0.0]
+    let vz: Array<F64> = [0.0]
+    let mass: Array<F64> = [sun]
+    var i = 1u32
+    while i < 5u32 {
+        let fi = f64_from_u32(i)
+        let far = 3.0 * fi + f64_from_u32(dice.roll() >> 24u32) / 256.0
+        let _ = px.push(far)
+        let _ = py.push(0.0)
+        let _ = pz.push(far / 16.0)
+        let _ = vx.push(0.0)
+        let _ = vy.push(f64_sqrt(sun / far))
+        let _ = vz.push(0.0)
+        let _ = mass.push(sun / (1000.0 * fi))
+        i = i + 1u32
+    }
+    var s = 0u32
+    while s < steps {
+        var a = 0u32
+        while a < 5u32 {
+            var b = a + 1u32
+            while b < 5u32 {
+                let dx = px[a] - px[b]
+                let dy = py[a] - py[b]
+                let dz = pz[a] - pz[b]
+                let near = dx * dx + dy * dy + dz * dz
+                let pull = 0.01 / (near * f64_sqrt(near))
+                let p = mass[b] * pull
+                let q = mass[a] * pull
+                vx[a] = vx[a] - dx * p
+                vy[a] = vy[a] - dy * p
+                vz[a] = vz[a] - dz * p
+                vx[b] = vx[b] + dx * q
+                vy[b] = vy[b] + dy * q
+                vz[b] = vz[b] + dz * q
+                b = b + 1u32
+            }
+            a = a + 1u32
+        }
+        var k = 0u32
+        while k < 5u32 {
+            px[k] = px[k] + vx[k] * 0.01
+            py[k] = py[k] + vy[k] * 0.01
+            pz[k] = pz[k] + vz[k] * 0.01
+            k = k + 1u32
+        }
+        s = s + 1u32
+    }
+    var energy = 0.0
+    var k = 0u32
+    while k < 5u32 {
+        energy = energy + mass[k] * (vx[k] * vx[k] + vy[k] * vy[k] + vz[k] * vz[k]) * 0.5
+        k = k + 1u32
+    }
+    var a = 0u32
+    while a < 5u32 {
+        var b = a + 1u32
+        while b < 5u32 {
+            let dx = px[a] - px[b]
+            let dy = py[a] - py[b]
+            let dz = pz[a] - pz[b]
+            energy = energy - mass[a] * mass[b] / f64_sqrt(dx * dx + dy * dy + dz * dz)
+            b = b + 1u32
+        }
+        a = a + 1u32
+    }
+    u32_low(f64_trunc_u64(f64_abs(energy) * 10000000.0 + 0.5))
+}

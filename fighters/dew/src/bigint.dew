@@ -1,0 +1,105 @@
+local const BIG_BASE: U64 = 1000000000u64
+
+local fn big_mul_u32(a: &Array<U32>, m: U32) -> Unit {
+    let f = u64_from_u32(m)
+    var carry = 0u64
+    var i = 0u32
+    while i < a.length {
+        let cur = u64_from_u32(a[i]) * f + carry
+        a[i] = u32_low(cur % BIG_BASE)
+        carry = cur / BIG_BASE
+        i = i + 1u32
+    }
+    while carry > 0u64 {
+        let _ = a.push(u32_low(carry % BIG_BASE))
+        carry = carry / BIG_BASE
+    }
+}
+
+local fn big_add_one(a: &Array<U32>) -> Unit {
+    var carry = 1u64
+    var i = 0u32
+    while i < a.length && carry > 0u64 {
+        let cur = u64_from_u32(a[i]) + carry
+        a[i] = u32_low(cur % BIG_BASE)
+        carry = cur / BIG_BASE
+        i = i + 1u32
+    }
+    if carry > 0u64 { let _ = a.push(u32_low(carry)); }
+}
+
+local fn big_mul(a: &Array<U32>, b: &Array<U32>, out: &Array<U32>) -> Unit {
+    out.clear()
+    let _ = buffer_append_zero_words(out, a.length + b.length)
+    var i = 0u32
+    while i < a.length {
+        let ai = u64_from_u32(a[i])
+        var carry = 0u64
+        var j = 0u32
+        while j < b.length {
+            let cur = u64_from_u32(out[i + j]) + ai * u64_from_u32(b[j]) + carry
+            out[i + j] = u32_low(cur % BIG_BASE)
+            carry = cur / BIG_BASE
+            j = j + 1u32
+        }
+        var k = i + b.length
+        while carry > 0u64 {
+            let cur = u64_from_u32(out[k]) + carry
+            out[k] = u32_low(cur % BIG_BASE)
+            carry = cur / BIG_BASE
+            k = k + 1u32
+        }
+        i = i + 1u32
+    }
+    var n = out.length
+    while n > 1u32 && out[n - 1u32] == 0u32 {
+        n = n - 1u32
+    }
+    let _ = out.truncate(n)
+}
+
+local fn big_product(dice: &Dice, n: U32, out: &Array<U32>) -> Unit {
+    out.clear()
+    let _ = out.push(1u32)
+    var i = 0u32
+    while i < n {
+        big_mul_u32(out, dice.roll() | 1u32)
+        i = i + 1u32
+    }
+}
+
+local fn big_to_dec(a: &Array<U32>, out: &Array<U8>) -> Unit {
+    out.clear()
+    var i = a.length - 1u32
+    let _ = append_u32_decimal(out, a[i])
+    while i > 0u32 {
+        i = i - 1u32
+        var v = a[i]
+        var div = 100000000u32
+        while div > 0u32 {
+            let _ = out.push(b'0' + u8_from_u32_trunc(v / div))
+            v = v % div
+            div = div / 10u32
+        }
+    }
+}
+
+fn job_bigint(seed: U32, n: U32, rounds: U32) -> U32 {
+    let dice = Dice::new(seed)
+    let a: Array<U32> = []
+    let b: Array<U32> = []
+    let prod: Array<U32> = []
+    let dec: Array<U8> = []
+    var total = 0u32
+    var r = 0u32
+    while r < rounds {
+        big_product(&dice, n, &a)
+        big_product(&dice, n, &b)
+        big_add_one(&b)
+        big_mul(&a, &b, &prod)
+        big_to_dec(&prod, &dec)
+        total = total * 31u32 + fnv_bytes(&dec)
+        r = r + 1u32
+    }
+    total
+}
