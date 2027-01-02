@@ -260,7 +260,7 @@
 "tag.wasm.about": "Passa pelo WebAssembly a caminho da máquina.",
 "tag.tracing-gc": "GC por rastreamento",
 "tag.tracing-gc.about": "Segue cada ponteiro ainda em uso e joga o resto fora.",
-"tag.rc": "Contagem de referências",
+"tag.rc": "Contagem de ref.",
 "tag.rc.about": "Coleta de lixo por contagem: quem ainda precisa? No zero, já era.",
 "tag.ownership": "Posse",
 "tag.ownership.about": "Tudo tem dono. Quando o dono vai embora, vai junto.",

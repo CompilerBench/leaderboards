@@ -260,7 +260,7 @@
 "tag.wasm.about": "Goes through WebAssembly on its way to the machine.",
 "tag.tracing-gc": "Tracing GC",
 "tag.tracing-gc.about": "Follows every pointer still in use, and throws out the rest.",
-"tag.rc": "Reference counting",
+"tag.rc": "Ref Count",
 "tag.rc.about": "Garbage collection by counting: who still needs it? At zero, it's gone.",
 "tag.ownership": "Ownership",
 "tag.ownership.about": "Everything has an owner. When the owner goes, it goes.",

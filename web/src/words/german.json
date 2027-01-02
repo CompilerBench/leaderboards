@@ -260,7 +260,7 @@
 "tag.wasm.about": "Nimmt auf dem Weg zur Maschine den Umweg über WebAssembly.",
 "tag.tracing-gc": "Tracing-GC",
 "tag.tracing-gc.about": "Folgt jedem Zeiger, der noch gebraucht wird, und wirft den Rest raus.",
-"tag.rc": "Referenzzählung",
+"tag.rc": "Ref.-Zählung",
 "tag.rc.about": "Garbage Collection durch Zählen: Wer braucht es noch? Bei null ist es weg.",
 "tag.ownership": "Ownership",
 "tag.ownership.about": "Alles hat einen Besitzer. Geht er, geht es mit.",

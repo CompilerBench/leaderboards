@@ -260,7 +260,7 @@
 "tag.wasm.about": "Passe par WebAssembly avant d'arriver à la machine.",
 "tag.tracing-gc": "GC par traçage",
 "tag.tracing-gc.about": "Suit chaque pointeur encore utilisé et jette le reste.",
-"tag.rc": "Comptage de références",
+"tag.rc": "Comptage de réf.",
 "tag.rc.about": "Un ramasse-miettes qui compte : qui en a encore besoin ? À zéro, c'est fini.",
 "tag.ownership": "Propriété",
 "tag.ownership.about": "Tout a un propriétaire. Quand il part, tout part avec lui.",

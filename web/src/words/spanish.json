@@ -260,7 +260,7 @@
 "tag.wasm.about": "Pasa por WebAssembly de camino a la máquina.",
 "tag.tracing-gc": "GC de rastreo",
 "tag.tracing-gc.about": "Sigue cada puntero que aún se usa y tira el resto.",
-"tag.rc": "Conteo de referencias",
+"tag.rc": "Conteo de ref.",
 "tag.rc.about": "Recolección de basura contando: ¿quién lo necesita todavía? En cero, desaparece.",
 "tag.ownership": "Propiedad",
 "tag.ownership.about": "Todo tiene un dueño. Cuando el dueño se va, se va todo.",
