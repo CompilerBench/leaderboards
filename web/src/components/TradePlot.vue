@@ -53,23 +53,24 @@ defineExpose({ seek })
       <linearGradient :id="`${id}shade`" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--glow)" stop-opacity=".34" /><stop offset=".75" stop-color="var(--glow)" stop-opacity=".03" /></linearGradient>
       <linearGradient :id="`${id}line`" gradientUnits="userSpaceOnUse" x1="0" y1="0" :x2="wide" :y2="high"><stop offset="0" stop-color="color-mix(in srgb, var(--teal) 35%, #fff)" /><stop offset="1" stop-color="var(--teal)" /></linearGradient>
     </defs>
-    <path class="grid" :d="[...columns.map((c) => `M${c.at} 0V${high}`), ...lines.map((l) => `M0 ${l.at}H${wide}`)].join('')" />
-    <g class="ticks" :font-size="letter"><text v-for="l in lines" :key="`y${l.label}`" x="-7" :y="l.at" dy=".35em" text-anchor="end">{{ l.label }}</text><text v-for="c in columns" :key="`x${c.label}`" :x="c.at" :y="high + letter + 5" text-anchor="middle">{{ c.label }}</text></g>
-    <path class="shade" :d="`${edge}H0Z`" :fill="`url(#${id}shade)`" />
-    <path class="edge halo" :d="edge" pathLength="1" />
-    <path class="edge" :d="edge" pathLength="1" :stroke="`url(#${id}line)`" />
-    <path class="axes" :d="`M0 0V${high}H${wide}`" />
+    <path class="grid" data-share="grid" :d="[...columns.map((c) => `M${c.at} 0V${high}`), ...lines.map((l) => `M0 ${l.at}H${wide}`)].join('')" />
+    <g class="ticks" :font-size="letter"><text v-for="l in lines" :key="`y${l.label}`" :data-share="`y ${l.label}`" x="-7" :y="l.at" dy=".35em" text-anchor="end">{{ l.label }}</text><text v-for="c in columns" :key="`x${c.label}`" :data-share="`x ${c.label}`" :x="c.at" :y="high + letter + 5" text-anchor="middle">{{ c.label }}</text></g>
+    <path class="shade" data-share="shade" :d="`${edge}H0Z`" :fill="`url(#${id}shade)`" />
+    <path class="edge halo" data-share="halo" :d="edge" :pathLength="big ? undefined : 1" />
+    <path class="edge" data-share="edge" :d="edge" :pathLength="big ? undefined : 1" :stroke="`url(#${id}line)`" />
+    <path class="axes" data-share="axes" :d="`M0 0V${high}H${wide}`" />
     <path v-if="picked" class="cross" :d="`M0 ${picked.y}H${picked.x}V${high}`" :style="{ '--c': picked.f.color }" />
-    <g v-if="!big" class="dots"><circle v-for="d in dots" :key="d.f.id" :cx="d.x" :cy="d.y" r="3.3" :style="{ '--c': d.f.color }" /></g>
-    <g v-for="m in logos.filter((l) => l.away)" :key="`p${m.f.id}`" class="true" :class="{ hot: hot === m.f.id }" :style="{ '--c': m.f.color }"><line :x1="m.x" :y1="m.y" :x2="m.mark.x" :y2="m.mark.y" /><circle :cx="m.x" :cy="m.y" r="2.6" /></g>
+    <g v-if="!big" class="dots"><circle v-for="d in dots" :key="d.f.id" :data-share="`who ${d.f.id}`" :cx="d.x" :cy="d.y" r="3.3" :style="{ '--c': d.f.color }" /></g>
+    <g v-for="m in logos.filter((l) => l.away)" :key="`p${m.f.id}`" class="true" data-late :class="{ hot: hot === m.f.id }" :style="{ '--c': m.f.color }"><line :x1="m.x" :y1="m.y" :x2="m.mark.x" :y2="m.mark.y" /><circle :cx="m.x" :cy="m.y" r="2.6" /></g>
     <component
       :is="big ? 'a' : 'g'" v-for="(m, i) in logos" :key="m.f.id" class="who" :href="big ? `#/fighter/${m.f.lang}` : undefined" :class="{ edged: m.edge, hot: hot === m.f.id }" :style="{ '--i': i, '--c': m.f.color }"
       :aria-label="big ? `${m.f.name}: ${headline(data, m.f, y)}, ${headline(data, m.f, x)}` : undefined" :transform="`translate(${m.mark.x.toFixed(1)} ${m.mark.y.toFixed(1)})`"
       v-on="big ? { pointerenter: () => hot = m.f.id, pointerleave: leave, focus: () => hot = m.f.id, blur: () => hot = null, click: (e: MouseEvent) => tap(e, m.f.id) } : {}"
     >
-      <g class="chip">
+      <g class="chip" :data-share="`who ${m.f.id}`">
         <rect :x="-size / 2 - 1" :y="-size / 2 - 1" :width="size + 2" :height="size + 2" :rx="size * .27" />
         <g :transform="`translate(${-size / 2} ${-size / 2}) scale(${size / 48})`"><LogoMark :fighter="m.f" :data-face="null" width="48" height="48" /></g>
+        <rect v-if="big" class="seed" :x="-size / 2 - 1" :y="-size / 2 - 1" :width="size + 2" :height="size + 2" :rx="size * .4" />
       </g>
     </component>
     <g v-if="guest" class="guest" :transform="`translate(${guest.x.toFixed(1)} ${guest.y.toFixed(1)})`">
@@ -145,13 +146,34 @@ defineExpose({ seek })
   opacity: .4;
 }
 
-.plot .chip > rect,
+/* The big chart grows out of the small one, so its lines are stretched. They stay as thick as they are. */
+.big path[data-share] {
+  vector-effect: non-scaling-stroke;
+}
+
+.big :is(path, text)[data-share] {
+  transform-box: fill-box;
+  transform-origin: 0 0;
+}
+
+.plot .chip > .seed {
+  fill: color-mix(in srgb, var(--c) 72%, #fff);
+  stroke: #14101f;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flying .plot {
+  pointer-events: none;
+}
+
+.plot .chip > rect:first-child,
 .guest > rect {
   fill: #14101f;
   stroke: rgb(255 255 255/.2);
 }
 
-.edged .chip > rect {
+.edged .chip > rect:first-child {
   stroke: color-mix(in srgb, var(--teal) 35%, #fff);
   stroke-width: 1.8;
   filter: drop-shadow(0 0 4px var(--glow));
@@ -165,7 +187,7 @@ defineExpose({ seek })
   transform: scale(1.22);
 }
 
-.plot .hot .chip > rect,
+.plot .hot .chip > rect:first-child,
 .guest > rect {
   stroke: #fff;
 }
@@ -177,6 +199,9 @@ defineExpose({ seek })
 @media (prefers-reduced-motion:no-preference) {
   .plot .chip {
     transition: transform .18s cubic-bezier(.3, 1.8, .5, 1), opacity .18s;
+  }
+
+  .plot:not(.big) .chip {
     animation: map-drop .34s cubic-bezier(.2, 1.5, .4, 1) calc(.2s + var(--i) * 16ms) backwards;
   }
 
@@ -184,12 +209,12 @@ defineExpose({ seek })
     transition: opacity .18s;
   }
 
-  .plot .edge {
+  .plot:not(.big) .edge {
     stroke-dasharray: 1 1;
     animation: map-draw 1s cubic-bezier(.6, 0, .2, 1);
   }
 
-  .plot .shade {
+  .plot:not(.big) .shade {
     animation: map-shade .6s ease-out .6s backwards;
   }
 

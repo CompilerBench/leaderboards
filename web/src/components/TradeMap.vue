@@ -35,25 +35,25 @@ function show() {
 
 <template>
   <figure ref="card" class="map" :class="{ away: open }" @pointermove="small?.seek($event)" @pointerleave="hot = null">
-    <figcaption><b>{{ t(`axis.${axis}`) }}</b>
+    <figcaption><b><span data-share="title">{{ t(`axis.${axis}`) }}</span></b>
       <button type="button" class="grow" :aria-label="t('rank.maps.open', { axis: t(`axis.${axis}`) })" @click="show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13.500 10.500M10 20H4V14M4 20L10.500 13.500" /></svg></button>
     </figcaption>
-    <small>{{ meaning(axis) }}</small>
+    <small><span data-share="meaning">{{ meaning(axis) }}</span></small>
     <TradePlot ref="small" :hot="open ? null : hot" :axis="axis" :wide="320" :high="206" @update:hot="hot = $event" />
-    <p><span v-if="picked && !open"><em :style="{ '--c': picked.color }">{{ picked.name }}</em> {{ reading(data, picked, y) }} · {{ headline(data, picked, x) }}</span><b>{{ t('axis.peak') }}</b></p>
+    <p><span v-if="picked && !open"><em :style="{ '--c': picked.color }">{{ picked.name }}</em> {{ reading(data, picked, y) }} · {{ headline(data, picked, x) }}</span><b><span data-share="peak">{{ t('axis.peak') }}</span></b></p>
 
     <SheetDialog v-model:open="open" class="big-map" :from="() => card" :label="t('rank.maps.alt', { axis: t(`axis.${axis}`) })" @pointermove.stop @close="hot = null">
-      <template #title>{{ t(`axis.${axis}`) }} <small>× {{ t('axis.peak') }}</small></template>
-      <p class="tell">
+      <template #title><span data-share="title">{{ t(`axis.${axis}`) }}</span> <small data-late>× {{ t('axis.peak') }}</small></template>
+      <p class="tell" data-late>
         <template v-if="picked"><a :href="`#/fighter/${picked.lang}`" :style="{ '--c': picked.color }"><LogoMark :fighter="picked" :data-face="null" />{{ picked.name }}</a><span>{{ t(`axis.${axis}`) }} <b>{{ reading(data, picked, y) }}</b><template v-if="!unitOf(data, y)"> · {{ headline(data, picked, y) }}</template></span><span>{{ t('axis.peak') }} <b>{{ headline(data, picked, x) }}</b></span></template>
         <template v-else>{{ t('rank.maps.about') }}</template>
       </p>
-      <p class="up"><b>{{ t(`axis.${axis}`) }}</b> {{ meaning(axis) }}</p>
+      <p class="up"><b data-late>{{ t(`axis.${axis}`) }}</b> <span data-share="meaning">{{ meaning(axis) }}</span></p>
       <TradePlot v-model:hot="hot" big :axis="axis" v-bind="room" />
-      <p class="right">{{ meaning('peak') }} <b>{{ t('axis.peak') }}</b></p>
-      <h3>{{ t('rank.maps.pareto') }}</h3>
-      <p class="why">{{ t('rank.maps.edge') }}</p>
-      <ul><li v-for="f in edge" :key="f.id"><a :href="`#/fighter/${f.lang}`" :class="{ hot: hot === f.id }" :style="{ '--c': f.color }" @pointerenter="hot = f.id" @pointerleave="hot = null" @focus="hot = f.id" @blur="hot = null"><LogoMark :fighter="f" :data-face="null" />{{ f.name }}</a></li></ul>
+      <p class="right"><span data-late>{{ meaning('peak') }}</span> <b><span data-share="peak">{{ t('axis.peak') }}</span></b></p>
+      <h3 data-late>{{ t('rank.maps.pareto') }}</h3>
+      <p class="why" data-late>{{ t('rank.maps.edge') }}</p>
+      <ul data-late><li v-for="f in edge" :key="f.id"><a :href="`#/fighter/${f.lang}`" :class="{ hot: hot === f.id }" :style="{ '--c': f.color }" @pointerenter="hot = f.id" @pointerleave="hot = null" @focus="hot = f.id" @blur="hot = null"><LogoMark :fighter="f" :data-face="null" />{{ f.name }}</a></li></ul>
     </SheetDialog>
   </figure>
 </template>
@@ -92,7 +92,7 @@ function show() {
   margin-bottom: .5rem;
 }
 
-.map > p span {
+.map > p > span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -218,6 +218,11 @@ function show() {
     stroke-width: 11;
     stroke-opacity: .34;
   }
+}
+
+/* It has become the window. Its place stays empty until it comes back. */
+.map.away {
+  opacity: 0;
 }
 
 /* Four brackets lock on to the card somebody aims at. */

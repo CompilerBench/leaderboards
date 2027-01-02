@@ -431,6 +431,9 @@ test('a click on a small chart opens the big one, where every logo is a link', a
   const links = [...sheet.querySelectorAll('.plot a')]
   expect(links).toHaveLength(raw.ladder.length)
   for (const a of links) expect(a.getAttribute('href')).toMatch(/^#\/fighter\//)
+  const parts = (within: Element[]) => new Set(within.map((el) => (el as HTMLElement).dataset.share!).filter((name) => !/^[xy] /.test(name)))
+  const big = [...sheet.querySelectorAll('[data-share]')]
+  expect(parts(big), 'every part of the card has a place to fly to').toEqual(parts([...card.querySelectorAll('[data-share]')].filter((el) => !big.includes(el))))
   links[0]!.dispatchEvent(new Event('focus'))
   await nextTick()
   expect(sheet.querySelector('.tell a')!.getAttribute('href')).toBe(links[0]!.getAttribute('href'))
