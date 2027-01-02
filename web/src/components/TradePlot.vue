@@ -2,7 +2,7 @@
 import { computed, ref, useId } from 'vue'
 import { useArena } from '../composables/useArena'
 import { headline } from '../lib/arena'
-import { marks, nearest, outline, plot } from '../lib/tradeoff'
+import { marks, nearest, outline, plot, ticks } from '../lib/tradeoff'
 import type { AxisId } from '../lib/types'
 import { t } from '../lib/words'
 import LogoMark from './LogoMark.vue'
@@ -16,7 +16,13 @@ const root = ref<SVGSVGElement>()
 const at = (axis: AxisId) => data.axes.findIndex((a) => a.id === axis)
 const [x, y] = [at('peak'), at(props.axis)]
 const size = computed(() => (props.big ? Math.max(20, Math.min(32, props.wide / 30)) : 19))
-const dots = computed(() => plot(data.fighters, x, y, props.wide, props.high, size.value * .5 + 10))
+const pad = computed(() => size.value * .5 + 10)
+const dots = computed(() => plot(data.fighters, x, y, props.wide, props.high, pad.value))
+/** The numbers stand outside the plot. Small charts are drawn smaller, so their letters are larger. */
+const letter = computed(() => (props.big && props.wide > 500 ? 12.5 : 14))
+const gutter = computed(() => ({ left: letter.value * 4.2, below: letter.value + 9 }))
+const columns = computed(() => ticks(data, x, y, true, props.wide, pad.value, letter.value * 5.6))
+const lines = computed(() => ticks(data, x, y, false, props.high, pad.value, letter.value * 2.6))
 const logos = computed(() => marks(props.big ? dots.value : dots.value.filter((d) => d.edge), size.value, props.wide, props.high))
 const edge = computed(() => outline(dots.value, props.high))
 const picked = computed(() => dots.value.find((d) => d.f.id === hot.value))
@@ -27,8 +33,8 @@ const guest = computed(() => (picked.value && !logos.value.some((m) => m.f.id ==
 function seek(e: PointerEvent) {
   const box = root.value?.getBoundingClientRect()
   if (props.big || e.pointerType === 'touch' || !box?.width) return
-  const scale = props.wide / box.width
-  hot.value = nearest(dots.value, { x: (e.clientX - box.left) * scale, y: (e.clientY - box.top) * scale }, 16)?.f.id ?? null
+  const scale = (props.wide + gutter.value.left) / box.width
+  hot.value = nearest(dots.value, { x: (e.clientX - box.left) * scale - gutter.value.left, y: (e.clientY - box.top) * scale }, 16)?.f.id ?? null
 }
 /** A finger can't hover. Its first tap says who this is, and the second one goes there. */
 let tapped = ''
@@ -42,12 +48,13 @@ defineExpose({ seek })
 </script>
 
 <template>
-  <svg ref="root" class="plot" :class="{ busy: picked, big }" :viewBox="`0 0 ${wide} ${high}`" :role="big ? 'group' : 'img'" :aria-label="t('rank.maps.alt', { axis: t(`axis.${axis}`) })">
+  <svg ref="root" class="plot" :class="{ busy: picked, big }" :viewBox="`${-gutter.left} 0 ${wide + gutter.left} ${high + gutter.below}`" :role="big ? 'group' : 'img'" :aria-label="t('rank.maps.alt', { axis: t(`axis.${axis}`) })">
     <defs>
       <linearGradient :id="`${id}shade`" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--glow)" stop-opacity=".34" /><stop offset=".75" stop-color="var(--glow)" stop-opacity=".03" /></linearGradient>
       <linearGradient :id="`${id}line`" gradientUnits="userSpaceOnUse" x1="0" y1="0" :x2="wide" :y2="high"><stop offset="0" stop-color="color-mix(in srgb, var(--teal) 35%, #fff)" /><stop offset="1" stop-color="var(--teal)" /></linearGradient>
     </defs>
-    <path class="grid" :d="[1, 2, 3].map((n) => `M${wide * n / 4} 0V${high}M0 ${high * n / 4}H${wide}`).join('')" />
+    <path class="grid" :d="[...columns.map((c) => `M${c.at} 0V${high}`), ...lines.map((l) => `M0 ${l.at}H${wide}`)].join('')" />
+    <g class="ticks" :font-size="letter"><text v-for="l in lines" :key="`y${l.label}`" x="-7" :y="l.at" dy=".35em" text-anchor="end">{{ l.label }}</text><text v-for="c in columns" :key="`x${c.label}`" :x="c.at" :y="high + letter + 5" text-anchor="middle">{{ c.label }}</text></g>
     <path class="shade" :d="`${edge}H0Z`" :fill="`url(#${id}shade)`" />
     <path class="edge halo" :d="edge" pathLength="1" />
     <path class="edge" :d="edge" pathLength="1" :stroke="`url(#${id}line)`" />
@@ -86,7 +93,14 @@ defineExpose({ seek })
 }
 
 .plot .grid {
-  stroke: rgb(255 255 255/.05);
+  stroke: rgb(255 255 255/.07);
+}
+
+.plot .ticks {
+  fill: var(--muted);
+  font-family: var(--body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .plot .axes {
