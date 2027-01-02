@@ -2,7 +2,7 @@
   "color": "#3178c6",
   "tile": "#3178c6",
   "paint": "tile",
-  "tags": {"runs": ["jit"], "memory": ["tracing-gc"], "style": ["object-oriented", "functional"], "compiler": ["in-go"], "types": ["checker", "flow"], "null": ["checked-null"], "errors": ["exceptions"], "generics": ["erased"]},
+  "tags": {"runs": ["jit"], "memory": ["tracing-gc"], "style": ["object-oriented", "functional"], "compiler": ["hosted go"], "types": ["checker", "flow"], "null": ["checked-null"], "errors": ["exceptions"], "generics": ["erased"]},
   "skins": {
     "node": {"tags": {"built": ["v8"]}, "gear": "cape", "color": "#5fa04e"},
     "bun": {"tags": {"built": ["jsc"]}, "gear": "bun", "color": "#fbf0df"}

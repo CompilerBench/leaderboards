@@ -67,6 +67,8 @@ export interface RawSkin {
   tags: string[]
   /** The tags that only hold for its dev builds. */
   dev?: string[]
+  /** The fighter its compiler is written in, unless that is its own language. */
+  made?: string
   version?: string
   score?: number
   /** One per stat, lower is better. Logarithms, so a difference is how many times apart. Null where nothing was measured. */

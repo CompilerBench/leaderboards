@@ -121,7 +121,7 @@ is a good one to read next to this list.
   |---|---|
   | `runs`: how does it run? | `native`, `jit`, `bytecode`, `interpreted` |
   | `built`: what is it built on? | `llvm`, `gcc`, `c` (you turn into C first), `tcc`, `qbe`, `homegrown`, `jvm`, `dotnet`, `beam`, `v8`, `jsc`, `wasm` |
-  | `compiler`: what is the compiler written in? | `self-hosted`, `in-rust`, `in-cpp`, `in-c`, `in-go`, `in-ocaml` |
+  | `compiler`: what is the compiler written in? | `self-hosted`, or `hosted` and the fighter it is written in: `"hosted rust"` |
   | `memory`: how does it manage memory? | `tracing-gc`, `rc` (reference counting, with or without a cycle collector), `ownership`, `arenas`, `manual` |
   | `types`: who writes the types? | `inferred` (not even functions need them), `signatures` (functions say them, the rest is worked out), `flow` (a check narrows the type), `checker` (a separate one, and the running program ignores them) |
   | `checks`: what else is caught before it runs? | `borrows`, `effects` (they are part of a function's type), `proofs` (it can prove contracts, refinements or bounds) |

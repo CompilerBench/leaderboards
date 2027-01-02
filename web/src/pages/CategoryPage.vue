@@ -4,7 +4,7 @@ import LadderRow from '../components/LadderRow.vue'
 import LogoMark from '../components/LogoMark.vue'
 import { useArena } from '../composables/useArena'
 import { link, visit } from '../lib/address'
-import { categories, league, members, slug } from '../lib/arena'
+import { categories, find, league, members, slug } from '../lib/arena'
 import { count, t } from '../lib/words'
 import type { Token } from '../lib/words'
 
@@ -33,6 +33,11 @@ function draw() {
   eager.value = true
   visit(link('arena'))
 }
+/** What the compilers of this category are written in, when it isn't their own language. */
+const makers = computed(() => {
+  const made = board.value.list.flatMap((r) => r.fighter.skin.made ?? [])
+  return [...new Set(made)].map((id) => ({ maker: find(data, id)!, n: made.filter((m) => m === id).length })).toSorted((a, b) => b.n - a.n)
+})
 const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
 </script>
 
@@ -63,6 +68,10 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
         <span :title="t(`cat.${group.question}.about` as Token)">{{ t(`cat.${group.question}` as Token) }}</span>
         <a v-for="c in group.cards" :key="c.tag" class="chip" :href="link('category', c.tag)" :aria-current="c.tag === id ? 'page' : undefined">{{ t(`tag.${c.tag}` as Token) }}<i>{{ count(c.size) }}</i></a>
       </nav>
+      <nav v-if="makers.length" class="kin" :aria-label="t('cat.compiler.about')">
+        <span>{{ t('cat.compiler.about') }}</span>
+        <a v-for="{ maker, n } in makers" :key="maker.id" class="chip" :href="link('fighter', maker.lang)"><LogoMark :fighter="maker" />{{ maker.name }}<i>{{ count(n) }}</i></a>
+      </nav>
       <template v-if="board.list.length">
         <div class="kin rounds" role="group" :aria-label="t('page.job.sort')">
           <span>{{ t('page.job.sort') }}</span>
@@ -71,7 +80,7 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
         </div>
         <p class="about">{{ at === null ? t('cat.about') : t(`axis.${data.axes[at]!.id}.about`) }}</p>
         <TransitionGroup tag="ol" name="rungs" class="rungs">
-          <LadderRow v-for="r in board.list" :key="r.fighter.lang" v-bind="r" :axis="at" :best="board.best" />
+          <LadderRow v-for="r in board.list" :key="r.fighter.lang" v-bind="r" :axis="at" :best="board.best" :made="id === 'hosted'" />
         </TransitionGroup>
       </template>
       <template v-if="waiting.length">
@@ -198,6 +207,11 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
   color: var(--ink);
 }
 
+.kin .logo {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
 .kin .chip i {
   color: var(--muted);
   font: 600 .78rem/1 var(--body);
@@ -261,6 +275,12 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
   color: var(--ink);
   font: 600 .8rem/1.15 var(--body);
   text-decoration: none;
+}
+
+.kinds .logo {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: -.1rem 0;
 }
 
 .kinds b {

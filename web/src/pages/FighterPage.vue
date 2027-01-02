@@ -44,6 +44,8 @@ const spot = place(data, props.fighter)
 const belts = beltsOf(data, props.fighter)
 /** What it is, and how it does against others of its kind. */
 const kinds = computed(() => me.value.skin.tags.map((tag) => ({ tag, dev: me.value.skin.dev?.includes(tag), at: seed(data, me.value, tag) })))
+/** The fighter its compiler is written in. */
+const maker = computed(() => (me.value.skin.made ? find(data, me.value.skin.made) : null))
 const order = data.fighters.findIndex((f) => f.lang === lang)
 const [prev, next] = [-1, 1].map((d) => data.fighters[(order + d + data.fighters.length) % data.fighters.length]!)
 const total = useTween(() => [me.value.skin.score ?? 0], 1100, true)
@@ -246,7 +248,10 @@ onBeforeUnmount(() => {
           <h1 tabindex="-1" :style="{ '--long': me.name.length }">{{ me.name }}</h1>
           <p class="how" :title="me.skin.version">{{ aboutOf(me) }}</p>
           <ul v-if="kinds.length" class="kinds" :aria-label="t('cat.title')">
-            <li v-for="{ tag, dev, at } in kinds" :key="tag"><a :href="link('category', tag)" :title="at ? t('cat.seed', at) : undefined">{{ dev ? t('cat.dev', { tag: t(`tag.${tag}` as Token) }) : t(`tag.${tag}` as Token) }}<b v-if="at">#{{ at.n }}</b></a></li>
+            <template v-for="{ tag, dev, at } in kinds" :key="tag">
+              <li><a :href="link('category', tag)" :title="at ? t('cat.seed', at) : undefined">{{ dev ? t('cat.dev', { tag: t(`tag.${tag}` as Token) }) : t(`tag.${tag}` as Token) }}<b v-if="at">#{{ at.n }}</b></a></li>
+              <li v-if="tag === 'hosted' && maker"><a class="maker" :href="link('fighter', maker.lang)"><LogoMark :fighter="maker" />{{ t('cat.made', { name: maker.name }) }}</a></li>
+            </template>
           </ul>
           <div v-if="rank && me.loads" class="figures">
             <p class="score"><b>{{ decimal(total[0]!, 1) }}</b>{{ t('rank.score') }}</p>

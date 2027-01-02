@@ -1,7 +1,7 @@
 {
   "color": "#ff8157",
   "tile": "#fa7343",
-  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["rc"], "style": ["object-oriented", "actors"], "compiler": ["in-cpp", "self-hosted"], "types": ["signatures"], "null": ["checked-null"], "errors": ["throws"], "generics": ["dictionary", "mono"]},
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["rc"], "style": ["object-oriented", "actors"], "compiler": ["hosted cpp"], "types": ["signatures"], "null": ["checked-null"], "errors": ["throws"], "generics": ["dictionary", "mono"]},
   "entrance": "cannon",
   "victory": "levitate",
   "moves": {

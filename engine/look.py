@@ -137,21 +137,29 @@ def check_lines(where, moods, given):
     return given
 
 
-def check_tags(where, given):
-    """{question: tags} from the fixed list in engine/assets/tags.json. "tcc dev" is a tag that only its dev builds have."""
+def bare(tag):
+    """The tag itself. "tcc dev" is one that only its dev builds have, and "hosted rust" says what the compiler is written in."""
+    return "hosted" if tag.startswith("hosted ") else tag.removesuffix(" dev")
+
+
+def check_tags(where, given, known):
+    """{question: tags} from the fixed list in engine/assets/tags.json."""
     need(isinstance(given, dict) and set(given) <= set(TAGS), f"{where}: tags answers {listed(TAGS)}, and nothing else")
     for question, tags in given.items():
         need(isinstance(tags, list) and 0 < len(tags) <= MOST_TAGS and all(isinstance(tag, str) for tag in tags), f"{where}: {question} needs a list of 1 to {MOST_TAGS} tags")
         for tag in tags:
-            need(tag.removesuffix(" dev") in TAGS[question], f"{where}: there is no tag {tag!r} for {question}. There is {listed(TAGS[question])}")
-        need(len({tag.removesuffix(" dev") for tag in tags}) == len(tags), f"{where}: {question} has the same tag twice")
+            need(tag != "hosted", f"{where}: say what the compiler is written in, such as \"hosted rust\"")
+            if tag.startswith("hosted "):
+                need(tag[7:] in known, f"{where}: {tag[7:]} is not a fighter, so {tag!r} can't link to it. Leave compiler out")
+            need(bare(tag) in TAGS[question], f"{where}: there is no tag {tag!r} for {question}. There is {listed(TAGS[question])}")
+        need(len({bare(tag) for tag in tags}) == len(tags), f"{where}: {question} has the same tag twice")
     return given
 
 
-def tagged(where, shared, skins, kits):
+def tagged(where, shared, skins, kits, known):
     """The tags of every skin: its own answers, and the language's for the rest. Everybody answers MUST_TAG."""
-    shared = check_tags(where, shared)
-    given = {kit: {**shared, **check_tags(f"{where}: the skin {kit}", skins.get(kit, {}).get("tags", {}))} for kit in kits}
+    shared = check_tags(where, shared, known)
+    given = {kit: {**shared, **check_tags(f"{where}: the skin {kit}", skins.get(kit, {}).get("tags", {}), known)} for kit in kits}
     if not any(given.values()):
         return {}
     out = {}
@@ -159,7 +167,8 @@ def tagged(where, shared, skins, kits):
         need(set(answers) >= set(MUST_TAG), f"{where}: the tags of {kit} don't answer {listed(set(MUST_TAG) - set(answers))}")
         every = [tag for question in TAGS for tag in answers.get(question, [])]
         dev = [tag.removesuffix(" dev") for tag in every if tag.endswith(" dev")]
-        out[kit] = {"tags": [tag.removesuffix(" dev") for tag in every], **({"dev": dev} if dev else {})}
+        made = next((tag[7:] for tag in every if tag.startswith("hosted ")), None)
+        out[kit] = {"tags": [bare(tag) for tag in every], **({"dev": dev} if dev else {}), **({"made": made} if made else {})}
     return out
 
 
@@ -222,7 +231,7 @@ def read(folder, known=None):
     shapes = given.get("shapes", {})
     need(all(isinstance(d, str) and re.fullmatch(PATH, d) for d in shapes.values()), f"{where}: shapes must be SVG paths")
     return {"color": check_color(f"{where}: color", given["color"]) if "color" in given else None, "logo": {**logo, "paint": paint} if logo else None, "skins": skins,
-            "tags": tagged(where, given.get("tags", {}), given.get("skins", {}), kits),
+            "tags": tagged(where, given.get("tags", {}), given.get("skins", {}), kits, known or everybody()),
             "moves": {"moves": check_moves(where, given.get("moves", {}), EFFECTS), **({"shapes": shapes} if shapes else {})},
             "show": {**styles, **check_lines(f"{where}: lines", SHOWTIME["anyone"], given.get("lines", {}))},
             "rivals": check_rivals(where, lang, given.get("rivals", {}), SHOWTIME, known or everybody())}
