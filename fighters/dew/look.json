@@ -2,6 +2,12 @@
   "color": "#1565c0",
   "tile": "#ffffff",
   "paint": "tile",
+  "tags": {
+    "runs": ["native"],
+    "built": ["homegrown"],
+    "memory": ["arenas"],
+    "style": ["imperative"]
+  },
   "entrance": "drop",
   "victory": "bow",
   "defeat": "melt",

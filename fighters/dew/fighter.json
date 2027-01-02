@@ -18,9 +18,9 @@
       "packages": null,
       "dev": {
         "check": null,
-        "build": "mkdir -p build/dev && dew build --opt=debug -o build/dev/arena",
+        "build": "mkdir -p build/dev && dew build -o build/dev/arena",
         "run": "build/dev/arena",
-        "test": "dew test --opt=debug"
+        "test": "dew test"
       },
       "release": {
         "build": "mkdir -p build/release && dew build --opt=release --strip -o build/release/arena",
