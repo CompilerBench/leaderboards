@@ -1,0 +1,10 @@
+import jobs.kit (low)
+
+pub fn run(seed: Int, steps: Int) -> Int {
+  let mut x = seed
+  for i in 0..steps {
+    x = low(x.xor(x.shr(13)) * 1597334677)
+    x = low(x.xor(x.shr(15)) + i.xor(2654435761))
+  }
+  x
+}

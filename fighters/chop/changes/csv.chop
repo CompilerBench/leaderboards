@@ -1,0 +1,57 @@
+import jobs.kit (fold, roll, word)
+
+const cities: Array<String> = ["cairo", "lima", "oslo", "tokyo"]
+
+fn written(cell: String) -> String = if cell.contains(",") || cell.contains("\"") { "\"${cell.replace("\"", "\"\"")}\"" } else { cell }
+
+fn table(mut dice: Int, n: Int) -> String {
+  let mut rows = ["city,note,amount\n"]
+  for _ in 0..n {
+    let city = cities.get(roll(mut dice).shr(30))
+    let quoted = roll(mut dice).shr(31) == 1
+    let mut note = word(mut dice)
+    if quoted { note = "${note}, \"${word(mut dice)}\"" }
+    let amount = roll(mut dice).shr(20)
+    rows = rows.append("${city},${written(note)},${if roll(mut dice).shr(29) == 0 { "n/a" } else { "${amount}" }}\n")
+  }
+  rows.join("")
+}
+
+fn read(text: String) -> Array<Array<String>> {
+  let mut rows = []
+  let mut row = []
+  let mut cell = ""
+  let mut quoted = false
+  for (i, c) in text.bytes().enumerate() {
+    if c == '"' {
+      if !quoted && i > 0 && text.byte_at(i - 1) == '"' { cell = cell ++ "\"" }
+      quoted = !quoted
+    } else if quoted || c != ',' && c != '\n' { cell = cell ++ String.from_byte(c) } else {
+      row = row.append(cell)
+      cell = ""
+      if c == '\n' {
+        rows = rows.append(row)
+        row = []
+      }
+    }
+  }
+  rows
+}
+
+pub fn run(seed: Int, n: Int) -> Effect<Int, ParseError> {
+  let mut dice = seed
+  let rows = read(table(mut dice, n)).skip(1)
+  let mut sums: Map<String, Int> = Map.new()
+  let mut bad = []
+  for (i, row) in rows.enumerate() {
+    if row.get(2) == "n/a" {
+      bad = bad.append(i + 1)
+      continue
+    }
+    let (city, note, amount) = (row.get(0), row.get(1), Int.parse(row.get(2))?)
+    sums = sums.update_from(city, 0, fn(sum) => sum + amount + note.length())
+  }
+  let mut total = 0
+  for city in cities { total = fold(total, sums.get_or(city, 0)) }
+  bad.fold(total, fold)
+}

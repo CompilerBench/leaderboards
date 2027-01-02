@@ -1,0 +1,24 @@
+import std.regex (Regex)
+import jobs.kit (fold, roll, word)
+
+const address: Regex = regex.of(r"[a-z]+[0-9]+@[a-z]+\.(?:com|org|net)")
+
+fn letter(mut dice: Int, n: Int) -> String {
+  let mut pieces = []
+  for _ in 0..n {
+    let kind = roll(mut dice).shr(30)
+    let mut piece = word(mut dice)
+    if kind == 0 || kind == 2 { piece = piece ++ "${roll(mut dice).shr(20).and(255)}" }
+    if kind < 3 {
+      piece = piece ++ "@" ++ word(mut dice) ++ "."
+      piece = piece ++ if kind == 2 { "xyz" } else { ["com", "org", "net"].get(roll(mut dice) % 3) }
+    }
+    pieces = pieces.append(piece)
+  }
+  pieces.join(" ")
+}
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  address.find_each(letter(mut dice, n)).fold(0, fn(total, m) => fold(total, m.end()))
+}

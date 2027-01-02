@@ -1,0 +1,10 @@
+import std.io (InvalidText, PathError)
+import jobs.kit (fnv, fold, many, word)
+
+pub fn run(seed: Int, n: Int) -> Effect<Int, InvalidText | PathError, Files> {
+  let mut dice = seed
+  Files.write("chore.txt", many(mut dice, n, word).join("\n"))?
+  let total = Files.lines("chore.txt").fold(0, fn(total, line) => fold(total, fnv(line.to_bytes())))?
+  Files.remove("chore.txt")?
+  total
+}

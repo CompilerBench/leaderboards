@@ -1,0 +1,29 @@
+// The four helpers. Numbers have 32 bits and wrap around.
+pub fn low(x: Int) -> Int = x.and(0xffffffff)
+
+pub fn roll(mut dice: Int) -> Int {
+  dice = low(dice * 1664525 + 1013904223)
+  dice
+}
+
+// So many things in a row, each made with the same dice.
+pub fn many<T>(mut dice: Int, n: Int, make: fn(mut Int) -> T) -> Array<T> {
+  let mut all = []
+  for _ in 0..n { all = all.append(make(mut dice)) }
+  all
+}
+
+pub fn bytes(mut dice: Int, n: Int) -> Bytes = Bytes.from_array(many(mut dice, n, fn(mut d) => roll(mut d).shr(24)))
+
+pub fn word(mut dice: Int) -> String {
+  let size = 3 + roll(mut dice).shr(30)
+  String.from_bytes_lossy(Bytes.from_array(many(mut dice, size, fn(mut d) => 'a' + roll(mut d).shr(24).and(15))))
+}
+
+pub fn fnv(data: Bytes) -> Int {
+  let mut hash = 2166136261
+  for i in 0..data.length() { hash = low(hash.xor(data.get(i)) * 16777619) }
+  hash
+}
+
+pub fn fold(total: Int, number: Int) -> Int = low(total * 31 + number)

@@ -1,0 +1,90 @@
+import jobs.kit (low, roll)
+
+fn sheet(seed: Int, terms: Int) -> String {
+  let mut dice = seed
+  let mut pieces = []
+  let mut depth = 0
+  for i in 0..terms {
+    if i > 0 { pieces = pieces.append([" + ", " - ", " * ", " / "].get(roll(mut dice).shr(28).and(3))) }
+    if roll(mut dice).shr(30) == 0 && depth < 8 {
+      pieces = pieces.append("(")
+      depth += 1
+    }
+    let value = roll(mut dice)
+    pieces = pieces.append(if value.shr(28) > 0 { "${value.shr(8).and(65535)}" } else { "x" })
+    if roll(mut dice).shr(30) == 0 && depth > 0 {
+      pieces = pieces.append(")")
+      depth -= 1
+    }
+  }
+  pieces.join("") ++ ")".repeat(depth)
+}
+
+type ZeroDivision = {}
+type Parser = {
+  text: String, at: Int, x: Int
+
+  // Skips blanks and gives the next byte, or 0 at the end.
+  fn peek(mut p: Parser) -> Int {
+    while p.at < p.text.length() {
+      let c = p.text.byte_at(p.at)
+      if c != ' ' { return c }
+      p.at += 1
+    }
+    0
+  }
+
+  fn factor(mut p: Parser) -> Effect<Int, ZeroDivision> {
+    let c = peek(mut p)
+    if c == 'x' {
+      p.at += 1
+      return p.x
+    }
+    if c == '(' {
+      p.at += 1
+      let value = expression(mut p)?
+      let _ = peek(mut p)
+      p.at += 1
+      return value
+    }
+    let mut value = 0
+    while p.at < p.text.length() && p.text.byte_at(p.at) >= '0' {
+      value = value * 10 + p.text.byte_at(p.at) - '0'
+      p.at += 1
+    }
+    value
+  }
+
+  fn term(mut p: Parser) -> Effect<Int, ZeroDivision> {
+    let mut value = factor(mut p)?
+    loop {
+      let c = peek(mut p)
+      if c != '*' && c != '/' { return value }
+      p.at += 1
+      let next = factor(mut p)?
+      if c == '/' && next == 0 { fail ZeroDivision {} }
+      value = if c == '*' { low(value.wrapping_mul(next)) } else { value / next }
+    }
+  }
+
+  fn expression(mut p: Parser) -> Effect<Int, ZeroDivision> {
+    let mut value = term(mut p)?
+    loop {
+      let c = peek(mut p)
+      if c != '+' && c != '-' { return value }
+      p.at += 1
+      let next = term(mut p)?
+      value = low(if c == '+' { value + next } else { value - next })
+    }
+  }
+}
+
+pub fn run(seed: Int, terms: Int, rounds: Int) -> Int {
+  let text = sheet(seed, terms)
+  let mut total = 0
+  for r in 0..rounds {
+    let mut p = Parser { text: text, at: 0, x: low(seed + r) }
+    total = low(total * 33 + (Parser.expression(mut p) catch { _: ZeroDivision => 57005 }))
+  }
+  total
+}

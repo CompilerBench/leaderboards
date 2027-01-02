@@ -1,0 +1,9 @@
+{
+  "color": "#e23c45",
+  "tile": "#fff0eb",
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["rc"], "style": ["functional", "imperative"]},
+  "moves": {
+    "honest-type": {"name": "Honest Type", "feature": "Errors and services stand in the type", "icon": "shield", "script": "@windup uppercut", "fx": ["blast"]}
+  },
+  "lines": {"enter": ["Every error is on my card."]}
+}

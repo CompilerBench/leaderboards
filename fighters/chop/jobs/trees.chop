@@ -1,0 +1,24 @@
+import jobs.kit (low, roll)
+
+type Tree = | Leaf(Int) | Fork(Tree, Int, Tree)
+
+fn grow(depth: Int, x: Int) -> Tree {
+  if depth == 0 { return Leaf(x) }
+  let mut dice = x
+  let next = roll(mut dice)
+  Fork(grow(depth - 1, next), x, grow(depth - 1, low(next + 1)))
+}
+
+fn sum(tree: Tree) -> Int {
+  match tree {
+    Leaf(value) => value
+    Fork(left, value, right) => low((sum(left) * 31).xor(sum(right)) + value)
+  }
+}
+
+pub fn run(seed: Int, depth: Int, rounds: Int) -> Int {
+  let kept = grow(depth, seed)
+  let mut total = 0
+  for r in 0..rounds { total = low(total * 33 + sum(grow(depth, low(seed + r)))) }
+  total.xor(sum(kept))
+}

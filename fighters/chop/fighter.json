@@ -1,0 +1,30 @@
+{
+  "name": "Chop",
+  "url": "https://github.com/gricha/chop",
+  "safety": {
+    "types": "Static type checking, including errors and required services",
+    "memory": "Reference counting and runtime bounds checks"
+  },
+  "skins": {
+    "chop": {
+      "name": "chop",
+      "how": "Compiled to machine code by its own compiler and linker",
+      "tools": ["chop"],
+      "version": "chop --version",
+      "says": "chop ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && chop build main.chop -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "chop test all_test.chop"
+      },
+      "release": {
+        "build": "mkdir -p build/release && chop build main.chop --release -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": ["build/release/arena"]
+    }
+  }
+}
