@@ -84,6 +84,16 @@
   --btn: #8443ee;
   --glow: #8443ee;
   --btn-ink: #fbf8ff;
+  --code-bg: #0c0a13;
+  --code-ink: #d9d5e6;
+  --code-note: #8a849f;
+  --code-text: #b4dc8f;
+  --code-number: #ffb37a;
+  --code-word: #c4a5ff;
+  --code-kind: #7fd4f5;
+  --code-call: #f7dc8c;
+  --code-fixed: #ff9dbd;
+  --code-sign: #a2a5c6;
 }
 
 :root[data-stage="1"] {
@@ -97,6 +107,16 @@
   --btn: #c42a66;
   --glow: #c42a66;
   --btn-ink: #fff7fa;
+  --code-bg: #140a12;
+  --code-ink: #eedde6;
+  --code-note: #9c8093;
+  --code-text: #b7d796;
+  --code-number: #ffa270;
+  --code-word: #ff8fb4;
+  --code-kind: #d9b0ff;
+  --code-call: #f8d99a;
+  --code-fixed: #8fd6d0;
+  --code-sign: #bb9db0;
 }
 
 :root[data-stage="2"] {
@@ -110,6 +130,16 @@
   --btn: #4c7a17;
   --glow: #2473ad;
   --btn-ink: #f4fbe6;
+  --code-bg: #0a111a;
+  --code-ink: #d5e1ec;
+  --code-note: #748ba0;
+  --code-text: #f3c38b;
+  --code-number: #bda9ff;
+  --code-word: #66c0f4;
+  --code-kind: #7fe0cf;
+  --code-call: #c3e36f;
+  --code-fixed: #ff9d8f;
+  --code-sign: #8fa6bb;
 }
 
 :root[data-stage="3"] {
@@ -123,6 +153,16 @@
   --btn: #0f766c;
   --glow: #0f766c;
   --btn-ink: #effffb;
+  --code-bg: #071318;
+  --code-ink: #d9eaec;
+  --code-note: #73959c;
+  --code-text: #ffc09a;
+  --code-number: #c9b6ff;
+  --code-word: #56d8c4;
+  --code-kind: #8ccaff;
+  --code-call: #f6e7a6;
+  --code-fixed: #ff97a8;
+  --code-sign: #8fb0b6;
 }
 
 .sr {

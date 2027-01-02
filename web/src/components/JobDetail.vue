@@ -321,7 +321,7 @@ watch([reading, named, () => props.job], async () => {
   position: relative;
   border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border));
   border-radius: .6rem;
-  background: #0c0a13;
+  background: var(--code-bg);
   overflow: hidden;
 }
 
@@ -366,7 +366,7 @@ watch([reading, named, () => props.job], async () => {
   height: var(--foot);
   margin-top: auto;
   border-top: 1px solid color-mix(in srgb, var(--c) 45%, var(--border));
-  background: color-mix(in srgb, var(--c) 12%, #0c0a13);
+  background: color-mix(in srgb, var(--c) 12%, var(--code-bg));
 }
 
 .job .step {
@@ -422,7 +422,7 @@ watch([reading, named, () => props.job], async () => {
   margin: 0;
   padding: .8rem 1rem 1.2rem;
   overflow: auto;
-  color: #d9d5e6;
+  color: var(--code-ink);
   font: 500 .8rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   tab-size: 4;
 }
@@ -453,38 +453,38 @@ watch([reading, named, () => props.job], async () => {
   outline-offset: -2px;
 }
 
-/* Not classes: the rest of the site has a .call and a .text of its own. */
+/* Every arena has its own colours for these, in arena.css. Not classes: the rest of the site has a .call and a .text of its own. */
 .job [data-as=note] {
-  color: #857f99;
+  color: var(--code-note);
   font-style: italic;
 }
 
 .job [data-as=text] {
-  color: #b4dc8f;
+  color: var(--code-text);
 }
 
 .job [data-as=number] {
-  color: #ffb37a;
+  color: var(--code-number);
 }
 
 .job [data-as=word] {
-  color: #c4a5ff;
+  color: var(--code-word);
 }
 
 .job [data-as=kind] {
-  color: #7fd4f5;
+  color: var(--code-kind);
 }
 
 .job [data-as=call] {
-  color: #f7dc8c;
+  color: var(--code-call);
 }
 
 .job [data-as=fixed] {
-  color: #ff9dbd;
+  color: var(--code-fixed);
 }
 
 .job [data-as=sign] {
-  color: #a2a5c6;
+  color: var(--code-sign);
 }
 
 @media (prefers-reduced-motion:no-preference) {
