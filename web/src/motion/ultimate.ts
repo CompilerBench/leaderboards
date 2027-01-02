@@ -10,21 +10,29 @@ import type { EffectName } from './show'
 /** What a move can do to the page when it breaks out of the ring, and the effects that say so. */
 const DOES = {
   /** The page cracks from where the blow landed. */
-  crack: ['quake', 'press', 'spikes', 'crater', 'roller', 'drop', 'pillar', 'bounce', 'crack'],
+  crack: ['quake', 'spikes', 'crater', 'pillar', 'crack'],
   /** Lightning jumps from there to the panels. */
   bolt: ['zap', 'static', 'chain'],
   /** Long cuts, and the two halves slip a little. */
   cut: ['slash', 'sweep', 'boomerang', 'whip', 'snake', 'crescent'],
   /** It burns its way out from there. */
-  fire: ['burn', 'fireball', 'embers', 'laser', 'stream', 'steam', 'surge'],
+  fire: ['burn', 'fireball', 'embers', 'surge'],
   /** Ice grows over everything. */
   frost: ['freeze', 'snow'],
   /** Like a stone in a pond. */
   wave: ['wave', 'splash', 'bubbles', 'ripple', 'tornado', 'gale'],
   /** Light and letters bend towards a hole. */
-  void: ['implode', 'dark', 'eclipse'],
+  void: ['implode', 'dark', 'eclipse', 'warp'],
   /** Whatever broke or was thrown flies out and hits the page. */
   shards: ['shatter', 'fountain', 'fireworks', 'volley', 'throw', 'swarm', 'cage', 'rain', 'fork'],
+  /** Fewer and bigger pixels, until somebody finds the other ones again. */
+  pixel: ['glitch', 'coderain', 'grid'],
+  /** It was only wallpaper. It comes off in strips, and there are bricks behind it. */
+  peel: ['scroll', 'petals'],
+  /** It gets soft and runs down. */
+  melt: ['laser', 'stream', 'steam'],
+  /** It was a sheet of metal, and somebody hit it. */
+  dent: ['press', 'drop', 'roller', 'bounce'],
 } satisfies Record<string, EffectName[]>
 export type Ultimate = keyof typeof DOES
 export const ULTIMATES = Object.keys(DOES) as Ultimate[]
@@ -69,7 +77,7 @@ export const TILT = 6
 export interface Knock { box: Piece; x: number; y: number; turn: number; /** Milliseconds until the blow gets there. */ delay: number }
 export const KNOCK_MS = 1500
 /** How hard each kind pushes the panels. Below 0 it pulls. The others do something else to them: burn them, freeze them, cut their power. */
-const PUSH: Record<Ultimate, number> = { crack: 0, bolt: 0, cut: 0, fire: 0, frost: 0, wave: 0.4, void: -1, shards: 1 }
+const PUSH: Record<Ultimate, number> = { crack: 0, bolt: 0, cut: 0, fire: 0, frost: 0, wave: 0.4, void: -1, shards: 1, pixel: 0, peel: 0, melt: 0, dent: -0.4 }
 export function knock(kind: Ultimate, box: Piece, at: { x: number; y: number }, reach: number): Knock {
   const [dx, dy] = [box.x + box.width / 2 - at.x, box.y + box.height / 2 - at.y]
   const far = Math.hypot(dx, dy)

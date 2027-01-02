@@ -31,6 +31,18 @@ const fists = (n: number, ms: number) => seq(...Array.from({ length: n }, (_, i)
 const step = (ms: number) => seq(to({ tf: -34, tb: 30, uf: 24, ub: 22, lean: 5 }, ms / 2, 'both'), to({ tf: 26, tb: -30, uf: -18, ub: -20, lean: 2 }, ms / 2, 'both'))
 
 /**
+ * Where the arms point, seen from the front: 0 is ahead, 90 up, 180 behind, -90 down. First the upper half, then the lower
+ * half, then how much longer the arm gets. These fighters have short arms, and the people on the covers don't.
+ */
+type Reach = [upper: number, lower: number, longer: number]
+const arms = (front: Reach, back: Reach): Pose => {
+  const near = (deg: number) => ((deg + 540) % 360) - 180
+  const uf = near(-41 - front[0])
+  const ub = near(221 - back[0])
+  return { af: front[2], uf, lf: near(63 - uf - front[1]), ab: back[2], ub, lb: near(117 - ub - back[1]) }
+}
+
+/**
  * The words a script can use. Groups are what `@name` picks from.
  * Adding a move means adding one line here. Everything can follow everything.
  */
@@ -160,6 +172,18 @@ export const GROUPS = {
       to({ uf: -30, lf: 80, ub: -150, lb: 80, lean: 20 }, 90, 'in'), lit('surge color=gold size=1.6', land(wait(230))), to({ ...REST, y: 0 }, 220, 'both'),
     ),
     hurl: seq(both(seq(to({ rot: 360 }, 260, 'in'), snap({ rot: 0 })), to({ uf: -40, lf: 97 }, 200)), land(to({ uf: -30, lf: 90, lean: 20 }, 60)), wait(200), to(REST, 130)),
+    /** Underarm, low and polite, as if there were ten pins over there. */
+    bowl: seq(to({ uf: 88, lf: 10, af: 0.3, ub: -60, lb: 60, lean: -6, sy: -0.08 }, 210, 'both'), land(to({ uf: -24, lf: 87, af: 0.35, ub: 50, lb: -30, lean: 24, sy: -0.2, tf: -44, sf: 46, tb: 46, sb: 14 }, 140, 'in')), wait(260), to({ ...REST, ...ARMS }, 170)),
+    /** Both hands high, and then together. The air between them has to go somewhere. */
+    clap: seq(to({ ...UP, af: 0.3, ab: 0.3, lean: -14, sy: 0.05 }, 220, 'both'), lit('ripple at=me', land(to({ ...PALMS, af: 0.35, ab: 0.35, lean: 14, sy: -0.1 }, 80, 'in'))), wait(240), to({ ...REST, ...ARMS }, 150)),
+    /** A deep breath, and then the loudest word it knows. */
+    roar: seq(to({ lean: -24, sx: 0.16, sy: 0.08, uf: 60, ub: -60 }, 300, 'both'), lit('heartbeat n=3', land(to({ lean: 22, sx: 0.06, sy: 0.1, uf: 70, lf: 20, ub: 60, lb: -20 }, 90, 'in'))), shiver(7), to({ ...REST, x: 0 }, 160)),
+    /** One finger is enough. */
+    flick: seq(to({ ...arms([0, 110, 0], [205, 200, 0]), lean: -3 }, 200, 'both'), wait(240), land(to({ ...arms([6, 0, 0.2], [205, 200, 0]), lean: 3, glove: 0.2 }, 36, 'in')), wait(300), to({ ...REST, ...ARMS }, 140)),
+    /** One, two, and the whole orchestra on three. */
+    conduct: seq(to({ ...arms([60, 90, 0.1], [120, 90, 0.1]), lean: -4 }, 150, 'both'), to({ ...arms([0, 40, 0.1], [175, 130, 0.1]), lean: 5 }, 150, 'both'), to({ ...arms([75, 100, 0.2], [105, 80, 0.2]), lean: -12, sy: 0.06 }, 190, 'both'), land(to({ ...arms([-10, 0, 0.3], [195, 185, 0.3]), lean: 18, sy: -0.12 }, 90, 'in')), wait(260), to({ ...REST, ...ARMS }, 150)),
+    /** The fist goes over there. The rest of the body stays here. */
+    telescope: seq(to({ uf: 56, lf: -24, ub: -50, lb: 40, lean: -16, sy: -0.1 }, 220, 'both'), land(to({ uf: -40, lf: 97, af: 3.4, ub: 50, lb: -20, lean: 10, sy: 0, glove: 0.6 }, 130, 'in')), wait(150), to({ af: 0, glove: 0, lean: -5 }, 190, 'back'), to({ ...REST, ...ARMS }, 140)),
   },
   exit: {
     hopback: both(to({ x: 0 }, 320, 'out'), hop(2.4, 320), to(REST, 200)),
@@ -170,6 +194,16 @@ export const GROUPS = {
     flickerback: lit('echoes', seq(to({ fade: 1, lean: -14 }, 60, 'in'), snap({ x: 0.45 }), to({ fade: 0.35 }, 60), to({ fade: 1 }, 50, 'in'), snap({ x: 0 }), to({ ...REST, fade: 0 }, 140))),
     swaggerback: seq(to({ ...HIPS, lean: -6 }, 100), both(to({ x: 0 }, 440, 'flat'), times(2, seq(to({ tf: 26, tb: -26 }, 110), to({ tf: -26, tb: 26 }, 110)))), to(REST, 110)),
     cartwheel: seq(both(to({ x: 0 }, 400, 'both'), seq(to({ rot: -360 }, 400, 'both'), snap({ rot: 0 })), to({ ...UP, tf: -30, tb: 30 }, 120)), to(REST, 110)),
+    /** Undoes the way here. */
+    rollback: both(to({ x: 0 }, 360, 'both'), seq(to({ ...TUCK, sx: -0.14, sy: -0.14, y: -1.2 }, 90), wait(170), to({ ...REST, y: 0 }, 100)), seq(to({ rot: -360 }, 360, 'both'), snap({ rot: 0 }))),
+    /** It was on a rubber band all along. */
+    springback: seq(to({ lean: 24, sx: 0.3, sy: -0.1, tf: -30, tb: 30 }, 170, 'out'), wait(50), both(to({ x: -0.05 }, 130, 'in'), to({ lean: -14, sx: -0.16, sy: 0.1 }, 130)), to({ sx: 0.16, sy: -0.16, lean: 4 }, 60), to({ ...REST, x: 0 }, 170, 'back')),
+    bunnyhops: seq(...[0.64, 0.3, 0].map((x) => seq(both(to({ x }, 130, 'flat'), hop(1.9, 130), to({ tf: -34, sf: 46, tb: -30, sb: 46, uf: -50, lf: -30 }, 60)), to({ tf: 0, sf: 0, tb: 0, sb: 0, sy: -0.12 }, 35), to({ sy: 0 }, 30))), to(REST, 80)),
+    pirouette: seq(both(to({ x: 0 }, 420, 'both'), spin(-2, 420), to({ ...arms([70, 100, 0.2], [110, 80, 0.2]), y: 0.5, tb: 30, sb: 70 }, 110)), to({ ...REST, ...ARMS, y: 0 }, 110)),
+    /** Straight up, out of the picture, and down at home. */
+    rocketback: seq(to({ sy: -0.3, sx: 0.12, uf: 40, ub: -40 }, 90), both(seq(wait(170), to({ x: 0 }, 130, 'flat')), seq(to({ y: 13 }, 230, 'out'), to({ y: 0 }, 210, 'in')), to({ ...UP, sy: 0.14, sx: -0.08 }, 90)), to({ ...REST, y: 0 }, 50), thump(90)),
+    /** Thank you, thank you. No, really. */
+    bowout: seq(to({ uf: 40, lf: -80, ub: -100, lb: 20, lean: 26 }, 140, 'both'), wait(70), both(to({ x: 0 }, 260, 'both'), to({ lean: -4 }, 200)), to(REST, 120)),
   },
   /** Seen it coming. Only used when nobody won the round, because a point always lands. */
   defend: {
@@ -196,6 +230,18 @@ export const GROUPS = {
     /** First nothing happens. Then the knees find out. */
     crumple: seq(to({ lean: -9 }, 60), wait(150), to({ lean: 12, sy: -0.3, uf: 40, lf: -50, ub: -30, lb: 40, x: -0.04 }, 260, 'both'), wait(160), to({ ...REST, x: 0 }, 280, 'both')),
     stagger: seq(to({ lean: -20, x: -0.05 }, 80), to({ lean: 14, x: -0.08, tf: -30 }, 170, 'both'), to({ lean: -12, x: -0.11, tb: 30 }, 170, 'both'), to({ ...REST, x: 0 }, 260, 'both')),
+    /** Like a tree. It hits the floor, thinks about it, and flips back up. */
+    timber: seq(to({ lean: -8 }, 110, 'both'), both(to({ rot: -88, x: -0.1, lean: 0 }, 280, 'in'), to({ y: -2.6 }, 280, 'in')), to({ y: -2.2 }, 60), to({ y: -2.6 }, 60, 'in'), wait(170), both(seq(to({ y: 4 }, 170, 'out'), to({ y: 0 }, 170, 'in')), to({ rot: -360 }, 340, 'both'), to({ tf: -50, sf: 60, tb: -30, sb: 60 }, 120)), snap({ rot: 0 }), to({ ...REST, x: 0 }, 220, 'both')),
+    /** The feet stay. The head goes back and forth until somebody stops it. */
+    bobble: seq(to({ lean: -32, x: -0.05, uf: -60, ub: 50 }, 70), ...[22, -16, 11, -6].map((lean) => to({ lean }, 120, 'both')), to({ ...REST, x: 0 }, 180, 'both')),
+    /** Flat, long, flat, long. */
+    accordion: seq(to({ sy: -0.56, sx: 0.3, x: -0.06 }, 60), to({ sy: 0.28, sx: -0.16 }, 120, 'both'), to({ sy: -0.36, sx: 0.2 }, 100, 'both'), to({ sy: 0.16, sx: -0.1 }, 100, 'both'), to({ sy: -0.14, sx: 0.08 }, 90, 'both'), to({ ...REST, x: 0 }, 220, 'both')),
+    /** Round and round, slower and slower. */
+    topspin: seq(both(to({ x: -0.16 }, 620, 'out'), to({ uf: -80, lf: 50, ub: 80, lb: -50, lean: -8 }, 100), seq(to({ turn: -1440 }, 620, 'out'), snap({ turn: 0 }))), to({ lean: 10 }, 130, 'both'), to({ ...REST, x: 0 }, 260, 'both')),
+    /** Nobody said it could do that. Neither did it. */
+    splits: seq(to({ lean: -10, x: -0.05 }, 60), to({ tf: -84, tb: 84, lean: 0, ...UP }, 170, 'in'), wait(240), to({ ...REST, x: 0 }, 260, 'both')),
+    /** Every bolt in the body comes loose. */
+    rattled: seq(to({ x: -0.08, lean: -12, sx: 0.08 }, 50), ...[1, -1, 1, -1, 1, -1, 1, -1].map((s) => to({ x: -0.08 + s * 0.016, lean: -6 + s * 7, sx: s * 0.07, sy: -s * 0.07, uf: -40 + s * 26, ub: 40 + s * 26 }, 42, 'flat')), to({ ...REST, x: 0 }, 260, 'both')),
   },
   idle: {
     shuffle: times(2, both(hop(0.5, 170), to({ lean: 2 }, 170))),
@@ -205,6 +251,14 @@ export const GROUPS = {
     armroll: seq(to({ uf: -360 }, 520, 'both'), snap({ uf: 0 })),
     kickdust: seq(to({ tf: 24, sf: 40 }, 160), to({ tf: -24, sf: 0 }, 120), to(REST, 180)),
     wave: seq(to({ uf: -110, lf: 60 }, 160), times(2, seq(to({ lf: 95 }, 110), to({ lf: 50 }, 110))), to(REST, 190)),
+    yawn: seq(to({ ...UP, af: 0.25, ab: 0.25, lean: -12, sy: 0.1 }, 420, 'both'), wait(280), to({ uf: 0, ub: 0, lf: 20, lb: -20, lean: 0, af: 0, ab: 0, sy: -0.06 }, 320, 'both'), to({ lf: 0, lb: 0 }, 100), to({ sy: 0 }, 160)),
+    /** There was something on that shoulder. */
+    dustoff: seq(to({ ...arms([100, 190, 0.5], [200, 190, 0]), lean: -3 }, 220, 'both'), times(3, seq(to({ lf: 20 }, 70), to({ lf: -30 }, 70))), to({ ...REST, ...ARMS }, 220)),
+    toetap: seq(to({ ...HIPS, tf: -22, lean: -4 }, 180), times(4, seq(to({ sf: -24 }, 90), to({ sf: 6 }, 90))), to(REST, 180)),
+    /** Three quick ones at nobody. */
+    shadowbox: seq(to({ ...GUARD, lean: 4 }, 110), times(3, seq(to({ uf: -40, lf: 90, lean: 9 }, 60), to({ uf: -58, lf: -22, lean: 2 }, 90))), to(REST, 170)),
+    airguitar: seq(to({ ...arms([-20, 60, 0.2], [-60, 20, 0.5]), lean: -10, tf: -20, tb: 20 }, 180), times(4, seq(to({ lb: 120, lean: -14 }, 70), to({ lb: 70, lean: -8 }, 70))), to({ ...REST, ...ARMS }, 200)),
+    squats: seq(to(PALMS, 140), times(2, seq(to({ sy: -0.24, sx: 0.08 }, 180, 'both'), to({ sy: 0, sx: 0 }, 180, 'both'))), to(REST, 170)),
   },
 } satisfies Record<string, Record<string, Clip>>
 
@@ -217,8 +271,8 @@ export const WORDS: Record<string, Clip> = Object.assign({ pause: wait(140) }, .
 export const KIN: Record<string, string[]> = {
   uppercut: ['skyuppercut', 'risingknee'], flurry: ['hundredfists', 'bicycle', 'standstill'], roundhouse: ['whirlkick'], highkick: ['whirlkick', 'bicycle'], cyclone: ['lariat', 'whirlkick'],
   flipkick: ['crescentkick'], axekick: ['crescentkick', 'shadowdrop'], dropkick: ['shadowdrop'], slamdown: ['corkscrew', 'shadowdrop'], hammer: ['corkscrew'], hook: ['lariat'],
-  push: ['wavefist'], aim: ['wavefist'], hurl: ['sunfall'], smite: ['sunfall'],
-  blink: ['flicker'], blinkback: ['flickerback'], flip: ['handspring'], charge: ['powerup', 'cup'], levitate: ['powerup'], ponder: ['kata'], crouch: ['cup'],
+  push: ['wavefist', 'clap'], aim: ['wavefist', 'telescope', 'flick'], hurl: ['sunfall', 'bowl'], smite: ['sunfall', 'conduct'], breathe: ['roar'],
+  blink: ['flicker'], blinkback: ['flickerback'], hopback: ['bunnyhops', 'springback'], backflip: ['rollback', 'rocketback'], glide: ['pirouette', 'bowout'], flip: ['handspring'], charge: ['powerup', 'cup'], levitate: ['powerup'], ponder: ['kata'], crouch: ['cup'],
 }
 
 /**
@@ -310,7 +364,7 @@ export function trade(plan: Clip, answer: Clip, attacker: 0 | 1 = 0): Scene {
 /** Someone wins the round. The other one takes every hit. Without a script it is a normal attack. */
 export function hit(attacker: 0 | 1, script: string | null, power: number, roll: Dice = Math.random): Scene {
   const plan = script ? perform(script, roll) : perform(PLAIN[Math.floor(roll() * PLAIN.length)]!, roll, true)
-  return trade(plan, perform(power > 0.7 ? 'launch|spinout|flatten|fold|wallbounce|crumple' : 'reel|stagger|skidback', roll), attacker)
+  return trade(plan, perform(power > 0.7 ? 'launch|spinout|flatten|fold|wallbounce|crumple|timber|accordion|topspin|splits' : 'reel|stagger|skidback|bobble|rattled', roll), attacker)
 }
 
 /** A dead heat: both attack, both defend, nobody gets through. */
@@ -344,6 +398,18 @@ export const ENTRANCES: Record<string, Clip> = {
   bounce: seq(snap({ x: -0.8, y: 12, ...TUCK }), both(to({ x: 0 }, 900, 'flat'), seq(to({ rot: 720 }, 900, 'flat'), snap({ rot: 0 })), seq(land(to({ y: 0 }, 260, 'in')), to({ y: 6 }, 200, 'out'), land(to({ y: 0 }, 200, 'in')), to({ y: 2 }, 120, 'out'), land(to({ y: 0 }, 120, 'in')))), to(REST, 160)),
   strut: seq(snap({ x: -0.75 }), both(to({ x: 0 }, 1200, 'flat'), times(3, step(400))), land(to(REST, 180)), to({ ...HIPS, lean: -5 }, 180), wait(220), to(REST, 180)),
   assemble: seq(snap({ sx: -0.9, sy: -0.9, uf: 200, lf: 120, ub: -200, lb: -120, tf: -160, sf: 120, tb: 160, sb: -120 }), to({ sx: 0, sy: 0 }, 300, 'back'), to({ tf: 0, sf: 0 }, 130, 'back'), to({ tb: 0, sb: 0 }, 130, 'back'), to({ ub: 0, lb: 0 }, 130, 'back'), land(to({ uf: 0, lf: 0 }, 150, 'back'))),
+  /** Wheels in from the side. */
+  cartwheelin: seq(snap({ x: -0.85, ...UP, tf: -34, tb: 34, y: 1.2 }), both(to({ x: 0 }, 820, 'out'), seq(to({ rot: 720 }, 820, 'out'), snap({ rot: 0 }))), land(to({ ...REST, y: 0 }, 140, 'in')), thump(150)),
+  /** Comes in backwards, and only then shows its face. */
+  moonwalkin: seq(snap({ x: -0.75, turn: 180, ...HIPS }), both(to({ x: 0 }, 1150, 'flat'), times(4, seq(to({ tf: -30, tb: 26, lean: 4 }, 145, 'both'), to({ tf: 26, tb: -30, lean: 1 }, 142, 'both')))), to({ tf: 0, tb: 0, lean: 0 }, 90), land(to({ turn: 360 }, 260, 'back')), snap({ turn: 0 }), wait(120), to(REST, 200)),
+  /** Rides in on a wave only it can see. */
+  surf: seq(snap({ x: -0.85, lean: -18, sy: -0.14, tf: -50, sf: 40, tb: 40, sb: 30, uf: -60, lf: 50, ub: 70, lb: -40 }), both(to({ x: 0.1 }, 900, 'out'), seq(to({ lean: -4 }, 220, 'both'), to({ lean: -20 }, 240, 'both'), to({ lean: -8 }, 220, 'both'), to({ lean: 10 }, 220, 'both'))), both(to({ x: 0 }, 300), hop(2.6, 300), to(REST, 240)), land(wait(0)), thump(140)),
+  /** The lid rattles. Then it is open. */
+  jackinbox: seq(snap({ sy: -0.8, sx: 0.3, fade: 1 }), to({ fade: 0 }, 120), times(3, seq(to({ sx: 0.38, lean: 3 }, 70), to({ sx: 0.24, lean: -3 }, 70))), to({ sy: -0.86, lean: 0, sx: 0.36 }, 130), both(to({ sy: 0.4, sx: -0.2 }, 110), to({ y: 7 }, 260, 'out'), to(UP, 140)), to({ sy: 0.05, sx: 0 }, 40), land(to({ y: 0 }, 220, 'in')), to(REST, 60), thump(220)),
+  /** Comes down like a maple seed. */
+  spindown: seq(snap({ y: 22, uf: -52, lf: 62, ub: 54, lb: -66 }), both(land(to({ y: 0 }, 1100, 'out')), seq(to({ turn: 2160 }, 1100, 'out'), snap({ turn: 0 }))), to(REST, 200, 'back')),
+  /** As thin as paper, until it turns over. */
+  unfold: seq(snap({ sx: -0.96, fade: 1 }), to({ fade: 0 }, 90), ...[-0.5, -0.9, -0.2].map((sx) => to({ sx }, 150, 'both')), to({ sx: -0.96 }, 110, 'both'), land(to({ sx: 0.16, sy: -0.06 }, 150, 'out')), to({ sx: 0, sy: 0 }, 180, 'back')),
 }
 
 export interface Ending {
@@ -364,6 +430,18 @@ export const VICTORIES: Record<string, Ending> = {
   levitate: pose(to({ y: 2.6, tf: -50, sf: 118, tb: 50, sb: -146, uf: 6, lf: 60, ub: -6, lb: -60 }, 620, 'both'), seq(to({ y: 3.5 }, 1100, 'both'), to({ y: 2.6 }, 1100, 'both'))),
   joy: pose(to(UP, 160), seq(both(hop(4.2, 460), seq(to({ tf: -44, tb: 44 }, 200), to({ tf: 0, tb: 0 }, 220))), thump(120))),
   bow: pose(to({ uf: 40, lf: -80, ub: -100, lb: 20 }, 300), seq(to({ lean: 32, sy: -0.05 }, 520, 'both'), wait(520), to({ lean: 0, sy: 0 }, 460, 'both'), wait(700))),
+  /** Every joint has two positions. */
+  robot: pose(to({ uf: -40, lf: 7, ub: -20, lb: -63, lean: 0 }, 160, 'flat'), seq(...[{ uf: -40, lf: 97, ub: -20, lb: 117 }, { uf: -99, lf: 74, turn: 28 }, { uf: -40, lf: 7, ub: 39, lb: -12, turn: 28 }, { uf: 20, lf: -12, ub: -20, lb: -63, turn: -28 }, { uf: -40, lf: 7, turn: 0 }].map((p) => seq(to(p, 90, 'flat'), wait(230))))),
+  /** Arms one way, hips the other. */
+  floss: pose(to({ uf: 10, lf: 20, ub: -10, lb: -20 }, 160), times(2, seq(to({ x: 0.024, lean: -9, uf: 60, lf: 0, ub: 50, lb: 0 }, 170, 'both'), to({ x: -0.024, lean: 9, uf: -60, lf: 0, ub: -50, lb: 0 }, 170, 'both'), to({ x: 0.024, lean: -9, uf: 60, ub: 50 }, 170, 'both'), to({ x: 0, lean: 0, uf: 10, ub: -10 }, 170, 'both')))),
+  /** The solo nobody asked for. */
+  shredder: pose(to({ ...arms([-20, 60, 0.2], [-60, 20, 0.5]), lean: -16, tf: -40, sf: 30, tb: 34, sb: 20, sy: -0.06 }, 240, 'back'), seq(times(6, seq(to({ lb: 120, lean: -18 }, 70), to({ lb: 70, lean: -13 }, 70))), both(hop(3, 420), times(3, seq(to({ lb: 120 }, 70), to({ lb: 70 }, 70)))), to({ lean: -16 }, 80))),
+  /** One is never enough. */
+  backflips: pose(to({ sy: -0.2, uf: 40, ub: -40 }, 160), seq(both(hop(5.6, 480), to({ sy: 0 }, 90), seq(to(TUCK, 140), wait(180), to(REST, 140)), seq(to({ rot: -360 }, 480, 'flat'), snap({ rot: 0 }))), thump(160), wait(260), to({ sy: -0.2, uf: 40, ub: -40 }, 200))),
+  /** That was so easy, it is asleep. */
+  nap: pose(to({ ...HIPS, lean: -6 }, 300), seq(to({ lean: 14, sy: -0.05 }, 1300, 'both'), to({ lean: -9, sy: 0.05 }, 130, 'back'), wait(260), to({ lean: -2, sy: 0 }, 500, 'both'), to({ lean: -6 }, 400, 'both'))),
+  /** Lifts something very heavy that is not there. */
+  barbell: pose(seq(to({ sy: -0.24, sx: 0.1, ...arms([20, 120, 0], [160, 60, 0]) }, 260, 'both'), wait(140)), seq(to({ sy: 0.04, sx: 0, ...arms([85, 92, 0.3], [95, 88, 0.3]) }, 300, 'back'), times(6, seq(to({ x: -0.006 }, 40), to({ x: 0.006 }, 40))), to({ x: 0 }, 20), wait(200), to({ sy: -0.24, sx: 0.1, ...arms([20, 120, 0], [160, 60, 0]) }, 320, 'both'), wait(160))),
 }
 /** A quick dip, a snap into place on long legs, and then it only sways. */
 function strange(on: Pose): Ending {
@@ -373,17 +451,6 @@ function strange(on: Pose): Ending {
     seq(to({ sy: -0.16, sx: 0.06, lean: -lean * 0.6 }, 140, 'both'), to({ sy: 0, sx: 0, ...held, lean }, 150, 'back')),
     seq(to({ lean: lean + 2.5 }, 900, 'both'), to({ lean }, 900, 'both')),
   )
-}
-/**
- * Where the arms point, seen from the front: 0 is ahead, 90 up, 180 behind, -90 down. First the upper half, then the lower
- * half, then how much longer the arm gets. These fighters have short arms, and the people on the covers don't.
- */
-type Reach = [upper: number, lower: number, longer: number]
-const arms = (front: Reach, back: Reach): Pose => {
-  const near = (deg: number) => ((deg + 540) % 360) - 180
-  const uf = near(-41 - front[0])
-  const ub = near(221 - back[0])
-  return { af: front[2], uf, lf: near(63 - uf - front[1]), ab: back[2], ub, lb: near(117 - ub - back[1]) }
 }
 const A_STANCE: Pose = { tf: -34, sf: 4, tb: 34, sb: 4 }
 /**
@@ -441,4 +508,16 @@ export const DEFEATS: Record<string, Ending> = {
   melt: pose(seq(times(3, seq(to({ sx: 0.06, lean: 3 }, 90), to({ sx: -0.04, lean: -3 }, 90))), to({ sy: -0.7, sx: 0.5, uf: 60, ub: -60, tf: -60, tb: 60, lean: 0 }, 800, 'both')), seq(to({ sy: -0.66, sx: 0.45 }, 800, 'both'), to({ sy: -0.7, sx: 0.5 }, 800, 'both'))),
   ghost: pose(seq(both(fly, to({ rot: -90 }, 640, 'flat')), to({ ...LIMP, y: -2.6 }, 90)), wait(4000)),
   tantrum: pose(seq(both(fly, to({ rot: -90 }, 640, 'flat')), to({ y: -2.4 }, 70)), seq(to({ tf: -50, tb: 10, uf: -70, ub: 20 }, 110, 'both'), to({ tf: 0, tb: -40, uf: -10, ub: 80 }, 110, 'both'))),
+  /** Somebody let the air out. */
+  balloon: pose(seq(to({ sx: 0.3, sy: 0.2 }, 160, 'back'), both(seq(...[[5, -0.2, 200], [8, 0.1, 420], [4, -0.16, 610], [7, 0.02, 860], [1, -0.08, 1080]].map(([y, x, rot]) => to({ y: y!, x: x!, rot: rot! }, 200, 'both'))), to({ sx: -0.3, sy: -0.3 }, 1000, 'both')), both(to({ y: -0.6, rot: 1080, x: -0.08 }, 160, 'in'), to({ sy: -0.72, sx: 0.24 }, 160))), seq(to({ sy: -0.68 }, 300, 'both'), to({ sy: -0.72 }, 300, 'both'), wait(900))),
+  /** Goes stiff first, and over second. */
+  timber: pose(seq(to({ uf: -58, lf: -22, ub: 58, lb: 22 }, 90), wait(330), to({ lean: -7 }, 300, 'both'), both(to({ rot: -88, lean: 0 }, 330, 'in'), to({ y: -2.6 }, 330, 'in')), to({ y: -2.1 }, 70), to({ y: -2.6 }, 70, 'in')), seq(wait(1300), to({ tf: -16 }, 120), to({ tf: 0 }, 160), wait(900))),
+  /** Down, and it does not come up again. */
+  splits: pose(seq(to({ uf: 40, ub: -40 }, 120), to({ tf: -84, tb: 84, ...UP }, 260, 'in'), wait(120)), seq(to({ lean: 6, uf: -80 }, 420, 'both'), to({ lean: -6, uf: -99 }, 420, 'both'))),
+  /** Turns its back on everybody, and its shoulders shake. */
+  sulk: pose(seq(to({ turn: 180 }, 320, 'both'), to({ y: -2.4, tf: -78, sf: -20, tb: -66, sb: -14, lean: 8, uf: 34, ub: -30 }, 320, 'in')), seq(times(4, seq(to({ sy: 0.03, lean: 10 }, 120), to({ sy: -0.03, lean: 7 }, 120))), wait(800))),
+  /** Down the plughole. */
+  drain: pose(seq(both(to({ turn: 1800 }, 1300, 'in'), to({ sx: -0.6, sy: -0.6, uf: -99, lf: 74, ub: 99, lb: -77 }, 1300, 'in')), snap({ turn: 0 })), seq(both(to({ turn: 360 }, 1400, 'flat'), seq(to({ sy: -0.66 }, 700, 'both'), to({ sy: -0.6 }, 700, 'both'))), snap({ turn: 0 }))),
+  /** Out cold, and it snores. */
+  snore: pose(seq(both(fly, to({ rot: -450 }, 640, 'flat')), to({ y: -2.6, rot: -448, uf: 30, lf: 20, ub: -30, lb: -20, tf: -8, tb: 8 }, 120)), seq(to({ sx: 0.16 }, 900, 'both'), wait(120), to({ sx: 0 }, 700, 'both'), times(2, seq(to({ tf: -12 }, 60), to({ tf: -8 }, 60))), wait(200))),
 }

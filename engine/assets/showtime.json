@@ -9,7 +9,13 @@
   "beam",
   "bounce",
   "strut",
-  "assemble"
+  "assemble",
+  "cartwheelin",
+  "moonwalkin",
+  "surf",
+  "jackinbox",
+  "spindown",
+  "unfold"
  ],
  "victories": [
   "flex",
@@ -20,7 +26,13 @@
   "headspin",
   "levitate",
   "joy",
-  "bow"
+  "bow",
+  "robot",
+  "floss",
+  "shredder",
+  "backflips",
+  "nap",
+  "barbell"
  ],
  "defeats": [
   "flat",
@@ -31,7 +43,13 @@
   "headstand",
   "melt",
   "ghost",
-  "tantrum"
+  "tantrum",
+  "balloon",
+  "timber",
+  "splits",
+  "sulk",
+  "drain",
+  "snore"
  ],
  "anyone": {
   "enter": [

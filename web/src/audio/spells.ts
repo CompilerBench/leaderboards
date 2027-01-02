@@ -106,6 +106,11 @@ const SOUNDS: Record<EffectName, Instrument> = {
   quake: make(0.95, 0.3, (r) => shape(mix(hiss(0.8, r, 'low', 95), glide(0.8, () => 33), 0.6), (t) => (0.6 + 0.4 * sine(13 * t)) * swell(0.8)(t))),
   slowmo: make(0.5, 0.5, () => glide(1, (t) => 58 + 560 * Math.exp(-t * 3.4), (p) => sine(p) + 0.3 * saw(p), (t) => (0.65 + 0.35 * sine(16 * t * (1 - t * 0.5))) * swell(1)(t))),
   speedlines: make(0.5, 0.25, (r) => shape(whoosh(0.95, r, 340, 9000), (t) => 0.4 + t)),
+  warp: make(0.5, 0.5, (r) => mix(glide(1.1, (t) => 90 * 2 ** (t * 3.6), (p) => saw(p) * 0.5 + sine(p * 1.5), (t) => (t / 1.1) ** 1.3 * Math.min(1, (1.1 - t) * 9)), many(1.1, 7, (i) => 0.3 + i * 0.09, () => shape(hiss(0.1, r, 'high', 6000), strike(0.05))), 0.5)),
+  aurora: make(0.34, 0.9, () => many(1.7, 4, (i) => i * 0.2, (i) => glide(1.1, (t) => [587, 880, 1109, 1480][i]! * (1 + 0.006 * sine(5 * t)), (p) => sine(p) + 0.15 * sine(2 * p)))),
+  disco: make(0.5, 0.2, (r) => many(1.5, 9, (i) => i * 0.16, (i) => (i % 2 ? shape(hiss(0.09, r, 'high', 7500), strike(0.05)) : mix(modes(56, 0.2, [[1, 1, 0.12]], 1.4), glide(0.13, () => [110, 131, 110, 165, 147][i / 2]!, square, fade(0.13)), 0.4)), (i) => (i % 2 ? 0.55 : 1))),
+  petals: make(0.42, 0.6, (r) => many(1.5, 7, (i) => [0, 0.14, 0.26, 0.46, 0.6, 0.84, 1.02][i]!, (i) => string([1175, 932, 784, 622, 587, 466, 392][i]!, 0.7, r, { t60: 0.5 }), (i) => 1 - i * 0.07)),
+  fog: make(0.7, 0.8, (r) => mix(many(1.6, 2, (i) => i * 0.75, (i) => glide(0.75, () => (i ? 78 : 98), (p) => sine(p) + 0.5 * sine(2 * p) + 0.3 * sine(3 * p), swell(0.75, 0.3))), shape(hiss(1.6, r, 'low', 400), swell(1.6)), 0.2)),
 }
 
 type SpellName = `fx-${EffectName}`
@@ -120,6 +125,10 @@ const ULTS: Record<`ult-${Ultimate | 'omen'}`, Instrument> = {
   'ult-fire': make(0.95, 0.35, (r) => mix(mix(shape(whoosh(0.7, r, 90, 1500), swell(0.7)), glide(0.7, (t) => 46 + 50 * t, (p) => sine(p) + 0.4 * saw(p), swell(0.7)), 0.9), shape(hiss(2.5, r, 'low', 240), (t) => Math.min(1, t * 2.5) * Math.max(0, 1 - t / 2.5) * (0.7 + 0.3 * sine(8.3 * t) * sine(2.9 * t))), 2.2)),
   'ult-frost': make(0.7, 0.75, (r) => mix(many(2.3, 60, (i) => 1.5 * (i / 60) ** 1.5, () => modes(2100 + r() * 3600, 0.3, [[1, 0.6, 0.12], [1.62, 0.4, 0.07]]), () => 0.2 + r() * 0.5), shape(hiss(2.3, r, 'high', 5600), (t) => Math.min(1, t * 3) * Math.max(0, 1 - t / 1.7) ** 2), 0.5)),
   'ult-wave': make(0.95, 0.5, (r) => mix(many(2.4, 4, (i) => i * 0.17, (i) => glide(0.9, (t) => (78 - i * 9) * 2 ** (-t * 0.9), sine, fade(0.9, 0.02)), (i) => 1 - i * 0.18), shape(whoosh(2.2, r, 1500, 130), (t) => Math.min(1, t * 6) * Math.max(0, 1 - t / 2.2) ** 1.5 * (0.7 + 0.3 * sine(5.9 * t))), 0.8)),
+  'ult-pixel': make(0.6, 0.35, (r) => { const steps = Array.from({ length: 60 }, (_, i) => 1320 * 2 ** (-Math.floor(i / 3) / 5) * [1, 1.5, 2][i % 3]!); return mix(glide(2.1, (t) => steps[Math.min(59, Math.floor(t * 30))]!, square, (t) => fade(2.1)(t) * (t * 30 % 1 < 0.8 ? 1 : 0)), many(2.1, 10, (i) => i * 0.13, () => shape(hiss(0.07, r, 'band', 700 + r() * 1500, 2), strike(0.04))), 0.8) }),
+  'ult-peel': make(0.8, 0.35, (r) => many(2.2, 6, (i) => i * 0.13, (i) => { const long = 0.5 + r() * 0.3; return shape(hiss(long, r, 'band', 1700 + i * 350, 0.9), (t) => swell(long)(t) * (0.35 + 0.65 * Math.abs(sine((31 + i * 7) * t + sine(9 * t))) ** 3)) })),
+  'ult-melt': make(0.85, 0.5, (r) => mix(many(2.4, 9, (i) => i * 0.2 + r() * 0.06, () => { const f = 130 + r() * 150; return glide(0.34, (t) => f * (1 - 1.5 * t + 4 * t * t), (p) => sine(p) + 0.3 * sine(2 * p)) }), shape(hiss(2.4, r, 'low', 330), swell(2.4)), 0.5)),
+  'ult-dent': make(1, 0.55, (r) => mix(many(2.2, 2, (i) => i * 1.35, (i) => mix(metal(1.1, r, i ? 320 : 118, 14, i ? 0.25 : 0.8), modes(i ? 150 : 64, 0.7, [[1, 1, 0.35], [2.32, 0.7, 0.3], [4.1, 0.4, 0.2]], 0.5), 1.1), (i) => (i ? 0.5 : 1)), glide(1.1, (t) => 210 + 26 * sine(5.5 * t), sine, fade(1.1, 0.02)), 0.35, 0.1)),
   'ult-void': make(0.85, 0.8, (r) => mix(mix(glide(1.34, (t) => 220 * 2 ** (-t * 2.4), (p) => sine(p) + 0.3 * saw(p), (t) => Math.min(1, t * 9) * Math.min(1, (1.34 - t) * 30)), shape(whoosh(1.34, r, 2600, 140), (t) => t / 1.34), 1.1), mix(modes(44, 1.2, [[1, 1, 0.6], [1.9, 0.5, 0.3]], 1.4), shape(hiss(1, r, 'band', 900, 0.5), strike(0.3)), 0.7), 1.1, 1.34)),
 }
 
