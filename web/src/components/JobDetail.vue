@@ -67,7 +67,7 @@ async function take() {
   <div class="job" :style="{ '--c': fighter.color }">
     <div class="field">
       <div class="readings" role="group" :aria-label="t('page.job.field')">
-        <button v-for="r in readings" :key="r.at" type="button" :aria-pressed="reading === r.r" @click="reading = r.r"><small>{{ t(r.name) }}</small><b>{{ r.value }}</b><small>#{{ r.nth }} · {{ r.note }}</small></button>
+        <button v-for="r in readings" :key="r.at" type="button" :aria-pressed="reading === r.r" @click="reading = r.r"><small>{{ t(r.name) }}</small><b>{{ r.value }}</b><small><span>#{{ r.nth }} ·</span> <span>{{ r.note }}</span></small></button>
       </div>
       <ol ref="list" :aria-label="t('page.job.field')">
         <li v-for="(r, n) in rows" :key="r.f.id" :class="{ me: r.f === fighter }" :style="{ '--c': r.f.color }">
@@ -102,7 +102,7 @@ async function take() {
 
 .job .readings {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .4rem;
   margin-bottom: .5rem;
 }
@@ -132,7 +132,7 @@ async function take() {
 .job .readings small {
   color: var(--muted);
   font: 600 .72rem/1.3 var(--body);
-  white-space: nowrap;
+  text-align: left;
 }
 
 .job [aria-pressed=true] {
@@ -299,7 +299,16 @@ async function take() {
   }
 
   .job .field {
-    height: min(21rem, 50dvh);
+    height: min(22rem, 54dvh);
+  }
+
+  .job .readings button {
+    align-content: start;
+    padding-inline: .45rem;
+  }
+
+  .job .readings b {
+    font-size: 1rem;
   }
 
   .job .source {
