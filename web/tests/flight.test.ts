@@ -70,3 +70,28 @@ test('when the browser closes the window by itself, nothing of the flight stays'
   expect([open.value, sheet.classList.contains('flying'), sheet.querySelector('.flight-plate')]).toEqual([false, false, null])
   app.unmount()
 })
+
+test('the first dot turns into a logo as soon as the chart looks settled, and the last one is at the origin', () => {
+  const [card, sheet] = setup()
+  const svg = (tag: string, name: string, x: number, y: number) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag) as SVGGraphicsElement
+    el.dataset.share = name
+    el.dataset.point = '0 0'
+    el.innerHTML = '<rect class="seed"></rect>'
+    Object.defineProperty(el, 'ownerSVGElement', { value: { getScreenCTM: () => ({ a: 1 }) } })
+    const box = () => ({ left: x, top: y, width: 10, height: 10 }) as DOMRect
+    el.getBoundingClientRect = box
+    el.firstElementChild!.getBoundingClientRect = box
+    return el
+  }
+  // The first one is on the frontier, so the card shows its logo. The others are dots there.
+  for (const [n, x, y] of [[0, 900, 0], [1, 700, 100], [2, 400, 300], [3, 0, 600]] as const) {
+    card.prepend(svg(n ? 'circle' : 'g', `who ${n}`, x / 3, y / 3))
+    sheet.firstElementChild!.append(svg('g', `who ${n}`, x, y))
+  }
+  fly(card, sheet)
+  const turns = [1, 2, 3].map((n) => made.find((m) => m.el === sheet.querySelector(`[data-share="who ${n}"]`) && m.options.duration === 300)!.options.delay as number)
+  expect(turns).toEqual(turns.toSorted((a, b) => a - b))
+  expect(turns[0], 'nobody waits for the one who is a logo already').toBe(270)
+  expect(turns[2]).toBe(270 + 340)
+})

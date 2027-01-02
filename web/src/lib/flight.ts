@@ -1,10 +1,12 @@
 /** First the window and everything in it go to their places. */
 const WAY = 440
+/** They slow down so gently that they look settled by now. Waiting for the rest would feel like a pause. */
+const SETTLED = 270
 /** Then the dots turn into logos, one after the other, from the frontier at the top right to the origin, */
 const WAVE = 340
 /** and each one takes this long. */
 const POP = 300
-const LENGTH = WAY + WAVE + POP
+const LENGTH = SETTLED + WAVE + POP
 /** Going back is no news, so it is quicker. */
 const HURRY = 1.7
 /** Quick to leave, gentle to arrive. Backwards it has to be the mirror image, or it would crash into the page. */
@@ -25,7 +27,7 @@ const shared = (root: Element, not?: Element) => [...root.querySelectorAll<HTMLE
 /** Can this card fly? It has to have something in common with the window. */
 export const flies = (card: HTMLElement, sheet: HTMLElement) => 'animate' in sheet && shared(card, sheet).length > 0
 
-/** When it is whose turn, from 0 to 1. The best at both come first, and whoever is closest to the origin comes last. */
+/** When it is whose turn, from 0 to 1. Whoever is closest to the frontier comes first, and whoever is closest to the origin comes last. */
 function wave(dots: Element[]): (el: Element) => number {
   const boxes = new Map(dots.map((el) => [el, el.getBoundingClientRect()]))
   const range = (of: (r: DOMRect) => number) => {
@@ -66,7 +68,8 @@ export function fly(card: HTMLElement, sheet: HTMLElement, back = false): Flight
   // The last one with a name wins: on a card that is the logo, not the dot below it.
   const before = new Map(shared(card, sheet).map((el) => [el.dataset.share!, el]))
   const late: Element[] = [...sheet.querySelectorAll('[data-late]')]
-  const queue = wave(shared(sheet).filter((el) => el.dataset.point))
+  // Who is a logo already doesn't have to become one, so the first dot turns at once.
+  const queue = wave(shared(sheet).filter((el) => before.get(el.dataset.share!)?.tagName === 'circle'))
   for (const el of shared(sheet)) {
     const old = before.get(el.dataset.share!)
     if (!old) {
@@ -92,16 +95,14 @@ export function fly(card: HTMLElement, sheet: HTMLElement, back = false): Flight
       continue
     }
     // A dot travels as a dot, to the exact point it stands for. When the wave gets there, it becomes a logo and finds itself some room.
-    const turnAt = WAY + WAVE * queue(el)
-    const [dx, dy] = el.dataset.point!.split(' ')
-    const dot = `translate(${dx}px, ${dy}px) scale(${scale})`
-    const at = (ms: number) => ms / LENGTH
-    all.push(
-      el.animate([{ ...start, easing }, { transform: dot, offset: at(WAY) }, { transform: dot, offset: at(turnAt), easing: back ? 'ease-in' : BOUNCE }, { transform: 'none', offset: at(turnAt + POP) }, { transform: 'none' }], { duration: LENGTH, fill: 'both' }),
-      seed.animate([{ opacity: 1 }, { opacity: 1, offset: at(turnAt) }, { opacity: 0, offset: at(turnAt + POP * .6) }, { opacity: 0 }], { duration: LENGTH, fill: 'both' }),
-    )
+    // The two are apart, `translate` and `transform`, because the first dots turn while the last of the way is still to go.
+    const turnAt = SETTLED + WAVE * queue(el)
+    const [dx, dy] = el.dataset.point!.split(' ').map(Number) as [number, number]
+    move(el, { translate: `${x - dx}px ${y - dy}px` }, { translate: '0px 0px' })
+    move(el, { transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: 'none' }, turnAt, POP, { easing: back ? 'ease-in' : BOUNCE })
+    move(seed, { opacity: 1 }, { opacity: 0 }, turnAt, POP * .6, { easing: 'linear' })
   }
-  for (const el of late) move(el, { opacity: 0 }, { opacity: 1 }, el.getAttribute('data-late') === 'last' ? WAY + WAVE : WAY * .8, 260)
+  for (const el of late) move(el, { opacity: 0 }, { opacity: 1 }, el.getAttribute('data-late') === 'last' ? SETTLED + WAVE : SETTLED, 260)
   let way = 1
   const turn = () => {
     way = way > 0 ? -HURRY : 1
