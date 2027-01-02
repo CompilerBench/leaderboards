@@ -1029,9 +1029,19 @@ onBeforeUnmount(() => {
 }
 
 /* The very first answer is one click away. The rest needs the room. */
-@media (max-width:24rem) {
+@media (max-width:30rem) {
   .workout table:not(.chores) :is(th, td):nth-child(3) {
     display: none;
+  }
+
+  .workout table {
+    padding-inline: .5rem;
+    border-spacing: .35rem 0;
+  }
+
+  .workout thead th:not(:first-child) {
+    font-size: .66rem;
+    white-space: normal;
   }
 }
 

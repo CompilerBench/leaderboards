@@ -566,4 +566,15 @@ watch([reading, named, () => props.job], async () => {
     min-width: 0;
   }
 }
+
+/* The smallest phones have room for a name or a bar. */
+@media (max-width:23rem) {
+  .job li button {
+    grid-template-columns: 1.4rem 1.6rem minmax(0, 1fr) auto;
+  }
+
+  .job li .meter {
+    display: none;
+  }
+}
 </style>
