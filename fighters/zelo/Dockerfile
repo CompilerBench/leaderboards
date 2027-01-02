@@ -1,5 +1,5 @@
 FROM debian:trixie-slim AS bootstrap
-ARG VERSION=v0.6.1
+ARG VERSION=v0.6.2
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates clang-19 lld-19 llvm-19-dev zlib1g-dev libzstd-dev curl libc6-dev \
  && mkdir -p /usr/lib/llvm-19/lib /src /opt/zelo/bin /opt/zelo/lib \
  && ln -sf "$(find /usr/lib -name 'libLLVM*.so*' | head -n 1)" /usr/lib/llvm-19/lib/libLLVM.so \
