@@ -172,7 +172,7 @@ watch([reading, named, () => props.job], async () => {
   background: none;
   color: var(--ink);
   font: inherit;
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .job .readings button {

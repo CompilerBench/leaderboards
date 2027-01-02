@@ -29,7 +29,7 @@ defineEmits<{ pick: [stage: number] }>()
   padding: 0;
   border: 2px solid var(--border);
   background: none;
-  cursor: pointer;
+  cursor: var(--press);
   overflow: hidden;
 }
 

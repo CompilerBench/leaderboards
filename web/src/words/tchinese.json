@@ -173,6 +173,8 @@
 "rank.overall": "總分",
 "rank.title": "排行榜",
 "rank.pitch": "所有語言兩兩交手。要贏就大勝：碾壓一回合，勝過險勝五回合。",
+"rank.dare": "你的語言打得過 {name}？",
+"rank.dare.go": "放馬過來",
 "rank.belts": "腰帶冠軍",
 "rank.ladder": "天梯",
 "rank.back": "回到總榜",

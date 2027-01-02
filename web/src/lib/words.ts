@@ -50,7 +50,7 @@ export async function speak(code: string) {
   if (!url.searchParams.has('l')) return
   url.searchParams.set('l', code)
   try {
-    window.history.replaceState(null, '', url)
+    window.history.replaceState(window.history.state, '', url)
   } catch { /* file:// pages may refuse */ }
 }
 

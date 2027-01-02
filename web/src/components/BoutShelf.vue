@@ -25,7 +25,7 @@ const bouts = computed(() => shelf(data).map(([a, b]) => ({ a, b, mirror: a.lang
 <template>
   <ul class="shelf">
     <li v-for="({ a, b, mirror }, n) in bouts" :key="`${a.id}-${b.id}`">
-      <button type="button" :data-a="a.id" :data-b="b.id" @click="$emit('watch', a, b)">
+      <button type="button" data-punch :data-a="a.id" :data-b="b.id" @click="$emit('watch', a, b)">
         <span class="thumb">
           <ShotFrame :id="`${a.id} ${b.id} ${a.color} ${b.color}`" :take="() => duel(n % STAGES.length, 420, 250, [a, b], POSES)">
             <SceneArt :stage="n % STAGES.length" /><FighterSprite :fighter="a" /><FighterSprite :fighter="b" />
@@ -74,7 +74,7 @@ const bouts = computed(() => shelf(data).map(([a, b]) => ({ a, b, mirror: a.lang
   color: var(--ink);
   text-align: left;
   font: inherit;
-  cursor: pointer;
+  cursor: var(--press);
   display: grid;
   gap: .1rem;
 }

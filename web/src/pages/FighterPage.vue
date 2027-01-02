@@ -255,7 +255,7 @@ onBeforeUnmount(() => {
             <li v-for="{ axis, i } in belts" :key="i"><a :href="link('rankings', axis.id)" :title="headline(data, find(data, data.holders[i]!)!, i)"><BeltPlate :holder="me" /><b>{{ t(`axis.${axis.id}.belt`) }}</b></a></li>
           </ul>
           <div class="acts">
-            <button v-if="duels[0]" type="button" class="go" @click="fight(duels[0].rival)">{{ t('page.fight', { name: called(duels[0].rival, me) }) }}</button>
+            <button v-if="duels[0]" type="button" class="go" data-punch @click="fight(duels[0].rival)">{{ t('page.fight', { name: called(duels[0].rival, me) }) }}</button>
             <button type="button" class="go quiet poster" :disabled="drawing" @click="save()">{{ t('page.poster') }}</button>
           </div>
         </div>
@@ -327,7 +327,7 @@ onBeforeUnmount(() => {
         <span><a :href="link('fighter', slug(data, d.rival))">{{ called(d.rival, me) }}</a><small>{{ d.how }}</small></span>
         <span class="tug" :class="{ blank: d.score === null }"><s :style="{ transform: `scaleX(${(d.score ?? 50) / 100})` }" /></span>
         <b>{{ d.score === null ? '?' : d.score.toFixed(0) }}</b>
-        <button type="button" class="go" :aria-label="t('page.fight', { name: called(d.rival, me) })" @click="fight(d.rival)">{{ t('controls.fight') }}</button>
+        <button type="button" class="go" data-punch :aria-label="t('page.fight', { name: called(d.rival, me) })" @click="fight(d.rival)">{{ t('controls.fight') }}</button>
       </li>
     </ul>
   </article>
@@ -453,7 +453,7 @@ onBeforeUnmount(() => {
 }
 
 .solo .puppet {
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .solo .bubble {
@@ -598,7 +598,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--border);
   border-radius: .4rem;
   background: var(--bg);
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .trophies {
@@ -715,7 +715,7 @@ onBeforeUnmount(() => {
   background: radial-gradient(9rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c) var(--shine, 0%), transparent), transparent 72%), var(--card);
   color: var(--ink);
   text-align: left;
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .moveset .icon {
@@ -1059,7 +1059,7 @@ onBeforeUnmount(() => {
 }
 
 .workout tbody tr {
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .workout tbody button {
@@ -1069,7 +1069,7 @@ onBeforeUnmount(() => {
   background: none;
   color: inherit;
   font: inherit;
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .workout tbody tr:is(:hover, .on) :is(button, td) {

@@ -107,7 +107,7 @@ const tabs = computed(() => [{ at: null, name: t('rank.overall'), glyph: CUP }, 
   border-radius: .35rem;
   background: none;
   color: var(--muted);
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .ranks .tabs svg,

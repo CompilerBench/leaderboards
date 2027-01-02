@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
   color: var(--ink);
   font: 700 .85rem/1 var(--shout);
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .bar .sound[aria-pressed=true] {
@@ -227,7 +227,7 @@ onBeforeUnmount(() => {
   background: none;
   color: inherit;
   font: 600 .86rem/1 var(--body);
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .tongue:hover,
@@ -325,7 +325,7 @@ onBeforeUnmount(() => {
     background: none;
     box-shadow: none;
     color: var(--ink);
-    cursor: pointer;
+    cursor: var(--press);
   }
 
   .bar :is(.sound, .burger, .shut)::before {

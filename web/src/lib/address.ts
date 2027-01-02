@@ -47,8 +47,8 @@ export function tidy() {
   const to = here()
   const url = new URL(linkTo(to), window.location.href)
   if (url.pathname === window.location.pathname && !old()) return
-  if (to.page === 'arena') url.search = window.location.search // it says who fights
-  window.history.replaceState(null, '', url)
+  if (to.page === 'arena') url.search = window.location.search // ?card, for a post on X
+  window.history.replaceState(window.history.state, '', url)
 }
 
 /** A plain click on a link to one of our pages is a visit. Everything else is the browser's: new tabs, other sites, the results page. */

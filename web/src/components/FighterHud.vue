@@ -306,7 +306,7 @@ const lit = (id: string) => (playing.value ? meter.value >= 100 && play.next[pro
   border: 2px solid rgb(255 255 255/.35);
   border-radius: 50%;
   overflow: hidden;
-  cursor: pointer;
+  cursor: var(--press);
   background: none;
 }
 
@@ -337,7 +337,7 @@ const lit = (id: string) => (playing.value ? meter.value >= 100 && play.next[pro
   font: 600 .76rem/1 var(--body);
   text-decoration: underline;
   padding: .3rem;
-  cursor: pointer;
+  cursor: var(--press);
   white-space: nowrap;
 }
 

@@ -24,7 +24,7 @@ defineEmits<{ pick: [skin: Fighter] }>()
   border: 1px solid rgb(255 255 255/.22);
   border-radius: .3rem;
   background: rgb(14 11 22/.62);
-  cursor: pointer;
+  cursor: var(--press);
   opacity: .72;
 }
 

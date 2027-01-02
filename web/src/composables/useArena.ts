@@ -1,6 +1,6 @@
 import { computed, inject, reactive, ref, shallowReactive, watch } from 'vue'
 import type { InjectionKey } from 'vue'
-import { here } from '../lib/address'
+import { here, link } from '../lib/address'
 import { find as seek, load, other, team } from '../lib/arena'
 import { isHex, kits } from '../lib/color'
 import { entrance } from '../lib/showtime'
@@ -29,9 +29,10 @@ const draw = <T>(list: T[]) => list.splice(Math.floor(Math.random() * list.lengt
 export function createArena(raw: RawData) {
   const data = reactive(load(raw))
   const find = (id: string | null) => seek(data, id)
-  // Whoever a link names. Everybody else meets two languages at random, with numbers if there are enough of those.
+  // Whoever a link names, or who was here before the page was loaded again. Everybody else meets two languages at random, with numbers if there are enough of those.
   const asked = new URLSearchParams(window.location.search)
-  const named = [find(asked.get('p1')), find(asked.get('p2'))]
+  const before = (window.history.state as { picks?: string[] } | null)?.picks ?? []
+  const named = [find(asked.get('p1') ?? before[0] ?? null), find(asked.get('p2') ?? before[1] ?? null)]
   const free = data.fighters.filter((f) => !named.some((g) => g?.lang === f.lang))
   const pool = [free.filter((f) => f.loads), free].find((some) => some.length > 1) ?? [...data.fighters]
   const picks = reactive(named.map((f) => f ?? draw(pool) ?? data.fighters[0]!)) as [Fighter, Fighter]
@@ -57,7 +58,6 @@ export function createArena(raw: RawData) {
   let hide = 0
   /** Somebody or some link picked these two. Loading a page without names draws again. */
   let chosen = named.some(Boolean)
-  /** Back in the arena, its address says again who is in the ring. */
   const remind = () => { if (chosen) remember() }
 
   function announce(title: string, text: string) {
@@ -66,16 +66,23 @@ export function createArena(raw: RawData) {
     hide = window.setTimeout(() => { toast.value = null }, 3200)
   }
 
-  /** Puts the two into the address, so it can be shared. Only the arena has them in its address. */
+  /** Loading the page again keeps these two. The address stays short, and only a link somebody shares names them. */
   function remember() {
     chosen = true
     if (here().page !== 'arena') return
     const url = new URL(window.location.href)
-    url.searchParams.set('p1', picks[0].id)
-    url.searchParams.set('p2', picks[1].id)
+    url.searchParams.delete('p1')
+    url.searchParams.delete('p2')
     try {
-      window.history.replaceState(null, '', url)
+      window.history.replaceState({ picks: picks.map((f) => f.id) }, '', url)
     } catch { /* file:// pages may refuse */ }
+  }
+  remind()
+  /** A link to these two. */
+  function invite() {
+    const url = new URL(link('arena'), window.location.href)
+    picks.forEach((f, i) => url.searchParams.set(`p${i + 1}`, f.id))
+    return url.href
   }
 
   function seat(one: Fighter, two: Fighter) {
@@ -184,5 +191,5 @@ export function createArena(raw: RawData) {
   // A bout is told in the language it was fought in.
   watch(tongue, bout.reset)
 
-  return { data, dress, picks, corner, picking, select, aim, choose, back, cancel, lines, balloons, entrances, walks, enter, hotAxis, eager, toast, colors, bout, play, leave, announce, remember, remind, seat, shuffle, recolor }
+  return { data, dress, picks, corner, picking, select, aim, choose, back, cancel, lines, balloons, entrances, walks, enter, hotAxis, eager, toast, colors, bout, play, leave, announce, remember, remind, invite, seat, shuffle, recolor }
 }

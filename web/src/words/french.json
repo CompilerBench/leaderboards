@@ -173,6 +173,8 @@
 "rank.overall": "Général",
 "rank.title": "Classement",
 "rank.pitch": "Tout le monde a affronté tout le monde. Gagne en grand ou laisse tomber : un round écrasant vaut mieux que cinq d'un cheveu.",
+"rank.dare": "Ton langage bat {name} ?",
+"rank.dare.go": "Prouve-le",
 "rank.belts": "Champions des ceintures",
 "rank.ladder": "L'échelle",
 "rank.back": "Retour au général",

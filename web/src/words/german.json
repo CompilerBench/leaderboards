@@ -173,6 +173,8 @@
 "rank.overall": "Gesamt",
 "rank.title": "Rangliste",
 "rank.pitch": "Alle gegen alle. Gewinn hoch oder lass es: Eine vernichtende Runde schlägt fünf hauchdünne.",
+"rank.dare": "Deine Sprache schlägt {name}?",
+"rank.dare.go": "Beweis es",
 "rank.belts": "Gürtelträger",
 "rank.ladder": "Die Leiter",
 "rank.back": "Zurück zur Gesamtwertung",

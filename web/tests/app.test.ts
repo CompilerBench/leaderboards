@@ -46,13 +46,14 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-test('a skin is changed in the ring, and the link remembers it', async () => {
+test('a skin is changed in the ring, and loading the page again remembers it', async () => {
   open(published(), `?p1=${twins.id}`)
   const [first, second] = twins.skins as [RawSkin, RawSkin, ...RawSkin[]]
   expect($(`.hud .p1 [data-skin=${first.id}]`).getAttribute('aria-pressed')).toBe('true')
   await click(`.hud .p1 [data-skin=${second.id}]`)
   expect($(`.hud .p1 [data-skin=${second.id}]`).getAttribute('aria-pressed')).toBe('true')
-  expect(window.location.search).toContain(`p1=${second.id}`)
+  expect(window.history.state.picks[0]).toBe(second.id)
+  expect(window.location.search).toBe('')
 })
 
 test('pressing the radar seven times makes its owner strike a pose, until it is over', async () => {
@@ -79,7 +80,7 @@ test('the page opens with two measured languages at random, and a link decides f
     expect(a).not.toBe(b)
     expect([a, b]).not.toContain(nobody.name)
     pairs.add(`${a} ${b}`)
-    expect(window.location.search).toBe('') // so loading the page again draws again
+    expect(window.history.state).toBeNull() // so loading the page again draws again
     app.unmount()
   }
   expect(pairs.size).toBeGreaterThan(3)
@@ -170,7 +171,7 @@ test('picking someone else resets the ring, and the link carries the matchup', a
   await vi.advanceTimersByTimeAsync(2000)
   expect(all('.stage .ko')).toHaveLength(0)
   expect(text('.fight')).toBe('Fight')
-  expect(window.location.search).toContain(`p1=${raw.ladder[2]!.id}`)
+  expect(load(published()).skins.find((f) => f.id === window.history.state.picks[0])!.lang).toBe(raw.ladder[2]!.id)
 })
 
 test('recolouring follows the fighter, is remembered, and can be undone', async () => {
@@ -218,7 +219,6 @@ test('every fighter has a page, and Fight there starts the bout in the ring', as
   await click('.duels .go')
   await vi.advanceTimersByTimeAsync(1700)
   expect(window.location.pathname).toBe('/')
-  expect(window.location.search, 'and the address says who fights').toContain(`p1=${raw.fighters.find((f) => f.id === one)!.skins[0]!.id}`)
   expect(text('.fight')).toBe('Skip')
   expect(all('.hud .name')[0]!.textContent).toBe(raw.fighters.find((f) => f.id === one)!.name)
 })
@@ -361,7 +361,7 @@ test('pointing only introduces somebody, and the ring waits until both are picke
   await vi.advanceTimersByTimeAsync(1000)
   expect($('.stage').classList.contains('picking')).toBe(false)
   expect(names()).toEqual([first.name, second.name])
-  expect(window.location.search).toContain('p2=')
+  expect(window.history.state.picks).toHaveLength(2)
 })
 
 test('Esc takes one step back at a time, and brings the old pair back', async () => {

@@ -79,7 +79,7 @@ test('new tabs, other sites and the results page stay with the browser', async (
 
 test('an old link with a # still arrives, and the bar shows the real address', async () => {
   for (const [old, now, sign] of [['/#/rankings', '/rankings/', '.podium'], [`/?p1=${one}&p2=${two}#/fighter/${two}`, `/fighter/${two}/`, '.bill'], ['/#/rules', '/rules/', '.cards'],
-    [`/?p1=${one}&p2=${two}#/`, `/?p1=${one}&p2=${two}`, '.game'], ['/?l=german#/rankings', '/rankings/?l=english', '.podium'], ['/index.html', '/', '.game'], ['/rankings', '/rankings/', '.podium']] as const) {
+    [`/?p1=${one}&p2=${two}#/`, '/', '.game'], ['/?l=german#/rankings', '/rankings/?l=english', '.podium'], ['/index.html', '/', '.game'], ['/rankings', '/rankings/', '.podium']] as const) {
     await open(old)
     expect([bar(), !!$(sign)], old).toEqual([now, true])
   }
@@ -90,22 +90,39 @@ test('an old link with a # still arrives, and the bar shows the real address', a
   expect([bar(), !!$('.cards')]).toEqual(['/rules/', true])
 })
 
-test('only the arena has the two fighters in its address, and it has them again when you come back', async () => {
-  const pair = `?p1=${data.fighters[0]!.id}&p2=${data.fighters[1]!.id}`
-  await open(`/${pair}`)
-  $('.bar nav a[href="/rules/"]').click()
-  await settle()
-  expect(bar()).toBe('/rules/')
-  $('.bar .brand').click()
-  await settle()
-  expect(bar()).toBe(`/${pair}`)
-  // Nobody picked these two, so loading the page again may draw again.
-  await open('/')
+test('a link can name the two fighters, and after that the address stays short', async () => {
+  const [a, b] = [data.fighters[3]!, data.fighters[5]!]
+  const names = () => [...document.querySelectorAll('.hud .name')].map((n) => n.textContent!.trim())
+  const again = async () => {
+    app!.unmount()
+    document.body.innerHTML = '<div id="app"></div>'
+    app = createApp(App, { raw: published() })
+    app.mount('#app')
+    await settle()
+  }
+  await open(`/?p1=${a.id}&p2=${b.id}`)
+  expect([bar(), ...names()]).toEqual(['/', a.name, b.name])
+  await again()
+  expect(names(), 'loading the page again changes nothing').toEqual([a.name, b.name])
   for (const href of ['/rules/', '/']) {
     $(`.bar nav a[href="${href}"]`).click()
     await settle()
+    expect(bar()).toBe(href)
   }
-  expect(bar()).toBe('/')
+  await again()
+  expect(names(), 'nor does a walk to another page').toEqual([a.name, b.name])
+  const copied = vi.fn<(text: string) => Promise<void>>(async () => {})
+  vi.stubGlobal('navigator', { clipboard: { writeText: copied }, languages: [] })
+  $('.controls .share').click()
+  await settle()
+  expect(copied.mock.calls[0]![0]).toBe(`http://localhost:3000/?p1=${a.id}&p2=${b.id}`)
+})
+
+test('the champion dares you, and the button leads to the guide', async () => {
+  await open('/rankings/')
+  const dare = $('.dare')
+  expect([dare.getAttribute('href'), dare.getAttribute('target')]).toEqual([published().join, '_blank'])
+  expect(dare.textContent).toContain(data.fighters.find((f) => f.lang === data.ladder[0]!.id)!.name)
 })
 
 test('a page from disk keeps its address behind a #', () => {

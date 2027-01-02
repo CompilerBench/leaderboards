@@ -15,3 +15,10 @@ test('every arena has its own code colours, and all of them can be read', () => 
   }
   expect(new Set(all.map((c) => c.word)).size).toBe(STAGES.length)
 })
+
+test('the mouse wears the colour of the stage', () => {
+  // It has a colour of its own only because the other one fades. They are the same.
+  const pairs = [...css.matchAll(/--teal: (#\w+);\s+--mouse: (#\w+);/g)]
+  expect(pairs).toHaveLength(STAGES.length)
+  for (const [, stage, mouse] of pairs) expect(mouse).toBe(stage)
+})

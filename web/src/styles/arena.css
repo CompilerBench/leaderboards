@@ -80,6 +80,7 @@
   --muted: #aca6c0;
   --border: #393450;
   --teal: #b794ff;
+  --mouse: #b794ff;
   --hot: #ff86ad;
   --btn: #8443ee;
   --glow: #8443ee;
@@ -103,6 +104,7 @@
   --muted: #bfa6b8;
   --border: #4b2f4a;
   --teal: #ff8fb4;
+  --mouse: #ff8fb4;
   --hot: #ffa06b;
   --btn: #c42a66;
   --glow: #c42a66;
@@ -126,6 +128,7 @@
   --muted: #9fb3c6;
   --border: #33495f;
   --teal: #66c0f4;
+  --mouse: #66c0f4;
   --hot: #b4dc55;
   --btn: #4c7a17;
   --glow: #2473ad;
@@ -149,6 +152,7 @@
   --muted: #9fb9bd;
   --border: #2c4a52;
   --teal: #56d8c4;
+  --mouse: #56d8c4;
   --hot: #ff97a8;
   --btn: #0f766c;
   --glow: #0f766c;

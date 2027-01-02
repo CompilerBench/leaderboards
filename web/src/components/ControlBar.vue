@@ -9,7 +9,7 @@ import PlayPad from './PlayPad.vue'
 
 /** Random draws the fighters here. The stage belongs to the whole page, so the page draws that. */
 const emit = defineEmits<{ random: [] }>()
-const { picks, picking, select, cancel, bout, play, shuffle, remember, announce } = useArena()
+const { picks, picking, select, cancel, bout, play, shuffle, remember, invite, announce } = useArena()
 const label = computed(() => t(({ idle: 'controls.fight', running: 'controls.skip', done: 'controls.rematch' } as const)[bout.status.value]))
 const playing = computed(() => play.status.value !== 'off')
 /** Whoever just watched their language lose gets an offer. */
@@ -22,7 +22,7 @@ const grudge = computed(() => {
 
 async function share() {
   remember()
-  if (await copy(window.location.href)) announce(t('share.done'), t('share.done.text', { one: called(picks[0], picks[1]), two: called(picks[1], picks[0]) }))
+  if (await copy(invite())) announce(t('share.done'), t('share.done.text', { one: called(picks[0], picks[1]), two: called(picks[1], picks[0]) }))
   else announce(t('share.failed'), t('share.failed.text'))
 }
 
@@ -46,8 +46,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', press))
 <template>
   <div v-if="playing" class="controls playing"><PlayPad /></div>
   <div v-else class="controls">
-    <button type="button" class="fight" data-key="F" aria-keyshortcuts="F" :disabled="!!picking" @click="bout.fight"><span :key="label">{{ label }}</span></button>
-    <button type="button" class="play" :class="{ grudge }" data-key="P" aria-keyshortcuts="P" :disabled="!!picking" @click="play.start()">
+    <button type="button" class="fight" :data-punch="bout.status.value === 'running' ? undefined : ''" data-key="F" aria-keyshortcuts="F" :disabled="!!picking" @click="bout.fight"><span :key="label">{{ label }}</span></button>
+    <button type="button" class="play" data-punch :class="{ grudge }" data-key="P" aria-keyshortcuts="P" :disabled="!!picking" @click="play.start()">
       <span v-if="grudge" key="grudge"><small>{{ t('play.pity', grudge) }}</small>{{ t('play.revenge', grudge) }}</span>
       <span v-else key="plain">{{ t('play.start') }}</span>
     </button>

@@ -169,7 +169,7 @@ function show() {
   background: none;
   color: var(--muted);
   margin-left: auto;
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 /* The button is the whole card. */

@@ -173,6 +173,8 @@
 "rank.overall": "総合",
 "rank.title": "ランキング",
 "rank.pitch": "総当たり戦。勝つなら大きく勝て。圧倒的な1ラウンドは、紙一重の5ラウンドに勝る。",
+"rank.dare": "君の言語なら{name}に勝てる？",
+"rank.dare.go": "証明してみろ",
 "rank.belts": "ベルト王者",
 "rank.ladder": "ラダー",
 "rank.back": "総合に戻る",

@@ -252,7 +252,7 @@ onBeforeUnmount(() => watcher?.disconnect())
   background: var(--bg);
   color: var(--ink);
   font: 700 1.2rem/1 var(--body);
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .tiles {
@@ -289,7 +289,7 @@ onBeforeUnmount(() => watcher?.disconnect())
   border: 0;
   background: linear-gradient(170deg, color-mix(in srgb, var(--c, #6d5fa3) 46%, #17131f), #17131f 76%);
   color: #fff;
-  cursor: pointer;
+  cursor: var(--press);
   clip-path: polygon(.6rem 0, 100% 0, 100% calc(100% - .6rem), calc(100% - .6rem) 100%, 0 100%, 0 .6rem);
 }
 

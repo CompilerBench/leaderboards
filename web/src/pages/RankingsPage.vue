@@ -32,6 +32,7 @@ watch(at, () => { (ladder.value?.$el as HTMLElement | undefined)?.scrollTo(0, 0)
 
 /** Second, first, third: the way a podium stands. */
 const podium = computed(() => [1, 0, 2].filter((n) => data.ladder[n]).map((n) => ({ n, rank: data.ladder[n]!, fighter: find(data, data.ladder[n]!.skin)! })))
+const champion = computed(() => find(data, data.ladder[0]?.id ?? ''))
 const stars = ref<InstanceType<typeof PuppetSprite>[]>([])
 let timer = 0
 onMounted(() => {
@@ -48,6 +49,11 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     <header class="title">
       <h1 tabindex="-1">{{ t('rank.title') }}</h1>
       <p>{{ t('rank.pitch') }}</p>
+      <!-- Leads to the guide for adding a language. -->
+      <a class="go dare" :href="data.join" target="_blank" rel="noopener" :title="t('roster.join')">
+        <small v-if="champion">{{ t('rank.dare', { name: champion.name }) }}</small>
+        <b>{{ t('rank.dare.go') }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H20M13 5L20 12L13 19" /></svg></b>
+      </a>
     </header>
 
     <ol v-if="podium.length" class="podium">
@@ -89,6 +95,39 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 </template>
 
 <style>
+.rankings .title {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.dare {
+  display: grid;
+  justify-items: center;
+  gap: .2rem;
+  min-height: 0;
+  padding: .45rem 1.1rem .5rem;
+  --plate: #c93329;
+  --btn-ink: #fff;
+}
+
+.dare small {
+  font: 600 .75rem/1.2 var(--body);
+  text-transform: none;
+}
+
+.dare b {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font: italic 900 1.08rem/1 var(--shout);
+}
+
+.dare svg {
+  width: .95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+}
+
 .podium {
   list-style: none;
   margin: 0 auto;
@@ -231,6 +270,27 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 .bench small {
   color: var(--muted);
   font: 500 .78rem/1 var(--body);
+}
+
+@media (max-width:60rem) {
+  .rankings .title {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dare {
+    justify-self: start;
+    margin: .5rem 0 1.5rem .3rem;
+  }
+}
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .dare svg {
+    transition: translate .2s;
+  }
+
+  .dare:hover svg {
+    translate: .35rem;
+  }
 }
 
 /* A taller window gets a bigger podium. From 900 pixels up, half of the first row of the ladder still shows. */

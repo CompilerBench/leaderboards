@@ -57,7 +57,7 @@ watch(() => props.pose, (pose) => {
   width: min(100%, 13.4rem);
   align-self: end;
   margin-bottom: 1.7rem;
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .fighter.p1 {

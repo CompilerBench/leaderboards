@@ -192,7 +192,7 @@ onMounted(sync)
   border: 0;
   background: none;
   color: var(--ink);
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .popup .shut:hover {
