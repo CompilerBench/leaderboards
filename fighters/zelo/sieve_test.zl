@@ -1,4 +1,4 @@
-use ./sieve as sieve
+use ./sieve
 
 fn check() {
     assert(sieve.run(1, 1000) == 0x0e64703d)

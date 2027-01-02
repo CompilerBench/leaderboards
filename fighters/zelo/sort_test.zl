@@ -1,4 +1,4 @@
-use ./sort as sort
+use ./sort
 
 fn check() {
     assert(sort.run(1, 100) == 0x4469fb69)

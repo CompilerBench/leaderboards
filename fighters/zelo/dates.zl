@@ -1,6 +1,6 @@
 use std.datetime as dt
 use std.str as s
-use ./kit as kit
+use ./kit
 
 fn run(seed: u32, n_u: u32) -> u32 {
     var d = kit.dice_new(seed)

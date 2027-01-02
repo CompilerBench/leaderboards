@@ -1,4 +1,4 @@
-use ./csv as csv
+use ./csv
 
 fn check() {
     assert(csv.run(1, 20) == 0x1ab336bb)

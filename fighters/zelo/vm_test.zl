@@ -1,4 +1,4 @@
-use ./vm as vm
+use ./vm
 
 fn check() {
     assert(vm.run(1, 50) == 0xdda98940)

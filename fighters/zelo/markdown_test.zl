@@ -1,4 +1,4 @@
-use ./markdown as markdown
+use ./markdown
 
 fn check() {
     assert(markdown.run(1, 40) == 0xadd0e289)

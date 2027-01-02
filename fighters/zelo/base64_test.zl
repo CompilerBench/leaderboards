@@ -1,4 +1,4 @@
-use ./base64 as base64
+use ./base64
 
 fn check() {
     assert(base64.run(1, 100) == 0x591991d7)

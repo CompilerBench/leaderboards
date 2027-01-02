@@ -1,4 +1,4 @@
-use ./shapes as shapes
+use ./shapes
 
 fn check() {
     assert(shapes.run(1, 2000) == 0xe1c9c808)

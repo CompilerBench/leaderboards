@@ -1,4 +1,4 @@
-use ./parse as parse
+use ./parse
 
 fn check() {
     assert(parse.run(1, 50, 2) == 0x918887bd)

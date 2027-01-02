@@ -1,5 +1,5 @@
 FROM debian:trixie-slim AS bootstrap
-ARG VERSION=v0.5.9
+ARG VERSION=v0.6.0
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates clang-19 lld-19 llvm-19-dev zlib1g-dev libzstd-dev curl libc6-dev \
  && mkdir -p /usr/lib/llvm-19/lib /src /opt/zelo/bin /opt/zelo/lib \
  && ln -sf "$(find /usr/lib -name 'libLLVM*.so*' | head -n 1)" /usr/lib/llvm-19/lib/libLLVM.so \
@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && printf '{\n  global:\n    LLVMInitializeAArch64TargetInfo;\n    LLVMInitializeAArch64Target;\n    LLVMInitializeAArch64TargetMC;\n    LLVMInitializeAArch64AsmPrinter;\n    LLVMInitializeAArch64AsmParser;\n    LLVMContextCreate;\n    LLVMContextDispose;\n    LLVMCreateMemoryBufferWithMemoryRangeCopy;\n    LLVMGetBufferStart;\n    LLVMGetBufferSize;\n    LLVMDisposeMemoryBuffer;\n    LLVMTargetMachineEmitToMemoryBuffer;\n    LLVMParseIRInContext;\n    LLVMDisposeModule;\n    LLVMDisposeMessage;\n    LLVMGetDefaultTargetTriple;\n    LLVMGetHostCPUName;\n    LLVMGetHostCPUFeatures;\n    LLVMGetTargetFromTriple;\n    LLVMCreateTargetMachine;\n    LLVMDisposeTargetMachine;\n    LLVMCreatePassBuilderOptions;\n    LLVMDisposePassBuilderOptions;\n    LLVMRunPasses;\n    LLVMGetErrorMessage;\n    LLVMDisposeErrorMessage;\n    LLVMTargetMachineEmitToFile;\n    LLVMSetTarget;\n  local: *;\n};\n' > /tmp/llvm_zelo.map \
  && SYMS="$(sed -n 's/^    \(LLVM[^;]*\);/-Wl,-u,\1/p' /tmp/llvm_zelo.map | tr '\n' ' ')" \
  && clang++-19 -shared -fPIC -fuse-ld=lld \
+    -static-libstdc++ -static-libgcc \
     -Wl,--version-script=/tmp/llvm_zelo.map \
     -Wl,--gc-sections -Wl,--icf=all -s \
     $SYMS \
@@ -27,14 +28,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && /opt/zelo/bin/zeloc --version
 
 FROM debian:trixie-slim AS zelo-dev
-RUN apt-get update && apt-get install -y --no-install-recommends binutils libstdc++6 zlib1g libzstd1 \
- && rm -rf /var/lib/apt/lists/*
 COPY --from=bootstrap /opt/zelo /opt/zelo
 ENV PATH=/opt/zelo/bin:/usr/local/bin:/usr/bin:/bin
-RUN printf 'use std.io\nuse std.fs\nuse std.str\nuse std.collections as col\nuse std.sort\nuse std.crypto\nuse std.json\nuse std.regex\nuse std.bigint\nuse std.datetime\nuse std.csv\nuse std.enc\nfn main() -> i64 { var h = col.heap_new<i64>(); h.push(0); h.pop_or(0) }\n' > /tmp/zstd_w.zl \
+RUN LDD_OUT="$(ldd /opt/zelo/lib/libLLVM-zelo.so)" && (! printf '%s\n' "$LDD_OUT" | grep -q "not found") \
+ && printf 'use std.io\nuse std.fs\nuse std.str\nuse std.collections as col\nuse std.sort\nuse std.crypto\nuse std.json\nuse std.regex\nuse std.bigint\nuse std.datetime\nuse std.csv\nuse std.enc\nfn main() -> i64 { var h = col.heap_new<i64>(); h.push(0); h.pop_or(0) }\n' > /tmp/zstd_w.zl \
  && zeloc build --dev --no-c-runtime /tmp/zstd_w.zl -o /tmp/zstd_w \
- && rm -rf /tmp/zstd_w /tmp/zstd_w.zl /tmp/zelo_cache_v30/bin_* /tmp/zelo_cache_v30/man_* /tmp/zelo_cache_v30/sl_* /tmp/zelo_cache_v30/smap_* /tmp/zelo_cache_v30/tbin_* \
- && (for f in /tmp/zelo_cache_v30/ms_*.o; do grep -qa zl_main "$f" && rm -f "$f"; done; true) \
+ && rm -rf /tmp/zstd_w /tmp/zstd_w.zl /tmp/zelo_cache_v31/bin_* /tmp/zelo_cache_v31/man_* /tmp/zelo_cache_v31/sl_* /tmp/zelo_cache_v31/smap_* /tmp/zelo_cache_v31/tbin_* \
+ && (for f in /tmp/zelo_cache_v31/ms_*.o; do grep -qa zl_main "$f" && rm -f "$f"; done; true) \
  && mkdir -p /tmp/zsm \
  && printf 'fn a() -> i64 { 1 }\n' > /tmp/zsm/a.zl \
  && printf 'fn b() -> i64 { 2 }\n' > /tmp/zsm/b.zl \

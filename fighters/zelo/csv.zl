@@ -1,5 +1,5 @@
 use std.csv as cv
-use ./kit as kit
+use ./kit
 
 fn city_name(idx: i64) -> str {
     if idx == 0 { return "cairo" }

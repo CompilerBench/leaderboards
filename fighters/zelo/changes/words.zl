@@ -1,13 +1,10 @@
 use std.collections as col
-use ./kit as kit
+use ./kit
 
 fn next_word(mut d: kit.Dice) -> i64 {
     let n = 3 + ((kit.roll(mut d) >> 30) as i64)
     var k: u64 = 0
-    for i in 0..n {
-        let ch = 97 + ((kit.roll(mut d) >> 24) as u64 & 15)
-        k = k | (ch << ((7 - i) * 8))
-    }
+    for i in 0..n { k = k | ((97 + ((kit.roll(mut d) >> 24) as u64 & 15)) << ((7 - i) * 8)) }
     (k | (n as u64)) as i64
 }
 
@@ -15,16 +12,14 @@ fn fnv_word(k: i64) -> u32 {
     let u = k as u64
     let n = (u & 7) as i64
     var h: u32 = 2166136261
-    for i in 0..n {
-        h = (h ^ (((u >> ((7 - i) * 8)) & 255) as u32)) * 16777619
-    }
+    for i in 0..n { h = (h ^ (((u >> ((7 - i) * 8)) & 255) as u32)) * 16777619 }
     h
 }
 
 fn run(seed: u32, n_u: u32) -> u32 {
     let n = n_u as i64
     var d = kit.dice_new(seed)
-    var m = col.counter_with_capacity(if n < 40000 { n } else { 40000 })
+    var m = col.counter_with_capacity(if n < 36000 { n } else { 36000 })
     for _ in 0..n { let _ = m.inc(next_word(mut d)) }
     let top = m.most_common_slots(10)
     var total: u32 = 0

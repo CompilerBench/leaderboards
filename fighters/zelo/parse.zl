@@ -1,42 +1,26 @@
 use std.str as s
-use ./kit as kit
+use ./kit
 
 fn make_sheet(seed: u32, terms: i64) -> Vec<u8> {
     var d = kit.dice_new(seed)
     var out = Vec<u8>::with_capacity(terms * 6)
+    let ops = "+-*+"
     var depth: i64 = 0
     for i in 0..terms {
         if i > 0 {
             let op = ((kit.roll(mut d) >> 28) as i64) & 3
-            if op == 1 { s.push_str(mut out, " - ") }
-            else if op == 2 { s.push_str(mut out, " * ") }
-            else { s.push_str(mut out, " + ") }
+            out.push(32); out.push(str_byte_at(ops, op) as u8); out.push(32)
         }
-        if ((kit.roll(mut d) >> 30) == 0) && depth < 8 {
-            out.push(40)
-            depth = depth + 1
-        }
+        if ((kit.roll(mut d) >> 30) == 0) && depth < 8 { out.push(40); depth = depth + 1 }
         let v = kit.roll(mut d)
-        if (v >> 28) != 0 {
-            s.push_u64_dec(mut out, ((v >> 8) & 65535) as u64)
-        } else {
-            out.push(120)
-        }
-        if ((kit.roll(mut d) >> 30) == 0) && depth > 0 {
-            out.push(41)
-            depth = depth - 1
-        }
+        if (v >> 28) != 0 { s.push_u64_dec(mut out, ((v >> 8) & 65535) as u64) } else { out.push(120) }
+        if ((kit.roll(mut d) >> 30) == 0) && depth > 0 { out.push(41); depth = depth - 1 }
     }
     while depth > 0 { out.push(41); depth = depth - 1 }
     out
 }
 
-struct Parser {
-    text: Slice<u8>,
-    n: i64,
-    at: i64,
-    x: u32,
-}
+struct Parser { text: Slice<u8>, n: i64, at: i64, x: u32 }
 
 fn p_peek(mut p: Parser) -> i64 {
     while p.at < p.n && p.text[p.at] == 32 { p.at = p.at + 1 }
@@ -67,12 +51,8 @@ fn p_term(mut p: Parser) -> u32 {
     var v = p_factor(mut p)
     while true {
         let c = p_peek(mut p)
-        if c == 42 {
-            p.at = p.at + 1
-            v = v * p_factor(mut p)
-        } else {
-            break
-        }
+        if c == 42 { p.at = p.at + 1; v = v * p_factor(mut p) }
+        else { break }
     }
     v
 }
@@ -92,11 +72,10 @@ fn run(seed: u32, terms_u: u32, rounds_u: u32) -> u32 {
     let text = make_sheet(seed, terms_u as i64)
     let n = text.len()
     var total: u32 = 0
-    var r: u32 = 0
-    while r < rounds_u {
-        var p = Parser { text: text.as_slice(), n: n, at: 0, x: seed + r }
-        total = total * 33 + p_expr(mut p)
-        r = r + 1
+    for r in 0..(rounds_u as i64) {
+        var p = Parser { text: text.as_slice(), n: n, at: 0, x: seed + (r as u32) }
+        let v = p_expr(mut p)
+        total = total * 33 + (if p.at > n { 57005 } else { v })
     }
     total
 }

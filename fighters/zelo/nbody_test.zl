@@ -1,4 +1,4 @@
-use ./nbody as nbody
+use ./nbody
 
 fn check() {
     assert(nbody.run(1, 10) == 0x00347cb1)

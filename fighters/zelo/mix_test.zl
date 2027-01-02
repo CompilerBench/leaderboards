@@ -1,4 +1,4 @@
-use ./mix as mix
+use ./mix
 
 fn check() {
     assert(mix.run(1, 50) == 0x18d7f22c)

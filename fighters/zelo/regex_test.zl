@@ -1,4 +1,4 @@
-use ./regex as regex
+use ./regex
 
 fn check() {
     assert(regex.run(1, 50) == 0x87205c18)

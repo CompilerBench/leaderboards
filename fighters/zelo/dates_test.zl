@@ -1,4 +1,4 @@
-use ./dates as dates
+use ./dates
 
 fn check() {
     assert(dates.run(1, 20) == 0xcf77366d)

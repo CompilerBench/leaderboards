@@ -1,29 +1,29 @@
-use std.io as io
+use std.io
 use std.str as s
-use ./mix as mix
-use ./nbody as nbody
-use ./matrix as matrix
-use ./sieve as sieve
-use ./sort as sort
-use ./words as words
-use ./route as route
-use ./life as life
-use ./trees as trees
-use ./shapes as shapes
-use ./lru as lru
-use ./snapshots as snapshots
-use ./parse as parse
-use ./vm as vm
-use ./markdown as markdown
-use ./squeeze as squeeze
-use ./regex as regex
-use ./bigint as bigint
-use ./json as json
-use ./digest as digest
-use ./csv as csv
-use ./base64 as base64
-use ./dates as dates
-use ./files as files
+use ./mix
+use ./nbody
+use ./matrix
+use ./sieve
+use ./sort
+use ./words
+use ./route
+use ./life
+use ./trees
+use ./shapes
+use ./lru
+use ./snapshots
+use ./parse
+use ./vm
+use ./markdown
+use ./squeeze
+use ./regex
+use ./bigint
+use ./json
+use ./digest
+use ./csv
+use ./base64
+use ./dates
+use ./files
 
 fn next_u32(line: str, n: i64, mut pos: i64) -> u32 {
     while pos < n && str_byte_at(line, pos) <= 32 { pos += 1 }

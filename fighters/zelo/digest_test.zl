@@ -1,4 +1,4 @@
-use ./digest as digest
+use ./digest
 
 fn check() {
     assert(digest.run(1, 100, 3) == 0x096af1d8)

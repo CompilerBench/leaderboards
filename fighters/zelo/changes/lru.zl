@@ -1,22 +1,18 @@
 use std.collections as col
-use ./kit as kit
+use ./kit
 
 fn run(seed: u32, room_u: u32, steps_u: u32) -> u32 {
     let room = room_u as i64
     let span = (room * 2) as u32
     var d = kit.dice_new(seed)
-    var cache = col.lru_new(room)
+    var cache = col.lru_with_ttl(room, room)
     var total: u32 = 0
-    for step in 0..(steps_u as i64) {
+    for _ in 0..(steps_u as i64) {
         let x = kit.roll(mut d)
         let k = ((x >> 8) % span) as i64
         var value = cache.get_or(k, -1)
-        if value >= 0 && step - (value >> 32) >= room {
-            let _ = cache.remove(k)
-            value = -1
-        }
         if value < 0 {
-            cache.put(k, (step << 32) | (x as i64))
+            cache.put(k, x as i64)
             value = 1
         }
         total = total * 31 + (value as u32)

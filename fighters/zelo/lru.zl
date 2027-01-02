@@ -1,5 +1,5 @@
 use std.collections as col
-use ./kit as kit
+use ./kit
 
 fn run(seed: u32, room_u: u32, steps_u: u32) -> u32 {
     let room = room_u as i64

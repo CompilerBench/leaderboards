@@ -1,35 +1,16 @@
 use std.sort as srt
-use ./kit as kit
-
-fn slot_id(i: i64, n: i64) -> i64 { let _ = n; i }
+use ./kit
 
 fn run(seed: u32, n_u: u32) -> u32 {
     let n = n_u as i64
-    var bits: i64 = 0
-    while (1 << bits) < n { bits += 1 }
-    let mask = (1 << bits) - 1
     var d = kit.dice_new(seed)
+    var keys = Vec<u32>::zeroed(n)
+    for i in 0..n { keys[i] = kit.roll(mut d) >> 20 }
+    let idx = srt.order_u32(keys.as_slice(), false)
     var total: u32 = 0
-    if bits <= 20 {
-        var recs = Vec<u32>::zeroed(n)
-        for i in 0..n {
-            recs[i] = ((kit.roll(mut d) >> 20) << (bits as u32)) | (slot_id(i, n) as u32)
-        }
-        srt.sort_u32(recs[0..n])
-        for i in 0..n {
-            let r = recs[i]
-            total = total * 31 + ((slot_id((r as i64) & mask, n) as u32) ^ (r >> (bits as u32)))
-        }
-        return total
-    }
-    var recs = Vec<i64>::zeroed(n)
     for i in 0..n {
-        recs[i] = (((kit.roll(mut d) >> 20) as i64) << bits) | slot_id(i, n)
-    }
-    srt.sort_i64(recs[0..n])
-    for i in 0..n {
-        let r = recs[i]
-        total = total * 31 + ((slot_id(r & mask, n) as u32) ^ ((r >> bits) as u32))
+        let id = idx[i]
+        total = total * 31 + (id ^ keys[id as i64])
     }
     total
 }

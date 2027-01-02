@@ -1,4 +1,4 @@
-use ./files as files
+use ./files
 
 fn check() with fs {
     assert(files.run(1, 20) == 0x8540c784)

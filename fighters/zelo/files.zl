@@ -1,6 +1,6 @@
-use std.fs as fs
+use std.fs
 use std.str as s
-use ./kit as kit
+use ./kit
 
 fn run(seed: u32, n_u: u32) -> u32 with fs {
     let n = n_u as i64

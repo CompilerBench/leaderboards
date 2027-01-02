@@ -1,110 +1,67 @@
 use std.str as s
-use ./kit as kit
+use ./kit
+
+fn emit_tag(mut out: Vec<u8>, pfx: str, tag: str) {
+    if str_len(tag) > 0 { s.push_str(mut out, pfx); s.push_str(mut out, tag); s.push_str(mut out, ">\n") }
+}
 
 fn push_phrase(mut d: kit.Dice, mut out: Vec<u8>) {
     let cnt = 3 + ((kit.roll(mut d) >> 29) as i64)
     for i in 0..cnt {
         if i > 0 { out.push(32) }
         let dress = kit.roll(mut d) >> 28
-        if dress == 0 {
-            s.push_str(mut out, "**")
-            kit.push_word(mut d, mut out)
-            s.push_str(mut out, "**")
-        } else if dress == 1 {
-            out.push(96)
-            kit.push_word(mut d, mut out)
-            out.push(96)
-        } else if dress == 2 {
-            out.push(60)
-        } else if dress == 3 {
-            out.push(38)
-        } else {
-            kit.push_word(mut d, mut out)
-        }
+        if dress == 0 { s.push_str(mut out, "**"); kit.push_word(mut d, mut out); s.push_str(mut out, "**") }
+        else if dress == 1 { out.push(96); kit.push_word(mut d, mut out); out.push(96) }
+        else if dress == 2 { out.push(60) }
+        else if dress == 3 { out.push(38) }
+        else { kit.push_word(mut d, mut out) }
     }
 }
 
 fn push_inline(src: Slice<u8>, lo: i64, hi: i64, mut out: Vec<u8>) {
-    var bold = false
-    var code = false
-    var i = lo
+    var bold = false; var code = false; var i = lo
     while i < hi {
         let c = src[i]
-        if c == 42 && i + 1 < hi && src[i + 1] == 42 {
-            bold = !bold
-            s.push_str(mut out, if bold { "<b>" } else { "</b>" })
-            i = i + 2
-            continue
-        }
-        if c == 96 {
-            code = !code
-            s.push_str(mut out, if code { "<code>" } else { "</code>" })
-        } else if c == 60 {
-            s.push_str(mut out, "&lt;")
-        } else if c == 38 {
-            s.push_str(mut out, "&amp;")
-        } else {
-            out.push(c)
-        }
+        if c == 42 && i + 1 < hi && src[i + 1] == 42 { bold = !bold; s.push_str(mut out, if bold { "<b>" } else { "</b>" }); i = i + 2; continue }
+        if c == 96 { code = !code; s.push_str(mut out, if code { "<code>" } else { "</code>" }) }
+        else if c == 60 { s.push_str(mut out, "&lt;") }
+        else if c == 38 { s.push_str(mut out, "&amp;") }
+        else { out.push(c) }
         i = i + 1
     }
 }
 
 fn run(seed: u32, blocks_u: u32) -> u32 {
-    var d = kit.dice_new(seed)
-    var doc = Vec<u8>::new()
-    let blocks = blocks_u as i64
+    var d = kit.dice_new(seed); var doc = Vec<u8>::new(); let blocks = blocks_u as i64
     for bi in 0..blocks {
         if bi > 0 { doc.push(10) }
         let kind = kit.roll(mut d) >> 29
         if kind == 0 {
             let lvl = 1 + (((kit.roll(mut d) >> 30) as i64) % 3)
             for _ in 0..lvl { doc.push(35) }
-            doc.push(32)
-            push_phrase(mut d, mut doc)
-        } else if kind < 4 {
-            doc.push(45); doc.push(32)
-            push_phrase(mut d, mut doc)
-        } else if kind != 4 {
-            push_phrase(mut d, mut doc)
-        }
+            doc.push(32); push_phrase(mut d, mut doc)
+        } else if kind < 4 { doc.push(45); doc.push(32); push_phrase(mut d, mut doc) }
+        else if kind != 4 { push_phrase(mut d, mut doc) }
     }
-    let dlen = doc.len()
-    var out = Vec<u8>::new()
-    var inside: i64 = 0
-    var close_tag = ""
-    var pos: i64 = 0
+    let dlen = doc.len(); var out = Vec<u8>::new(); var inside = ""; var pos: i64 = 0
     while true {
         var end = pos
         while end < dlen && doc[end] != 10 { end = end + 1 }
         let llen = end - pos
-        var around: i64 = 0
-        if llen >= 2 && doc[pos] == 45 && doc[pos + 1] == 32 { around = 1 }
-        if around != inside {
-            s.push_str(mut out, close_tag)
-            close_tag = if around == 1 { "</ul>\n" } else { "" }
-            if around == 1 { s.push_str(mut out, "<ul>\n") }
-            inside = around
-        }
-        if around == 1 {
-            s.push_str(mut out, "<li>")
-            push_inline(doc.as_slice(), pos + 2, end, mut out)
-            s.push_str(mut out, "</li>\n")
-        } else if llen > 0 && doc[pos] == 35 {
+        let tag = if llen >= 2 && doc[pos] == 45 && doc[pos + 1] == 32 { "ul" } else { "" }
+        if tag != inside { emit_tag(mut out, "</", inside); emit_tag(mut out, "<", tag); inside = tag }
+        if tag == "ul" { s.push_str(mut out, "<li>"); push_inline(doc.as_slice(), pos + 2, end, mut out); s.push_str(mut out, "</li>\n") }
+        else if llen > 0 && doc[pos] == 35 {
             var sp = pos
             while sp < end && doc[sp] != 32 { sp = sp + 1 }
-            let lvl = sp - pos
-            out.push(60); out.push(104); out.push((48 + lvl) as u8); out.push(62)
+            let lvl = (48 + sp - pos) as u8
+            out.push(60); out.push(104); out.push(lvl); out.push(62)
             push_inline(doc.as_slice(), sp + 1, end, mut out)
-            out.push(60); out.push(47); out.push(104); out.push((48 + lvl) as u8); out.push(62); out.push(10)
-        } else if llen > 0 {
-            s.push_str(mut out, "<p>")
-            push_inline(doc.as_slice(), pos, end, mut out)
-            s.push_str(mut out, "</p>\n")
-        }
+            out.push(60); out.push(47); out.push(104); out.push(lvl); out.push(62); out.push(10)
+        } else if llen > 0 { s.push_str(mut out, "<p>"); push_inline(doc.as_slice(), pos, end, mut out); s.push_str(mut out, "</p>\n") }
         if end >= dlen { break }
         pos = end + 1
     }
-    s.push_str(mut out, close_tag)
+    emit_tag(mut out, "</", inside)
     kit.fnv_bytes(out.as_slice())
 }

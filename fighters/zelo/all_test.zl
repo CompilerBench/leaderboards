@@ -1,27 +1,27 @@
-use ./mix_test as mix_test
-use ./nbody_test as nbody_test
-use ./matrix_test as matrix_test
-use ./sieve_test as sieve_test
-use ./sort_test as sort_test
-use ./words_test as words_test
-use ./route_test as route_test
-use ./life_test as life_test
-use ./trees_test as trees_test
-use ./shapes_test as shapes_test
-use ./lru_test as lru_test
-use ./snapshots_test as snapshots_test
-use ./parse_test as parse_test
-use ./vm_test as vm_test
-use ./markdown_test as markdown_test
-use ./squeeze_test as squeeze_test
-use ./regex_test as regex_test
-use ./bigint_test as bigint_test
-use ./json_test as json_test
-use ./digest_test as digest_test
-use ./csv_test as csv_test
-use ./base64_test as base64_test
-use ./dates_test as dates_test
-use ./files_test as files_test
+use ./mix_test
+use ./nbody_test
+use ./matrix_test
+use ./sieve_test
+use ./sort_test
+use ./words_test
+use ./route_test
+use ./life_test
+use ./trees_test
+use ./shapes_test
+use ./lru_test
+use ./snapshots_test
+use ./parse_test
+use ./vm_test
+use ./markdown_test
+use ./squeeze_test
+use ./regex_test
+use ./bigint_test
+use ./json_test
+use ./digest_test
+use ./csv_test
+use ./base64_test
+use ./dates_test
+use ./files_test
 
 @test
 fn test_all() with fs {

@@ -1,4 +1,4 @@
-use std.bits as bits
+use std.bits
 
 fn run(seed: u32, n: u32) -> u32 {
     let top = (n + (seed % 1000)) as i64

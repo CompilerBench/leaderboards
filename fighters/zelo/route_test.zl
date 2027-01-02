@@ -1,4 +1,4 @@
-use ./route as route
+use ./route
 
 fn check() {
     assert(route.run(1, 50) == 0x0121baa8)

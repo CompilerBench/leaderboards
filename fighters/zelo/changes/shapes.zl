@@ -1,4 +1,4 @@
-use ./kit as kit
+use ./kit
 
 struct Shape { kind: u32, state: u32 }
 

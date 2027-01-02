@@ -1,4 +1,4 @@
-use ./lru as lru
+use ./lru
 
 fn check() {
     assert(lru.run(1, 10, 200) == 0xf352ff62)

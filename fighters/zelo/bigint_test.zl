@@ -1,4 +1,4 @@
-use ./bigint as bigint
+use ./bigint
 
 fn check() {
     assert(bigint.run(1, 5, 2) == 0xb8b10f3d)
