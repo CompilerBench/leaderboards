@@ -8,6 +8,13 @@
     "memory": ["ownership", "arenas"],
     "style": ["imperative"]
   },
+  "skins": {
+    "clang": {
+      "tags": {
+        "built": ["c", "llvm"]
+      }
+    }
+  },
   "entrance": "cannon",
   "victory": "swagger",
   "defeat": "tantrum",

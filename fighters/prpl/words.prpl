@@ -14,25 +14,25 @@ fn run_words(seed: int, n: int): int {
     for _ in 0..n {
         s = next_roll(s)
         let wlen = 3 + (s >>> 30)
-        let mut packed = wlen
+        let mut lex = 0
         let mut h: int = 2166136261
-        for _ in 0..wlen {
+        for p in 0..wlen {
             s = next_roll(s)
             let ch = (s >>> 24) & 15
-            packed = (packed << 4) | ch
+            lex = lex | ((ch + 1) << ((5 - p) * 5))
             h = ((h xor (97 + ch)) * 16777619) & 0xFFFFFFFF
         }
         let mut slot = h & mask
         for true {
             let k = keys[slot]
             if k == 0 {
-                keys[slot] = packed
+                keys[slot] = lex
                 hashes[slot] = h
                 counts[slot] = 1
                 unique = unique + 1
                 stop
             }
-            if k == packed {
+            if k == lex {
                 counts[slot] = counts[slot] + 1
                 stop
             }

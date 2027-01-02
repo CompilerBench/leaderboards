@@ -1,35 +1,16 @@
-fn heap_pop(mut hd: int[], mut hv: int[], hlen: int) {
-    let ld = hd[hlen]
-    let lv = hv[hlen]
-    let mut idx = 0
-    for true {
-        let left = idx * 2 + 1
-        if left >= hlen { stop }
-        let right = left + 1
-        let best = (right < hlen && hd[right] < hd[left]) ? right : left
-        if ld <= hd[best] { stop }
-        hd[idx] = hd[best]
-        hv[idx] = hv[best]
-        idx = best
-    }
-    hd[idx] = ld
-    hv[idx] = lv
+fn route_unlink(mut head: int[], mut prev: int[], mut next: int[], v: int, ob: int) {
+    let pv = prev[v]
+    let nv = next[v]
+    if pv >= 0 { next[pv] = nv } else { head[ob] = nv }
+    if nv >= 0 { prev[nv] = pv }
 }
 
-fn heap_push(mut hd: int[], mut hv: int[], hlen: int, nd: int, v: int): int {
-    let mut idx = hlen
-    hd[hlen] = nd
-    hv[hlen] = v
-    for idx > 0 {
-        let parent = (idx - 1) >>> 1
-        if hd[parent] <= nd { stop }
-        hd[idx] = hd[parent]
-        hv[idx] = hv[parent]
-        idx = parent
-    }
-    hd[idx] = nd
-    hv[idx] = v
-    return hlen + 1
+fn route_push(mut head: int[], mut prev: int[], mut next: int[], v: int, nb: int) {
+    let h = head[nb]
+    prev[v] = -1
+    next[v] = h
+    if h >= 0 { prev[h] = v }
+    head[nb] = v
 }
 
 fn run_route(seed: int, n: int): int {
@@ -48,24 +29,37 @@ fn run_route(seed: int, n: int): int {
         cost[base + 4] = 200
     }
     let inf: int = 1000000000000
-    let mut dist: int[] = fill(n, inf)
+    let mut dist = fill(n, inf)
     dist[0] = 0
-    let mut hd = fill(n * 6 + 16, 0)
-    let mut hv = fill(n * 6 + 16, 0)
-    let mut hlen = 1
-    for hlen > 0 {
-        let d = hd[0]
-        let u = hv[0]
-        hlen = hlen - 1
-        if hlen > 0 { heap_pop(hd, hv, hlen) }
-        if d > dist[u] { skip }
+    let mut head = fill(512, -1)
+    let mut prev = fill(n, -1)
+    let mut next = fill(n, -1)
+    head[0] = 0
+    let mut rem = 1
+    let mut cur = 0
+    for rem > 0 {
+        for head[cur & 511] < 0 { cur = cur + 1 }
+        let b = cur & 511
+        let u = head[b]
+        let nu = next[u]
+        head[b] = nu
+        if nu >= 0 { prev[nu] = -1 }
+        next[u] = -1
+        rem = rem - 1
+        let d = dist[u]
         let base = u * 5
         for e in 0..5 {
             let v = to[base + e]
             let nd = d + cost[base + e]
-            if nd < dist[v] {
+            let od = dist[v]
+            if nd < od {
+                if od < inf {
+                    route_unlink(head, prev, next, v, od & 511)
+                    rem = rem - 1
+                }
                 dist[v] = nd
-                hlen = heap_push(hd, hv, hlen, nd, v)
+                route_push(head, prev, next, v, nd & 511)
+                rem = rem + 1
             }
         }
     }

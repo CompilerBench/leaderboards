@@ -23,8 +23,7 @@ fn write_uint(mut buf: int[], pos: int, n: int): int {
     return p
 }
 
-fn make_sheet(seed: int, terms: int): int[] {
-    let mut buf = fill(terms * 12 + 16, 0)
+fn make_sheet(seed: int, terms: int, mut buf: int[]): int {
     let mut pos = 0
     let mut s = seed & 0xFFFFFFFF
     let mut depth = 0
@@ -61,34 +60,28 @@ fn make_sheet(seed: int, terms: int): int[] {
         buf[pos] = 41
         pos = pos + 1
     }
-    return buf[0..pos]
-}
-
-fn skip_ws(buf: int[], mut cur: int[]): int {
-    let mut at = cur[0]
-    let n = buf.len
-    for at < n && buf[at] == 32 { at = at + 1 }
-    cur[0] = at
-    return at < n ? buf[at] : 0
+    buf[pos] = 0
+    return pos
 }
 
 fn parse_factor(buf: int[], mut cur: int[], x: int): int {
-    let c = skip_ws(buf, cur)
+    let mut at = cur[0]
+    for buf[at] == 32 { at = at + 1 }
+    let c = buf[at]
     if c == 120 {
-        cur[0] = cur[0] + 1
+        cur[0] = at + 1
         return x
     }
     if c == 40 {
-        cur[0] = cur[0] + 1
+        cur[0] = at + 1
         let v = parse_expr(buf, cur, x)
-        let _ = skip_ws(buf, cur)
-        cur[0] = cur[0] + 1
+        let mut q = cur[0]
+        for buf[q] == 32 { q = q + 1 }
+        cur[0] = q + 1
         return v
     }
     let mut v = 0
-    let mut at = cur[0]
-    let n = buf.len
-    for at < n && buf[at] >= 48 && buf[at] <= 57 {
+    for buf[at] >= 48 && buf[at] <= 57 {
         v = v * 10 + (buf[at] - 48)
         at = at + 1
     }
@@ -98,9 +91,16 @@ fn parse_factor(buf: int[], mut cur: int[], x: int): int {
 
 fn parse_term(buf: int[], mut cur: int[], x: int): int {
     let mut v = parse_factor(buf, cur, x)
-    for skip_ws(buf, cur) == 42 {
-        cur[0] = cur[0] + 1
-        v = bits.wrap_mul(v, parse_factor(buf, cur, x)) & 0xFFFFFFFF
+    for true {
+        let mut at = cur[0]
+        for buf[at] == 32 { at = at + 1 }
+        if buf[at] == 42 {
+            cur[0] = at + 1
+            v = bits.wrap_mul(v, parse_factor(buf, cur, x)) & 0xFFFFFFFF
+        } else {
+            cur[0] = at
+            stop
+        }
     }
     return v
 }
@@ -108,14 +108,17 @@ fn parse_term(buf: int[], mut cur: int[], x: int): int {
 fn parse_expr(buf: int[], mut cur: int[], x: int): int {
     let mut v = parse_term(buf, cur, x)
     for true {
-        let c = skip_ws(buf, cur)
+        let mut at = cur[0]
+        for buf[at] == 32 { at = at + 1 }
+        let c = buf[at]
         if c == 43 {
-            cur[0] = cur[0] + 1
+            cur[0] = at + 1
             v = (v + parse_term(buf, cur, x)) & 0xFFFFFFFF
         } else if c == 45 {
-            cur[0] = cur[0] + 1
+            cur[0] = at + 1
             v = (v - parse_term(buf, cur, x)) & 0xFFFFFFFF
         } else {
+            cur[0] = at
             stop
         }
     }
@@ -123,8 +126,9 @@ fn parse_expr(buf: int[], mut cur: int[], x: int): int {
 }
 
 fn run_parse(seed: int, terms: int, rounds: int): int {
-    let buf = make_sheet(seed, terms)
-    let mut cur: int[] = [0]
+    let mut buf = fill(terms * 12 + 16, 0)
+    let _ = make_sheet(seed, terms, buf)
+    let mut cur: int[] = [0, 0]
     let mut total: int = 0
     for r in 0..rounds {
         cur[0] = 0

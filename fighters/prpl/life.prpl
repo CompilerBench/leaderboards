@@ -1,28 +1,81 @@
-fn run_life(seed: int, size: int, rounds: int): int {
-    let nn = size * size
-    let mut a = fill(nn, 0)
-    let mut b = fill(nn, 0)
-    let mut s = seed & 0xFFFFFFFF
-    for i in 0..nn {
-        s = next_roll(s)
-        a[i] = (s >>> 30) == 0 ? 1 : 0
+fn life_step(a: int[], mut b: int[], size: int, words: int, last_bits: int, last_mask: int) {
+    for y in 0..size {
+        let ym = (y == 0 ? size - 1 : y - 1) * words
+        let y0 = y * words
+        let yp = (y + 1 == size ? 0 : y + 1) * words
+        for w in 0..words {
+            let wm = w == 0 ? words - 1 : w - 1
+            let wp = w + 1 == words ? 0 : w + 1
+            let lshift = w == 0 ? last_bits - 1 : 63
+            let rshift = w + 1 == words ? last_bits - 1 : 63
+            let mask = w + 1 == words ? last_mask : -1
+            let u = a[ym + w]
+            let m = a[y0 + w]
+            let d = a[yp + w]
+            let ul = ((u << 1) | ((a[ym + wm] >>> lshift) & 1)) & mask
+            let ur = ((u >>> 1) | ((a[ym + wp] & 1) << rshift)) & mask
+            let ml = ((m << 1) | ((a[y0 + wm] >>> lshift) & 1)) & mask
+            let mr = ((m >>> 1) | ((a[y0 + wp] & 1) << rshift)) & mask
+            let dl = ((d << 1) | ((a[yp + wm] >>> lshift) & 1)) & mask
+            let dr = ((d >>> 1) | ((a[yp + wp] & 1) << rshift)) & mask
+            let t0 = ul xor ur
+            let u0 = u xor t0
+            let u1 = (ul & ur) | (u & t0)
+            let t1 = dl xor dr
+            let d0 = d xor t1
+            let d1 = (dl & dr) | (d & t1)
+            let m0 = ml xor mr
+            let m1 = ml & mr
+            let t2 = u0 xor d0
+            let s0 = m0 xor t2
+            let c0 = (u0 & d0) | (m0 & t2)
+            let t3 = u1 xor d1
+            let x1 = m1 xor t3
+            let ca = (u1 & d1) | (m1 & t3)
+            let s1 = x1 xor c0
+            let cb = x1 & c0
+            let s2 = ca xor cb
+            let s3 = ca & cb
+            b[y0 + w] = (~s3 & ~s2 & s1 & (s0 | m)) & mask
+        }
     }
-    for _ in 0..rounds {
-        for y in 0..size {
-            let ym = (y == 0 ? size - 1 : y - 1) * size
-            let y0 = y * size
-            let yp = (y + 1 == size ? 0 : y + 1) * size
-            for x in 0..size {
-                let xm = x == 0 ? size - 1 : x - 1
-                let xp = x + 1 == size ? 0 : x + 1
-                let near = a[ym + xm] + a[ym + x] + a[ym + xp] + a[y0 + xm] + a[y0 + xp] + a[yp + xm] + a[yp + x] + a[yp + xp]
-                let cell = a[y0 + x]
-                b[y0 + x] = (near == 3 || (near == 2 && cell == 1)) ? 1 : 0
+}
+
+fn run_life(seed: int, size: int, rounds: int): int {
+    let words = div(size + 63, 64)
+    let rem = size & 63
+    let last_bits = rem == 0 ? 64 : rem
+    let last_mask = rem == 0 ? -1 : ((1 << rem) - 1)
+    let mut a = fill(size * words, 0)
+    let mut b = fill(size * words, 0)
+    let mut s = seed & 0xFFFFFFFF
+    for y in 0..size {
+        let base = y * words
+        for x in 0..size {
+            s = next_roll(s)
+            if (s >>> 30) == 0 {
+                let idx = base + (x >>> 6)
+                a[idx] = a[idx] | (1 << (x & 63))
             }
         }
-        for i in 0..nn { a[i] = b[i] }
+    }
+    let mut r = 0
+    for r + 1 < rounds {
+        life_step(a, b, size, words, last_bits, last_mask)
+        life_step(b, a, size, words, last_bits, last_mask)
+        r = r + 2
+    }
+    if r < rounds {
+        life_step(a, b, size, words, last_bits, last_mask)
+        for i in 0..(size * words) { a[i] = b[i] }
     }
     let mut total: int = 0
-    for i in 0..nn { total = (total * 31 + a[i]) & 0xFFFFFFFF }
+    for y in 0..size {
+        let base = y * words
+        for x in 0..size {
+            let bit = (a[base + (x >>> 6)] >>> (x & 63)) & 1
+            total = (total * 31 + bit) & 0xFFFFFFFF
+        }
+    }
     return total
 }
