@@ -25,19 +25,14 @@
                         let
                             s2 $ roll s1
                             lvl $ + 1 $ &number:rem (u32-shr s2 30) 3
-                            hashes $ cond
-                                = lvl 1
-                                , "|# "
-                              (= lvl 2) "|## "
-                              true "|### "
-                            rw $ phrase s2
-                          &buf-list:push buf $ str hashes $ :word rw
-                          recur (+ i 1) (:seed rw)
+                            hashes $ match lvl (1 "|# ") (2 "|## ") (_ "|### ")
+                          let[] (ns w) (phrase s2)
+                            &buf-list:push buf $ str hashes w
+                            recur (+ i 1) ns
                       (< kind 4)
-                        let
-                            rw $ phrase s1
-                          &buf-list:push buf $ str "|- " $ :word rw
-                          recur (+ i 1) (:seed rw)
+                        let[] (ns w) (phrase s1)
+                          &buf-list:push buf $ str "|- " w
+                          recur (+ i 1) ns
                       (= kind 4)
                         do (&buf-list:push buf |)
                           recur (+ i 1) s1
@@ -45,92 +40,73 @@
                         let
                             s2 $ roll s1
                             cols $ + 2 $ u32-shr s2 31
-                            rw1 $ phrase s2
-                            rw2 $ phrase $ :seed rw1
-                          if (= cols 3)
-                            let
-                                rw3 $ phrase $ :seed rw2
-                              &buf-list:push buf $ str "|| " (:word rw1) "| | " (:word rw2) "| | " (:word rw3) "| |"
-                              recur (+ i 1) (:seed rw3)
-                            do
-                              &buf-list:push buf $ str "|| " (:word rw1) "| | " (:word rw2) "| |"
-                              recur (+ i 1) (:seed rw2)
-                      true $ let
-                          rw $ phrase s1
-                        &buf-list:push buf $ :word rw
-                        recur (+ i 1) (:seed rw)
+                          let[] (ns1 w1) (phrase s2)
+                            let[] (ns2 w2) (phrase ns1)
+                              if (= cols 3)
+                                let[] (ns3 w3) (phrase ns2)
+                                  &buf-list:push buf $ str "|| " w1 "| | " w2 "| | " w3 "| |"
+                                  recur (+ i 1) ns3
+                                do
+                                  &buf-list:push buf $ str "|| " w1 "| | " w2 "| |"
+                                  recur (+ i 1) ns2
+                      true $ let[] (ns w) (phrase s1) (&buf-list:push buf w)
+                        recur (+ i 1) ns
           :schema $ quote $ Fn Number Number (-> String)
-        'fnv-short $ %{} 'CodeEntry
-          :code $ quote $ defn fnv-short (h s)
-            let
-                chars $ split s |
-                n $ count chars
-              loop
-                  i 0
-                  acc h
-                if (= i n) acc $ let
-                    ch $ .unwrap-or (.get chars i) |
-                  recur (+ i 1)
-                    fnv-step acc $ get-char-code ch
-          :schema $ quote $ Fn Number String (-> Number)
-        'fnv-str-fast $ %{} 'CodeEntry
-          :code $ quote $ defn fnv-str-fast (s)
-            let
-                lines $ split-lines s
-                n $ count lines
-                trailing $ ends-with? s &newline
-              loop
-                  i 0
-                  h $ to-i32 2166136261
-                if (= i n) h $ let
-                    line $ .unwrap-or (.get lines i) |
-                    h1 $ fnv-short h line
-                  if
-                    or
-                      < (+ i 1) n
-                      , trailing
-                    recur (+ i 1) (fnv-step h1 10)
-                    , h1
-          :schema $ quote $ Fn String (-> Number)
         'inline-from $ %{} 'CodeEntry
           :code $ quote $ defn inline-from (text start)
             let
-                chars $ split text |
-                n $ count chars
+                bs $ .to-utf8-bytes text
+                n $ .len bs
                 buf $ new-str-buf
               loop
                   at start
+                  seg start
                   bold false
                   code false
                 if (>= at n)
-                  .join-string (&buf-list:to-list buf) |
+                  do
+                    if (> at seg)
+                      &buf-list:push buf $ .slice text seg $ Some at
+                      , &unit
+                    .join-string (&buf-list:to-list buf) |
                   let
-                      c $ .unwrap-or (.get chars at) |
+                      c $ .get-or bs at 0
                     cond
-                        and (= c |*)
+                        and (= c 42)
                           < (+ at 1) n
                           =
-                            .unwrap-or
-                              .get chars $ + at 1
-                              , |
-                            , |*
+                            .get-or bs (+ at 1) 0
+                            , 42
                         let
                             nb $ not bold
+                          if (> at seg)
+                            &buf-list:push buf $ .slice text seg $ Some at
+                            , &unit
                           &buf-list:push buf $ if nb |<b> |</b>
-                          recur (+ at 2) nb code
-                      (= c "|`")
+                          recur (+ at 2) (+ at 2) nb code
+                      (= c 96)
                         let
                             nc $ not code
+                          if (> at seg)
+                            &buf-list:push buf $ .slice text seg $ Some at
+                            , &unit
                           &buf-list:push buf $ if nc |<code> |</code>
-                          recur (+ at 1) bold nc
-                      (= c |<)
-                        do (&buf-list:push buf |&lt;)
-                          recur (+ at 1) bold code
-                      (= c |&)
-                        do (&buf-list:push buf |&amp;)
-                          recur (+ at 1) bold code
-                      true $ do (&buf-list:push buf c)
-                        recur (+ at 1) bold code
+                          recur (+ at 1) (+ at 1) bold nc
+                      (= c 60)
+                        do
+                          if (> at seg)
+                            &buf-list:push buf $ .slice text seg $ Some at
+                            , &unit
+                          &buf-list:push buf |&lt;
+                          recur (+ at 1) (+ at 1) bold code
+                      (= c 38)
+                        do
+                          if (> at seg)
+                            &buf-list:push buf $ .slice text seg $ Some at
+                            , &unit
+                          &buf-list:push buf |&amp;
+                          recur (+ at 1) (+ at 1) bold code
+                      true $ recur (+ at 1) seg bold code
           :schema $ quote $ Fn String Number (-> String)
         'new-str-buf $ %{} 'CodeEntry
           :code $ quote $ defn new-str-buf () (&buf-list:new)
@@ -146,32 +122,25 @@
                   i 0
                   cur s1
                 if (= i n)
-                  RolledWord :seed cur :word $ .join-string (&buf-list:to-list buf) "| "
+                  pair cur $ .join-string (&buf-list:to-list buf) "| "
                   let
                       s2 $ roll cur
                       dress $ u32-shr s2 28
-                    cond
-                        = dress 0
-                        let
-                            rw $ roll-word s2
-                          &buf-list:push buf $ str |** (:word rw) |**
-                          recur (+ i 1) (:seed rw)
-                      (= dress 1)
-                        let
-                            rw $ roll-word s2
-                          &buf-list:push buf $ str "|`" (:word rw) "|`"
-                          recur (+ i 1) (:seed rw)
-                      (= dress 2)
-                        do (&buf-list:push buf |<)
-                          recur (+ i 1) s2
-                      (= dress 3)
-                        do (&buf-list:push buf |&)
-                          recur (+ i 1) s2
-                      true $ let
-                          rw $ roll-word s2
-                        &buf-list:push buf $ :word rw
-                        recur (+ i 1) (:seed rw)
-          :schema $ quote $ Fn Number (-> RolledWord)
+                    match dress
+                      0 $ let[] (ns w) (roll-word s2)
+                        &buf-list:push buf $ str |** w |**
+                        recur (+ i 1) ns
+                      1 $ let[] (ns w) (roll-word s2)
+                        &buf-list:push buf $ str "|`" w "|`"
+                        recur (+ i 1) ns
+                      2 $ do (&buf-list:push buf |<)
+                        recur (+ i 1) s2
+                      3 $ do (&buf-list:push buf |&)
+                        recur (+ i 1) s2
+                      _ $ let[] (ns w) (roll-word s2) (&buf-list:push buf w)
+                        recur (+ i 1) ns
+          :schema $ quote $ Fn Number
+            -> $ Tuple Number String
         'render $ %{} 'CodeEntry
           :code $ quote $ defn render (text)
             let
@@ -189,7 +158,7 @@
                       , &unit
                     .join-string (&buf-list:to-list buf) |
                   let
-                      line $ .unwrap-or (.get lines i) |
+                      line $ .get-or lines i |
                       around $ cond
                           starts-with? line "|- "
                           , |ul
@@ -221,9 +190,7 @@
                                 = j $ count cells
                                 , &unit $ do
                                   &buf-list:push cbuf $ str |<td>
-                                    inline-from
-                                      .unwrap-or (.get cells j) |
-                                      , 0
+                                    inline-from (.get-or cells j |) 0
                                     , |</td>
                                   recur $ + j 1
                           &buf-list:push buf $ str |<tr>
@@ -252,8 +219,8 @@
             let
                 doc $ document (to-i32 seed) blocks
                 html $ render doc
-              fnv-str-fast html
+              fnv-str html
           :schema $ quote $ Fn Number Number (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns job-markdown $ :require
-          arena-kit :refer $ to-i32 u32-shr roll roll-word RolledWord fnv-step
+          arena-kit :refer $ to-i32 u32-shr roll roll-word fnv-str pair

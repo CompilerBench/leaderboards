@@ -14,8 +14,9 @@
         'build-table $ %{} 'CodeEntry
           :code $ quote $ defn build-table (seed n)
             let
-                rows $ assert-type (&buf-list:new)
+                rows $ the
                   BufList $ List String
+                  &buf-list:new
                 dq $ char-from-code 34
               &buf-list:push rows $ [] |city |note |amount
               loop
@@ -25,27 +26,23 @@
                   format-csv $ &buf-list:to-list rows
                   let
                       x1 $ roll x
-                      city $ .unwrap-or
-                        .get CITIES $ bit-ushr x1 30
-                        , |cairo
+                      city $ .get-or CITIES (bit-ushr x1 30) |cairo
                       x2 $ roll x1
                       quoted $ bit-ushr x2 31
-                      rw1 $ roll-word x2
-                      note0 $ :word rw1
-                      x3 $ :seed rw1
-                    if (= quoted 1)
-                      let
-                          rw2 $ roll-word x3
-                          note $ str note0 "|, " dq (:word rw2) dq
-                          x4 $ roll $ :seed rw2
-                          amount $ bit-ushr x4 20
-                        &buf-list:push rows $ [] city note $ str amount
-                        recur (+ i 1) x4
-                      let
-                          x4 $ roll x3
-                          amount $ bit-ushr x4 20
-                        &buf-list:push rows $ [] city note0 $ str amount
-                        recur (+ i 1) x4
+                    let[] (x3 note0) (roll-word x2)
+                      if (= quoted 1)
+                        let[] (x3b w2) (roll-word x3)
+                          let
+                              note $ str note0 "|, " dq w2 dq
+                              x4 $ roll x3b
+                              amount $ bit-ushr x4 20
+                            &buf-list:push rows $ [] city note $ str amount
+                            recur (+ i 1) x4
+                        let
+                            x4 $ roll x3
+                            amount $ bit-ushr x4 20
+                          &buf-list:push rows $ [] city note0 $ str amount
+                          recur (+ i 1) x4
           :schema $ quote $ Fn Number Number (-> String)
         'run $ %{} 'CodeEntry
           :code $ quote $ defn run (seed n)
@@ -65,23 +62,21 @@
                       t2 $ fold-step t1 $ to-i32 s-oslo
                     fold-step t2 $ to-i32 s-tokyo
                   let
-                      row $ .unwrap-or (.get rows idx) ([])
-                      city $ .unwrap-or (.get row 0) |
-                      note $ .unwrap-or (.get row 1) |
-                      amt $ .unwrap-or (.get row 2) |0
-                      add-v $ + (parse-int amt) (count note)
-                    cond
-                        = city |cairo
-                        recur (+ idx 1) (+ s-cairo add-v) s-lima s-oslo s-tokyo
-                      (= city |lima)
-                        recur (+ idx 1) s-cairo (+ s-lima add-v) s-oslo s-tokyo
-                      (= city |oslo)
-                        recur (+ idx 1) s-cairo s-lima (+ s-oslo add-v) s-tokyo
-                      (= city |tokyo)
-                        recur (+ idx 1) s-cairo s-lima s-oslo $ + s-tokyo add-v
-                      true $ recur (+ idx 1) s-cairo s-lima s-oslo s-tokyo
+                      row $ .get-or rows idx $ []
+                      city $ .get-or row 0 |
+                      note $ .get-or row 1 |
+                      amt $ .get-or row 2 |0
+                      add-v $ +
+                        .unwrap-or (.parse-int amt) 0
+                        count note
+                    match city
+                      |cairo $ recur (+ idx 1) (+ s-cairo add-v) s-lima s-oslo s-tokyo
+                      |lima $ recur (+ idx 1) s-cairo (+ s-lima add-v) s-oslo s-tokyo
+                      |oslo $ recur (+ idx 1) s-cairo s-lima (+ s-oslo add-v) s-tokyo
+                      |tokyo $ recur (+ idx 1) s-cairo s-lima s-oslo $ + s-tokyo add-v
+                      _ $ recur (+ idx 1) s-cairo s-lima s-oslo s-tokyo
           :schema $ quote $ Fn Number Number (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns job-csv $ :require
-          arena-kit :refer $ to-i32 roll roll-word fold-step parse-int
+          arena-kit :refer $ to-i32 roll roll-word fold-step
           calcit.std.csv :refer $ format-csv parse-csv

@@ -46,8 +46,8 @@
                               j 0
                               acc total
                             if (= j len) acc $ let
-                                id $ .unwrap-or
-                                  .get ids $ - (- len 1) j
+                                id $ .get-or ids
+                                  - (- len 1) j
                                   , 0
                               recur (+ j 1)
                                 fold-step acc $ bit-xor (to-i32 id) (to-i32 k)
