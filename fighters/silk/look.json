@@ -1,7 +1,7 @@
 {
   "color": "#eabf81",
   "tile": "#15130f",
-  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["ownership"], "style": ["imperative"]},
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"]},
   "moves": {
     "borrow-check": {
       "name": "Borrow Check",

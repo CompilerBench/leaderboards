@@ -6,9 +6,9 @@
     "memory": "Checked borrows, deterministic Drop and explicit bounds checks"
   },
   "skins": {
-    "direct": {
-      "name": "Direct",
-      "how": "Silk's native x86-64 backend with bounds checks in both builds",
+    "llvm": {
+      "name": "LLVM",
+      "how": "Silk's LLVM backend with bounds checks in both builds",
       "tools": ["silk"],
       "version": "silk --version",
       "says": "silk ",
@@ -16,12 +16,12 @@
       "packages": null,
       "dev": {
         "check": null,
-        "build": "mkdir -p build && silk -O0 -fbounds-checks --cache-dir build/cache -o build/dev main.silk",
+        "build": "mkdir -p build && silk --backend=llvm -O0 -fbounds-checks --cache-dir build/cache -o build/dev main.silk",
         "run": "build/dev",
-        "test": "silk test --root . --cache-dir build/cache tests.silk"
+        "test": "silk test --backend=llvm --root . --cache-dir build/cache tests.silk"
       },
       "release": {
-        "build": "mkdir -p build && silk -O2 -fbounds-checks --cache-dir build/cache -o build/release main.silk",
+        "build": "mkdir -p build && silk --backend=llvm -O2 -fbounds-checks --cache-dir build/cache -o build/release main.silk",
         "run": "build/release"
       },
       "ships": ["build/release"]
