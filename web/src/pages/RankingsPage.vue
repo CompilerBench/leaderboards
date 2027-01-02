@@ -246,6 +246,14 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   }
 }
 
+@media (max-width:23rem) {
+  .block b {
+    max-width: 100%;
+    font-size: .8rem;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (prefers-reduced-motion:no-preference) {
   .podium li {
     animation: rise .7s cubic-bezier(.2, 1.3, .4, 1) both;
