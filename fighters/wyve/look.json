@@ -2,6 +2,7 @@
   "color": "#c9d1da",
   "tile": "#0d131c",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["rc"], "style": ["object-oriented"]},
   "entrance": "skid",
   "victory": "bow",
   "defeat": "sit",

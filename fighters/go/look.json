@@ -2,6 +2,7 @@
   "color": "#00add8",
   "tile": "#007d9c",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["imperative"]},
   "entrance": "strut",
   "moves": {
     "format-kick": {"name": "Format Kick", "feature": "One format for everybody", "icon": "lines", "script": "flourish dash highkick swaggerback", "fx": ["scroll text=gofmt", "sweep > slash n=3 color=white"]},

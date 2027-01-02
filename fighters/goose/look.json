@@ -2,6 +2,7 @@
   "color": "#f5b83d",
   "tile": "#22313f",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["c", "gcc", "tcc dev"], "memory": ["arenas"], "style": ["imperative"]},
   "entrance": "cannon",
   "victory": "swagger",
   "defeat": "tantrum",

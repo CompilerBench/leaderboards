@@ -14,7 +14,7 @@ function realPage(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const path = (req.url ?? '').split('?')[0]
-        const page = /^\/((?:(?:rankings|fighter|fight|rules)\/(?:[\w-]+\/)?)?)(?:index\.html)?$/.exec(path ?? '')?.[1]
+        const page = /^\/((?:(?:rankings|category|fighter|fight|rules)\/(?:[\w-]+\/)?)?)(?:index\.html)?$/.exec(path ?? '')?.[1]
         if (page === undefined) return next()
         try {
           const html = readFileSync(at(`../docs/${page}index.html`), 'utf8')

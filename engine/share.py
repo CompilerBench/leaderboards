@@ -16,6 +16,7 @@ SIDE = 480  # X gives a player a box of this shape
 WIDE, SQUARE = "images/preview.jpg", "images/card.jpg"
 # web/pictures.mjs takes two pictures of every language when the site is built. Without them, its links show the pictures above.
 FIGHTER = "images/fighters/{}-{}.jpg"
+ICON = '<link rel="icon" href="{0}images/icon.png" sizes="180x180" type="image/png">\n<link rel="icon" href="{0}images/icon.svg" sizes="any" type="image/svg+xml">\n<link rel="apple-touch-icon" href="{0}images/icon.png">'  # {0} leads to the start of the site
 PICTURE = "Two cubes with boxing gloves in a ring at night, trading insults: Rust in red and Go in blue. Above them: CompilerBench. Programming languages fight it out. Every hit is a measured number."
 
 

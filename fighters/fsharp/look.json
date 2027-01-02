@@ -1,6 +1,11 @@
 {
   "color": "#30b9db",
   "tile": "#ffffff",
+  "tags": {"built": ["dotnet"], "memory": ["tracing-gc"], "style": ["functional"]},
+  "skins": {
+    "coreclr": {"tags": {"runs": ["bytecode", "jit"]}},
+    "aot": {"tags": {"runs": ["native"]}}
+  },
   "entrance": "beam",
   "victory": "bow",
   "moves": {

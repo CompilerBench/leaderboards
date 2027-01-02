@@ -68,6 +68,22 @@ def pitch(fighter, data):
     return f"Number {place} of {len(data['ladder'])}, {data['ladder'][place - 1]['score']} points{f', {belts} belt' + 's' * (belts > 1) if belts else ''}. Six rounds, every hit a measured number. Think yours hits harder?"
 
 
+def league(data, tag):
+    """Everybody with a tag, best first, in their best skin that has it. Whoever has no numbers comes last, without a score."""
+    rows = []
+    for f in data["fighters"]:
+        mine = [s.get("score", -1) for s in f["skins"] if tag in s["tags"]]
+        if mine:
+            rows.append((f, max(mine)))
+    return sorted(rows, key=lambda row: -row[1])
+
+
+def corner(data, tag):
+    """One category for anyone without JavaScript."""
+    rows = "".join(f'<tr><td>{n if score >= 0 else "-"}</td><td><a href="../../fighter/{f["id"]}/">{escape(f["name"])}</a></td><td>{score if score >= 0 else "-"}</td></tr>' for n, (f, score) in enumerate(league(data, tag), 1))
+    return f"<h1>{escape(roster.WORDS[f'tag.{tag}'])}</h1><p>{escape(roster.WORDS[f'tag.{tag}.about'])}</p><table><tr><th>#</th><th>Language</th><th>Score</th></tr>{rows}</table>"
+
+
 def shell(path, title, about, text, scripts, up=None, **tags):
     """One page of the game. They differ in what other sites read and in what is there without JavaScript. The script draws the rest."""
     up = "../" * path.count("/") if up is None else up
@@ -80,6 +96,7 @@ def shell(path, title, about, text, scripts, up=None, **tags):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)}</title>
 {share.tags(title, about, path, **tags)}
+{share.ICON.format(up)}
 <style>{colors()}{BAR.replace("url(", f"url({up}")}</style>
 <link rel="preload" href="{up}{css}" as="style">
 {fonts}
@@ -115,6 +132,12 @@ def game(measured):
     for axis, holder in zip(data["axes"], data["holders"], strict=True):
         about = words[f"axis.{axis['id']}.about"]
         add(f"rankings/{axis['id']}/", words[f"axis.{axis['id']}"], f"{names[holder]} holds this belt. {about}" if holder else f"Nobody holds this belt. {about}")
+    used = {tag: league(data, tag) for tags in data["tags"].values() for tag in tags if any(tag in s["tags"] for f in data["fighters"] for s in f["skins"])}
+    add("category/", words["cat.title"], words["cat.pitch"], "<h1>Categories</h1><ul>" + "".join(f'<li><a href="{tag}/">{escape(words[f"tag.{tag}"])}</a>: {len(rows)}</li>' for tag, rows in used.items()) + "</ul>")
+    for tag, rows in used.items():
+        top, score = rows[0]
+        who = f"{top['name']} leads {len(rows)} languages." if score >= 0 and len(rows) > 1 else f"{top['name']} has this one to itself." if len(rows) == 1 else f"{len(rows)} languages, no numbers yet."
+        add(f"category/{tag}/", words[f"tag.{tag}"], f"{words[f'tag.{tag}.about']} {who}", corner(data, tag))
     add("rules/", words["rules.title"], words["rules.pitch"])
     for f in data["fighters"]:
         home = f"fighter/{f['id']}/"
@@ -170,7 +193,7 @@ def render(check=False):
     measured = roster.published()
     files = {DOCS / name: text for name, text in site(measured).items()}
     stale = [(path, text) for path, text in (*files.items(), readme(measured)) if not path.exists() or path.read_text() != text]
-    gone = [path for folder in ("fight", "fighter", "rankings", "rules") for path in (DOCS / folder).rglob("index.html") if path not in files]
+    gone = [path for folder in ("category", "fight", "fighter", "rankings", "rules") for path in (DOCS / folder).rglob("index.html") if path not in files]
     names = [str(path.relative_to(bench.ROOT)) for path, _ in stale] + [f"{path.relative_to(bench.ROOT)} (nobody needs it any more)" for path in gone]
     some = ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
     if not check:

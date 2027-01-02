@@ -14,6 +14,7 @@ import type { Token } from './lib/words'
 import type { RawData } from './lib/types'
 import ArenaPage from './pages/ArenaPage.vue'
 import FighterPage from './pages/FighterPage.vue'
+import CategoryPage from './pages/CategoryPage.vue'
 import RankingsPage from './pages/RankingsPage.vue'
 import RulesPage from './pages/RulesPage.vue'
 import english from './words/english.json'
@@ -31,7 +32,7 @@ watch(() => route.value.page, (page) => { if (page === 'arena') arena.remind() }
 // The same titles engine/page.py writes, in the language you read.
 watchEffect(() => {
   const at = route.value
-  const name = fighter.value?.name ?? (at.page === 'rankings' ? t(at.belt && `axis.${at.belt}` in english ? (`axis.${at.belt}` as Token) : 'rank.title') : at.page === 'rules' ? t('rules.title') : arena.chosen.value ? t('title.fight', { one: called(arena.picks[0], arena.picks[1]), two: called(arena.picks[1], arena.picks[0]) }) : '')
+  const name = fighter.value?.name ?? (at.page === 'rankings' ? t(at.belt && `axis.${at.belt}` in english ? (`axis.${at.belt}` as Token) : 'rank.title') : at.page === 'category' ? t(`tag.${at.id}` in english ? (`tag.${at.id}` as Token) : 'cat.title') : at.page === 'rules' ? t('rules.title') : arena.chosen.value ? t('title.fight', { one: called(arena.picks[0], arena.picks[1]), two: called(arena.picks[1], arena.picks[0]) }) : '')
   document.title = name ? `${name} | CompilerBench` : `CompilerBench | ${t('title.arena')}`
 })
 </script>
@@ -44,6 +45,7 @@ watchEffect(() => {
     </AppBar>
     <main :inert="menu">
       <RankingsPage v-if="route.page === 'rankings'" :belt="route.belt" />
+      <CategoryPage v-else-if="route.page === 'category'" :id="route.id" />
       <RulesPage v-else-if="route.page === 'rules'" />
       <FighterPage v-else-if="fighter" :key="fighter.lang" :fighter="fighter" :stage="stage" @move="(lands, cues) => sound.demo(fighter!, lands, cues)" @radar="sound.radar" />
       <ArenaPage v-else :stage="stage" @stage="pick" @random="roam" />

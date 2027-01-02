@@ -2,6 +2,7 @@
   "color": "#e62429",
   "tile": "#0a0a0c",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
   "entrance": "assemble",
   "victory": "point",
   "defeat": "dizzy",

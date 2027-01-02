@@ -2,6 +2,7 @@
   "color": "#60a5fa",
   "tile": "#0f172a",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["rc"], "style": ["functional"]},
   "entrance": "beam",
   "victory": "levitate",
   "defeat": "ghost",

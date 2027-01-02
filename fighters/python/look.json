@@ -2,9 +2,10 @@
   "color": "#ffd43b",
   "tile": "#16233d",
   "paint": "tile",
+  "tags": {"built": ["homegrown"], "style": ["object-oriented", "imperative"]},
   "skins": {
-    "cpython": {"gear": "scarf", "color": "#ffd43b"},
-    "pypy": {"gear": "jetpack", "color": "#ff8a5c"}
+    "cpython": {"tags": {"runs": ["interpreted"], "memory": ["rc"]}, "gear": "scarf", "color": "#ffd43b"},
+    "pypy": {"tags": {"runs": ["jit"], "memory": ["tracing-gc"]}, "gear": "jetpack", "color": "#ff8a5c"}
   },
   "entrance": "bounce",
   "moves": {

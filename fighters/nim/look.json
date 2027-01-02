@@ -2,6 +2,7 @@
   "color": "#ffe953",
   "tile": "#1c1d26",
   "paint": "ink",
+  "tags": {"runs": ["native"], "built": ["c", "gcc"], "memory": ["rc"], "style": ["imperative"]},
   "entrance": "elevator",
   "victory": "bow",
   "moves": {

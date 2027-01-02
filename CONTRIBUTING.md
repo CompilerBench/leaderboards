@@ -342,7 +342,7 @@ the only way to test your `Dockerfile` before CI does.
 ## 7. Get a face and a move
 
 This is for show and never touches a result. The arena runs without it, and `review` says so. But the
-checks on your pull request want every language to have a logo, a colour, a move and a line. Small is
+checks on your pull request want every language to have a logo, a colour, a move, a line and tags. Small is
 fine. This was enough:
 
 `look.json`
@@ -350,6 +350,7 @@ fine. This was enough:
     {
       "color": "#f05138",
       "tile": "#ffffff",
+      "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["rc"], "style": ["object-oriented"]},
       "moves": {
         "option-check": {"name": "Option Check", "feature": "Optionals", "icon": "shield",
                          "script": "@windup uppercut", "fx": ["blast"]}
@@ -364,6 +365,7 @@ fine. This was enough:
     <path fill="#f05138" d="M4 4h16v16h-16z"/>
     </svg>
 
+The tags put you into the categories on the site, from [a fixed list](docs/FIGHTER.md#lookjson).
 Name each move after something your language really has. You can have six of them, and gear, an entrance and
 old rivals too. [docs/FIGHTER.md](docs/FIGHTER.md#lookjson) lists everything, and
 [docs/ARENA.md](docs/ARENA.md#writing-a-special-move) has the words for moves.
@@ -374,6 +376,7 @@ old rivals too. [docs/FIGHTER.md](docs/FIGHTER.md#lookjson) lists everything, an
   pull request does, and says `No move called windup`. A name with `@` in front, such as `@windup`, means "any
   move of that group". The words are in [moves.ts](web/src/motion/moves.ts).
 - **`tile is missing. It is the colour behind logo.svg`.** A logo needs a `tile` in `look.json`.
+- **`there is no tag 'LLVM' for built`.** Tags are written the way the list has them: `llvm`.
 - **`has a digit. Numbers come from measurements`.** No digits in names or lines.
 
 ## 8. See what the reviewer sees

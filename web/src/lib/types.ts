@@ -63,6 +63,10 @@ export interface RawSkin {
   /** The colour of its gear. */
   color?: string
   badge?: Mark
+  /** How it runs, what it is built on, how it manages memory, and its style. Empty when nobody said. */
+  tags: string[]
+  /** The tags that only hold for its dev builds. */
+  dev?: string[]
   version?: string
   score?: number
   /** One per stat, lower is better. Logarithms, so a difference is how many times apart. Null where nothing was measured. */
@@ -133,6 +137,8 @@ export interface RawData {
   /** Ladder order, best skin first. */
   fighters: RawFighter[]
   axes: Axis[]
+  /** Every tag there is, by the question it answers. */
+  tags: Record<string, string[]>
   groups: Record<string, string[]>
   chores: string[]
   /** What moves are made of. See engine/assets/effects.json. */

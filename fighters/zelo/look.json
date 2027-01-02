@@ -2,6 +2,7 @@
   "color": "#10b981",
   "tile": "#0b1120",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"]},
   "entrance": "beam",
   "victory": "levitate",
   "defeat": "sit",

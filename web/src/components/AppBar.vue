@@ -9,7 +9,7 @@ const props = defineProps<{ route: Route }>()
 const { data } = useArena()
 /** On a phone the pages and the language live in a panel at the side. On a wide screen they are simply in the bar. */
 const open = defineModel<boolean>('open', { default: false })
-const TABS = ['arena', 'rankings', 'rules'] as const
+const TABS = ['arena', 'rankings', 'category', 'rules'] as const
 /** The logo of X, where the group chat is. */
 const X = 'M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z'
 const burger = ref<HTMLElement>()

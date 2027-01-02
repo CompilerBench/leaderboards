@@ -1,6 +1,7 @@
 {
   "color": "#b92482",
   "tile": "#ffffff",
+  "tags": {"runs": ["native"], "built": ["c", "gcc"], "memory": ["rc"], "style": ["functional", "imperative"]},
   "entrance": "portal",
   "victory": "levitate",
   "moves": {

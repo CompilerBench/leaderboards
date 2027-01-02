@@ -2,6 +2,7 @@
   "color": "#a6211a",
   "tile": "#0b0c14",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["ownership"], "style": ["imperative"]},
   "entrance": "skid",
   "victory": "bow",
   "defeat": "sit",

@@ -2,6 +2,7 @@
   "color": "#f0913a",
   "tile": "#4a93c4",
   "paint": "tile",
+  "tags": {"runs": ["bytecode", "jit"], "built": ["jvm"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
   "entrance": "elevator",
   "moves": {
     "stream-line": {"name": "Stream Line", "feature": "Streams", "icon": "lines", "script": "flourish push", "fx": ["scroll text=.map()", "stream text=.filter() > splash"]},

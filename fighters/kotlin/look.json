@@ -2,6 +2,7 @@
   "color": "#a97bff",
   "tile": "#7f52ff",
   "paint": "tile",
+  "tags": {"runs": ["bytecode", "jit"], "built": ["jvm"], "memory": ["tracing-gc"], "style": ["object-oriented", "functional"]},
   "entrance": "portal",
   "victory": "swagger",
   "moves": {
