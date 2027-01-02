@@ -1,7 +1,7 @@
 {
   "color": "#e23c45",
   "tile": "#fff0eb",
-  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["rc"], "style": ["functional", "imperative"]},
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["rc"], "style": ["functional", "imperative"], "compiler": ["self-hosted"], "types": ["signatures"], "checks": ["effects"], "null": ["no-null"], "errors": ["throws"], "generics": ["dictionary", "mono"]},
   "moves": {
     "honest-type": {"name": "Honest Type", "feature": "Errors and services stand in the type", "icon": "shield", "script": "@windup dash duck uppercut @exit", "fx": ["spotlight at=them color=own", "whip color=own > stamp text=honest!"]}
   },

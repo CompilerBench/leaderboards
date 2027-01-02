@@ -30,9 +30,9 @@ afterEach(() => {
 /** The biggest category that has somebody with numbers. */
 const tag = categories(data).flatMap((c) => c.tags).toSorted((a, b) => league(data, [b]).list.length - league(data, [a]).list.length)[0]!
 
-test('every skin answers all four questions, in words everybody can read', () => {
+test('every skin answers the four questions everybody can answer, in words everybody can read', () => {
   for (const f of data.skins) {
-    for (const [question, tags] of Object.entries(data.tags)) expect(f.skin.tags.some((t) => tags.includes(t)), `${f.id} ${question}`).toBe(true)
+    for (const question of ['runs', 'built', 'memory', 'style']) expect(f.skin.tags.some((t) => data.tags[question]!.includes(t)), `${f.id} ${question}`).toBe(true)
     for (const dev of f.skin.dev ?? []) expect(f.skin.tags, f.id).toContain(dev)
   }
   for (const t of Object.values(data.tags).flat()) expect(Object.keys(english)).toEqual(expect.arrayContaining([`tag.${t}`, `tag.${t}.about`]))
@@ -97,7 +97,21 @@ test('the ladder can be narrowed down, and comes back whole', async () => {
 test('a language says what it is, and each tag leads to its category', async () => {
   const f = find(data, data.ladder[0]!.skin)!
   await open(`/fighter/${f.lang}/`)
-  expect(all('.kinds a').map((a) => a.getAttribute('href'))).toEqual(f.skin.tags.map((t) => `/category/${t}/`))
+  expect(all('.traits a:not(.maker)').map((a) => a.getAttribute('href')).toSorted()).toEqual(f.skin.tags.map((t) => `/category/${t}/`).toSorted())
+  const places = all('.bill .kinds b').map((b) => Number(b.textContent!.slice(1)))
+  expect(places.length).toBeLessThanOrEqual(3)
+  expect(places).toEqual(places.toSorted((a, b) => a - b))
+})
+
+test('a compiler that is not self-hosted leads to the language it is written in', async () => {
+  const guests = league(data, ['hosted']).list.map((r) => r.fighter)
+  expect(guests.length).toBeGreaterThan(0)
+  for (const f of data.skins) expect(Boolean(f.skin.made && find(data, f.skin.made)), f.id).toBe(f.skin.tags.includes('hosted'))
+  await open(`/fighter/${guests[0]!.lang}/`)
+  expect($('.traits .maker')!.getAttribute('href')).toBe(`/fighter/${guests[0]!.skin.made}/`)
+  await open('/category/hosted/')
+  const links = all('.kin a').map((a) => a.getAttribute('href'))
+  for (const f of guests) expect(links).toContain(`/fighter/${f.skin.made}/`)
 })
 
 test('a random fight takes two different languages from the category, in the skins it lists', async () => {
@@ -119,5 +133,14 @@ test('a random fight takes two different languages from the category, in the ski
 
 test('from category to category only the ladder changes', () => {
   const [list, one, two] = ['', 'llvm', 'jvm'].map((id) => ({ page: 'category' as const, id }))
-  expect([moveBetween(data, one!, two!), moveBetween(data, list!, one!), moveBetween(data, one!, list!)]).toEqual(['sort', 'climb', 'flip'])
+  expect([moveBetween(data, one!, two!), moveBetween(data, list!, one!), moveBetween(data, one!, list!)]).toEqual(['sort', 'open', 'shut'])
+})
+
+test('a category opens out of its row, and both pages show the name that travels', async () => {
+  await open('/category/')
+  const rows = all('[data-row]')
+  expect(rows.length).toBe(categories(data).flatMap((c) => c.tags).length)
+  for (const row of rows) expect(row.querySelector('[data-name]')!.getAttribute('data-name')).toBe(row.getAttribute('data-row'))
+  await open(`/category/${tag}/`)
+  expect($('h1')!.getAttribute('data-name')).toBe(tag)
 })

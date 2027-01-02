@@ -2,7 +2,7 @@
   "color": "#ed4845",
   "tile": "#0f1a2b",
   "paint": "tile",
-  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["arenas", "manual"], "style": ["imperative"]},
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["arenas", "manual"], "style": ["imperative"], "compiler": ["hosted c"], "types": ["signatures"], "null": ["null"], "errors": ["throws"]},
   "entrance": "skid",
   "victory": "bow",
   "defeat": "sit",

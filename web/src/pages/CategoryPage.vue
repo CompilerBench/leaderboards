@@ -4,7 +4,7 @@ import LadderRow from '../components/LadderRow.vue'
 import LogoMark from '../components/LogoMark.vue'
 import { useArena } from '../composables/useArena'
 import { link, visit } from '../lib/address'
-import { categories, league, members, slug } from '../lib/arena'
+import { categories, find, league, members, slug } from '../lib/arena'
 import { count, t } from '../lib/words'
 import type { Token } from '../lib/words'
 
@@ -15,7 +15,7 @@ const groups = categories(data).map(({ question, tags }) => ({ question, cards: 
   const all = members(data, tag)
   const ranked = league(data, [tag]).list.map((r) => r.fighter)
   // Whoever has no numbers yet stands at the end.
-  return { tag, size: all.length, faces: [...ranked, ...all.filter((f) => !ranked.some((r) => r.lang === f.lang))].slice(0, 5), champion: ranked[0] ?? null }
+  return { tag, size: all.length, faces: [...ranked, ...all.filter((f) => !ranked.some((r) => r.lang === f.lang))].slice(0, 3), champion: ranked[0] ?? null }
 }) }))
 const group = computed(() => groups.find((g) => g.cards.some((c) => c.tag === props.id)) ?? null)
 
@@ -33,6 +33,11 @@ function draw() {
   eager.value = true
   visit(link('arena'))
 }
+/** What the compilers of this category are written in, when it isn't their own language. */
+const makers = computed(() => {
+  const made = board.value.list.flatMap((r) => r.fighter.skin.made ?? [])
+  return [...new Set(made)].map((id) => ({ maker: find(data, id)!, n: made.filter((m) => m === id).length })).toSorted((a, b) => b.n - a.n)
+})
 const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
 </script>
 
@@ -40,26 +45,32 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
   <div class="page category">
     <template v-if="!group">
       <header class="title"><h1 tabindex="-1">{{ t('cat.title') }}</h1><p>{{ t('cat.pitch') }}</p></header>
-      <section v-for="g in groups" :key="g.question">
-        <h2 class="shelf-title">{{ t(`cat.${g.question}` as Token) }}</h2>
-        <ul class="corners">
-          <li v-for="c in g.cards" :key="c.tag" :style="{ '--c': c.champion?.color }"><a :href="link('category', c.tag)">
-            <span class="name"><b>{{ t(`tag.${c.tag}` as Token) }}</b><i :title="t('cat.size', { n: count(c.size) })">{{ count(c.size) }}</i></span>
-            <small>{{ t(`tag.${c.tag}.about` as Token) }}</small>
-            <span class="faces"><LogoMark v-for="f in c.faces" :key="f.id" :fighter="f" :data-face="null" /><em v-if="c.champion">{{ t(c.size > 1 ? 'cat.leads' : 'cat.alone', { name: c.champion.name }) }}</em></span>
-          </a></li>
-        </ul>
-      </section>
+      <div class="shelves">
+        <section v-for="g in groups" :key="g.question">
+          <h2 class="shelf-title">{{ t(`cat.${g.question}` as Token) }} <small>{{ t(`cat.${g.question}.about` as Token) }}</small></h2>
+          <ul class="corners">
+            <li v-for="c in g.cards" :key="c.tag" :style="{ '--c': c.champion?.color }"><a :href="link('category', c.tag)" :data-row="c.tag">
+              <span class="name"><b :data-name="c.tag">{{ t(`tag.${c.tag}` as Token) }}</b><small>{{ t(`tag.${c.tag}.about` as Token) }}</small></span>
+              <span class="faces" :title="c.champion ? t(c.size > 1 ? 'cat.leads' : 'cat.alone', { name: c.champion.name }) : undefined"><LogoMark v-for="f in c.faces" :key="f.id" :fighter="f" :data-face="null" /></span>
+              <i :title="t('cat.size', { n: count(c.size) })">{{ count(c.size) }}</i>
+            </a></li>
+          </ul>
+        </section>
+      </div>
     </template>
 
     <template v-else>
-      <header class="title"><h1 tabindex="-1" :style="{ '--long': longest }">{{ t(`tag.${id}` as Token) }}</h1><p>{{ t(`tag.${id}.about` as Token) }}</p>
+      <header class="title"><h1 tabindex="-1" :data-name="id" :style="{ '--long': longest }">{{ t(`tag.${id}` as Token) }}</h1><p>{{ t(`tag.${id}.about` as Token) }}</p>
         <button v-if="board.list.length > 1" type="button" class="go lot" data-punch :title="t('cat.random.about')" @click="draw()"><span>{{ t('cat.random') }}</span></button>
       </header>
       <nav class="kin" :aria-label="t(`cat.${group.question}` as Token)">
         <a class="chip all" :href="link('category')"><b aria-hidden="true">‹</b>{{ t('cat.back') }}</a>
-        <span>{{ t(`cat.${group.question}.short` as Token) }}</span>
+        <span :title="t(`cat.${group.question}.about` as Token)">{{ t(`cat.${group.question}` as Token) }}</span>
         <a v-for="c in group.cards" :key="c.tag" class="chip" :href="link('category', c.tag)" :aria-current="c.tag === id ? 'page' : undefined">{{ t(`tag.${c.tag}` as Token) }}<i>{{ count(c.size) }}</i></a>
+      </nav>
+      <nav v-if="makers.length" class="kin" :aria-label="t('cat.compiler.about')">
+        <span>{{ t('cat.compiler.about') }}</span>
+        <a v-for="{ maker, n } in makers" :key="maker.id" class="chip" :href="link('fighter', maker.lang)"><LogoMark :fighter="maker" />{{ maker.name }}<i>{{ count(n) }}</i></a>
       </nav>
       <template v-if="board.list.length">
         <div class="kin rounds" role="group" :aria-label="t('page.job.sort')">
@@ -69,7 +80,7 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
         </div>
         <p class="about">{{ at === null ? t('cat.about') : t(`axis.${data.axes[at]!.id}.about`) }}</p>
         <TransitionGroup tag="ol" name="rungs" class="rungs">
-          <LadderRow v-for="r in board.list" :key="r.fighter.lang" v-bind="r" :axis="at" :best="board.best" />
+          <LadderRow v-for="r in board.list" :key="r.fighter.lang" v-bind="r" :axis="at" :best="board.best" :made="id === 'hosted'" />
         </TransitionGroup>
       </template>
       <template v-if="waiting.length">
@@ -81,72 +92,101 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
 </template>
 
 <style>
+.category .shelf-title small {
+  color: var(--muted);
+  font: 500 .84rem/1.3 var(--body);
+  text-transform: none;
+}
+
+/* A panel for each question. They flow in columns, so it doesn't matter how many tags one has. */
+.shelves {
+  columns: 23rem;
+  column-gap: .9rem;
+  margin-top: .9rem;
+}
+
+.shelves section {
+  break-inside: avoid;
+  margin: 0 0 .9rem;
+  padding: .75rem .7rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: .7rem;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+}
+
+.shelves .shelf-title {
+  gap: .5rem;
+  margin: 0 .2rem .55rem;
+  font-size: 1.02rem;
+}
+
+/* As wide as its words, because it travels to the name in the list and back. */
+.category .title h1 {
+  justify-self: start;
+}
+
 .corners {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: .7rem;
+  gap: .35rem;
 }
 
 .corners a {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: .4rem;
-  height: 100%;
-  padding: .8rem .95rem .85rem;
-  border: 1px solid var(--border);
-  border-left: .28rem solid var(--c, var(--teal));
-  border-radius: .6rem;
-  background: linear-gradient(115deg, color-mix(in srgb, var(--c, var(--teal)) 24%, var(--card)), var(--card) 58%);
+  grid-template-columns: minmax(0, 1fr) auto 2.1rem;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .7rem .55rem;
+  border: 1px solid transparent;
+  border-left: .24rem solid var(--c, var(--teal));
+  border-radius: .45rem;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c, var(--teal)) 24%, var(--card)), var(--card) 62%) border-box;
   color: var(--ink);
   text-decoration: none;
 }
 
 .corners .name {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: .6rem;
+  display: grid;
+  gap: .12rem;
 }
 
-.corners .name b {
-  font: italic 900 1.4rem/1.1 var(--shout);
+.corners b {
+  justify-self: start;
+  font: italic 900 1.12rem/1.1 var(--shout);
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
-.corners .name i {
-  color: color-mix(in srgb, var(--c, var(--teal)) 40%, #fff);
-  font: italic 900 1.5rem/1 var(--shout);
-}
-
 .corners small {
   color: var(--muted);
-  font-size: .86rem;
-  line-height: 1.4;
+  font-size: .8rem;
+  line-height: 1.3;
 }
 
+.corners i {
+  color: color-mix(in srgb, var(--c, var(--teal)) 40%, #fff);
+  font: italic 900 1.25rem/1 var(--shout);
+  text-align: right;
+}
+
+/* The leader is the big one. */
 .corners .faces {
   display: flex;
   align-items: center;
-  margin-top: .25rem;
+  gap: .22rem;
 }
 
 .corners .logo {
   flex: none;
-  width: 2rem;
-  height: 2rem;
-  margin-right: -.35rem;
+  width: 1.4rem;
+  height: 1.4rem;
 }
 
-.corners em {
-  margin-left: .95rem;
-  overflow: hidden;
-  font: 700 .84rem/1.3 var(--body);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.corners .logo:first-child {
+  width: 2rem;
+  height: 2rem;
 }
 
 .kin {
@@ -171,6 +211,11 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
   border-color: var(--border);
   background: var(--card);
   color: var(--ink);
+}
+
+.kin .logo {
+  width: 1.3rem;
+  height: 1.3rem;
 }
 
 .kin .chip i {
@@ -238,6 +283,12 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
   text-decoration: none;
 }
 
+.kinds .logo {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: -.1rem 0;
+}
+
 .kinds b {
   color: color-mix(in srgb, var(--c) 35%, #fff);
   font: italic 800 .84rem/1 var(--shout);
@@ -260,7 +311,7 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
   }
 
   .corners a:hover {
-    transform: translateY(-.25rem);
+    transform: translateX(.2rem);
   }
 }
 </style>

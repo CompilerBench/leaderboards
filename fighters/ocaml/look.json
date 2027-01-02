@@ -1,7 +1,7 @@
 {
   "color": "#ee8a3c",
   "tile": "#ec6813",
-  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["functional"]},
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["functional"], "compiler": ["self-hosted"], "types": ["inferred"], "null": ["no-null"], "errors": ["exceptions", "values"], "generics": ["erased"]},
   "entrance": "strut",
   "victory": "bow",
   "defeat": "sit",

@@ -2,10 +2,10 @@
   "color": "#ffd43b",
   "tile": "#16233d",
   "paint": "tile",
-  "tags": {"built": ["homegrown"], "style": ["object-oriented", "imperative"]},
+  "tags": {"built": ["homegrown"], "style": ["object-oriented", "imperative"], "types": ["checker", "flow"], "null": ["checked-null"], "errors": ["exceptions"], "generics": ["erased"]},
   "skins": {
-    "cpython": {"tags": {"runs": ["interpreted"], "memory": ["rc"]}, "gear": "scarf", "color": "#ffd43b"},
-    "pypy": {"tags": {"runs": ["jit"], "memory": ["tracing-gc"]}, "gear": "jetpack", "color": "#ff8a5c"}
+    "cpython": {"tags": {"runs": ["interpreted"], "memory": ["rc"], "compiler": ["hosted c"]}, "gear": "scarf", "color": "#ffd43b"},
+    "pypy": {"tags": {"runs": ["jit"], "memory": ["tracing-gc"], "compiler": ["self-hosted"]}, "gear": "jetpack", "color": "#ff8a5c"}
   },
   "entrance": "bounce",
   "moves": {

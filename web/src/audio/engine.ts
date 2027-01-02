@@ -15,7 +15,7 @@ interface Deck { stage: number; gain: GainNode; bout: GainNode; sources: AudioBu
 /** A punch has to land well above the band, so the music stays this far back. */
 const QUIET = 0.26
 const LOUD = 0.34
-const rest = () => new Promise((done) => { window.setTimeout(done) })
+const rest = () => new Promise((done) => { setTimeout(done) })
 
 /** Loads a recording. Pages opened straight from disk may not, and then the ring just has no band. */
 async function fetchSong(ctx: AudioContext, file: string): Promise<AudioBuffer> {

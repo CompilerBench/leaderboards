@@ -23,7 +23,9 @@ const axis = computed(() => (at.value === null ? null : data.axes[at.value]!))
 const waiting = computed(() => data.fighters.filter((f) => !f.loads))
 
 /** One tag for each question, or none. */
-const questions = categories(data)
+/** More than six filters hide the ladder. The page of the categories has the rest. */
+const FILTERS = ['runs', 'built', 'memory', 'style', 'types', 'compiler']
+const questions = categories(data).filter((c) => FILTERS.includes(c.question))
 const asked = reactive<Record<string, string>>(Object.fromEntries(questions.map((q) => [q.question, ''])))
 const wanted = computed(() => Object.values(asked).filter(Boolean))
 function clear() { for (const q of questions) asked[q.question] = '' }
@@ -78,7 +80,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     <h2 class="shelf-title">{{ axis ? t(`axis.${axis.id}`) : t('rank.ladder') }}<a v-if="axis" class="chip" :href="link('rankings')">{{ t('rank.back') }}</a></h2>
     <p class="about" :key="belt">{{ axis ? t(`axis.${axis.id}.about`) : t('rank.about') }}</p>
     <div v-if="data.ladder.length" class="sieve" role="group" :aria-label="t('rank.filter')">
-      <label v-for="{ question, tags } in questions" :key="question" :class="{ on: asked[question] }"><span>{{ t(`cat.${question}.short` as Token) }}</span>
+      <label v-for="{ question, tags } in questions" :key="question" :class="{ on: asked[question] }"><span :title="t(`cat.${question}.about` as Token)">{{ t(`cat.${question}` as Token) }}</span>
         <select v-model="asked[question]"><option value="">{{ t('cat.any') }}</option><option v-for="tag in tags" :key="tag" :value="tag">{{ t(`tag.${tag}` as Token) }}</option></select>
       </label>
       <button v-if="wanted.length" type="button" class="chip" @click="clear()">{{ t('rank.clear') }}</button>
@@ -354,13 +356,31 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 @media (max-width:42rem) {
+  /* The question stands above the answer, and a tap on either opens the list. */
   .sieve label {
+    display: grid;
     flex: 1 1 calc(50% - .6rem);
+    min-width: 0;
+    padding: 0;
+  }
+
+  .sieve label > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .sieve span {
+    align-self: start;
+    padding: .55rem .7rem 0;
+    font-size: .76rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
   }
 
   .sieve select {
-    flex: 1;
-    min-width: 0;
+    min-height: 3.2rem;
+    padding: 1.3rem .5rem .3rem .45rem;
   }
 }
 

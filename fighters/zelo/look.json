@@ -2,7 +2,7 @@
   "color": "#10b981",
   "tile": "#0b1120",
   "paint": "tile",
-  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"]},
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"], "compiler": ["self-hosted"], "types": ["signatures"], "checks": ["effects", "proofs"], "null": ["no-null"], "errors": ["values"], "generics": ["mono"]},
   "entrance": "beam",
   "victory": "levitate",
   "defeat": "sit",

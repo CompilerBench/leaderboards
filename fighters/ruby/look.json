@@ -2,7 +2,7 @@
   "color": "#e0445a",
   "tile": "#4d0a17",
   "paint": "tile",
-  "tags": {"built": ["homegrown"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
+  "tags": {"built": ["homegrown"], "memory": ["tracing-gc"], "style": ["object-oriented"], "compiler": ["hosted c"], "types": ["checker", "flow"], "null": ["checked-null"], "errors": ["exceptions"], "generics": ["erased"]},
   "skins": {
     "cruby": {"tags": {"runs": ["interpreted"]}, "gear": "headband", "color": "#ffffff"},
     "yjit": {"tags": {"runs": ["interpreted", "jit"]}, "gear": "visor", "color": "#5ce1ff"}

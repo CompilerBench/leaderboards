@@ -2,7 +2,7 @@
   "color": "#50f2e5",
   "tile": "#10313a",
   "paint": "tile",
-  "tags": {"runs": ["native"], "built": ["wasm"], "memory": ["rc"], "style": ["imperative"]},
+  "tags": {"runs": ["native"], "built": ["wasm"], "memory": ["rc"], "style": ["imperative"], "compiler": ["self-hosted"], "types": ["signatures"], "checks": ["borrows", "effects"], "null": ["no-null"], "errors": ["values"], "generics": ["mono"]},
   "entrance": "portal",
   "victory": "levitate",
   "moves": {

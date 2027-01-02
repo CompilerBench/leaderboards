@@ -1,7 +1,7 @@
 {
   "color": "#b92482",
   "tile": "#ffffff",
-  "tags": {"runs": ["native"], "built": ["c", "gcc"], "memory": ["rc"], "style": ["functional", "imperative"]},
+  "tags": {"runs": ["native"], "built": ["c", "gcc"], "memory": ["rc"], "style": ["functional", "imperative"], "compiler": ["hosted ocaml"], "types": ["signatures"], "null": ["no-null"], "errors": ["throws"], "generics": ["mono"]},
   "entrance": "portal",
   "victory": "levitate",
   "moves": {

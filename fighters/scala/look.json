@@ -1,7 +1,7 @@
 {
   "color": "#dc322f",
   "tile": "#ffffff",
-  "tags": {"runs": ["bytecode", "jit"], "built": ["jvm"], "memory": ["tracing-gc"], "style": ["functional", "object-oriented"]},
+  "tags": {"runs": ["bytecode", "jit"], "built": ["jvm"], "memory": ["tracing-gc"], "style": ["functional", "object-oriented"], "compiler": ["self-hosted"], "types": ["signatures"], "null": ["null"], "errors": ["exceptions"], "generics": ["erased"]},
   "entrance": "elevator",
   "victory": "bow",
   "moves": {

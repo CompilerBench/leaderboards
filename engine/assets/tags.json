@@ -1,6 +1,12 @@
 {
   "runs": ["native", "jit", "bytecode", "interpreted"],
   "built": ["llvm", "gcc", "c", "tcc", "qbe", "homegrown", "jvm", "dotnet", "beam", "v8", "jsc", "wasm"],
+  "compiler": ["self-hosted", "hosted"],
   "memory": ["tracing-gc", "rc", "ownership", "arenas", "manual"],
+  "types": ["inferred", "signatures", "flow", "checker"],
+  "checks": ["borrows", "effects", "proofs"],
+  "null": ["no-null", "checked-null", "null"],
+  "errors": ["exceptions", "throws", "values", "handlers"],
+  "generics": ["mono", "shape", "dictionary", "reified", "erased"],
   "style": ["functional", "object-oriented", "imperative", "actors"]
 }

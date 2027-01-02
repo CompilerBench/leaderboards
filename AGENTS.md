@@ -41,8 +41,8 @@ by hand: change engine/ci.py or measure.yml, the same for everybody. Keep it rev
 no drawing, sound or move code, and every mistake named by engine/look.py.
 Real languages wear their own marks from logo.svg in their folder, with the
 source noted. Nobody measured them yet? List them with 0 bouts.
-Tags in look.json come from the fixed list in engine/assets/tags.json, and every language answers all four
-questions there. They are facts about how it runs, never praise. Categories rank by the same score as the ladder.
+Tags in look.json come from the fixed list in engine/assets/tags.json, and every language answers the
+four in look.MUST_TAG. The others are left out when none fits. They are facts about how it runs, never praise. Categories rank by the same score as the ladder.
 Special moves in fighters/<lang>/look.json name real language features. A big win draws one
 at random: never tie a move to a stat. They never touch a result. Fighters without numbers only spar. Reports and
 receipts stay off the game. They live on results/index.html, written by engine/report.py:

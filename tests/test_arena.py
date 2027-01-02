@@ -726,13 +726,15 @@ class LookTests(unittest.TestCase):
         its = self.read({"tags": every, "skins": {"one": {"tags": {"runs": ["jit"]}}}})
         self.assertEqual((its["tags"]["one"]["tags"][0], its["skins"]), ("jit", {}))
         self.assertEqual(self.read()["tags"], {})
-        for tags, words in (({**every, "speed": ["fast"]}, "and nothing else"), ({**every, "built": ["LLVM"]}, "there is no tag 'LLVM' for built"), ({**every, "style": []}, "1 to 3 tags"),
+        its = self.read({"tags": {**every, "compiler": ["hosted go"]}})["tags"]["one"]
+        self.assertEqual((its["made"], "hosted" in its["tags"]), ("go", True))
+        for tags, words in (({**every, "speed": ["fast"]}, "and nothing else"), ({**every, "built": ["LLVM"]}, "there is no tag 'LLVM' for built"), ({**every, "style": []}, "1 to 3 tags"), ({**every, "compiler": ["hosted"]}, "say what the compiler is written in"), ({**every, "compiler": ["hosted nobody"]}, "nobody is not a fighter"),
                             ({**every, "built": ["tcc", "tcc dev"]}, "same tag twice"), ({"runs": ["native"]}, "don't answer built, memory, style")):
             self.refuse(words, {"tags": tags})
 
     def test_every_tag_has_its_words(self):
         for question, tags in look.TAGS.items():
-            for key in (f"cat.{question}", f"cat.{question}.short", *(f"tag.{tag}" for tag in tags), *(f"tag.{tag}.about" for tag in tags)):
+            for key in (f"cat.{question}", f"cat.{question}.about", *(f"tag.{tag}" for tag in tags), *(f"tag.{tag}.about" for tag in tags)):
                 self.assertIn(key, roster.WORDS)
 
     def test_moves_are_checked(self):

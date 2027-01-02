@@ -2,7 +2,7 @@
   "color": "#649ad2",
   "tile": "#00599c",
   "paint": "tile",
-  "tags": {"runs": ["native"], "memory": ["ownership", "manual"], "style": ["object-oriented", "imperative"]},
+  "tags": {"runs": ["native"], "memory": ["ownership", "manual"], "style": ["object-oriented", "imperative"], "compiler": ["self-hosted"], "types": ["signatures"], "null": ["null"], "errors": ["exceptions"], "generics": ["mono"]},
   "entrance": "assemble",
   "victory": "swagger",
   "skins": {

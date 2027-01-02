@@ -2,7 +2,7 @@
   "color": "#dc1f3a",
   "tile": "#180408",
   "paint": "tile",
-  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"]},
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"], "compiler": ["self-hosted"], "types": ["signatures"], "checks": ["borrows", "effects"], "null": ["no-null"], "errors": ["throws"], "generics": ["mono"]},
   "entrance": "drop",
   "victory": "bow",
   "defeat": "melt",

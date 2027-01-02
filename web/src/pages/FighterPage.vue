@@ -44,6 +44,11 @@ const spot = place(data, props.fighter)
 const belts = beltsOf(data, props.fighter)
 /** What it is, and how it does against others of its kind. */
 const kinds = computed(() => me.value.skin.tags.map((tag) => ({ tag, dev: me.value.skin.dev?.includes(tag), at: seed(data, me.value, tag) })))
+/** The best three places, for the top of the page. First of one is no feat. */
+const best = computed(() => kinds.value.flatMap(({ tag, at }) => (at && at.total > 1 ? [{ tag, ...at }] : [])).toSorted((a, b) => a.n - b.n || b.total - a.total).slice(0, 3))
+const traits = computed(() => Object.entries(data.tags).map(([question, tags]) => ({ question, kinds: kinds.value.filter((k) => tags.includes(k.tag)) })).filter((q) => q.kinds.length))
+/** The fighter its compiler is written in. */
+const maker = computed(() => (me.value.skin.made ? find(data, me.value.skin.made) : null))
 const order = data.fighters.findIndex((f) => f.lang === lang)
 const [prev, next] = [-1, 1].map((d) => data.fighters[(order + d + data.fighters.length) % data.fighters.length]!)
 const total = useTween(() => [me.value.skin.score ?? 0], 1100, true)
@@ -245,8 +250,8 @@ onBeforeUnmount(() => {
           </div>
           <h1 tabindex="-1" :style="{ '--long': me.name.length }">{{ me.name }}</h1>
           <p class="how" :title="me.skin.version">{{ aboutOf(me) }}</p>
-          <ul v-if="kinds.length" class="kinds" :aria-label="t('cat.title')">
-            <li v-for="{ tag, dev, at } in kinds" :key="tag"><a :href="link('category', tag)" :title="at ? t('cat.seed', at) : undefined">{{ dev ? t('cat.dev', { tag: t(`tag.${tag}` as Token) }) : t(`tag.${tag}` as Token) }}<b v-if="at">#{{ at.n }}</b></a></li>
+          <ul v-if="best.length" class="kinds" :aria-label="t('cat.title')">
+            <li v-for="{ tag, n, total: all } in best" :key="tag"><a :href="link('category', tag)" :title="t('cat.seed', { n, total: all })">{{ t(`tag.${tag}` as Token) }}<b>#{{ n }}</b></a></li>
           </ul>
           <div v-if="rank && me.loads" class="figures">
             <p class="score"><b>{{ decimal(total[0]!, 1) }}</b>{{ t('rank.score') }}</p>
@@ -289,6 +294,21 @@ onBeforeUnmount(() => {
         </li>
       </ol>
     </section>
+
+    <template v-if="traits.length">
+      <h2 class="shelf-title">{{ t('cat.title') }}</h2>
+      <dl class="traits">
+        <div v-for="q in traits" :key="q.question">
+          <dt>{{ t(`cat.${q.question}` as Token) }}</dt>
+          <dd class="kinds">
+            <template v-for="{ tag, dev, at } in q.kinds" :key="tag">
+              <a :href="link('category', tag)" :title="at ? t('cat.seed', at) : undefined">{{ dev ? t('cat.dev', { tag: t(`tag.${tag}` as Token) }) : t(`tag.${tag}` as Token) }}<b v-if="at">#{{ at.n }}</b></a>
+              <a v-if="tag === 'hosted' && maker" class="maker" :href="link('fighter', maker.lang)"><LogoMark :fighter="maker" />{{ t('cat.made', { name: maker.name }) }}</a>
+            </template>
+          </dd>
+        </div>
+      </dl>
+    </template>
 
     <template v-if="jobs.length">
       <h2 class="shelf-title">{{ t('page.jobs') }}</h2>
@@ -702,6 +722,35 @@ onBeforeUnmount(() => {
 .stats .hot {
   border-color: var(--teal);
   box-shadow: 0 0 1rem color-mix(in srgb, var(--glow) 50%, transparent);
+}
+
+.traits {
+  margin: 0;
+  padding: .2rem .9rem;
+  border: 1px solid var(--border);
+  border-radius: .6rem;
+  background: var(--card);
+  columns: 26rem 2;
+  column-gap: 2.4rem;
+}
+
+.traits > div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: .3rem 1rem;
+  padding: .5rem 0;
+  break-inside: avoid;
+}
+
+.traits dt {
+  color: var(--muted);
+  font-size: .88rem;
+  font-weight: 600;
+}
+
+.traits .kinds {
+  margin: 0;
 }
 
 .moveset {

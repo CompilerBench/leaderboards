@@ -2,7 +2,7 @@
   "color": "#f0913a",
   "tile": "#4a93c4",
   "paint": "tile",
-  "tags": {"runs": ["bytecode", "jit"], "built": ["jvm"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
+  "tags": {"runs": ["bytecode", "jit"], "built": ["jvm"], "memory": ["tracing-gc"], "style": ["object-oriented"], "compiler": ["self-hosted"], "types": ["signatures"], "null": ["null"], "errors": ["exceptions"], "generics": ["erased"]},
   "entrance": "elevator",
   "moves": {
     "stream-line": {"name": "Stream Line", "feature": "Streams", "icon": "lines", "script": "armroll breathe bowout", "fx": ["scroll text=.map()", "stream text=.filter() > splash"]},

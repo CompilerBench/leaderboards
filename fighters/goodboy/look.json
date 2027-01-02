@@ -2,7 +2,7 @@
   "color": "#ffb545",
   "tile": "#ffffff",
   "paint": "ink",
-  "tags": {"runs": ["native"], "built": ["c", "gcc", "tcc dev"], "memory": ["arenas"], "style": ["imperative"]},
+  "tags": {"runs": ["native"], "built": ["c", "gcc", "tcc dev"], "memory": ["arenas"], "style": ["imperative"], "compiler": ["hosted c"], "types": ["signatures"]},
   "skins": {
     "native": {
       "color": "#ffb545",
