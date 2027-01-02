@@ -6,7 +6,7 @@
   "entrance": "assemble",
   "victory": "swagger",
   "skins": {
-    "gcc": {"tags": {"built": ["gcc"]}, "gear": "horns", "color": "#e8c9a0", "tile": "#a42e2b"},
+    "gcc": {"tags": {"built": ["c"]}, "gear": "horns", "color": "#e8c9a0", "tile": "#a42e2b"},
     "clang": {"tags": {"built": ["llvm"]}, "gear": "wings", "color": "#6fb3ff", "tile": "#26508f"}
   },
   "moves": {

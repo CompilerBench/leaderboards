@@ -3,7 +3,7 @@ import { createApp } from 'vue'
 import type { App as VueApp } from 'vue'
 import App from '../src/App.vue'
 import { moveBetween } from '../src/composables/useRoute'
-import { categories, find, league, load, members, seed } from '../src/lib/arena'
+import { categories, find, league, load, members, seed, typical } from '../src/lib/arena'
 import english from '../src/words/english.json'
 import { published } from './page'
 
@@ -110,7 +110,7 @@ test('a compiler that is not self-hosted leads to the language it is written in'
   await open(`/fighter/${guests[0]!.lang}/`)
   expect($('.traits .maker')!.getAttribute('href')).toBe(`/fighter/${guests[0]!.skin.made}/`)
   await open('/category/hosted/')
-  const links = all('.kin a').map((a) => a.getAttribute('href'))
+  const links = all('.kin a, .strip a').map((a) => a.getAttribute('href'))
   for (const f of guests) expect(links).toContain(`/fighter/${f.skin.made}/`)
 })
 
@@ -136,10 +136,84 @@ test('from category to category only the ladder changes', () => {
   expect([moveBetween(data, one!, two!), moveBetween(data, list!, one!), moveBetween(data, one!, list!)]).toEqual(['sort', 'open', 'shut'])
 })
 
+test('a category puts its tags on one chart, and the bars are plain ratios', async () => {
+  for (const { question } of categories(data)) {
+    await open(`/compare/${question}/`)
+    const tags = all('.six-names li').map((r) => r.dataset.row!)
+    expect(tags.length, 'more lines than that are noise').toBeLessThan(8)
+    expect(all('.six-chart .radar-blade')).toHaveLength(tags.length)
+    expect(all('.strip a').map((a) => a.getAttribute('href'))).toEqual(categories(data).map((c) => `/compare/${c.question}/`))
+    for (const [i, axis] of data.axes.entries()) {
+      const loads = new Map(tags.flatMap((tag) => { const c = typical(data, tag, i); return c ? [[tag, c.load] as const] : [] }))
+      const best = Math.min(...loads.values())
+      const rows = all(`[data-round="${axis.id}"] li`)
+      expect(rows.map((r) => r.dataset.tag).toSorted()).toEqual([...loads.keys()].toSorted())
+      const widths = rows.map((r) => parseFloat(r.querySelector<HTMLElement>('s')!.style.width))
+      expect(widths).toEqual(widths.toSorted((a, b) => b - a))
+      // Twice the cost is half the bar.
+      rows.forEach((r, n) => expect(widths[n]!).toBeCloseTo(100 / Math.exp(loads.get(r.dataset.tag!)! - best), 3))
+      expect(widths[0]).toBe(100)
+      expect(rows.map((r) => r.querySelector('u')!.textContent)).toEqual(widths.map((w) => 'EDCBA'[Math.min(4, Math.floor(w / 20))]))
+    }
+  }
+})
+
+test('the number beside a bar never contradicts the order', async () => {
+  await open('/compare/built/')
+  for (const axis of data.axes) {
+    const said = all(`[data-round="${axis.id}"] li small`).map((n) => n.textContent)
+    expect(said.every((s) => Boolean(s) === (axis.id !== 'expressiveness')), axis.id).toBe(true)
+    expect(all(`[data-round="${axis.id}"] li`).every((row) => row.title.split('\n').length === axis.parts.length)).toBe(true)
+  }
+})
+
+test('a tag stands where the average of its languages stands, and everybody in it counts', () => {
+  for (const i of data.axes.keys()) {
+    const loads = league(data, [tag], i).list.map((r) => r.fighter.loads![i]!)
+    expect(typical(data, tag, i)!.load).toBeCloseTo(loads.reduce((sum, n) => sum + n, 0) / loads.length, 3)
+  }
+})
+
+test('names you click stay lit on the chart and in the bars, and the others step back', async () => {
+  await open('/compare/runs/')
+  const size = all('.six-names li').length
+  expect(all('.six-chart .radar-blade.off')).toHaveLength(0)
+  const before = all('.six-chart .radar-blade')
+  for (const n of [0, 1]) all('.six-names button')[n]!.click()
+  await settle()
+  expect(all('.six-chart .radar-blade.off')).toHaveLength(size - 2)
+  // A shape that moves in the page would open all over again.
+  expect(all('.six-chart .radar-blade').every((blade, n) => blade === before[n])).toBe(true)
+  expect(all('.six-round li:not(.off)')).toHaveLength(2 * data.axes.length)
+  for (const n of [0, 1]) all('.six-names button')[n]!.click()
+  await settle()
+  expect(all('.compare li.off, .compare .radar-blade.off')).toHaveLength(0)
+})
+
+test('another category takes over in place: the strip stays, and only its mark and the words move on', async () => {
+  await open('/compare/runs/')
+  const [strip, chart, title] = [$('.strip'), $('.radar'), $('h1')!.textContent]
+  all('.strip a')[1]!.click()
+  await settle()
+  // A new chart, because that one spins up again.
+  expect([$('.strip') === strip, $('.radar') === chart]).toEqual([true, false])
+  expect($('h1')!.textContent).not.toBe(title)
+  expect($('.strip [aria-current]')!.textContent).toBe($('h1')!.textContent)
+})
+
+test('the list, a comparison and a tag are one way in and back out', async () => {
+  const [list, versus, one, other] = [{ page: 'category', id: '' }, { page: 'compare', id: 'null' }, { page: 'category', id: 'null' }, { page: 'compare', id: 'runs' }] as const
+  expect([moveBetween(data, list, versus), moveBetween(data, versus, one), moveBetween(data, one, versus), moveBetween(data, versus, list), moveBetween(data, versus, other), moveBetween(data, other, versus)]).toEqual(['open', 'open', 'shut', 'shut', 'sort', 'sort'])
+  await open('/category/')
+  expect(all('.shelf-title a').map((a) => a.getAttribute('href'))).toEqual(categories(data).map((c) => `/compare/${c.question}/`))
+  await open('/compare/nope/')
+  expect(all('.shelves section')).toHaveLength(categories(data).length)
+})
+
 test('a category opens out of its row, and both pages show the name that travels', async () => {
   await open('/category/')
   const rows = all('[data-row]')
-  expect(rows.length).toBe(categories(data).flatMap((c) => c.tags).length)
+  expect(rows.length).toBe(categories(data).flatMap((c) => [c.question, ...c.tags]).length)
   for (const row of rows) expect(row.querySelector('[data-name]')!.getAttribute('data-name')).toBe(row.getAttribute('data-row'))
   await open(`/category/${tag}/`)
   expect($('h1')!.getAttribute('data-name')).toBe(tag)

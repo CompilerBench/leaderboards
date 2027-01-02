@@ -18,6 +18,11 @@ import type { ArenaData } from '../lib/types'
  */
 export type Move = 'enter' | 'leave' | 'open' | 'shut' | 'next' | 'prev' | 'climb' | 'ring' | 'flip' | 'sort'
 
+/** How far into a list a page is: all categories, the comparison of one, and then a single tag. */
+const deep = (r: Route) => (r.page === 'category' ? { list: 'category', level: r.id ? 2 : 0 } : r.page === 'compare' ? { list: 'category', level: 1 } : r.page === 'program' ? { list: 'program', level: r.id ? 1 : 0 } : null)
+/** What its row and its headline are marked with. A category and a tag can share a word. */
+const mark = (r: Route | null) => (r?.page === 'compare' ? `q-${r.id}` : r && 'id' in r ? r.id : null)
+
 export function moveBetween(data: ArenaData, from: Route, to: Route): Move {
   if (to.page === 'fighter') {
     if (from.page !== 'fighter') return 'enter'
@@ -26,10 +31,11 @@ export function moveBetween(data: ArenaData, from: Route, to: Route): Move {
     return at(to.id) > at(from.id) ? 'next' : 'prev'
   }
   // From one category or program to the next only what is in it changes. The list of all of them is another page.
-  if ((from.page === 'category' || from.page === 'program') && to.page === from.page && !from.id !== !to.id) return to.id ? 'open' : 'shut'
+  const [out, into] = [deep(from), deep(to)]
+  if (out && into && out.list === into.list && out.level !== into.level) return into.level > out.level ? 'open' : 'shut'
   if (from.page === to.page) return 'sort'
-  if (from.page === 'fighter' && (to.page === 'rankings' || to.page === 'category')) return 'leave'
-  return ({ rankings: 'climb', category: 'climb', program: 'climb', arena: 'ring', rules: 'flip' } as const)[to.page]
+  if (from.page === 'fighter' && (to.page === 'rankings' || to.page === 'category' || to.page === 'compare')) return 'leave'
+  return ({ rankings: 'climb', category: 'climb', program: 'climb', compare: 'climb', arena: 'ring', rules: 'flip' } as const)[to.page]
 }
 
 const NAME = 'champ'
@@ -52,7 +58,10 @@ export function createRoute(data: ArenaData) {
     const all = [...document.querySelectorAll<HTMLElement>(`[data-face="${id}"]`)]
     return all.find((el) => clicked?.contains(el) || el.closest('a,button') === clicked) ?? all.find(seen) ?? null
   }
-  const rowOf = (tag: string) => document.querySelector<HTMLElement>(`[data-row="${tag}"]`)
+  /** A comparison has a row for it in every round. It goes back into the one it came out of. */
+  let nth = 0
+  const rowsOf = (tag: string) => [...document.querySelectorAll<HTMLElement>(`[data-row="${tag}"]`)]
+  const rowOf = (tag: string) => rowsOf(tag)[nth] ?? rowsOf(tag)[0] ?? null
   /** Where the row is, for the page to grow out of it and to shrink back into it. */
   function frame(row: HTMLElement | null) {
     if (!row) return
@@ -66,8 +75,8 @@ export function createRoute(data: ArenaData) {
     const from = route.value
     const move = moveBetween(data, from, to)
     /** The category or program that opens or shuts. */
-    const inner = move === 'open' ? to : move === 'shut' ? from : null
-    const tag = inner && 'id' in inner ? inner.id : null
+    const tag = mark(move === 'open' ? to : move === 'shut' ? from : null)
+    if (tag && move === 'open') nth = Math.max(0, rowsOf(tag).findIndex((row) => row.contains(clicked)))
     const swap = async () => {
       route.value = to
       await nextTick()
@@ -86,7 +95,7 @@ export function createRoute(data: ArenaData) {
     const root = document.documentElement
     root.dataset.move = move
     root.style.setProperty('--wipe', data.fighters.find((f) => f.lang === star)?.color ?? 'var(--glow)')
-    const shared = () => (tag ? document.querySelector<HTMLElement>(`[data-name="${tag}"]`) : star && move !== 'next' && move !== 'prev' ? portrait(star) : null)
+    const shared = () => (tag ? document.querySelector<HTMLElement>(`h1[data-name="${tag}"]`) ?? rowOf(tag)?.querySelector<HTMLElement>(`[data-name="${tag}"]`) ?? null : star && move !== 'next' && move !== 'prev' ? portrait(star) : null)
     const old = shared()
     root.style.removeProperty('--row')
     if (tag && move === 'open') frame(rowOf(tag))

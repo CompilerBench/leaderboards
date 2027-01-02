@@ -138,7 +138,7 @@ def check_lines(where, moods, given):
 
 
 def bare(tag):
-    """The tag itself. "tcc dev" is one that only its dev builds have, and "hosted rust" says what the compiler is written in."""
+    """The tag itself. "llvm dev" is one that only its dev builds have, and "hosted rust" says what the compiler is written in."""
     return "hosted" if tag.startswith("hosted ") else tag.removesuffix(" dev")
 
 

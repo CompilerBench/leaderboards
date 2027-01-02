@@ -1,6 +1,6 @@
 {
   "runs": ["native", "jit", "bytecode", "interpreted"],
-  "built": ["llvm", "gcc", "c", "tcc", "qbe", "homegrown", "jvm", "dotnet", "beam", "v8", "jsc", "wasm"],
+  "built": ["llvm", "c", "homegrown", "vm", "web"],
   "compiler": ["self-hosted", "hosted"],
   "memory": ["tracing-gc", "rc", "ownership", "arenas", "manual"],
   "types": ["inferred", "signatures", "flow", "checker"],

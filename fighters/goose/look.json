@@ -2,7 +2,7 @@
   "color": "#f5b83d",
   "tile": "#22313f",
   "paint": "tile",
-  "tags": {"runs": ["native"], "built": ["c", "gcc", "tcc dev"], "memory": ["arenas"], "style": ["imperative"], "compiler": ["hosted cpp"], "types": ["inferred", "flow"], "checks": ["borrows", "proofs"], "null": ["checked-null"], "errors": ["values"], "generics": ["mono"]},
+  "tags": {"runs": ["native"], "built": ["c"], "memory": ["arenas"], "style": ["imperative"], "compiler": ["hosted cpp"], "types": ["inferred", "flow"], "checks": ["borrows", "proofs"], "null": ["checked-null"], "errors": ["values"], "generics": ["mono"]},
   "entrance": "cannon",
   "victory": "swagger",
   "defeat": "tantrum",

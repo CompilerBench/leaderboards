@@ -2,6 +2,7 @@ import type { ArenaData, Fighter, Rank, RawData, Unit, Verdict } from './types'
 import type { Corner } from './types'
 import { weight } from './score'
 import { count, decimal, say, t } from './words'
+import type { Token } from './words'
 
 const SHELF = 6
 
@@ -63,6 +64,20 @@ export function league(data: ArenaData, tags: string[], at: number | null = null
   }).toSorted((a, b) => a.load - b.load)
   return { list: rows.map(({ fighter, load }) => ({ fighter, rank: null, place: String(rows.findIndex((r) => r.load === load) + 1) })), best: rows[0]?.fighter ?? null }
 }
+const mean = (all: number[]) => Math.exp(all.reduce((sum, v) => sum + Math.log(v), 0) / all.length)
+/** What a tag is good for in one round: the geometric mean of everybody who has it, each in their best skin, part by part. It is how the parts of one fighter are averaged too. */
+export function typical(data: ArenaData, tag: string, axis: number): { load: number; says: string; full: string } | null {
+  const all = league(data, [tag], axis).list.flatMap(({ fighter: f }) => (f.skin.parts?.[axis] ? [f.skin.parts[axis]!] : []))
+  if (!all.length) return null
+  const parts = all[0]!.map((_, n) => mean(all.map((p) => p[n]!)))
+  const units = new Set(data.axes[axis]!.parts.map((p) => p.unit))
+  return {
+    load: parts.reduce((sum, v) => sum + Math.log(v), 0) / parts.length, 
+    // Three parts of different kinds don't fit in a few characters, and the first alone could contradict the order.
+    says: units.size > 1 && parts.length > 2 ? '' : inShort(data, parts, axis),
+    full: data.axes[axis]!.parts.map((p, n) => `${t(`part.${p.id}` as Token)}: ${shown(parts[n]!, p.unit)}`).join('\n'),
+  }
+}
 /** Where this very skin stands in a category, against everybody else's best. */
 export function seed(data: ArenaData, f: Fighter, tag: string): { n: number; total: number } | null {
   const rivals = league(data, [tag]).list.filter((r) => r.fighter.lang !== f.lang)
@@ -95,9 +110,11 @@ export function shown(value: number, unit: Unit): string {
 
 /** A whole stat in a few characters: the average of like with like, both of a pair, otherwise the first part. */
 export function headline(data: ArenaData, f: Fighter, axis: number): string {
-  const { parts } = data.axes[axis]!
   const values = f.skin.parts?.[axis]
-  if (!values) return f.loads ? '–' : '?'
+  return values ? inShort(data, values, axis) : f.loads ? '–' : '?'
+}
+function inShort(data: ArenaData, values: number[], axis: number): string {
+  const { parts } = data.axes[axis]!
   const alike = parts.every((p) => p.unit === parts[0]!.unit)
   // Time and memory decide together, so showing only one could make the winner look slower.
   if (!alike && parts.length === 2) return parts.map((p, i) => shown(values[i]!, p.unit)).join(' · ')

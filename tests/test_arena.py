@@ -510,6 +510,14 @@ class PageTests(unittest.TestCase):
         self.assertEqual([(f["id"], score) for f, score in page.league(data, "gc")], [("b", 50), ("a", 30), ("new", -1)])
         self.assertEqual([(f["id"], score) for f, score in page.league(data, "jit")], [("a", 70)])
 
+    def test_a_comparison_averages_the_languages_of_each_tag(self):
+        def fighter(tag, n):
+            return {"skins": [{"tags": [tag], "loads": [math.log(n)], "parts": [[n]]}, {"tags": [tag], "loads": [math.log(n * 9)], "parts": [[n * 9]]}, {"tags": [tag]}]}
+        data = {"axes": [{"id": "peak"}], "tags": {"runs": ["native", "jit", "bytecode"]}, "fighters": [fighter("native", n) for n in (1, 2, 32)] + [fighter("jit", 5), {"skins": [{"tags": ["bytecode"]}]}]}
+        text = page.compared(data, "runs")
+        self.assertEqual(re.findall(r"<td>([\d.]+)×</td>", text), ["1.00", "1.25"])
+        self.assertNotIn("bytecode", text)
+
     def test_a_program_ranks_by_speed_and_a_chore_by_its_code(self):
         def fighter(ident, ms, tokens):
             return {"id": ident, "name": ident.upper(), "skins": [{"more": {"jobs": {"sort": [ms, 1, 2]}}}], "source": {"programs": {"csv": tokens} if tokens else {}}}
@@ -728,15 +736,15 @@ class LookTests(unittest.TestCase):
             self.refuse(words, dressed(gear=gear))
 
     def test_tags_are_checked(self):
-        every = {"runs": ["native"], "built": ["c", "gcc", "tcc dev"], "memory": ["rc"], "style": ["functional"]}
-        self.assertEqual(self.read({"tags": every})["tags"], {"one": {"tags": ["native", "c", "gcc", "tcc", "rc", "functional"], "dev": ["tcc"]}})
+        every = {"runs": ["native"], "built": ["c", "llvm dev"], "memory": ["rc"], "style": ["functional"]}
+        self.assertEqual(self.read({"tags": every})["tags"], {"one": {"tags": ["native", "c", "llvm", "rc", "functional"], "dev": ["llvm"]}})
         its = self.read({"tags": every, "skins": {"one": {"tags": {"runs": ["jit"]}}}})
         self.assertEqual((its["tags"]["one"]["tags"][0], its["skins"]), ("jit", {}))
         self.assertEqual(self.read()["tags"], {})
         its = self.read({"tags": {**every, "compiler": ["hosted go"]}})["tags"]["one"]
         self.assertEqual((its["made"], "hosted" in its["tags"]), ("go", True))
         for tags, words in (({**every, "speed": ["fast"]}, "and nothing else"), ({**every, "built": ["LLVM"]}, "there is no tag 'LLVM' for built"), ({**every, "style": []}, "1 to 3 tags"), ({**every, "compiler": ["hosted"]}, "say what the compiler is written in"), ({**every, "compiler": ["hosted nobody"]}, "nobody is not a fighter"),
-                            ({**every, "built": ["tcc", "tcc dev"]}, "same tag twice"), ({"runs": ["native"]}, "don't answer built, memory, style")):
+                            ({**every, "built": ["llvm", "llvm dev"]}, "same tag twice"), ({"runs": ["native"]}, "don't answer built, memory, style")):
             self.refuse(words, {"tags": tags})
 
     def test_every_tag_has_its_words(self):

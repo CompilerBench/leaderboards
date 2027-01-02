@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import LadderRow from '../components/LadderRow.vue'
+import PageTrail from '../components/PageTrail.vue'
+import TabStrip from '../components/TabStrip.vue'
 import LogoMark from '../components/LogoMark.vue'
 import { useArena } from '../composables/useArena'
 import { link, visit } from '../lib/address'
@@ -46,8 +48,8 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
     <template v-if="!group">
       <header class="title"><h1 tabindex="-1">{{ t('cat.title') }}</h1><p>{{ t('cat.pitch') }}</p></header>
       <div class="shelves">
-        <section v-for="g in groups" :key="g.question">
-          <h2 class="shelf-title">{{ t(`cat.${g.question}` as Token) }} <small>{{ t(`cat.${g.question}.about` as Token) }}</small></h2>
+        <section v-for="g in groups" :key="g.question" :data-row="`q-${g.question}`">
+          <h2 class="shelf-title"><a :href="link('compare', g.question)"><b :data-name="`q-${g.question}`">{{ t(`cat.${g.question}` as Token) }}</b> <small>{{ t(`cat.${g.question}.about` as Token) }}</small><em aria-hidden="true">›</em></a></h2>
           <ul class="corners">
             <li v-for="c in g.cards" :key="c.tag" :style="{ '--c': c.champion?.color }"><a :href="link('category', c.tag)" :data-row="c.tag">
               <span class="name"><b :data-name="c.tag">{{ t(`tag.${c.tag}` as Token) }}</b><small>{{ t(`tag.${c.tag}.about` as Token) }}</small></span>
@@ -60,14 +62,11 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
     </template>
 
     <template v-else>
+      <PageTrail :steps="[{ name: t('cat.title'), href: link('category') }, { name: t(`cat.${group.question}` as Token), href: link('compare', group.question) }]" />
       <header class="title"><h1 tabindex="-1" :data-name="id" :style="{ '--long': longest }">{{ t(`tag.${id}` as Token) }}</h1><p>{{ t(`tag.${id}.about` as Token) }}</p>
         <button v-if="board.list.length > 1" type="button" class="go lot" data-punch :title="t('cat.random.about')" @click="draw()"><span>{{ t('cat.random') }}</span></button>
       </header>
-      <nav class="kin" :aria-label="t(`cat.${group.question}` as Token)">
-        <a class="chip all" :href="link('category')"><b aria-hidden="true">‹</b>{{ t('cat.back') }}</a>
-        <span :title="t(`cat.${group.question}.about` as Token)">{{ t(`cat.${group.question}` as Token) }}</span>
-        <a v-for="c in group.cards" :key="c.tag" class="chip" :href="link('category', c.tag)" :aria-current="c.tag === id ? 'page' : undefined">{{ t(`tag.${c.tag}` as Token) }}<i>{{ count(c.size) }}</i></a>
-      </nav>
+      <TabStrip :aria-label="t(`cat.${group.question}` as Token)" :now="id" :tabs="group.cards.map((c) => ({ id: c.tag, name: t(`tag.${c.tag}` as Token), href: link('category', c.tag), size: c.size }))" />
       <nav v-if="makers.length" class="kin" :aria-label="t('cat.compiler.about')">
         <span>{{ t('cat.compiler.about') }}</span>
         <a v-for="{ maker, n } in makers" :key="maker.id" class="chip" :href="link('fighter', maker.lang)"><LogoMark :fighter="maker" />{{ maker.name }}<i>{{ count(n) }}</i></a>
@@ -118,6 +117,40 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
   gap: .5rem;
   margin: 0 .2rem .55rem;
   font-size: 1.02rem;
+}
+
+/* The name of a category leads to its tags side by side. */
+.shelves .shelf-title::after {
+  display: none;
+}
+
+.shelves .shelf-title a {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.shelves .shelf-title b {
+  font-weight: inherit;
+}
+
+.shelves .shelf-title em {
+  margin-left: auto;
+  color: var(--muted);
+  font: 700 1.3rem/.8 var(--body);
+}
+
+@media (hover:hover) {
+  .shelves .shelf-title a:hover {
+    color: var(--teal);
+  }
+
+  .shelves .shelf-title a:hover em {
+    color: var(--teal);
+  }
 }
 
 /* As wide as its words, because it travels to the name in the list and back. */
@@ -227,11 +260,6 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
 .kin .chip[aria-pressed=true] {
   border-color: var(--teal);
   background: color-mix(in srgb, var(--teal) 24%, var(--card));
-}
-
-.kin .all {
-  margin-right: .5rem;
-  border-color: var(--teal);
 }
 
 .category .about {

@@ -1,7 +1,7 @@
 {
   "color": "#30b9db",
   "tile": "#ffffff",
-  "tags": {"built": ["dotnet"], "memory": ["tracing-gc"], "style": ["functional"], "compiler": ["self-hosted"], "types": ["inferred"], "null": ["no-null"], "errors": ["exceptions", "values"], "generics": ["shape", "reified"]},
+  "tags": {"built": ["vm"], "memory": ["tracing-gc"], "style": ["functional"], "compiler": ["self-hosted"], "types": ["inferred"], "null": ["no-null"], "errors": ["exceptions", "values"], "generics": ["shape", "reified"]},
   "skins": {
     "coreclr": {"tags": {"runs": ["bytecode", "jit"]}},
     "aot": {"tags": {"runs": ["native"]}}
