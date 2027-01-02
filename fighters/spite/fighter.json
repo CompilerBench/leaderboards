@@ -1,0 +1,62 @@
+{
+  "name": "Spite",
+  "url": "https://github.com/MichaelEstes/Spite",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Valgrind on the unit tests, none in the release build"
+  },
+  "skins": {
+    "compiled": {
+      "name": "Compiled",
+      "how": "Compiled through LLVM",
+      "tools": [
+        "spite",
+        "cc",
+        "valgrind"
+      ],
+      "version": "spite -version",
+      "says": "spite 0.",
+      "fetch": null,
+      "packages": "dpkg-query -W libgmp-dev libpcre2-dev libssl-dev",
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build && spite -dir . -name dev -output llvm -build debug >&2 && cc Build/dev.o -o build/dev -l:libgmp.a -l:libpcre2-8.a -l:libcrypto.a -lm",
+        "run": "build/dev",
+        "test": "mkdir -p build && spite -dir . -entry Tests -name tests -output llvm -build debug && cc Build/tests.o -o build/tests -l:libgmp.a -l:libpcre2-8.a -l:libcrypto.a -lm && valgrind -q --error-exitcode=1 build/tests"
+      },
+      "release": {
+        "build": "mkdir -p build && spite -dir . -name arena -output llvm -build release >&2 && cc -s Build/arena.o -o build/arena -l:libgmp.a -l:libpcre2-8.a -l:libcrypto.a -lm",
+        "run": "build/arena"
+      },
+      "ships": [
+        "build/arena"
+      ]
+    },
+    "interpreted": {
+      "name": "Interpreted",
+      "how": "Run through the interpreter",
+      "tools": [
+        "spite",
+        "valgrind"
+      ],
+      "version": "spite -version",
+      "says": "spite 0.",
+      "fetch": null,
+      "packages": "dpkg-query -W libgmp10 libpcre2-8-0 libssl3t64",
+      "dev": {
+        "check": "spite -dir . -output c",
+        "build": null,
+        "run": "spite -dir . -output run",
+        "test": "valgrind -q --undef-value-errors=no --error-exitcode=1 spite -dir . -entry Tests -output run"
+      },
+      "release": {
+        "build": null,
+        "run": "spite -dir . -output run"
+      },
+      "ships": [
+        "Main.sp",
+        "jobs"
+      ]
+    }
+  }
+}
