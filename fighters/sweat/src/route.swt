@@ -1,40 +1,23 @@
-use arena.kit (MASK, fold, lcg)
-use std.collections (BinaryHeap)
-use std.rt (to_int, to_u32, to_u64, to_usize, wrapping_add)
+use arena.kit (fold, raw, roll, u)
+use std.collections (BucketQueue)
 
-// Each edge packs [12b cost | 20b destination] into one U32.
-pub fn run(seed: Int, n: Int) -> total: Int {
-  x := seed & MASK
-  let un = to_usize(n)
-  edges := List.with_capacity.[U32](un * 5)
-  for i in un {
+@overflow(wrap)
+pub fn run(seed: Int, n: Int) -> Int {
+  if n <= 0 { return 0 }
+  let un = u(n); let m = 1664525u32; let c = 1013904223u32; x := raw(seed); z := 0u32; o := 1u32
+  for _ in 8 { z = roll(z); o = roll(o) }; let sc = o - z
+  st := List.filled(un, 0u32); for i in un { st[i] = x; x *= sc += z }
+  best := List.filled(un, 0xffffffffu32); best[0] = 0
+  q := BucketQueue.with_capacity(512, un * 2); q.push(0, 0); left := un
+  while left > 0 {
+    let p = q.pop_packed(); let d = raw(p >> 32); let at = u(raw(p))
+    if best[at] != d { continue }; left--; y := st[at]
     for _ in 4 {
-      x = lcg(x); let to = to_u32(to_usize(x) % un)
-      x = lcg(x); edges.push((to_u32(1 + (x >> 24)) << 20u32) | to)
+      y *= m += c; let to = (y as USize) % un; y *= m += c; let nd = d + 1 + (y >> 24)
+      if nd < best[to] { best[to] = nd; q.push(nd, raw(to)) }
     }
-    edges.push((200u32 << 20u32) | (i + 1 == un ? 0u32 : to_u32(i + 1)))
+    let nx = at + 1 == un ? 0usize : at + 1; let nd = d + 200
+    if nd < best[nx] { best[nx] = nd; q.push(nd, raw(nx)) }
   }
-  best := List.filled(un, 0xFFFFFFFFu32)
-  best[0] = 0u32
-  q := BinaryHeap.with_capacity.[U64](un / 2 + 512, true)
-  var cur = 0u64
-  loop {
-    let far = to_u32(cur >> 24u64); let at = to_usize(cur & 0xFFFFFFu64)
-    if far <= best[at] {
-      let base = at * 5
-      var nxt = 0u64
-      for k in 5usize {
-        let ed = edges[base + k]
-        let to = to_usize(ed & 0xFFFFFu32); let nd = wrapping_add(far, ed >> 20u32)
-        if nd < best[to] {
-          best[to] = nd
-          let item = (to_u64(nd) << 24u64) | to_u64(to)
-          if nxt == 0u64 { nxt = item } else { q.push(item) }
-        }
-      }
-      if nxt != 0u64 { cur = q.push_pop(nxt); continue }
-    }
-    if let e = q.pop() { cur = e } else break
-  }
-  for f in best total = fold(total, to_int(f))
+  total := 0; for d in best { total = fold(total, d as Int) }; total
 }

@@ -4,4 +4,10 @@ test "sieve" {
   assert(sieve.run(1, 1000) == 0x0e64703d)
   assert(sieve.run(9, 1000) == 0xbe299b54)
   assert(sieve.run(2026, 1000) == 0x6be20e43)
+  assert(sieve.run(0, 0) == 0)
+  assert(sieve.run(2, 0) == 2)
+  assert(sieve.run(0, 3) == 65)
+  assert(sieve.run(0, 5) == 2020)
+  assert(sieve.run(0, 24) == sieve.run(0, 25))
+  assert(sieve.run(0, 24573) == 0x5c2f2cac)
 }

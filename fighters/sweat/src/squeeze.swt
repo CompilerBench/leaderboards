@@ -1,63 +1,7 @@
-use arena.kit (MASK, dice, fnv_bytes)
-use std.collections (BinaryHeap)
-use std.rt (to_int, to_u8, to_usize)
+use arena.kit (byte, hash, raw, roll, u)
+use std.compress (huffman_pack, huffman_unpack)
+use std.mem (eq_bytes)
+use std.rt (zeroed_bytes)
 
-pub fn run(seed: Int, n: Int) -> Int {
-  d := dice(seed)
-  let un = to_usize(n)
-  data := Bytes.with_capacity(un)
-  var counts[16], parent[32], bits[16], size[16], width
-  for _ in n { let b = to_usize((d.roll() & d.roll()) >> 28); data.push(to_u8(b)); counts[b]++ }
-
-  // Low 5 bits break ties by creation order; leaves are symbols 0..15.
-  var q: BinaryHeap[Int] = BinaryHeap.with_capacity(16, true)
-  for i in 16usize { if counts[i] > 0 { q.push((counts[i] << 5) | to_int(i)) } }
-  node := 16
-  while #q > 1 {
-    let a = q.pop() else 0; let b = q.pop() else 0
-    parent[to_usize(a & 31)] = node * 2; parent[to_usize(b & 31)] = node * 2 + 1
-    q.push((((a >> 5) + (b >> 5)) << 5) | node); node++
-  }
-  for i in 16usize {
-    p := parent[i]
-    while p != 0 { bits[i] = bits[i] | ((p & 1) << size[i]); size[i]++; p = parent[to_usize(p >> 1)] }
-    width max= size[i]
-  }
-
-  packed := Bytes.with_capacity(un + 3)
-  var hold, held
-  for b = data {
-    let s = to_usize(b)
-    hold = (hold << size[s]) | bits[s]; held += size[s]
-    if held >= 16 {
-      held -= 16
-      packed.push(to_u8(hold >> (held + 8))); packed.push(to_u8(hold >> held))
-      hold = hold & ((1 << held) - 1)
-    }
-  }
-  let total = #packed * 8 + to_usize(held)
-  if held >= 8 { held -= 8; packed.push(to_u8(hold >> held)); hold = hold & ((1 << held) - 1) }
-  if held > 0 { packed.push(to_u8(hold << (8 - held))) }
-  let answer = (fnv_bytes(packed) ^ to_int(total)) & MASK
-
-  // Expand each code to its range of lookahead prefixes for single-lookup decode.
-  let limit = 1usize << to_usize(width)
-  lookup := List.filled(limit, 0)
-  for i in 16usize {
-    if counts[i] == 0 continue
-    let span = 1usize << to_usize(width - size[i])
-    let base = to_usize(bits[i]) * span; let entry = (size[i] << 4) | to_int(i)
-    for j in span lookup[base + j] = entry
-  }
-  for _ in 3 { packed.push(0) }
-  let mask = limit - 1
-  var p: USize = 0
-  hold = 0; held = 0
-  for i in un {
-    if held < width { hold = ((hold & 0xFFFF) << 16) | (to_int(packed[p]) << 8) | to_int(packed[p + 1]); p += 2; held += 16 }
-    let code = lookup[to_usize(hold >> (held - width)) & mask]
-    if (code & 15) != to_int(data[i]) return 0
-    held -= code >> 4
-  }
-  p * 8 - to_usize(held) == total ? answer : 0
-}
+@overflow(wrap)
+pub run(seed, n) = x := raw(seed); d := zeroed_bytes(u(n)); for i in #d { let a = roll(x); x = roll(a); d[i] = byte((a & x) >> 28) }; let p = huffman_pack(d); eq_bytes(huffman_unpack(p), d) ? (raw(hash(p.data)) ^ raw(p.bit_len)) as Int : 0

@@ -1,27 +1,4 @@
-use arena.kit (MASK, dice, fold)
-use std.csv (CsvReader, format_field)
-use std.rt (to_int, to_usize)
+use arena.kit (dice, fold, int, u)
+use std.csv (CsvReader, write_row)
 
-pub fn run(seed: Int, n: Int) -> total: Int {
-  let cities = ["cairo", "lima", "oslo", "tokyo"]
-  d := dice(seed)
-  s := Bytes.from_string("city,note,amount\n")
-  for _ in n {
-    let city = cities[to_usize(d.roll() >> 30)]
-    let quoted = (d.roll() >> 31) == 1
-    let w = d.word()
-    let note = format_field(quoted ? "{w}, \"{d.word()}\"" : w)
-    let amt = d.roll() >> 20
-    s.extend("{city},{note},{amt}\n")
-  }
-  rd := CsvReader.from_bytes(s)
-  let _ = rd.skip_row()
-  sums := List.filled(4, 0)
-  for _ in n {
-    if rd.next_row() is .some(row) {
-      let amt = row[2].parse_int() else 0
-      for c in 4usize { if cities[c] == row[0] sums[c] = (sums[c] + amt + to_int(#row[1])) & MASK }
-    }
-  }
-  for v in sums total = fold(total, v)
-}
+pub run(seed, n) -> total = let cs = "cairo lima oslo tokyo".split(" "); d := dice(seed); s := Bytes.from_string("city,note,amount\n"); for _ in n { let ci = cs[u(d.hi(30))]; let q = d.hi(31); let w = d.str(); let nt = q == 1 ? "{w}, \"{d.str()}\"" : w; let a = d.hi(20); write_row(inout s, [ci, nt, "{a}"]) }; rd := CsvReader.from_bytes(s); let _ = rd.skip_row(); sums := List.filled(4, 0); for _ in 1..=n if let row = rd.next_row() { let a = row[2].parse_int() else { continue }; for c in 4usize if cs[c] == row[0] sums[c] += a + int(#row[1]) }; for v in sums total = fold(total, v)

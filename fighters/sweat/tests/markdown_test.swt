@@ -4,4 +4,6 @@ test "markdown" {
   assert(markdown.run(1, 40) == 0xadd0e289)
   assert(markdown.run(9, 40) == 0xcea4829b)
   assert(markdown.run(2026, 40) == 0x2030048c)
+  assert(markdown.run(0, 0) == 0x811c9dc5)
+  assert(markdown.run(4294967295, 100) == 0x530cc9dc)
 }

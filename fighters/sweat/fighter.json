@@ -18,12 +18,12 @@
       "packages": null,
       "dev": {
         "check": null,
-        "build": "mkdir -p build/dev && sweat build . --no-opt --incremental --cache-dir build/cache -o build/dev/arena",
+        "build": "sweat build . --no-opt --incremental --cache-dir build/cache -o build/dev/arena",
         "run": "build/dev/arena",
         "test": "sweat test . --no-opt --incremental --cache-dir build/cache"
       },
       "release": {
-        "build": "mkdir -p build/release && sweat build . --release --strip --strip-syms --cache-dir build/cache -o build/release/arena",
+        "build": "sweat build . --release --strip --strip-syms --cache-dir build/cache -o build/release/arena",
         "run": "build/release/arena"
       },
       "ships": [

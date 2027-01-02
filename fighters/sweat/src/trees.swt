@@ -1,26 +1,7 @@
-use arena.kit (MASK, lcg)
-use std.rt (to_int, to_u32, to_usize)
+use arena.kit (raw, roll, u)
+use std.rt (wrapping_add as wa, wrapping_mul as wm)
 
-// Complete binary tree stored level by level with children at 2*i and 2*i+1.
-fn build(seed: Int, size: USize) -> List[U32] {
-  nodes := List.with_capacity.[U32](size)
-  nodes.push(0u32); nodes.push(to_u32(seed & MASK))
-  for i in 1usize..(size / 2) {
-    let x = lcg(to_int(nodes[i]))
-    nodes.push(to_u32(x)); nodes.push(to_u32((x + 1) & MASK))
-  }
-  nodes
-}
-
-fn sum_tree(ref nodes: List[U32], i: USize) -> Int {
-  let c = i * 2
-  if c >= #nodes return to_int(nodes[i])
-  (((sum_tree(nodes, c) * 31) ^ sum_tree(nodes, c + 1)) + to_int(nodes[i])) & MASK
-}
-
-pub fn run(seed: Int, depth: Int, rounds: Int) -> total: Int {
-  let size = 1usize << to_usize(depth + 1)
-  let kept = build(seed, size)
-  for r in rounds total = (total * 33 + sum_tree(build(seed + r, size), 1)) & MASK
-  total = (total ^ sum_tree(kept, 1)) & MASK
-}
+build(seed: Int, depth: Int, inout t: List[U32]) -> Unit = t[1] = raw(seed); w := 1usize; for _ in depth { let nxt = w * 2; for i in w..nxt { let x = roll(t[i]); t[i + w] = x; t[i + nxt] = wa(x, 1) }; w = nxt }
+@inline(never) sum(inout t: List[U32]) -> U32 = w := #t / 4; while w > 0 { let nxt = w * 2; for i in w..nxt { t[i] = wa(wm(t[i + w], 31) ^ t[i + nxt], t[i]) }; w /= 2 }; t[1]
+@overflow(wrap)
+pub run(seed, depth, rounds) = let sz = 1usize << u(depth + 1); kept := List.filled(sz, 0u32); sc := List.filled(sz, 0u32); build(seed, depth, inout kept); total := 0u32; for r in rounds { build(seed + r, depth, inout sc); total = total * 33 + sum(inout sc) }; (total ^ sum(inout kept)) as Int

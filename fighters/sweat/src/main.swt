@@ -1,3 +1,4 @@
+use arena.kit (raw)
 use arena.base64
 use arena.bigint
 use arena.csv
@@ -22,54 +23,21 @@ use arena.squeeze
 use arena.trees
 use arena.vm
 use arena.words
-use std.io (BufReader, StackBufWriter)
-use std.rt (to_int, to_u8, zeroed_bytes)
+use std.io (println, stdin_lines)
+use std.strings (fmt_hex_u32, split_ascii_whitespace)
 
 fn main() io {
-  r := BufReader.with_capacity(0, 128); out := StackBufWriter.new(1); buf := zeroed_bytes(128)
-  loop {
-    let n = r.read_until_into(10, inout buf) else 0
-    if n == 0 break
-    var p: USize = 0
-    while p < n && buf[p] > 32 p++
-    if p == 0 continue
-    let job = String.from_bytes_range(buf, 0, p)
-    var g[3]
-    for k in 3usize {
-      while p < n && buf[p] <= 32 p++
-      while p < n && buf[p] in 48..=57 { g[k] = g[k] * 10 + to_int(buf[p]) - 48; p++ }
-    }
-    let a = g[0]; let b = g[1]; let c = g[2]
-    let ans = match job {
-      "mix" { mix.run(a, b) }
-      "nbody" { nbody.run(a, b) }
-      "matrix" { matrix.run(a, b) }
-      "sieve" { sieve.run(a, b) }
-      "sort" { sort.run(a, b) }
-      "words" { words.run(a, b) }
-      "route" { route.run(a, b) }
-      "life" { life.run(a, b, c) }
-      "trees" { trees.run(a, b, c) }
-      "shapes" { shapes.run(a, b) }
-      "lru" { lru.run(a, b, c) }
-      "snapshots" { snapshots.run(a, b) }
-      "parse" { parse.run(a, b, c) }
-      "vm" { vm.run(a, b) }
-      "markdown" { markdown.run(a, b) }
-      "squeeze" { squeeze.run(a, b) }
-      "regex" { regex.run(a, b) }
-      "bigint" { bigint.run(a, b, c) }
-      "json" { json.run(a, b) }
-      "digest" { digest.run(a, b, c) }
-      "csv" { csv.run(a, b) }
-      "base64" { base64.run(a, b) }
-      "dates" { dates.run(a, b) }
-      "files" { files.run(a, b) }
-      _ { 0 }
-    }
-    s := 28
-    for i in 8usize { let d = (ans >> s) & 15; buf[i] = to_u8(d + (d < 10 ? 48 : 87)); s -= 4 }
-    buf[8] = 10
-    let _ = out.write_prefix(buf, 9); let _ = out.flush()
+  for line in stdin_lines() {
+    f := split_ascii_whitespace(line); let job = f.next() else { continue }
+    var g[3]; for k in 3usize { g[k] = (f.next() else "0").parse_int() else 0 }
+    let (a, b, c) = (g[0], g[1], g[2])
+    println(fmt_hex_u32(raw(match job {
+      "mix" { mix.run(a, b) } "nbody" { nbody.run(a, b) } "matrix" { matrix.run(a, b) } "sieve" { sieve.run(a, b) }
+      "sort" { sort.run(a, b) } "words" { words.run(a, b) } "route" { route.run(a, b) } "life" { life.run(a, b, c) }
+      "trees" { trees.run(a, b, c) } "shapes" { shapes.run(a, b) } "lru" { lru.run(a, b, c) } "snapshots" { snapshots.run(a, b) }
+      "parse" { parse.run(a, b, c) } "vm" { vm.run(a, b) } "markdown" { markdown.run(a, b) } "squeeze" { squeeze.run(a, b) }
+      "regex" { regex.run(a, b) } "bigint" { bigint.run(a, b, c) } "json" { json.run(a, b) } "digest" { digest.run(a, b, c) }
+      "csv" { csv.run(a, b) } "base64" { base64.run(a, b) } "dates" { dates.run(a, b) } "files" { files.run(a, b) } _ { 0 }
+    })))
   }
 }

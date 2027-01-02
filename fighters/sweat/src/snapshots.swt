@@ -1,44 +1,5 @@
-use arena.kit (MASK, fold, lcg)
-use std.rt (to_int, to_u32, to_u64, to_usize)
+use arena.kit (fold, raw, roll, u)
+use std.collections (VersionedBst)
 
-// Each node packs [20b key | 22b left | 22b right] into one U64; index 0 is nil.
-pub fn run(seed: Int, n: Int) -> total: Int {
-  x := seed & MASK
-  let un = to_usize(n)
-  nodes := List.with_capacity.[U64](un * 20 + 1); nodes.push(0u64)
-  versions := List.with_capacity.[U32](un)
-  var path[64]: USize
-  var tree: USize = 0
-  for _ in n {
-    x = lcg(x); let key = x >> 12
-    cur := tree; found := false; var plen: USize = 0
-    while cur != 0 {
-      let node = nodes[cur]; let k = to_int(node >> 44u64)
-      if key == k { found = true; break }
-      path[plen] = cur; plen++
-      cur = to_usize((node >> (key < k ? 22u64 : 0u64)) & 0x3FFFFFu64)
-    }
-    if !found {
-      child := #nodes; nodes.push(to_u64(key) << 44u64)
-      while plen > 0 {
-        plen--
-        let old = nodes[path[plen]]; let sh = key < to_int(old >> 44u64) ? 22u64 : 0u64
-        let id = #nodes
-        nodes.push(old ^ ((((old >> sh) & 0x3FFFFFu64) ^ to_u64(child)) << sh))
-        child = id
-      }
-      tree = child
-    }
-    versions.push(to_u32(tree))
-  }
-  for _ in n {
-    x = lcg(x); cur := to_usize(versions[to_usize(x % n)])
-    x = lcg(x); let key = x >> 12
-    var last
-    while cur != 0 && last != key {
-      let node = nodes[cur]; last = to_int(node >> 44u64)
-      cur = to_usize((node >> (key < last ? 22u64 : 0u64)) & 0x3FFFFFu64)
-    }
-    total = fold(total, last)
-  }
-}
+@overflow(wrap)
+pub run(seed, n) -> total = x := raw(seed); let un = raw(n); t := VersionedBst.with_capacity(u(n)); for _ in n { x = roll(x); let _ = t.insert((x >> 12) as Int) }; for _ in n { x = roll(x); let v = (x % un) as USize + 1; x = roll(x); total = fold(total, t.nearest_at(v, (x >> 12) as Int)) }

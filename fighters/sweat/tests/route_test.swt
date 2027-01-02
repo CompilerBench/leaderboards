@@ -4,4 +4,7 @@ test "route" {
   assert(route.run(1, 50) == 0x0121baa8)
   assert(route.run(9, 50) == 0x40d3c8e8)
   assert(route.run(2026, 50) == 0x5f766293)
+  assert(route.run(0, 1) == 0)
+  assert(route.run(1, 2) == 200)
+  assert(route.run(4294967295, 257) == 0x532a14b1)
 }

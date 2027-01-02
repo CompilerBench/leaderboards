@@ -1,36 +1,37 @@
-use arena.kit (dice, fold)
-use std.json (JsonCursor)
-use std.rt (to_int, to_usize)
+use arena.kit (fold, int, raw, roll, u, word)
+use std.json (JsonWriter)
 
-fn roundtrip(seed: Int, n: Int) fails String -> total: Int {
-  d := dice(seed)
-  out := Bytes.with_capacity(to_usize(n) * 76 + 2)
-  out.push(91)
-  for i in n {
-    out.extend(i > 0 ? #",{"id":"# : #"{"id":"#); out.push_int(i)
-    out.extend(#","name":""#); d.push_word(inout out)
-    out.extend(#"","score":"#); out.push_int(d.roll() >> 12)
-    out.extend(d.roll() >> 31 == 1 ? #","good":true,"tags":["# : #","good":false,"tags":["#)
-    for t in d.roll() >> 30 { out.extend(t > 0 ? ",\"" : "\""); d.push_word(inout out); out.push(34) }
-    out.extend("]}")
-  }
-  out.push(93)
-  c := JsonCursor.new(out.as_string())
-  c.enter_array()?
-  while c.next_element()? {
-    c.enter_object()?
-    var sum, score; good := false
-    while c.next_field()? {
-      if c.field_eq("id") { sum += c.read_int()? }
-      else if c.field_eq("name") { sum += to_int(c.read_string_len()?) }
-      else if c.field_eq("score") { score = c.read_int()? }
-      else if c.field_eq("good") { good = c.read_bool()? }
-      else if c.field_eq("tags") { sum += to_int(c.count_array()?) }
-      else { c.skip_value()? }
-    }
-    total = fold(total, sum + (good ? score : 0))
-  }
-  c.expect_eof()?
+@inline(always)
+fn pw(x0: U32, inout w: JsonWriter) -> U32 {
+  x := x0; let b = word(inout x); w.push_quoted_le(b, (b >> 56) as USize); x
 }
 
-pub fn run(seed: Int, n: Int) -> Int { roundtrip(seed, n) else 0 }
+@overflow(wrap)
+pub fn run(seed: Int, n: Int) -> Int {
+  x := raw(seed); w := JsonWriter.with_capacity(u(n) * 80 + 2); w.begin_array()
+  for i in n {
+    if i > 0 { w.comma() }
+    w.push_raw(#"{"id":"#); w.push_int(i)
+    w.push_raw(#","name":"#); x = pw(x, inout w)
+    w.push_raw(#","score":"#); x = roll(x); w.push_int((x >> 12) as Int)
+    x = roll(x); w.push_raw(x >> 31 == 1 ? #","good":true,"tags":["# : #","good":false,"tags":["#)
+    x = roll(x); for t in (x >> 30) as Int { if t > 0 { w.comma() }; x = pw(x, inout w) }
+    w.push_raw("]}")
+  }
+  w.end_array()
+  c := w.into_cursor()
+  c.enter_array() else { return 0 }
+  total := 0
+  while c.step_array() {
+    c.begin_object()
+    let id = c.scan_int("id")
+    let nl = int(c.scan_str_len("name"))
+    let sc = c.scan_int("score")
+    let g = c.scan_bool("good") ? 1 : 0
+    let tl = int(c.scan_arr_len("tags"))
+    total = fold(total, id + nl + sc * g + tl)
+    c.end_object()
+  }
+  c.expect_eof() else { return 0 }
+  total
+}

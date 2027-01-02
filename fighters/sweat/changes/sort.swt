@@ -1,13 +1,5 @@
-use arena.kit (dice, fold)
-use std.collections (sort_u32s)
-use std.rt (to_int, to_u32)
+use arena.kit (raw, roll, u)
+use std.collections (sort_u32_bucketed)
 
-const M: Int = 0xFFFFF
-
-// 12-bit key in high bits, 20-bit index in low bits keeps equal keys in order.
-pub fn run(seed: Int, n: Int) -> total: Int {
-  d := dice(seed)
-  records := [to_u32(((d.roll() >> 20) << 20) | (M ^ i)) for i in n]
-  sort_u32s(inout records)
-  for rec in records { let r = to_int(rec); total = fold(total, ((r & M) ^ M) ^ (r >> 20)) }
-}
+@overflow(wrap)
+pub run(seed, n) = x := raw(seed); ks := List.filled(u(n), 0u32); for i in #ks { x = roll(x); ks[i] = x >> 20 }; let (ends, _) = sort_u32_bucketed(inout ks, true); acc := 0u32; s := 0usize; let f = 31u32; for k in #ends { let e = u(ends[k]); let ku = raw(k); for j in s..e acc = acc * f + (ku ^ ks[j] >> 12); s = e }; acc as Int

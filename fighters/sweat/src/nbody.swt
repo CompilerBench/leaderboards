@@ -3,37 +3,28 @@ use std.math (PI)
 use std.rt (f64_abs, f64_sqrt, f64_to_int, to_f64)
 
 pub fn run(seed: Int, steps: Int) -> Int {
-  d := dice(seed)
-  let sun = 4.0 * PI * PI; let o = [0.0; 5]
-  x := o; y := o; z := o; vx := o; vy := o; vz := o; m := [sun; 5]
+  d := dice(seed); let sun = 4.0 * PI * PI; let dt = 0.01; let o = [0.0; 5]
+  x := o; y := o; z := o; p := o; q := o; r := o; m := [sun; 5]
   for i in 1usize..5 {
-    let fi = to_f64(i)
-    let far = 3.0 * fi + to_f64(d.roll() >> 24) / 256.0
-    x[i] = far; z[i] = far / 16.0; vy[i] = f64_sqrt(sun / far); m[i] = sun / (1000.0 * fi)
+    let fi = to_f64(i); let far = 3.0 * fi + to_f64(d.hi(24)) / 256.0
+    x[i], z[i], q[i], m[i] = far, far / 16.0, f64_sqrt(sun / far), sun / (1000.0 * fi)
   }
   for _ in steps {
     for i in 5usize {
-      let xi = x[i]; let yi = y[i]; let zi = z[i]; let mi = m[i]
-      vxi := vx[i]; vyi := vy[i]; vzi := vz[i]
+      let xi = x[i]; let yi = y[i]; let zi = z[i]; let mi = m[i]; a := p[i]; b := q[i]; c := r[i]
       for j in i + 1..5 {
-        let dx = xi - x[j]; let dy = yi - y[j]; let dz = zi - z[j]
-        let near = dx * dx + dy * dy + dz * dz
-        let pull = 0.01 / (near * f64_sqrt(near))
-        let p = m[j] * pull; let q = mi * pull
-        vxi -= dx * p; vyi -= dy * p; vzi -= dz * p
-        vx[j] += dx * q; vy[j] += dy * q; vz[j] += dz * q
+        let dx = xi - x[j]; let dy = yi - y[j]; let dz = zi - z[j]; let s = dx * dx + dy * dy + dz * dz
+        let k = dt / (s * f64_sqrt(s)); let f = m[j] * k; let g = mi * k
+        a -= dx * f; b -= dy * f; c -= dz * f; p[j] += dx * g; q[j] += dy * g; r[j] += dz * g
       }
-      vx[i] = vxi; vy[i] = vyi; vz[i] = vzi
+      p[i], q[i], r[i] = a, b, c
     }
-    for i in 5usize { x[i] += vx[i] * 0.01; y[i] += vy[i] * 0.01; z[i] += vz[i] * 0.01 }
+    for i in 5usize { x[i] += p[i] * dt; y[i] += q[i] * dt; z[i] += r[i] * dt }
   }
   e := 0.0
   for i in 5usize {
-    e += m[i] * (vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]) * 0.5
-    for j in i + 1..5 {
-      let dx = x[i] - x[j]; let dy = y[i] - y[j]; let dz = z[i] - z[j]
-      e -= m[i] * m[j] / f64_sqrt(dx * dx + dy * dy + dz * dz)
-    }
+    e += m[i] * (p[i] * p[i] + q[i] * q[i] + r[i] * r[i]) * 0.5
+    for j in i + 1..5 { let dx = x[i] - x[j]; let dy = y[i] - y[j]; let dz = z[i] - z[j]; e -= m[i] * m[j] / f64_sqrt(dx * dx + dy * dy + dz * dz) }
   }
   f64_to_int(f64_abs(e) * 1.0e7 + 0.5) & MASK
 }
