@@ -1173,7 +1173,7 @@ onBeforeUnmount(() => {
   }
 }
 
-.popup h2 > span {
+.one-job h2 > span {
   display: block;
 }
 

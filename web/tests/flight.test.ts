@@ -32,7 +32,7 @@ test('what both have travels, and what only the window has comes in late', async
   await flight.landed
   flight.end()
   expect(made.every((m) => m.cancel.mock.calls.length === 1)).toBe(true)
-  expect([sheet.className, sheet.querySelector('.plate')]).toEqual(['', null])
+  expect([sheet.className, sheet.querySelector('.flight-plate')]).toEqual(['', null])
 })
 
 test('the way back is the same way, backwards', () => {

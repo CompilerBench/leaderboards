@@ -144,8 +144,8 @@ function show() {
   color: var(--teal);
 }
 
-.map > p b::after,
-.big-map .right b::after {
+.map > p b span::after,
+.big-map .right b span::after {
   content: " →";
   color: var(--teal);
 }

@@ -127,7 +127,7 @@ onMounted(sync)
   box-shadow: none;
 }
 
-.popup .plate {
+.popup .flight-plate {
   position: absolute;
   margin: -1px;
   padding: 0;
@@ -137,7 +137,7 @@ onMounted(sync)
   box-shadow: 0 0 3rem color-mix(in srgb, var(--glow) 55%, transparent);
 }
 
-.popup.flying > :not(.plate) {
+.popup.flying > :not(.flight-plate) {
   position: relative;
 }
 

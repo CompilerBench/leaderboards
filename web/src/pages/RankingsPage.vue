@@ -61,14 +61,15 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     <h2 class="shelf-title">{{ t('rank.belts') }}</h2>
     <div class="belts"><BeltCard v-for="(_, i) in data.axes" :key="i" :axis="i" :on="at === i" /></div>
 
-    <a v-if="cheapest" class="belt-card extra-belt" :href="`#/fighter/${cheapest.id}`" :style="{ '--c': cheapest.color }"><span class="lit" aria-hidden="true"><LogoMark :fighter="cheapest" :data-face="null" /></span><BeltPlate :holder="cheapest" /><span><small>{{ t('bonus.belt') }}</small><b>{{ cheapest.name }}</b> <SkinTag :fighter="cheapest" /> <em>{{ shown(data.bonus.values[cheapest.id]!, 'MiB') }}</em><i>{{ t('bonus.about') }}</i></span></a>
-
     <h2 class="shelf-title">{{ axis ? t(`axis.${axis.id}`) : t('rank.ladder') }}<a v-if="axis" class="chip" href="#/rankings">{{ t('rank.back') }}</a></h2>
     <p class="about" :key="belt">{{ axis ? t(`axis.${axis.id}.about`) : t('rank.about') }}</p>
     <TransitionGroup ref="ladder" tag="ol" name="rungs" class="rungs">
       <LadderRow v-for="r in real.list" :key="r.fighter.lang" v-bind="r" :axis="at" :best="real.best" />
     </TransitionGroup>
     <p v-if="!real.list.length" class="about">{{ t('rank.empty') }}</p>
+
+    <!-- It is worth no points, so it doesn't stand between the belts and the ladder they sort. -->
+    <a v-if="cheapest" class="belt-card extra-belt" :href="`#/fighter/${cheapest.id}`" :style="{ '--c': cheapest.color }"><span class="lit" aria-hidden="true"><LogoMark :fighter="cheapest" :data-face="null" /></span><BeltPlate :holder="cheapest" /><span><small>{{ t('bonus.belt') }}</small><b>{{ cheapest.name }}</b> <SkinTag :fighter="cheapest" /> <em>{{ shown(data.bonus.values[cheapest.id]!, 'MiB') }}</em><i>{{ t('bonus.about') }}</i></span></a>
 
     <template v-if="waiting.length">
       <h2 class="shelf-title">{{ t('rank.waiting') }}</h2>
@@ -90,7 +91,6 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 .podium {
   list-style: none;
   margin: 0 auto;
-  padding: 1.5rem 0 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 15rem));
   justify-content: center;
@@ -118,13 +118,13 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 .podium .puppet {
-  width: 8.5rem;
+  width: 7.2rem;
   z-index: 1;
   margin-bottom: .75rem;
 }
 
 .podium .step1 .puppet {
-  width: 11.5rem;
+  width: 9.4rem;
 }
 
 /* The top of the block, seen from slightly above. */
@@ -143,8 +143,8 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   display: grid;
   justify-items: center;
   align-content: start;
-  padding: .7rem .5rem;
-  min-height: 7.4rem;
+  padding: .45rem .5rem .5rem;
+  min-height: 6.6rem;
   border: 1px solid color-mix(in srgb, var(--c) 60%, var(--border));
   border-bottom: 0;
   border-top: .16rem solid color-mix(in srgb, var(--c) 62%, #fff);
@@ -152,11 +152,11 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 .step1 .block {
-  min-height: 10.4rem;
+  min-height: 8.6rem;
 }
 
 .step3 .block {
-  min-height: 6.4rem;
+  min-height: 5.9rem;
 }
 
 .block i {
@@ -165,7 +165,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 .step1 .block i {
-  font-size: 3.4rem;
+  font-size: 3rem;
   color: #ffd977;
   text-shadow: 0 0 1.4rem rgb(255 190 60/.7);
 }
@@ -183,6 +183,12 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   color: var(--ink);
   opacity: .8;
   font-variant-numeric: tabular-nums;
+}
+
+/* One line where there is room for it, so the ladder starts sooner. */
+.rankings .about {
+  max-width: none;
+  margin-bottom: .6rem;
 }
 
 .bench {
