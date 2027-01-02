@@ -93,10 +93,10 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   list-style: none;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 15rem));
+  grid-template-columns: repeat(3, minmax(0, 15em));
   justify-content: center;
   align-items: end;
-  gap: .5rem;
+  gap: .5em;
 }
 
 .podium li {
@@ -107,7 +107,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -5rem -20% 0;
+  inset: -5em -20% 0;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 48%, transparent), transparent);
 }
 
@@ -120,21 +120,21 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 .podium .puppet {
-  width: 7.2rem;
+  width: 7.2em;
   z-index: 1;
-  margin-bottom: .75rem;
+  margin-bottom: .75em;
 }
 
 .podium .step1 .puppet {
-  width: 9.4rem;
+  width: 9.4em;
 }
 
 /* The top of the block, seen from slightly above. */
 .block::before {
   content: "";
   position: absolute;
-  inset: -1.5rem 0 auto;
-  height: 1.5rem;
+  inset: -1.5em 0 auto;
+  height: 1.5em;
   clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
   background: radial-gradient(60% 130% at 50% 60%, rgb(0 0 0/.42), transparent), linear-gradient(180deg, color-mix(in srgb, var(--c) 52%, #0f0c18), color-mix(in srgb, var(--c) 82%, #fff));
 }
@@ -145,40 +145,40 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   display: grid;
   justify-items: center;
   align-content: start;
-  padding: .45rem .5rem .5rem;
-  min-height: 6.6rem;
+  padding: .45em .5em .5em;
+  min-height: 6.6em;
   border: 1px solid color-mix(in srgb, var(--c) 60%, var(--border));
   border-bottom: 0;
-  border-top: .16rem solid color-mix(in srgb, var(--c) 62%, #fff);
+  border-top: .16em solid color-mix(in srgb, var(--c) 62%, #fff);
   background: linear-gradient(180deg, color-mix(in srgb, var(--c) 48%, #14101f), var(--card));
 }
 
 .step1 .block {
-  min-height: 8.6rem;
+  min-height: 8.6em;
 }
 
 .step3 .block {
-  min-height: 5.9rem;
+  min-height: 5.9em;
 }
 
 .block i {
-  font: italic 900 2.2rem/1 var(--shout);
+  font: italic 900 2.2em/1 var(--shout);
   color: #fff;
 }
 
 .step1 .block i {
-  font-size: 3rem;
+  font-size: 3em;
   color: #ffd977;
-  text-shadow: 0 0 1.4rem rgb(255 190 60/.7);
+  text-shadow: 0 0 1.4em rgb(255 190 60/.7);
 }
 
 .block b {
-  font: 800 1.25rem/1.2 var(--shout);
+  font: 800 1.25em/1.2 var(--shout);
   text-transform: uppercase;
 }
 
 .block em {
-  font: 700 1.05rem/1.2 var(--shout);
+  font: 700 1.05em/1.2 var(--shout);
 }
 
 .block small {
@@ -231,6 +231,13 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 .bench small {
   color: var(--muted);
   font: 500 .78rem/1 var(--body);
+}
+
+/* A taller window gets a bigger podium. From 900 pixels up, half of the first row of the ladder still shows. */
+@media (min-width:42.01rem) {
+  .podium {
+    font-size: clamp(1rem, 5vh - 1.73rem, 1.45rem);
+  }
 }
 
 @media (max-width:42rem) {
