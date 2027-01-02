@@ -647,6 +647,9 @@ class ReportTests(unittest.TestCase):
 
     def test_the_page_loads_nothing(self):
         html = re.sub(r'<link rel="canonical"[^>]*>', "", report.build(MEASURED))  # an address, which no browser loads
+        icon = share.ICON.format("../")  # our own file, next to the page
+        self.assertEqual(html.count(icon), 1)
+        html = html.replace(icon, "")
         self.assertNotRegex(html, r'<(?:script|img|iframe|link)[^>]*(?:src|href)=|@import|url\(')
 
     def test_axes_have_a_few_round_ticks(self):
