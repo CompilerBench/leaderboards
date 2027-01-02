@@ -46,7 +46,7 @@
       "feature": "Lucy, the star of every error message",
       "icon": "star",
       "script": "levitate sunfall pirouette",
-      "fx": ["aurora color=pink", "pillar color=own > fireworks + fountain shape=star"]
+      "fx": ["aurora", "pillar color=own > fireworks + fountain shape=star"]
     }
   },
   "lines": {

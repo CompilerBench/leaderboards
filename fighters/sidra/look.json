@@ -40,7 +40,7 @@
       "feature": "Self-hosted native compiler",
       "icon": "bolt",
       "script": "charge wavefist pirouette",
-      "fx": ["aurora color=sky", "laser color=sky > $judgement"]
+      "fx": ["aurora", "laser color=sky > $judgement"]
     }
   },
   "lines": {
