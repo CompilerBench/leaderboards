@@ -1,0 +1,22 @@
+#import "Kit.wyv"
+
+@interface Record : Struct
+@property UInt32 key, id;
+@end
+
+@interface Sort
++ (UInt32)run:(UInt32)seed count:(UInt32)n;
+@end
+
+@implementation Sort
++ (UInt32)run:(UInt32)seed count:(UInt32)n
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableArray<Record> *records = [MutableArray array];
+    for (UInt32 i = 0; i < n; i++) { [records addObject:(Record){.key = [dice roll] >> 20, .id = i}]; }
+    [records sortUsingComparator:^(Record a, Record b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; }];
+    UInt32 total = 0;
+    for (Record r in records) { total = [Wrap fold:total with:r.id ^ r.key]; }
+    return total;
+}
+@end

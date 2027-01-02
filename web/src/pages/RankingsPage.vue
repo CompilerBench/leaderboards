@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 import BeltCard from '../components/BeltCard.vue'
 import LadderRow from '../components/LadderRow.vue'
 import LogoMark from '../components/LogoMark.vue'
@@ -8,9 +9,11 @@ import PuppetSprite from '../components/PuppetSprite.vue'
 import SkinTag from '../components/SkinTag.vue'
 import TradeMap from '../components/TradeMap.vue'
 import { useArena } from '../composables/useArena'
-import { find, shown, standings } from '../lib/arena'
+import { link } from '../lib/address'
+import { categories, find, league, shown, slug, standings } from '../lib/arena'
 import { victory } from '../lib/showtime'
 import { decimal, t } from '../lib/words'
+import type { Token } from '../lib/words'
 import { VICTORIES } from '../motion/moves'
 
 const props = defineProps<{ belt: string }>()
@@ -19,13 +22,24 @@ const at = computed(() => { const i = data.axes.findIndex((a) => a.id === props.
 const axis = computed(() => (at.value === null ? null : data.axes[at.value]!))
 const waiting = computed(() => data.fighters.filter((f) => !f.loads))
 
-const real = computed(() => standings(data, at.value))
+/** One tag for each question, or none. */
+const questions = categories(data)
+const asked = reactive<Record<string, string>>(Object.fromEntries(questions.map((q) => [q.question, ''])))
+const wanted = computed(() => Object.values(asked).filter(Boolean))
+function clear() { for (const q of questions) asked[q.question] = '' }
+
+const real = computed(() => (wanted.value.length ? league(data, wanted.value, at.value) : standings(data, at.value)))
 const cheapest = computed(() => find(data, data.bonus.holder ?? ''))
 const MAPS = ['expressiveness', 'dev-loop', 'memory', 'disk'] as const
 const maps = computed(() => MAPS.filter((id) => data.best[data.axes.findIndex((a) => a.id === id)] !== null))
 
+/** The ladder scrolls by itself, so the maps are never far down. Another ladder starts at its top. */
+const ladder = ref<ComponentPublicInstance>()
+watch([at, wanted], () => { (ladder.value?.$el as HTMLElement | undefined)?.scrollTo(0, 0) })
+
 /** Second, first, third: the way a podium stands. */
 const podium = computed(() => [1, 0, 2].filter((n) => data.ladder[n]).map((n) => ({ n, rank: data.ladder[n]!, fighter: find(data, data.ladder[n]!.skin)! })))
+const champion = computed(() => find(data, data.ladder[0]?.id ?? ''))
 const stars = ref<InstanceType<typeof PuppetSprite>[]>([])
 let timer = 0
 onMounted(() => {
@@ -42,11 +56,16 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     <header class="title">
       <h1 tabindex="-1">{{ t('rank.title') }}</h1>
       <p>{{ t('rank.pitch') }}</p>
+      <!-- Leads to the guide for adding a language. -->
+      <a class="go dare" :href="data.join" target="_blank" rel="noopener" :title="t('roster.join')">
+        <small v-if="champion">{{ t('rank.dare', { name: champion.name }) }}</small>
+        <b>{{ t('rank.dare.go') }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H20M13 5L20 12L13 19" /></svg></b>
+      </a>
     </header>
 
     <ol v-if="podium.length" class="podium">
       <li v-for="{ n, rank, fighter } in podium" :key="fighter.id" :class="`step${n + 1}`" :style="{ '--c': fighter.color }">
-        <a :href="`#/fighter/${fighter.id}`">
+        <a :href="link('fighter', slug(data, fighter))">
           <PuppetSprite ref="stars" :fighter="fighter" />
           <span class="block"><i>{{ n + 1 }}</i><b>{{ fighter.name }}</b><SkinTag :fighter="fighter" /><em>{{ decimal(rank.score, 1) }}</em><small>{{ rank.wins }}-{{ rank.losses }}-{{ rank.draws }}</small></span>
         </a>
@@ -56,19 +75,27 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     <h2 class="shelf-title">{{ t('rank.belts') }}</h2>
     <div class="belts"><BeltCard v-for="(_, i) in data.axes" :key="i" :axis="i" :on="at === i" /></div>
 
-    <a v-if="cheapest" class="belt-card extra-belt" :href="`#/fighter/${cheapest.id}`" :style="{ '--c': cheapest.color }"><span class="lit" aria-hidden="true"><LogoMark :fighter="cheapest" :data-face="null" /></span><BeltPlate :holder="cheapest" /><span><small>{{ t('bonus.belt') }}</small><b>{{ cheapest.name }}</b> <SkinTag :fighter="cheapest" /> <em>{{ shown(data.bonus.values[cheapest.id]!, 'MiB') }}</em><i>{{ t('bonus.about') }}</i></span></a>
-
-    <h2 class="shelf-title">{{ axis ? t(`axis.${axis.id}`) : t('rank.ladder') }}<a v-if="axis" class="chip" href="#/rankings">{{ t('rank.back') }}</a></h2>
+    <h2 class="shelf-title">{{ axis ? t(`axis.${axis.id}`) : t('rank.ladder') }}<a v-if="axis" class="chip" :href="link('rankings')">{{ t('rank.back') }}</a></h2>
     <p class="about" :key="belt">{{ axis ? t(`axis.${axis.id}.about`) : t('rank.about') }}</p>
-    <TransitionGroup tag="ol" name="rungs" class="rungs">
+    <div v-if="data.ladder.length" class="sieve" role="group" :aria-label="t('rank.filter')">
+      <label v-for="{ question, tags } in questions" :key="question" :class="{ on: asked[question] }"><span>{{ t(`cat.${question}.short` as Token) }}</span>
+        <select v-model="asked[question]"><option value="">{{ t('cat.any') }}</option><option v-for="tag in tags" :key="tag" :value="tag">{{ t(`tag.${tag}` as Token) }}</option></select>
+      </label>
+      <button v-if="wanted.length" type="button" class="chip" @click="clear()">{{ t('rank.clear') }}</button>
+      <a class="all" :href="link('category')">{{ t('cat.back') }}</a>
+    </div>
+    <TransitionGroup ref="ladder" tag="ol" name="rungs" class="rungs">
       <LadderRow v-for="r in real.list" :key="r.fighter.lang" v-bind="r" :axis="at" :best="real.best" />
     </TransitionGroup>
-    <p v-if="!real.list.length" class="about">{{ t('rank.empty') }}</p>
+    <p v-if="!real.list.length" class="about">{{ t(wanted.length ? 'rank.nobody' : 'rank.empty') }}</p>
+
+    <!-- It is worth no points, so it doesn't stand between the belts and the ladder they sort. -->
+    <a v-if="cheapest" class="belt-card extra-belt" :href="link('fighter', slug(data, cheapest))" :style="{ '--c': cheapest.color }"><span class="lit" aria-hidden="true"><LogoMark :fighter="cheapest" :data-face="null" /></span><BeltPlate :holder="cheapest" /><span><small>{{ t('bonus.belt') }}</small><b>{{ cheapest.name }}</b> <SkinTag :fighter="cheapest" /> <em>{{ shown(data.bonus.values[cheapest.id]!, 'MiB') }}</em><i>{{ t('bonus.about') }}</i></span></a>
 
     <template v-if="waiting.length">
       <h2 class="shelf-title">{{ t('rank.waiting') }}</h2>
       <ul class="bench">
-        <li v-for="f in waiting" :key="f.id"><a :href="`#/fighter/${f.id}`"><LogoMark :fighter="f" />{{ f.name }}<small>{{ t('roster.unranked') }}</small></a></li>
+        <li v-for="f in waiting" :key="f.id"><a :href="link('fighter', slug(data, f))"><LogoMark :fighter="f" />{{ f.name }}<small>{{ t('roster.unranked') }}</small></a></li>
         <li><a class="open" :href="data.join" target="_blank" rel="noopener">{{ t('rank.open') }}</a></li>
       </ul>
     </template>
@@ -82,15 +109,47 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 </template>
 
 <style>
+.rankings .title {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.dare {
+  display: grid;
+  justify-items: center;
+  gap: .2rem;
+  min-height: 0;
+  padding: .45rem 1.1rem .5rem;
+  --plate: #c93329;
+  --btn-ink: #fff;
+}
+
+.dare small {
+  font: 600 .75rem/1.2 var(--body);
+  text-transform: none;
+}
+
+.dare b {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font: italic 900 1.08rem/1 var(--shout);
+}
+
+.dare svg {
+  width: .95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+}
+
 .podium {
   list-style: none;
   margin: 0 auto;
-  padding: 1.5rem 0 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 15rem));
+  grid-template-columns: repeat(3, minmax(0, 15em));
   justify-content: center;
   align-items: end;
-  gap: .5rem;
+  gap: .5em;
 }
 
 .podium li {
@@ -101,33 +160,38 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -5rem -20% 0;
+  inset: -5em -20% 0;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 48%, transparent), transparent);
 }
 
 .podium a {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   color: var(--ink);
   text-decoration: none;
 }
 
 .podium .puppet {
-  width: 8.5rem;
+  width: 7.2em;
   z-index: 1;
-  margin-bottom: .75rem;
+  margin-bottom: .75em;
 }
 
 .podium .step1 .puppet {
-  width: 11.5rem;
+  width: 9.4em;
+}
+
+.podium .step3 .puppet {
+  width: 6.4em;
 }
 
 /* The top of the block, seen from slightly above. */
 .block::before {
   content: "";
   position: absolute;
-  inset: -1.5rem 0 auto;
-  height: 1.5rem;
+  inset: -1.5em 0 auto;
+  height: 1.5em;
   clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
   background: radial-gradient(60% 130% at 50% 60%, rgb(0 0 0/.42), transparent), linear-gradient(180deg, color-mix(in srgb, var(--c) 52%, #0f0c18), color-mix(in srgb, var(--c) 82%, #fff));
 }
@@ -138,46 +202,115 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   display: grid;
   justify-items: center;
   align-content: start;
-  padding: .7rem .5rem;
-  min-height: 7.4rem;
+  padding: .45em .5em .5em;
+  min-height: 7.7em;
   border: 1px solid color-mix(in srgb, var(--c) 60%, var(--border));
   border-bottom: 0;
-  border-top: .16rem solid color-mix(in srgb, var(--c) 62%, #fff);
+  border-top: .16em solid color-mix(in srgb, var(--c) 62%, #fff);
   background: linear-gradient(180deg, color-mix(in srgb, var(--c) 48%, #14101f), var(--card));
 }
 
 .step1 .block {
-  min-height: 10.4rem;
+  min-height: 9em;
 }
 
+/* The text has to fit into the lowest one, or it stands as high as the one before it. */
 .step3 .block {
-  min-height: 6.4rem;
+  min-height: 0;
+  padding-block: .3em;
+  line-height: 1.3;
 }
 
 .block i {
-  font: italic 900 2.2rem/1 var(--shout);
-  color: #fff;
+  font: italic 900 2.2em/1 var(--shout);
+  color: #e3eaf5;
+}
+
+.step3 .block i {
+  font-size: 1.75em;
+  color: #f0a06a;
 }
 
 .step1 .block i {
-  font-size: 3.4rem;
+  font-size: 3em;
   color: #ffd977;
-  text-shadow: 0 0 1.4rem rgb(255 190 60/.7);
+  text-shadow: 0 0 1.4em rgb(255 190 60/.7);
 }
 
 .block b {
-  font: 800 1.25rem/1.2 var(--shout);
+  font: 800 1.25em/1.2 var(--shout);
   text-transform: uppercase;
 }
 
 .block em {
-  font: 700 1.05rem/1.2 var(--shout);
+  font: 700 1.05em/1.2 var(--shout);
 }
 
 .block small {
   color: var(--ink);
   opacity: .8;
   font-variant-numeric: tabular-nums;
+}
+
+/* One line where there is room for it, so the ladder starts sooner. */
+.rankings .about {
+  max-width: none;
+  margin-bottom: .6rem;
+}
+
+/* Four questions above the ladder. What you leave open doesn't matter. */
+.sieve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .6rem;
+  margin: 0 0 .5rem;
+}
+
+.sieve label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-left: .7rem;
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  background: var(--card);
+  color: var(--muted);
+  font: 600 .82rem/1 var(--body);
+}
+
+.sieve span {
+  white-space: nowrap;
+}
+
+.sieve label.on {
+  border-color: var(--teal);
+  box-shadow: 0 0 .9rem color-mix(in srgb, var(--glow) 45%, transparent);
+}
+
+.sieve select {
+  min-height: 2.3rem;
+  padding: 0 .5rem;
+  border: 0;
+  border-radius: .45rem;
+  background: none;
+  color: var(--ink);
+  font: 700 .95rem/1 var(--shout);
+}
+
+.sieve option {
+  background: var(--card);
+}
+
+.sieve .chip {
+  min-height: 2.3rem;
+  background: none;
+  color: var(--ink);
+}
+
+.sieve .all {
+  margin-left: auto;
+  font-size: .88rem;
 }
 
 .bench {
@@ -221,6 +354,45 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 @media (max-width:42rem) {
+  .sieve label {
+    flex: 1 1 calc(50% - .6rem);
+  }
+
+  .sieve select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width:60rem) {
+  .rankings .title {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dare {
+    justify-self: start;
+    margin: .5rem 0 1.5rem .3rem;
+  }
+}
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .dare svg {
+    transition: translate .2s;
+  }
+
+  .dare:hover svg {
+    translate: .35rem;
+  }
+}
+
+/* A taller window gets a bigger podium. From 900 pixels up, half of the first row of the ladder still shows. */
+@media (min-width:42.01rem) {
+  .podium {
+    font-size: clamp(1rem, 5vh - 1.73rem, 1.45rem);
+  }
+}
+
+@media (max-width:42rem) {
   .podium .puppet {
     width: 6rem;
   }
@@ -229,8 +401,20 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     width: 7.6rem;
   }
 
+  .podium .step3 .puppet {
+    width: 5.4rem;
+  }
+
   .block b {
     font-size: .95rem;
+  }
+}
+
+@media (max-width:23rem) {
+  .block b {
+    max-width: 100%;
+    font-size: .8rem;
+    overflow-wrap: anywhere;
   }
 }
 

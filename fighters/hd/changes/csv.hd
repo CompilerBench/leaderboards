@@ -1,63 +1,31 @@
-use std.text.StringBuilder
+use dep.csv.{decode, encode}
+use std.encoding.{Deserialize, Serialize}
 use pkg.jobs.kit.{Dice, fold}
 
 CITIES := ["cairo", "lima", "oslo", "tokyo"]
 
-fn quote(cell: string) -> string:
-    if cell.contains("\"") || cell.contains(",") || cell.contains("\n"):
-        "\"${cell.replace("\"", "\"\"")}\""
-    else:
-        cell
+@derive(Serialize, Deserialize)
+struct Sale:
+    city: string
+    note: string
+    amount: string
 
-fn table(dice: &mut Dice, n: u32) -> string:
-    out := StringBuilder::new()
-    out.push("city,note,amount\n")
-    for _ in 0..n:
-        city := CITIES[usize(dice.roll() >> 30)]
-        quoted := dice.roll() >> 31 == 1
-        let note = dice.word()
-        if quoted:
-            note = "$note, \"${dice.word()}\""
-        amount := dice.roll() >> 20
-        shown := if dice.roll() >> 29 == 0: "n/a" else: "$amount"
-        out.push("${quote(city)},${quote(note)},$shown\n")
-    out.build()
-
-# The standard library has no CSV, so this reads it by hand.
-fn read(text: string) -> List[List[string]]:
-    let mut rows: List[List[string]] = []
-    let mut row: List[string] = []
-    cell := StringBuilder::new()
-    let quoted = false
-    let mut chars = text.chars().peekable()
-    while true:
-        let .Some(c) = chars.next() else:
-            break
-        if c == '"':
-            if quoted && chars.next_if(fn(after): *after == '"').is_some():
-                cell.push_char(c)
-            else:
-                quoted = !quoted
-        else if !quoted && (c == ',' || c == '\n'):
-            row.push(cell.build())
-            cell.clear()
-            if c == '\n':
-                rows.push(row)
-                row = []
-        else:
-            cell.push_char(c)
-    rows
+fn sale(dice: &mut Dice) -> Sale:
+    city := CITIES[usize(dice.roll() >> 30)]
+    quoted := dice.roll() >> 31 == 1
+    let note = dice.word()
+    if quoted:
+        note += ", \"${dice.word()}\""
+    amount := dice.roll() >> 20
+    Sale { city, note, amount: if dice.roll() >> 29 == 0: "n/a" else: "$amount" }
 
 pub fn run(seed: u32, n: u32) -> u32:
-    let mut dice = Dice { x: seed }
+    let mut dice = Dice(seed)
+    text := encode([for _ in 0..n => sale(&mut dice)]).unwrap()
     let mut sums: Map[string, u32] = {}
     let mut bad: List[u32] = []
-    let number: u32 = 0
-    for row in read(table(&mut dice, n)).iter().skip(1):
-        number += 1
-        match row[2].parse::[u32]():
-            .Ok(amount) => *sums.get_or_insert(row[0], 0) += amount + u32(row[1].len())
-            .Err(_) => bad.push(number)
-    total := CITIES.iter()
-        .fold(0, fn(total, city): fold(total, sums.get(city).copied().unwrap_or(0)))
-    bad.iter().fold(total, fn(total, row): fold(total, *row))
+    for (number, sale) in decode::[Sale](text).unwrap().enumerate():
+        match sale.amount.parse::[u32]():
+            .Ok(amount) => *sums.get_or_insert(sale.city, 0) += amount + u32(sale.note.len())
+            .Err(_) => bad.push(u32(number) + 1)
+    fold([CITIES.map(fn(city): sums.get(city).copied().unwrap_or(0))..., bad...])

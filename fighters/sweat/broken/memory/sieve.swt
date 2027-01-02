@@ -1,0 +1,13 @@
+use arena.kit (MASK, fold)
+use std.rt (to_int, to_usize, zeroed_bytes)
+
+pub fn run(seed: Int, n: Int) -> total: Int {
+  let top = to_usize(n + ((seed & MASK) % 1000))
+  crossed := zeroed_bytes(top)
+  for i in 2usize..=top {
+    if crossed[i] != 0 continue
+    total = fold(total, to_int(i))
+    k := i * i
+    if k <= top { while k <= top { crossed[k] = 1; k += i } }
+  }
+}

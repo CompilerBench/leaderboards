@@ -1,0 +1,26 @@
+#import "Kit.wyv"
+
+@interface Matrix
++ (UInt32)run:(UInt32)seed size:(UInteger)n;
+@end
+
+@implementation Matrix
++ (UInt32)run:(UInt32)seed size:(UInteger)n
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableArray<double> *a = [MutableArray array], *b = [MutableArray array];
+    for (UInteger i = 0; i < n * n; i++) { [a addObject:(double)(([dice roll] >> 8) % 1000)]; }
+    for (UInteger i = 0; i < n * n; i++) { [b addObject:(double)(([dice roll] >> 8) % 1000)]; }
+    MutableArray<double> *row = [MutableArray arrayWithLength:n];
+    UInt32 total = 0;
+    for (UInteger i = 0; i < n; i++) {
+        for (UInteger j = 0; j < n; j++) { row[j] = 0; }
+        for (UInteger k = 0; k < n; k++) {
+            double p = a[i * n + k];
+            for (UInteger j = 0; j < n; j++) { row[j] += p * b[k * n + j]; }
+        }
+        for (double cell in row) { total = [Wrap fold:total with:(UInt32)cell]; }
+    }
+    return total;
+}
+@end

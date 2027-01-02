@@ -1,0 +1,32 @@
+struct Shape { state: u32, kind: u32 }
+struct Impact { state: u32, value: u32 }
+
+fn hit(s: Shape, x: u32) -> Impact {
+    let v = s.state;
+    let add = (v + x) & -u32(s.kind == 0u);
+    let scale = ((v ^ x) * 31u) & -u32(s.kind == 1u);
+    let turn = ((v << 5u | v >> 27u) + x) & -u32(s.kind == 2u);
+    let count = (v + 1u) & -u32(s.kind == 3u);
+    let mixed = ((v + x) ^ (v >> 7u)) & -u32(s.kind == 4u);
+    return Impact((add | scale) | (turn | count) | mixed, (add>>3u ^ scale>>5u) ^ (turn ^ count*x) ^ mixed>>1u);
+}
+
+job shapes(x: u32, steps: u32) -> u32 {
+    let objects = new Shape[1024u];
+    each i in 1024u {
+        x = draw(x);
+        objects[i] = Shape(x, x % 5u);
+    }
+    each step in steps {
+        let i = (x >> 12u) & 1023u;
+        let result = objects[i].hit(x);
+        objects[i].state = result.state;
+        x = draw(x) ^ result.value;
+    }
+    each i in 1024u {
+        let result = objects[i].hit(1u);
+        objects[i].state = result.state;
+        x = x * 33u + result.value;
+    }
+    return x;
+}

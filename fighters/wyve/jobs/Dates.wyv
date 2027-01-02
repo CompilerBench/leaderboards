@@ -1,0 +1,27 @@
+#import "Kit.wyv"
+
+@interface Dates
++ (UInt32)run:(UInt32)seed count:(UInt32)n;
+@end
+
+@implementation Dates
++ (UInt32)run:(UInt32)seed count:(UInt32)n
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    TimeZone *utc = [TimeZone timeZoneForSecondsFromGMT:0];
+    DateFormatter *f = [[DateFormatter alloc] init];
+    f.dateFormat = @"yyyy-MM-dd";
+    f.timeZone = utc;
+    UInt32 total = 0;
+    for (UInt32 i = 0; i < n; i++) {
+        Date *day = [Date dateWithTimeIntervalSince1970:(double)([dice roll] % 40000) * 86400];
+        String *text = [f stringFromDate:day];
+        Result<Date *> *back = [f dateFromString:text];
+        if (!back.ok || ![back.value isEqualToDate:day]) { return 0; }
+        // 1 is Sunday there, and 7 here
+        Integer weekday = ([day componentsInTimeZone:utc].weekday + 5) % 7 + 1;
+        total = [Wrap fold:total with:[Wrap hash:[String stringWithFormat:@"%@ %d", text, weekday]]];
+    }
+    return total;
+}
+@end

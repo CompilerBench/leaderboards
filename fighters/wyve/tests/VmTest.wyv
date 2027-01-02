@@ -1,0 +1,15 @@
+#import "../jobs/Vm.wyv"
+#import "Check.wyv"
+
+@interface VmTest
++ (void)run:(Check *)check;
+@end
+
+@implementation VmTest
++ (void)run:(Check *)check
+{
+    [check that:@"vm" gives:0xdda98940 not:[Vm run:1 loops:50]];
+    [check that:@"vm" gives:0x7d1037e7 not:[Vm run:9 loops:50]];
+    [check that:@"vm" gives:0x65ab6881 not:[Vm run:2026 loops:50]];
+}
+@end

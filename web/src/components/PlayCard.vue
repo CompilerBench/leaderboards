@@ -22,7 +22,7 @@ onMounted(() => window.setTimeout(() => first.value?.focus({ preventScroll: true
     <p>{{ text }}</p>
     <div>
       <button v-if="won && !peak" ref="first" type="button" class="fight" @click="play.climb"><span>{{ t('play.next', { level: t(`play.level.${play.level.value + 1}` as 'play.level.1') }) }}</span></button>
-      <button v-else ref="first" type="button" class="fight" @click="play.again"><span>{{ t('controls.rematch') }}</span></button>
+      <button v-else ref="first" type="button" class="fight" data-punch @click="play.again"><span>{{ t('controls.rematch') }}</span></button>
       <button type="button" class="quit" @click="leave">{{ t('play.quit') }}</button>
     </div>
     <small>{{ t('play.promise') }}</small>

@@ -2,6 +2,7 @@
   "color": "#f7a41d",
   "tile": "#3d2a0c",
   "paint": "ink",
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["manual"], "style": ["imperative"]},
   "entrance": "beam",
   "moves": {
     "comptime-charge": {"name": "Comptime Charge", "feature": "Code that runs at compile time", "icon": "clock", "script": "charge leap hammer backflip", "fx": ["runes text=comptime", "shell > drop shape=hourglass size=1.8 > slowmo + blast"]},

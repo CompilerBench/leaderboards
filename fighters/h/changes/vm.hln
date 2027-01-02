@@ -1,0 +1,130 @@
+import "std/str" as str
+
+const program = "get 0 push 1664525 mul push 1013904223 add set 0\nget 0 push 13 shr push 255 and set 2\nget 2 load get 0 xor push 5 rot get 2 store\nget 1 get 2 load add set 1\nget 3 push 4294967295 add set 3\nget 3 jump 0 halt"
+
+enum Op
+  op_push
+  op_get
+  op_set
+  op_load
+  op_store
+  op_add
+  op_mul
+  op_xor
+  op_and
+  op_shr
+  op_rot
+  op_jump
+  op_halt
+end
+
+struct Inst
+  op: Op
+  arg: U32
+end
+
+def parse_op(tok: String) -> Op
+  if tok == "push"
+    Op.op_push
+  elsif tok == "get"
+    Op.op_get
+  elsif tok == "set"
+    Op.op_set
+  elsif tok == "load"
+    Op.op_load
+  elsif tok == "store"
+    Op.op_store
+  elsif tok == "add"
+    Op.op_add
+  elsif tok == "mul"
+    Op.op_mul
+  elsif tok == "xor"
+    Op.op_xor
+  elsif tok == "and"
+    Op.op_and
+  elsif tok == "shr"
+    Op.op_shr
+  elsif tok == "rot"
+    Op.op_rot
+  elsif tok == "jump"
+    Op.op_jump
+  else
+    Op.op_halt
+  end
+end
+
+def assemble(text: String) -> Array[Inst]
+  code = Array[Inst].new()
+  for tok in str.fields(text)
+    arg = str.parse_u64(tok)
+    if arg != nil
+      last = code.len - 1
+      code[last] = Inst.new(code[last].op, arg.to_u32)
+    else
+      code.push(Inst.new(parse_op(tok), 0))
+    end
+  end
+  code
+end
+
+def execute(code: Array[Inst], seed: U32, loops: U32) -> U32
+  slots = StaticArray[U32, 4].zero()
+  slots[0] = seed
+  slots[3] = loops
+  mem = StaticArray[U32, 256].zero()
+  stack = StaticArray[U32, 64].zero()
+  top: Usize = 0
+  at: Usize = 0
+  while true
+    ins = code[at]
+    at += 1
+    match ins.op
+    when .op_push
+      stack[top] = ins.arg
+      top += 1
+    when .op_get
+      stack[top] = slots[ins.arg.to_usize]
+      top += 1
+    when .op_set
+      top -= 1
+      slots[ins.arg.to_usize] = stack[top]
+    when .op_load
+      stack[top - 1] = mem[stack[top - 1].to_usize]
+    when .op_store
+      top -= 2
+      mem[stack[top + 1].to_usize] = stack[top]
+    when .op_add
+      top -= 1
+      stack[top - 1] += stack[top]
+    when .op_mul
+      top -= 1
+      stack[top - 1] *= stack[top]
+    when .op_xor
+      top -= 1
+      stack[top - 1] ^= stack[top]
+    when .op_and
+      top -= 1
+      stack[top - 1] &= stack[top]
+    when .op_shr
+      top -= 1
+      stack[top - 1] >>= stack[top]
+    when .op_rot
+      top -= 1
+      a = stack[top - 1]
+      b = stack[top] & 31
+      stack[top - 1] = (a << b) | (a >> ((32 - b) & 31))
+    when .op_jump
+      top -= 1
+      if stack[top] != 0
+        at = ins.arg.to_usize
+      end
+    when .op_halt
+      return slots[1]
+    end
+  end
+  slots[1]
+end
+
+def run(seed: U32, loops: I64) -> U32
+  execute(assemble(program), seed, loops.to_u32)
+end

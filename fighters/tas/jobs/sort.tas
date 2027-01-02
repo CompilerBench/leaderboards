@@ -1,22 +1,12 @@
 use "kit.tas"
 use std.sort
 
-pub fn job_sort(seed: i64, a1: i64, a2: i64) -> i64 {
-    let n = a1
-    let _unused = a2
-    var rng = kit_rng_new(seed)
+pub fn job_sort(seed: i64, n: i64, unused: i64) -> i64 {
+    var rng = KitRng.new(seed)
     var records = Vec.with_capacity(n)
-    for i in 0..n {
-        let key = kit_roll(mut rng) >> 20
-        records.push((key << 32) | i)
-    }
+    for i in 0..n { records.push(((rng.roll() >> 20) << 32) | i) }
     std.sort.i64(mut records)
-    var total: i64 = 0
-    for i in 0..n {
-        let rec = records[i]
-        let key = rec >> 32
-        let id = rec & 4294967295
-        total = kit_mask(total * 31 + (id ^ key))
-    }
+    var total = 0
+    for r in records { total = kit_mask(total * 31 + ((r & U32) ^ (r >> 32))) }
     total
 }

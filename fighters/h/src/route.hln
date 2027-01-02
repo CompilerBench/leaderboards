@@ -1,0 +1,70 @@
+import "kit"
+import "std/nogc_collections" as col
+
+struct Road
+  to: U32
+  cost: U32
+end
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  m = n.to_usize
+  nu = n.to_u32
+  roads = Heap.alloc_slice[Road](m * 5)
+  defer Heap.free_slice(roads)
+  i: Usize = 0
+  while i < m
+    base = i * 5
+    e: Usize = 0
+    while e < 4
+      to = dice.roll() % nu
+      cost: U32 = 1 + (dice.roll() >> 24)
+      roads[base + e] = Road.new(to, cost)
+      e += 1
+    end
+    roads[base + 4] = Road.new(((i + 1) % m).to_u32, 200)
+    i += 1
+  end
+  inf: U32 = 0xFFFFFFFF
+  best = Heap.alloc_slice[U32](m)
+  defer Heap.free_slice(best)
+  i = 0
+  while i < m
+    best[i] = inf
+    i += 1
+  end
+  best[0] = 0
+  queue = col.binary_heap_with_capacity[U64](m, &col.cmp_u64)
+  queue.push(0)
+  while !queue.is_empty()
+    top = queue.pop()
+    if top == nil
+      break
+    end
+    far = (top >> 32).to_u32
+    at = top.to_u32
+    if far > best[at.to_usize]
+      next
+    end
+    base = at.to_usize * 5
+    e: Usize = 0
+    while e < 5
+      r = roads[base + e]
+      nd = far + r.cost
+      to_i = r.to.to_usize
+      if nd < best[to_i]
+        best[to_i] = nd
+        queue.push((nd.to_u64 << 32) | r.to.to_u64)
+      end
+      e += 1
+    end
+  end
+  queue.deinit()
+  total: U32 = 0
+  i = 0
+  while i < m
+    total = kit.fold(total, best[i])
+    i += 1
+  end
+  total
+end

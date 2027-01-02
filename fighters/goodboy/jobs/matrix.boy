@@ -1,0 +1,17 @@
+job matrix(seed: u32, n: u32) -> u32 {
+    if n > 65535u { panic("matrix too large"); }
+    let size = n * n;
+    let a = new f64[size];
+    let b = new f64[size];
+    each i in size {
+        seed = draw(seed);
+        a[i] = f64((seed >> 8u) % 1000u);
+    }
+    each i in size {
+        seed = draw(seed);
+        b[i] = f64((seed >> 8u) % 1000u);
+    }
+    let product = matmul(a, b, n, n, n);
+    fold total by i in size times 31u { yield u32(int(product[i])); }
+    return total;
+}

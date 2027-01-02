@@ -1,4 +1,4 @@
-import { AdditiveBlending, BoxGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide, Group, HalfFloatType, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderTarget } from 'three'
+import { AdditiveBlending, BoxGeometry, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide, Group, HalfFloatType, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderTarget } from 'three'
 import type { BufferGeometry, MeshLambertMaterial, Object3D, Scene, WebGLRenderer } from 'three'
 import { markPaint, markParts, monogram } from '../lib/mark'
 import type { Fighter } from '../lib/types'
@@ -21,6 +21,7 @@ const sides = [-1, 1]
 const emblem = ({ logo }: Fighter, size: number, depth: number): BufferGeometry =>
   logo ? solid(logo.path, { scale: size / 24, depth, bevel: size * 0.012, curve: 12, even: true }).translate(-size / 2, size / 2, depth / 2) : slab(size, size, size * 0.22, depth, 0.05)
 function swap(mesh: Mesh, g: BufferGeometry) {
+  mesh.visible = true // there was nothing to show before
   mesh.geometry.dispose()
   mesh.geometry = g
 }
@@ -167,6 +168,7 @@ export function holograms(): Show {
       fragmentShader: 'varying vec3 n,e; varying float y; uniform vec3 tint; uniform float t; void main(){ float rim=pow(1.-abs(dot(n,e)),1.5); float line=.72+.28*sin(y*46.-t*7.); vec3 c=(mix(tint,vec3(1.),.1)*.26+tint*rim*1.25)*line; gl_FragColor=vec4(c*(.93+.07*sin(t*37.)),1.); }',
     })
     const logo = new Mesh<BufferGeometry, ShaderMaterial>(new BoxGeometry(), light)
+    logo.visible = false
     const hold = new Group()
     hold.position.set(s * 3.6, 2.95, -11.8)
     const cone = new Mesh(new ConeGeometry(1.5, 3.2, 36, 1, true).rotateX(Math.PI), new MeshBasicMaterial({ transparent: true, opacity: 0.09, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false }))
@@ -204,6 +206,7 @@ export function iceStatues(): Show {
   const all = sides.map((s) => {
     const ice = cel({ color: '#a9e4f7', flatShading: true, haze: 0.08 })
     const logo = new Mesh<BufferGeometry, MeshLambertMaterial>(new BoxGeometry(), ice)
+    logo.visible = false
     const hold = new Group()
     hold.position.set(s * 3.6, 2.7, -11.6)
     hold.rotation.y = -s * 0.32
@@ -228,6 +231,67 @@ export function iceStatues(): Show {
     tick(time, _, excited) {
       // A light somewhere inside breathes, faster when it gets loud.
       all.forEach(({ ice }, n) => { ice.emissiveIntensity = 0.14 + Math.sin(time * (1.2 + excited * 3) + n * 3) * 0.07 })
+    },
+  }
+}
+
+/** The jungle: a slice of a giant tree for each of them, hanging from lianas, with the logo burnt in and still glowing. */
+export function rounds(): Show {
+  const root = new Group()
+  const bark = cel({ color: '#4b3826', shine: 0, rim: 0, haze: 0.12 })
+  const wood = cel({ shine: 0, rim: 0, haze: 0.12, map: paint(256, 256, (c) => {
+    c.fillStyle = '#d9a866'
+    c.fillRect(0, 0, 256, 256)
+    c.strokeStyle = 'rgb(140 88 44/.55)'
+    for (let r = 8; r < 128; r += 9) {
+      c.lineWidth = 1.5 + (r % 4)
+      c.beginPath()
+      c.ellipse(124, 130, r, r * 0.95, 0.4, 0, 7)
+      c.stroke()
+    }
+  }) })
+  const green = cel({ color: '#4fa83c', flatShading: true, shine: 0, rim: 0, haze: 0.12 })
+  const all = sides.map((s) => {
+    const glow = new MeshBasicMaterial({ fog: false })
+    const logo = new Mesh<BufferGeometry, MeshBasicMaterial>(new BoxGeometry(), glow)
+    logo.visible = false
+    logo.position.z = 0.3
+    const disc = new Mesh(new CylinderGeometry(1.5, 1.5, 0.42, 26).rotateX(Math.PI / 2), bark)
+    const face = new Mesh(new CircleGeometry(1.34, 32), wood)
+    face.position.z = 0.22
+    // It swings from a point high above, so everything hangs below the group.
+    const hold = new Group()
+    hold.position.set(s * 3.6, 7.6, -11)
+    const load = new Group()
+    load.position.y = -4.7
+    load.add(disc, face, logo)
+    for (const x of [-0.85, 0.85]) {
+      const rope = new Mesh(new CylinderGeometry(0.05, 0.05, 4, 6), green)
+      rope.position.set(x, 3.1, 0)
+      load.add(rope)
+    }
+    for (const [x, y, r] of [[-0.95, 1.2, 0.34], [-0.45, 1.42, 0.27], [0.85, 1.25, 0.36], [1.36, 0.7, 0.2], [-1.3, -0.75, 0.22]] as const) {
+      const lump = new Mesh(new SphereGeometry(r, 8, 6), green)
+      lump.scale.set(1.3, 0.7, 1)
+      lump.position.set(x, y, 0.12)
+      load.add(lump)
+    }
+    hold.add(load)
+    root.add(pen(hold, 0.6))
+    return { logo, glow, hold, tint: new Color() }
+  })
+  return {
+    root,
+    dress(n, fighter, color) {
+      swap(all[n]!.logo, emblem(fighter, 1.7, 0.08))
+      all[n]!.tint.copy(color)
+    },
+    tick(time, _, excited) {
+      all.forEach(({ hold, glow, tint }, n) => {
+        hold.rotation.z = Math.sin(time * 0.9 + n * 1.7) * (0.02 + excited * 0.05)
+        // Embers in the lines. They flare up when it gets loud.
+        glow.color.copy(tint).multiplyScalar(1 + excited * 0.5 + Math.sin(time * 2.3 + n * 2) * 0.12)
+      })
     },
   }
 }

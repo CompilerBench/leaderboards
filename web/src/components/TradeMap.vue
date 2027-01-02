@@ -1,72 +1,61 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref } from 'vue'
 import { useArena } from '../composables/useArena'
+import { link } from '../lib/address'
 import { headline } from '../lib/arena'
-import { spread } from '../lib/spread'
+import { plot, reading, unitOf } from '../lib/tradeoff'
 import type { AxisId } from '../lib/types'
+import type { Token } from '../lib/words'
 import { t } from '../lib/words'
 import LogoMark from './LogoMark.vue'
+import SheetDialog from './SheetDialog.vue'
+import TradePlot from './TradePlot.vue'
 
-/** Speed against one other stat. Everybody on the edge is unbeaten at both, and in the shade somebody beats you twice. */
+/** One chart on a card. A click anywhere on it opens the big one. */
 const props = defineProps<{ axis: AxisId }>()
 const { data } = useArena()
-const id = useId()
-const [WIDE, HIGH, PAD] = [320, 206, 22]
 const at = (axis: AxisId) => data.axes.findIndex((a) => a.id === axis)
 const [x, y] = [at('peak'), at(props.axis)]
+/** What the numbers along an axis are. */
+const meaning = (id: AxisId) => t(`rank.maps.${id}` as Token)
+const card = ref<HTMLElement>()
+const small = ref<InstanceType<typeof TradePlot>>()
+const open = ref(false)
 const hot = ref<string | null>(null)
-const all = data.fighters.filter((f) => typeof f.loads?.[x] === 'number' && typeof f.loads[y] === 'number')
-/** Smaller marks when there are many. */
-const SIZE = Math.max(11, Math.min(25, 100 / Math.sqrt(all.length || 1)))
-const dots = computed(() => {
-  const place = (i: number, load: number, room: number) => {
-    const loads = all.map((f) => f.loads![i]!)
-    const [low, high] = [Math.min(...loads), Math.max(...loads)]
-    return PAD + (high === low ? 0.5 : (high - load) / (high - low)) * (room - 2 * PAD)
-  }
-  const points = all.map((f) => ({ x: place(x, f.loads![x]!, WIDE), y: HIGH - place(y, f.loads![y]!, HIGH) }))
-  const marks = spread(points, SIZE + 6, WIDE, HIGH)
-  return all.map((f, i) => ({
-    f, ...points[i]!, mark: marks[i]!, away: Math.hypot(points[i]!.x - marks[i]!.x, points[i]!.y - marks[i]!.y) > SIZE * 0.3,
-    edge: !all.some((g) => g !== f && g.loads![x]! <= f.loads![x]! && g.loads![y]! <= f.loads![y]!),
-  }))
-})
-const edge = computed(() => {
-  const steps = dots.value.filter((d) => d.edge).toSorted((a, b) => a.x - b.x)
-  return steps.length ? `M0 ${steps[0]!.y.toFixed(1)}${steps.map((d) => `V${d.y.toFixed(1)}H${d.x.toFixed(1)}`).join('')}V${HIGH}` : ''
-})
-const picked = computed(() => dots.value.find((d) => d.f.id === hot.value))
+const picked = computed(() => data.fighters.find((f) => f.id === hot.value))
+const edge = computed(() => plot(data.fighters, x, y, 1, 1, 0).filter((d) => d.edge).toSorted((a, b) => a.x - b.x).map((d) => d.f))
+/** A phone is held upright, and so is its chart. */
+const room = ref({ wide: 960, high: 500 })
+
+function show() {
+  hot.value = null
+  room.value = window.innerWidth < 720 ? { wide: 360, high: 400 } : { wide: 960, high: 500 }
+  open.value = true
+}
 </script>
 
 <template>
-  <figure class="map" :class="{ busy: picked }">
-    <figcaption><b>{{ t(`axis.${axis}`) }}</b><span v-if="picked"><em :style="{ '--c': picked.f.color }">{{ picked.f.name }}</em> {{ headline(data, picked.f, y) }}</span></figcaption>
-    <svg class="plot" :viewBox="`0 0 ${WIDE} ${HIGH}`" role="img" :aria-label="t('rank.maps.alt', { axis: t(`axis.${axis}`) })">
-      <defs>
-        <linearGradient :id="`${id}shade`" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--glow)" stop-opacity=".34" /><stop offset=".75" stop-color="var(--glow)" stop-opacity=".03" /></linearGradient>
-        <linearGradient :id="`${id}line`" gradientUnits="userSpaceOnUse" x1="0" y1="0" :x2="WIDE" :y2="HIGH"><stop offset="0" stop-color="#e6dcff" /><stop offset="1" stop-color="var(--glow)" /></linearGradient>
-      </defs>
-      <path class="grid" :d="[1, 2, 3].map((n) => `M${WIDE * n / 4} 0V${HIGH}M0 ${HIGH * n / 4}H${WIDE}`).join('')" />
-      <path class="shade" :d="`${edge}H0Z`" :fill="`url(#${id}shade)`" />
-      <path class="edge halo" :d="edge" pathLength="1" />
-      <path class="edge" :d="edge" pathLength="1" :stroke="`url(#${id}line)`" />
-      <path class="axes" :d="`M0 0V${HIGH}H${WIDE}`" />
-      <path v-if="picked" class="cross" :d="`M0 ${picked.y}H${picked.x}V${HIGH}`" :style="{ '--c': picked.f.color }" />
-      <g v-for="d in dots" :key="`p${d.f.id}`" class="true" :class="{ hot: hot === d.f.id }" :style="{ '--c': d.f.color }">
-        <template v-if="d.away"><line :x1="d.x" :y1="d.y" :x2="d.mark.x" :y2="d.mark.y" /><circle :cx="d.x" :cy="d.y" r="2.6" /></template>
-      </g>
-      <a
-        v-for="(d, i) in dots" :key="d.f.id" :href="`#/fighter/${d.f.lang}`" :class="{ edged: d.edge, hot: hot === d.f.id }" :style="{ '--i': i, '--c': d.f.color }"
-        :aria-label="`${d.f.name}: ${headline(data, d.f, y)}, ${headline(data, d.f, x)}`" :transform="`translate(${d.mark.x.toFixed(1)} ${d.mark.y.toFixed(1)})`"
-        @pointerenter="hot = d.f.id" @pointerleave="hot = null" @focus="hot = d.f.id" @blur="hot = null"
-      >
-        <g class="chip">
-          <rect :x="-SIZE / 2 - 1" :y="-SIZE / 2 - 1" :width="SIZE + 2" :height="SIZE + 2" :rx="SIZE * .27" />
-          <g :transform="`translate(${-SIZE / 2} ${-SIZE / 2}) scale(${SIZE / 48})`"><LogoMark :fighter="d.f" :data-face="null" width="48" height="48" /></g>
-        </g>
-      </a>
-    </svg>
-    <p><span v-if="picked">{{ headline(data, picked.f, x) }}</span><b>{{ t('axis.peak') }}</b></p>
+  <figure ref="card" class="map" :class="{ away: open }" @pointermove="small?.seek($event)" @pointerleave="hot = null">
+    <figcaption><b><span data-share="title">{{ t(`axis.${axis}`) }}</span></b>
+      <button type="button" class="grow" :aria-label="t('rank.maps.open', { axis: t(`axis.${axis}`) })" @click="show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13.500 10.500M10 20H4V14M4 20L10.500 13.500" /></svg></button>
+    </figcaption>
+    <small><span data-share="meaning">{{ meaning(axis) }}</span></small>
+    <TradePlot ref="small" :hot="open ? null : hot" :axis="axis" :wide="320" :high="206" @update:hot="hot = $event" />
+    <p><span v-if="picked && !open"><em :style="{ '--c': picked.color }">{{ picked.name }}</em> {{ reading(data, picked, y) }} · {{ headline(data, picked, x) }}</span><b><span data-share="peak">{{ t('axis.peak') }}</span></b></p>
+
+    <SheetDialog v-model:open="open" class="big-map" :from="() => card" :label="t('rank.maps.alt', { axis: t(`axis.${axis}`) })" @pointermove.stop @close="hot = null">
+      <template #title><span data-share="title">{{ t(`axis.${axis}`) }}</span> <small data-late>× {{ t('axis.peak') }}</small></template>
+      <p class="tell" data-late>
+        <template v-if="picked"><a :href="link('fighter', picked.lang)" :style="{ '--c': picked.color }"><LogoMark :fighter="picked" :data-face="null" />{{ picked.name }}</a><span>{{ t(`axis.${axis}`) }} <b>{{ reading(data, picked, y) }}</b><template v-if="!unitOf(data, y)"> · {{ headline(data, picked, y) }}</template></span><span>{{ t('axis.peak') }} <b>{{ headline(data, picked, x) }}</b></span></template>
+        <template v-else>{{ t('rank.maps.about') }}</template>
+      </p>
+      <p class="up"><b data-late>{{ t(`axis.${axis}`) }}</b> <span data-share="meaning">{{ meaning(axis) }}</span></p>
+      <TradePlot v-model:hot="hot" big :axis="axis" v-bind="room" />
+      <p class="right"><span data-late>{{ meaning('peak') }}</span> <b><span data-share="peak">{{ t('axis.peak') }}</span></b></p>
+      <h3 data-late>{{ t('rank.maps.pareto') }}</h3>
+      <p class="why" data-late>{{ t('rank.maps.edge') }}</p>
+      <ul data-late><li v-for="f in edge" :key="f.id"><a :href="link('fighter', f.lang)" :class="{ hot: hot === f.id }" :style="{ '--c': f.color }" @pointerenter="hot = f.id" @pointerleave="hot = null" @focus="hot = f.id" @blur="hot = null"><LogoMark :fighter="f" :data-face="null" />{{ f.name }}</a></li></ul>
+    </SheetDialog>
   </figure>
 </template>
 
@@ -78,6 +67,9 @@ const picked = computed(() => dots.value.find((d) => d.f.id === hot.value))
 }
 
 .map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: .8rem 1rem .7rem;
   border: 1px solid var(--border);
@@ -86,14 +78,12 @@ const picked = computed(() => dots.value.find((d) => d.f.id === hot.value))
 }
 
 .map figcaption,
-.map p {
+.map > p {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: .6rem;
   height: 1.5rem;
   margin: 0;
-  overflow: hidden;
   white-space: nowrap;
   font: 600 .8rem/1.5rem var(--body);
   color: #cfc8de;
@@ -103,31 +93,62 @@ const picked = computed(() => dots.value.find((d) => d.f.id === hot.value))
   margin-bottom: .5rem;
 }
 
-.map p {
+.map > p > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map > p {
   margin-top: .35rem;
 }
 
-.map figcaption b,
-.map p b {
+.map figcaption > b,
+.map > p b,
+.big-map :is(.up, .right) b {
   font: 800 .92rem/1.5rem var(--shout);
   text-transform: uppercase;
   color: var(--ink);
 }
 
-.map p b {
+.map > p b {
   margin-left: auto;
   font-size: .8rem;
   color: var(--muted);
 }
 
-.map figcaption b::before {
-  content: "↑ ";
-  color: var(--glow);
+/* A caption may need two lines. The charts still stand side by side. */
+.map > .plot {
+  margin-top: auto;
 }
 
-.map p b::after {
+.map > small {
+  display: block;
+  margin: -.45rem 0 .5rem;
+  color: var(--muted);
+  font: 600 .76rem/1.3 var(--body);
+}
+
+.big-map :is(.up, .right) {
+  margin: 0 0 .3rem;
+  color: var(--muted);
+  font: 600 .84rem/1.4 var(--body);
+}
+
+.big-map .right {
+  margin: .1rem 0 0;
+  text-align: right;
+}
+
+.map figcaption > b::before,
+.big-map .up b::before {
+  content: "↑ ";
+  color: var(--teal);
+}
+
+.map > p b span::after,
+.big-map .right b span::after {
   content: " →";
-  color: var(--glow);
+  color: var(--teal);
 }
 
 .map em {
@@ -136,117 +157,257 @@ const picked = computed(() => dots.value.find((d) => d.f.id === hot.value))
   color: color-mix(in srgb, var(--c) 65%, #fff);
 }
 
-.plot {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
+.map .grow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  margin-left: auto;
+  cursor: var(--press);
 }
 
-.plot .logo {
-  width: 48px;
-  height: 48px;
+/* The button is the whole card. */
+.map .grow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
 }
 
-.plot .grid {
-  stroke: rgb(255 255 255/.05);
-}
-
-.plot .axes {
-  stroke: rgb(255 255 255/.22);
-  stroke-linecap: round;
-}
-
-.plot .edge,
-.plot .axes,
-.plot .cross {
-  fill: none;
-}
-
-.plot .edge {
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.plot .halo {
-  stroke: var(--glow);
-  stroke-width: 7;
-  stroke-opacity: .16;
-}
-
-.plot .cross {
-  stroke: color-mix(in srgb, var(--c) 60%, #fff);
-  stroke-dasharray: 2 3;
-}
-
-.true line {
-  stroke: color-mix(in srgb, var(--c) 60%, #fff);
-  stroke-opacity: .55;
-}
-
-.true circle {
-  fill: color-mix(in srgb, var(--c) 60%, #fff);
-  stroke: #14101f;
-}
-
-.chip > rect {
-  fill: #14101f;
-  stroke: rgb(255 255 255/.2);
-}
-
-.edged .chip > rect {
-  stroke: #e6dcff;
-  stroke-width: 1.8;
-  filter: drop-shadow(0 0 4px var(--glow));
-}
-
-.plot a:not(.edged) .chip {
-  opacity: .82;
-}
-
-.busy .plot a:not(.hot) .chip {
-  opacity: .35;
-}
-
-.plot a.hot .chip {
-  opacity: 1;
-  transform: scale(1.22);
-}
-
-.plot a.hot .chip > rect {
-  stroke: #fff;
-}
-
-.plot a:focus {
+.map .grow:focus-visible {
   outline: none;
 }
 
+.map .grow:focus-visible::after {
+  border-radius: .6rem;
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.map .grow svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover:hover) {
+  .map:not(.away):hover {
+    z-index: 1;
+    border-color: color-mix(in srgb, var(--teal) 70%, #fff);
+    box-shadow: 0 .9rem 1.6rem rgb(0 0 0/.45), 0 0 1.8rem color-mix(in srgb, var(--glow) 60%, transparent);
+  }
+
+  .map:not(.away):hover :is(.grow, figcaption > b) {
+    color: var(--teal);
+  }
+
+  .map:not(.away):hover .plot .edge:not(.halo) {
+    stroke-width: 2.6;
+  }
+
+  .map:not(.away):hover .plot .halo {
+    stroke-width: 11;
+    stroke-opacity: .34;
+  }
+}
+
+/* It has become the window. Its place stays empty until it comes back. */
+.map.away {
+  opacity: 0;
+}
+
+/* Four brackets lock on to the card somebody aims at. */
+.map::before {
+  --b: linear-gradient(var(--teal), var(--teal));
+  content: "";
+  position: absolute;
+  inset: .5rem;
+  background:
+    var(--b) 0 0/1.3rem 3px, var(--b) 0 0/3px 1.3rem,
+    var(--b) 100% 0/1.3rem 3px, var(--b) 100% 0/3px 1.3rem,
+    var(--b) 0 100%/1.3rem 3px, var(--b) 0 100%/3px 1.3rem,
+    var(--b) 100% 100%/1.3rem 3px, var(--b) 100% 100%/3px 1.3rem;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 5px var(--glow));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* And light runs over it once. */
+.map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255/.13) 50%, transparent 58%) 130% 0/260% 100% no-repeat;
+  pointer-events: none;
+}
+
+.map:focus-within:not(.away)::before {
+  inset: -.45rem;
+  opacity: 1;
+}
+
+@media (hover:hover) {
+  .map:not(.away):hover::before {
+    inset: -.45rem;
+    opacity: 1;
+  }
+}
+
+/* On a laptop the whole chart fits without scrolling. */
+.popup.big-map {
+  width: min(100vw - 1.4rem, 76rem, max(34rem, 124dvh));
+}
+
+/* As tall with words as with numbers, so nothing jumps. */
+.big-map .tell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: .1rem 1.3rem;
+  min-height: 2.6rem;
+  margin: 0 0 .5rem;
+  color: var(--muted);
+  font-size: .92rem;
+  line-height: 1.3;
+}
+
+.big-map .tell b {
+  color: var(--ink);
+  font: 800 1rem/1 var(--shout);
+}
+
+.big-map :is(.tell, li) a {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: color-mix(in srgb, var(--c) 55%, #fff);
+  font: 800 1rem/1 var(--shout);
+  text-decoration: none;
+}
+
+.big-map .tell .logo {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.big-map h3 {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: .6rem 0 0;
+  color: var(--ink);
+  font: italic 900 1.15rem/1.2 var(--shout);
+  text-transform: uppercase;
+}
+
+/* The same slash as in front of every heading on the page, and a line in the colour of the edge. */
+.big-map h3::before {
+  content: "";
+  width: .3rem;
+  height: 1.05rem;
+  background: var(--teal);
+  box-shadow: 0 0 .7rem var(--glow);
+  transform: skewX(-14deg);
+}
+
+.big-map h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--teal) 60%, transparent), transparent);
+}
+
+.big-map .why {
+  margin: .1rem 0 .5rem;
+  color: var(--muted);
+  font: 600 .84rem/1.35 var(--body);
+}
+
+.big-map ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.big-map li a {
+  padding: .3rem .7rem .3rem .35rem;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border));
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--c) 14%, var(--card));
+  font-size: .88rem;
+}
+
+.big-map li .logo {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.big-map li a:is(:hover, .hot) {
+  border-color: color-mix(in srgb, var(--c) 60%, #fff);
+}
+
+@media (max-width:45rem) {
+  .big-map .tell {
+    min-height: 3.7rem;
+    font-size: .84rem;
+  }
+}
+
 @media (prefers-reduced-motion:no-preference) {
-  .chip {
-    transition: transform .18s cubic-bezier(.3, 1.8, .5, 1), opacity .18s;
-    animation: map-drop .34s cubic-bezier(.2, 1.5, .4, 1) calc(.25s + var(--i) * 45ms) backwards;
+  .map {
+    transition: border-color .18s, box-shadow .22s, transform .26s cubic-bezier(.3, 1.7, .5, 1);
   }
 
-  .plot .edge {
-    stroke-dasharray: 1 1;
-    animation: map-draw 1s cubic-bezier(.6, 0, .2, 1);
+  .map::before {
+    transition: inset .26s cubic-bezier(.3, 1.7, .5, 1), opacity .12s;
   }
 
-  .plot .shade {
-    animation: map-shade .6s ease-out .6s backwards;
+  .map .grow,
+  .map .grow svg,
+  .map figcaption > b,
+  .map .plot .edge {
+    transition: color .18s, transform .26s cubic-bezier(.3, 1.8, .5, 1), stroke-width .2s;
   }
 
-  @keyframes map-draw {
-    from { stroke-dashoffset: 1; }
+  @media (hover:hover) {
+    .map:not(.away):hover {
+      transform: translateY(-.4rem) scale(1.02);
+    }
+
+    .map:not(.away):hover::after {
+      background-position: -40% 0;
+      transition: background-position .6s ease-out;
+    }
+
+    /* Not the button itself: a transform would pull its edges in from the card to the icon. */
+    .map:not(.away):hover .grow svg {
+      transform: scale(1.35);
+    }
+
+    .map:not(.away):hover figcaption > b {
+      transform: translateX(.25rem);
+    }
   }
 
-  @keyframes map-shade {
-    from { opacity: 0; }
-  }
-
-  @keyframes map-drop {
-    from { transform: scale(0); }
+  .map:not(.away):active {
+    transform: translateY(0) scale(.98);
+    transition-duration: .08s;
   }
 }
 </style>

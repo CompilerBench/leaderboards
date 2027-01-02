@@ -1,0 +1,28 @@
+use arena.kit (dice, fold)
+use std.collections (BinaryHeap)
+use std.rt (to_int, to_usize)
+
+pub fn run(seed: Int, n: Int) -> total: Int {
+  d := dice(seed)
+  let un = to_usize(n)
+  to_e := List.with_capacity.[USize](un * 5)
+  cost := List.with_capacity.[Int](un * 5)
+  for i in un {
+    for _ in 4 { to_e.push(to_usize(d.roll() % n)); cost.push(1 + (d.roll() >> 24)) }
+    to_e.push((i + 1) % un); cost.push(200)
+  }
+  best := List.filled(un, 1 << 60)
+  best[0] = 0
+  var q: BinaryHeap[Int] = BinaryHeap.min_heap()
+  q.push(0)
+  while let e = q.pop() {
+    let far = e >> 24; let at = to_usize(e & 0xFFFFFF)
+    if far > best[at] continue
+    let base = at * 5
+    for k in 5usize {
+      let to = to_e[base + k]; let nd = far + cost[base + k]
+      if nd < best[to] { best[to] = nd; q.push((nd << 24) | to_int(to)) }
+    }
+  }
+  for f in best total = fold(total, f)
+}

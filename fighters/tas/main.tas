@@ -24,60 +24,43 @@ use "jobs/base64.tas"
 use "jobs/dates.tas"
 use "jobs/files.tas"
 
-fn dispatch(job: str, s: i64, a: i64, b: i64) -> i64 {
-    if job == "mix" { return job_mix(s, a, b) }
-    if job == "nbody" { return job_nbody(s, a, b) }
-    if job == "matrix" { return job_matrix(s, a, b) }
-    if job == "sieve" { return job_sieve(s, a, b) }
-    if job == "sort" { return job_sort(s, a, b) }
-    if job == "words" { return job_words(s, a, b) }
-    if job == "route" { return job_route(s, a, b) }
-    if job == "life" { return job_life(s, a, b) }
-    if job == "trees" { return job_trees(s, a, b) }
-    if job == "shapes" { return job_shapes(s, a, b) }
-    if job == "lru" { return job_lru(s, a, b) }
-    if job == "snapshots" { return job_snapshots(s, a, b) }
-    if job == "parse" { return job_parse(s, a, b) }
-    if job == "vm" { return job_vm(s, a, b) }
-    if job == "markdown" { return job_markdown(s, a, b) }
-    if job == "squeeze" { return job_squeeze(s, a, b) }
-    if job == "regex" { return job_regex(s, a, b) }
-    if job == "bigint" { return job_bigint(s, a, b) }
-    if job == "json" { return job_json(s, a, b) }
-    if job == "digest" { return job_digest(s, a, b) }
-    if job == "csv" { return job_csv(s, a, b) }
-    if job == "base64" { return job_base64(s, a, b) }
-    if job == "dates" { return job_dates(s, a, b) }
-    if job == "files" { return job_files(s, a, b) }
-    0
-}
-
-fn answer(line: Bytes) {
-    let n = line.len()
-    var p = 0
-    while p < n && line[p] <= 32 { p += 1 }
-    if p == n { return }
-    let s0 = p
-    while p < n && line[p] > 32 { p += 1 }
-    var name = Bytes.with_capacity(p - s0)
-    for i in s0..p { name.push(line[i]) }
-    let job = str.from_bytes(name)
-    var args = Vec.zeroed(3)
-    for i in 0..3 {
-        while p < n && line[p] <= 32 { p += 1 }
-        if p == n { break }
-        let lo = p
-        while p < n && line[p] > 32 { p += 1 }
-        args[i] = std.fmt.parse_i64_bytes(line, lo, p)
-    }
-    println(std.fmt.hex(dispatch(job, args[0], args[1], args[2]), 8))
-}
-
 fn main() -> i64 {
     while true {
         var line = Bytes.with_capacity(64)
         if !std.io.read_line_bytes(mut line) { break }
-        answer(line)
+        let ws = std.fmt.split_ws(str.from_bytes(line))
+        if ws.len() < 3 { continue }
+        let s = std.fmt.parse_i64(ws[1])
+        let a = std.fmt.parse_i64(ws[2])
+        let b = if ws.len() > 3 { std.fmt.parse_i64(ws[3]) } else { 0 }
+        let ans = match ws[0] {
+            "mix" => job_mix(s, a, b)
+            "nbody" => job_nbody(s, a, b)
+            "matrix" => job_matrix(s, a, b)
+            "sieve" => job_sieve(s, a, b)
+            "sort" => job_sort(s, a, b)
+            "words" => job_words(s, a, b)
+            "route" => job_route(s, a, b)
+            "life" => job_life(s, a, b)
+            "trees" => job_trees(s, a, b)
+            "shapes" => job_shapes(s, a, b)
+            "lru" => job_lru(s, a, b)
+            "snapshots" => job_snapshots(s, a, b)
+            "parse" => job_parse(s, a, b)
+            "vm" => job_vm(s, a, b)
+            "markdown" => job_markdown(s, a, b)
+            "squeeze" => job_squeeze(s, a, b)
+            "regex" => job_regex(s, a, b)
+            "bigint" => job_bigint(s, a, b)
+            "json" => job_json(s, a, b)
+            "digest" => job_digest(s, a, b)
+            "csv" => job_csv(s, a, b)
+            "base64" => job_base64(s, a, b)
+            "dates" => job_dates(s, a, b)
+            "files" => job_files(s, a, b)
+            _ => 0
+        }
+        println(std.fmt.hex(ans, 8))
     }
     0
 }

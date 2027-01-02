@@ -1,5 +1,5 @@
 FROM debian:trixie-slim AS toolchain
-ARG VERSION=0.4.3
+ARG VERSION=0.4.7
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git gcc libc6-dev \
  && arch="$(uname -m)" \
  && case "$arch" in x86_64) target=x86_64 ;; aarch64) target=arm64 ;; *) echo "unsupported arch: $arch" >&2; exit 1 ;; esac \

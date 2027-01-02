@@ -1,0 +1,62 @@
+use arena.base64
+use arena.bigint
+use arena.csv
+use arena.dates
+use arena.digest
+use arena.files
+use arena.json
+use arena.kit (hex8)
+use arena.life
+use arena.lru
+use arena.markdown
+use arena.matrix
+use arena.mix
+use arena.nbody
+use arena.parse
+use arena.regex
+use arena.route
+use arena.shapes
+use arena.sieve
+use arena.snapshots
+use arena.sort
+use arena.squeeze
+use arena.trees
+use arena.vm
+use arena.words
+use std.io (println, stdin_lines)
+
+fn main() io {
+  for raw in stdin_lines() {
+    let p = raw.trim().split(" ")
+    if p[0].is_empty() continue
+    let a = p[1].parse_int() else 0; let b = p[2].parse_int() else 0
+    let c = #p > 3 ? (p[3].parse_int() else 0) : 0
+    println(hex8(match p[0] {
+      "mix" { mix.run(a, b) }
+      "nbody" { nbody.run(a, b) }
+      "matrix" { matrix.run(a, b) }
+      "sieve" { sieve.run(a, b) }
+      "sort" { sort.run(a, b) }
+      "words" { words.run(a, b) }
+      "route" { route.run(a, b) }
+      "life" { life.run(a, b, c) }
+      "trees" { trees.run(a, b, c) }
+      "shapes" { shapes.run(a, b) }
+      "lru" { lru.run(a, b, c) }
+      "snapshots" { snapshots.run(a, b) }
+      "parse" { parse.run(a, b, c) }
+      "vm" { vm.run(a, b) }
+      "markdown" { markdown.run(a, b) }
+      "squeeze" { squeeze.run(a, b) }
+      "regex" { regex.run(a, b) }
+      "bigint" { bigint.run(a, b, c) }
+      "json" { json.run(a, b) }
+      "digest" { digest.run(a, b, c) }
+      "csv" { csv.run(a, b) }
+      "base64" { base64.run(a, b) }
+      "dates" { dates.run(a, b) }
+      "files" { files.run(a, b) }
+      _ { 0 }
+    }))
+  }
+}

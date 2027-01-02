@@ -1,51 +1,27 @@
 use "kit.tas"
 
-fn shapes_hit(mut kinds: Vec[i64], mut states: Vec[i64], idx: i64, x: i64) -> i64 {
-    let k = kinds[idx]
-    let s = states[idx]
-    if k == 0 {
-        let ns = kit_mask(s + x)
-        states[idx] = ns
-        return ns >> 3
+fn shape_hit(mut v: Vec[i64], i: i64, x: i64) -> i64 {
+    let p = v[i]
+    let k = p >>> 32
+    let s = kit_mask(p)
+    var ns = 0
+    let r = match k {
+        0 => { ns = kit_mask(s + x); ns >> 3 },
+        1 => { ns = kit_mask((s ^ x) * 31); ns >> 5 },
+        2 => { ns = kit_mask(((s << 5) | (s >> 27)) + x); ns },
+        3 => { ns = kit_mask(s + 1); kit_mask(ns * x) },
+        _ => { ns = kit_mask(s + x) ^ (s >> 7); ns >> 1 },
     }
-    if k == 1 {
-        let ns = kit_mask((s ^ x) * 31)
-        states[idx] = ns
-        return ns >> 5
-    }
-    if k == 2 {
-        let ns = kit_mask(((s << 5) | (s >> 27)) + x)
-        states[idx] = ns
-        return ns
-    }
-    if k == 3 {
-        let ns = kit_mask(s + 1)
-        states[idx] = ns
-        return kit_mask(ns * x)
-    }
-    let ns = kit_mask(s + x) ^ (s >> 7)
-    states[idx] = ns
-    ns >> 1
+    v[i] = (k << 32) | ns
+    r
 }
 
-pub fn job_shapes(seed: i64, a1: i64, a2: i64) -> i64 {
-    let steps = a1
-    var rng = kit_rng_new(seed)
-    var kinds = Vec.with_capacity(1024)
-    var states = Vec.with_capacity(1024)
-    var x: i64 = 0
-    for i in 0..1024 {
-        x = kit_roll(mut rng)
-        kinds.push(x % 5)
-        states.push(x)
-    }
-    for i in 0..steps {
-        let idx = (x >> 12) & 1023
-        let h = shapes_hit(mut kinds, mut states, idx, x)
-        x = kit_mask(x * 1664525 + 1013904223) ^ h
-    }
-    for i in 0..1024 {
-        x = kit_mask(x * 33 + shapes_hit(mut kinds, mut states, i, 1))
-    }
-    kit_mask(x)
+pub fn job_shapes(seed: i64, steps: i64, unused: i64) -> i64 {
+    var rng = KitRng.new(seed)
+    var v = Vec.with_capacity(1024)
+    var x = 0
+    for i in 0..1024 { x = rng.roll(); v.push(((x % 5) << 32) | x) }
+    for i in 0..steps { x = kit_mask(x * 1664525 + 1013904223) ^ shape_hit(mut v, (x >> 12) & 1023, x) }
+    for i in 0..1024 { x = kit_mask(x * 33 + shape_hit(mut v, i, 1)) }
+    x
 }

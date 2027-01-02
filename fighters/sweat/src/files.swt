@@ -1,0 +1,14 @@
+use arena.kit (dice, fnv_str, fold)
+use std.fs (read_to_string, remove_file, write_string)
+use std.rt (to_usize)
+
+pub fn run(seed: Int, n: Int) io -> total: Int {
+  d := dice(seed)
+  let path = "chore.txt"
+  buf := Bytes.with_capacity(to_usize(n) * 8)
+  for _ in n { d.push_word(inout buf); buf.push(10) }
+  let _ = write_string(path, buf.as_string())
+  let content = read_to_string(path) else ""
+  let _ = remove_file(path)
+  for line in content.split("\n") { if !line.is_empty() total = fold(total, fnv_str(line)) }
+}

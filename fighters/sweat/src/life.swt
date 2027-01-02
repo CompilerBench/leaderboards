@@ -1,0 +1,22 @@
+use arena.kit (dice, fold)
+use std.mem (swap)
+use std.rt (to_int, to_usize, zeroed_bytes)
+
+pub fn run(seed: Int, size: Int, rounds: Int) -> total: Int {
+  d := dice(seed)
+  let n = to_usize(size); let cells = n * n
+  a := zeroed_bytes(cells); b := zeroed_bytes(cells)
+  for i in cells { if (d.roll() >> 30) == 0 a[i] = 1 }
+  for _ in rounds {
+    for y in n {
+      let ay = (y == 0 ? n - 1 : y - 1) * n; let cy = y * n; let by = (y + 1 == n ? 0 : y + 1) * n
+      for x in n {
+        let lx = x == 0 ? n - 1 : x - 1; let rx = x + 1 == n ? 0 : x + 1
+        let near = a[ay + lx] + a[ay + x] + a[ay + rx] + a[cy + lx] + a[cy + rx] + a[by + lx] + a[by + x] + a[by + rx]
+        b[cy + x] = (near | a[cy + x]) == 3 ? 1 : 0
+      }
+    }
+    swap(inout a, inout b)
+  }
+  for x = a total = fold(total, to_int(x))
+}

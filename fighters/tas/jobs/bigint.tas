@@ -3,7 +3,7 @@ use "kit.tas"
 fn bigint_product(mut rng: KitRng, n: i64) -> Vec[i64] {
     if n <= 2 {
         var x = 1
-        for i in 0..n { x *= kit_roll(mut rng) | 1 }
+        for i in 0..n { x *= rng.roll() | 1 }
         return std.bigint.from_u64(x)
     }
     let a = bigint_product(mut rng, n / 2)
@@ -12,13 +12,12 @@ fn bigint_product(mut rng: KitRng, n: i64) -> Vec[i64] {
 }
 
 pub fn job_bigint(seed: i64, n: i64, rounds: i64) -> i64 {
-    var rng = kit_rng_new(seed)
+    var rng = KitRng.new(seed)
     let one = std.bigint.from_i64(1)
     var total = 0
     for r in 0..rounds {
         let a = bigint_product(mut rng, n)
-        let b0 = bigint_product(mut rng, n)
-        let b = std.bigint.add(b0, one)
+        let b = std.bigint.add(bigint_product(mut rng, n), one)
         let c = std.bigint.mul(a, b)
         var dec = Bytes.with_capacity(c.len() * 8 + 2)
         std.bigint.to_bytes(c, mut dec)

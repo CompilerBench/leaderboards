@@ -2,62 +2,55 @@ use pkg.jobs.kit.Dice
 
 struct Body:
     x: f64
-    y: f64
+    y: f64 = 0.0
     z: f64
-    vx: f64
+    vx: f64 = 0.0
     vy: f64
-    vz: f64
+    vz: f64 = 0.0
     mass: f64
 
-SUN := 4.0 * f64::pi() * f64::pi()
+impl Body:
+    fn pull(&mut self, b: &mut Body) -> void:
+        x := self.x - b.x
+        y := self.y - b.y
+        z := self.z - b.z
+        near := x * x + y * y + z * z
+        force := 0.01 / (near * near.sqrt())
+        p := b.mass * force
+        q := self.mass * force
+        self.vx -= x * p
+        self.vy -= y * p
+        self.vz -= z * p
+        b.vx += x * q
+        b.vy += y * q
+        b.vz += z * q
 
-fn advance(bodies: &mut List[Body]) -> void:
-    for i in 0..bodies.len():
-        for j in i + 1..bodies.len():
-            a := bodies[i]
-            b := bodies[j]
-            x := a.x - b.x
-            y := a.y - b.y
-            z := a.z - b.z
-            near := x * x + y * y + z * z
-            pull := 0.01 / (near * near.sqrt())
-            p := b.mass * pull
-            q := a.mass * pull
-            bodies[i] = Body { ...a, vx: a.vx - x * p, vy: a.vy - y * p, vz: a.vz - z * p }
-            bodies[j] = Body { ...b, vx: b.vx + x * q, vy: b.vy + y * q, vz: b.vz + z * q }
-    for b in bodies.iter_mut():
-        b.x += b.vx * 0.01
-        b.y += b.vy * 0.01
-        b.z += b.vz * 0.01
-
-fn energy(bodies: &List[Body]) -> f64:
-    let total = 0.0
-    for (i, a) in bodies.enumerate():
-        total += a.mass * (a.vx * a.vx + a.vy * a.vy + a.vz * a.vz) / 2.0
-        for b in bodies.iter().skip(i + 1):
-            x := a.x - b.x
-            y := a.y - b.y
-            z := a.z - b.z
-            total -= a.mass * b.mass / (x * x + y * y + z * z).sqrt()
-    total
+    fn move(&mut self) -> void:
+        self.x += self.vx * 0.01
+        self.y += self.vy * 0.01
+        self.z += self.vz * 0.01
 
 pub fn run(seed: u32, steps: u32) -> u32:
-    let mut dice = Dice { x: seed }
-    let mut bodies = [Body { x: 0.0, y: 0.0, z: 0.0, vx: 0.0, vy: 0.0, vz: 0.0, mass: SUN }]
+    let mut dice = Dice(seed)
+    sun := 4.0 * f64::pi() ** 2.0
+    let mut bodies = [Body { x: 0.0, z: 0.0, vy: 0.0, mass: sun }]
     for n in 1..5:
-        i := f64(n)
-        far := 3.0 * i + f64(dice.roll() >> 24) / 256.0
+        far := 3.0 * f64(n) + f64(dice.roll() >> 24) / 256.0
         bodies.push(
-            Body {
-                x: far,
-                y: 0.0,
-                z: far / 16.0,
-                vx: 0.0,
-                vy: (SUN / far).sqrt(),
-                vz: 0.0,
-                mass: SUN / (1000.0 * i),
-            },
+            Body { x: far, z: far / 16.0, vy: (sun / far).sqrt(), mass: sun / (1000.0 * f64(n)) },
         )
     for _ in 0..steps:
-        advance(&mut bodies)
-    u32(energy(&bodies).abs() * 10000000.0 + 0.5)
+        for i in 0..5:
+            let mut body = bodies[i]
+            for j in i + 1..5:
+                body.pull(&mut bodies[j])
+            body.move()
+            bodies[i] = body
+    motion := bodies.map(fn(b): b.mass * (b.vx ** 2.0 + b.vy ** 2.0 + b.vz ** 2.0) / 2.0).sum()
+    gravity := [for (i, a) in bodies.enumerate() for b in bodies.iter()
+        .skip(i + 1) => a.mass * b.mass / (
+        (a.x - b.x) ** 2.0
+        + (a.y - b.y) ** 2.0
+        + (a.z - b.z) ** 2.0
+    ).sqrt()].sum()
+    u32((motion - gravity).abs() * 10000000.0 + 0.5)

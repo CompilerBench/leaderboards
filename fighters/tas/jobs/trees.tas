@@ -5,8 +5,7 @@ fn tree(seed: i64, size: i64) -> Vec[i64] {
     var nodes = Vec.with_capacity(size)
     nodes.push(0)
     nodes.push(seed)
-    let leaves = size / 2
-    for i in 1..leaves {
+    for i in 1..size / 2 {
         let x = kit_mask(nodes[i] * 1664525 + 1013904223)
         nodes.push(x)
         nodes.push(kit_mask(x + 1))
@@ -15,10 +14,8 @@ fn tree(seed: i64, size: i64) -> Vec[i64] {
 }
 
 fn tree_sum(mut nodes: Vec[i64], i: i64) -> i64 {
-    if i * 2 >= nodes.len() { return nodes[i] }
-    let l = tree_sum(mut nodes, i * 2)
-    let r = tree_sum(mut nodes, i * 2 + 1)
-    kit_mask(((l * 31) ^ r) + nodes[i])
+    if i * 2 >= nodes.len() { nodes[i] }
+    else { kit_mask(((tree_sum(mut nodes, i * 2) * 31) ^ tree_sum(mut nodes, i * 2 + 1)) + nodes[i]) }
 }
 
 pub fn job_trees(seed: i64, depth: i64, rounds: i64) -> i64 {

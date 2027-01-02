@@ -1,0 +1,38 @@
+{
+  "name": "OCaml",
+  "url": "https://ocaml.org/",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Bounds checks and a garbage collector"
+  },
+  "skins": {
+    "ocamlopt": {
+      "name": "ocamlopt",
+      "how": "Compiled to machine code, with a garbage collector",
+      "tools": [
+        "opam",
+        "ocamlc",
+        "ocamlopt",
+        "dune",
+        "gcc"
+      ],
+      "version": "ocamlopt -v",
+      "says": "OCaml native-code compiler",
+      "fetch": "opam install . --deps-only --with-test --yes",
+      "packages": "opam list --installed --short --columns=name,version",
+      "dev": {
+        "check": null,
+        "build": "dune build --build-dir build ./main.bc",
+        "run": "build/default/main.bc",
+        "test": "dune test --build-dir build"
+      },
+      "release": {
+        "build": "dune build --build-dir build --profile release ./main.exe",
+        "run": "build/default/main.exe"
+      },
+      "ships": [
+        "build/default/main.exe"
+      ]
+    }
+  }
+}

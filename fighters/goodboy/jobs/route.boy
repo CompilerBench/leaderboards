@@ -1,0 +1,36 @@
+struct Road { to: u32, cost: u32 }
+
+job route(seed: u32, n: u32) -> u32 {
+    if n == 0u { return 0u; }
+    if n > 4294967295u / 5u { panic("too many roads"); }
+    let roads = new Road[n * 5u];
+    let best = new u32[n];
+    each i in n {
+        each j in 4u {
+            let x = draw(seed);
+            seed = draw(x);
+            roads[5u * i + j] = Road(x % n, (seed >> 24u) + 1u);
+        }
+        roads[5u * i + 4u] = Road((i + 1u) % n, 200u);
+        best[i] = 4294967295u;
+    }
+    // Relaxation adds at most 256 to the last priority removed.
+    let q = window_queue(256u, n);
+    best[0u] = 0u;
+    queue_push(q, 0u, 0u);
+    while queue_size(q) > 0u {
+        let at = queue_take(q);
+        let far = queue_priority(q);
+        if far > best[at] { continue; }
+        each j in 5u {
+            let road = roads[5u * at + j];
+            let distance = far + road.cost;
+            if distance < best[road.to] {
+                best[road.to] = distance;
+                queue_push(q, distance, road.to);
+            }
+        }
+    }
+    fold total by i in n times 31u { yield best[i]; }
+    return total;
+}

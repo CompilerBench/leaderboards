@@ -1,11 +1,11 @@
 use pkg.jobs.kit.{Dice, fnv}
 
 pub fn run(seed: u32, n: u32) -> u32:
-    let mut dice = Dice { x: seed }
+    let mut dice = Dice(seed)
     let mut counts: Map[string, u32] = {}
     for _ in 0..n:
         *counts.get_or_insert(dice.word(), 0) += 1
-    let total: u32 = 0
-    for (word, count) in counts.iter():
-        total = total.wrapping_add(fnv(*word).wrapping_mul(*count * *count))
+    let total = u32(0)
+    for (word, count) in &counts:
+        total = total.wrapping_add(fnv(word.bytes()).wrapping_mul(*count * *count))
     total ^ u32(counts.len())

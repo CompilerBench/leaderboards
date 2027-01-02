@@ -1,0 +1,53 @@
+use arena.kit (MASK, dice, fnv_bytes)
+use std.mem (eq_bytes)
+use std.rt (to_int, to_u8, to_usize)
+
+type Node = (Int, Int, USize, USize)
+
+fn pop_min(ref pool: List[Node], inout active: List[USize]) -> USize {
+  let b = argmin(0usize) i=0usize..#active: (pool[active[i]].0 << 12) | pool[active[i]].1
+  let idx = active[b]; let last = active.pop() else idx
+  if b < #active active[b] = last
+  idx
+}
+
+fn codes(ref pool: List[Node], idx: USize, bits: Int, size: Int, inout tbl: [Int; 256]) {
+  let (_, id, l, r) = pool[idx]
+  if l > 0 { codes(pool, l, bits << 1, size + 1, inout tbl); codes(pool, r, (bits << 1) | 1, size + 1, inout tbl) }
+  else tbl[to_usize(id)] = (size << 32) | bits
+}
+
+pub fn run(seed: Int, n: Int) -> Int {
+  d := dice(seed)
+  let un = to_usize(n)
+  data := Bytes.with_capacity(un)
+  var counts[256], tbl[256]
+  for _ in n { let b = to_usize((d.roll() & d.roll()) >> 28); data.push(to_u8(b)); counts[b]++ }
+  pool := List.filled(1, (0, 0, 0usize, 0usize))
+  active := List.empty.[USize]()
+  for i in 256usize { if counts[i] > 0 { active.push(#pool); pool.push((counts[i], to_int(i), 0, 0)) } }
+  made := 256
+  while #active > 1 {
+    let a = pop_min(pool, inout active); let b = pop_min(pool, inout active)
+    active.push(#pool); pool.push((pool[a].0 + pool[b].0, made, a, b)); made++
+  }
+  let root = active[0]
+  codes(pool, root, 0, 0, inout tbl)
+  packed := Bytes.with_capacity(un)
+  var hold, held
+  var total: USize = 0
+  for b = data {
+    let e = tbl[to_usize(b)]; let sz = e >> 32
+    hold = (hold << sz) | (e & MASK); held += sz; total += to_usize(sz)
+    while held >= 8 { held -= 8; packed.push(to_u8(hold >> held)); hold = hold & ((1 << held) - 1) }
+  }
+  if held > 0 { packed.push(to_u8(hold << (8 - held))) }
+  unpacked := Bytes.with_capacity(un)
+  cur := root
+  for i in total {
+    let (_, _, l, r) = pool[cur]
+    cur = ((packed[i >> 3] >> (7u8 - to_u8(i & 7))) & 1) != 0 ? r : l
+    if pool[cur].2 == 0 { unpacked.push(to_u8(pool[cur].1)); cur = root }
+  }
+  eq_bytes(unpacked, data) ? (fnv_bytes(packed) ^ to_int(total)) & MASK : 0
+}

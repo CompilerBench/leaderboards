@@ -1,0 +1,8 @@
+use arena.kit (MASK)
+
+pub fn run(seed: Int, steps: Int) -> x: Int = seed & MASK {
+  for i in steps {
+    x = ((x ^ (x >> 13)) * 1597334677) & MASK
+    x = ((x ^ (x >> 15)) + (i ^ 2654435761)) & MASK
+  }
+}

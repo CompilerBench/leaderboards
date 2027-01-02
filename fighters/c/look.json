@@ -2,9 +2,10 @@
   "color": "#7f9cf5",
   "tile": "#3a4fa3",
   "paint": "tile",
+  "tags": {"runs": ["native"], "memory": ["manual"], "style": ["imperative"]},
   "skins": {
-    "gcc": {"gear": "horns", "color": "#e8c9a0", "tile": "#a42e2b"},
-    "clang": {"gear": "wings", "color": "#6fb3ff", "tile": "#26508f"}
+    "gcc": {"tags": {"built": ["gcc"]}, "gear": "horns", "color": "#e8c9a0", "tile": "#a42e2b"},
+    "clang": {"tags": {"built": ["llvm"]}, "gear": "wings", "color": "#6fb3ff", "tile": "#26508f"}
   },
   "victory": "flex",
   "moves": {

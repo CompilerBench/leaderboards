@@ -5,6 +5,7 @@ on:
     paths:
       - 'fighters/**'
       - 'engine/**'
+      - 'web/**' # main asks for these checks, so a change to the page alone needs them too
       - 'arena.py'
       - 'tests/test_arena.py'
       - '.github/actions/**'
@@ -16,7 +17,7 @@ env:
 jobs:
   review:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,13 +32,22 @@ jobs:
           done
       - name: The site with this language in it
         uses: ./.github/actions/site
+      - name: A picture of every language, for links that are shared
+        run: pnpm pictures
+        working-directory: web
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site-preview
           path: |
             docs/index.html
+            docs/rankings
+            docs/rules
+            docs/fighter
+            docs/fight
+            docs/404.html
             docs/results/index.html
             docs/assets
+            docs/images/fighters
           retention-days: 3
   rules:
     runs-on: ubuntu-24.04

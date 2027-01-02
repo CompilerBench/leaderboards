@@ -1,6 +1,7 @@
 {
   "color": "#3aa0f5",
   "tile": "#0b5c9e",
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["manual"], "style": ["imperative"]},
   "entrance": "beam",
   "victory": "levitate",
   "moves": {

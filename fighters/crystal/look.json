@@ -2,6 +2,7 @@
   "color": "#c4cfdd",
   "tile": "#ffffff",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
   "entrance": "portal",
   "victory": "levitate",
   "moves": {

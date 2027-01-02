@@ -1,6 +1,7 @@
 {
   "color": "#ff8157",
   "tile": "#fa7343",
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["rc"], "style": ["object-oriented", "actors"]},
   "entrance": "cannon",
   "victory": "levitate",
   "moves": {

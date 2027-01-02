@@ -1,0 +1,9 @@
+(executable
+ (name main)
+ (modes byte exe)
+ (libraries jobs))
+
+(env
+ (release
+  (link_flags
+   (-ccopt "-static -s"))))

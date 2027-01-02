@@ -1,5 +1,5 @@
 FROM debian:trixie-slim AS toolchain
-ARG VERSION=v0.11.0
+ARG VERSION=v0.12.0
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates clang curl git libc6-dev \
  && arch="$(uname -m)" && case "$arch" in aarch64|arm64) arch=arm64 ;; x86_64|amd64) arch=x86_64 ;; esac \
  && mkdir /opt/sidra \

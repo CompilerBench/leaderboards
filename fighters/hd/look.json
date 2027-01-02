@@ -2,6 +2,7 @@
   "color": "#50f2e5",
   "tile": "#10313a",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["wasm"], "memory": ["rc"], "style": ["imperative"]},
   "entrance": "portal",
   "victory": "levitate",
   "moves": {

@@ -10,7 +10,7 @@
   color: var(--btn-ink);
   padding: .8rem 1rem;
   min-height: 2.75rem;
-  cursor: pointer;
+  cursor: var(--press);
   box-shadow: 0 .25rem 0 color-mix(in srgb, var(--btn) 58%, #000);
 }
 
@@ -175,7 +175,7 @@
 }
 
 .go {
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 @media (prefers-reduced-motion:no-preference) {

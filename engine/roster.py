@@ -8,10 +8,11 @@ import math
 from pathlib import Path
 import statistics
 
-from engine import bench, code, look, numbers, score
+from engine import bench, code, look, numbers, score, snippets
 
 REPO = "https://github.com/CompilerBench/leaderboards"
 JOIN = f"{REPO}/blob/main/CONTRIBUTING.md"
+CHAT = "https://x.com/i/chat/group_join/g2139139534470230141/ubJ1NA8h6j"  # the group chat on X. The README links to it too
 MIB = 2**20
 # Six stats, one belt each. Every stat is made of parts that weigh the same: name and unit.
 AXES = {
@@ -132,7 +133,7 @@ def data(measured):
         its = looks[lang]
         skins = []
         for ident in sorted(langs[lang], key=lambda k: (-found["scores"].get(k, -1), k)):
-            skin = {"id": ident, "name": cards[ident]["skin"], "how": cards[ident]["how"], **its["skins"].get(cards[ident]["kit"], {})}
+            skin = {"id": ident, "name": cards[ident]["skin"], "how": cards[ident]["how"], **its["skins"].get(cards[ident]["kit"], {}), **its["tags"].get(cards[ident]["kit"], {"tags": []})}
             if ident in found["parts"]:
                 skin |= {"version": measured["fighters"][ident]["version"], "score": found["scores"].get(ident, score.EVEN), "loads": found["loads"][ident],
                          "parts": found["parts"][ident], "more": details(measured, ident)}
@@ -144,18 +145,18 @@ def data(measured):
         if its["logo"]:
             fighter["logo"] = its["logo"]
         if lang in measured["code"]:
-            fighter["source"] = {key: measured["code"][lang][key] for key in ("tokens", "lines", "bytes", "gzip", "changes")}
+            fighter["source"] = {key: measured["code"][lang][key] for key in ("tokens", "lines", "bytes", "gzip", "changes")} | {"programs": snippets.counts(lang)}
         fighters.append(fighter)
     # A rival may be on its way still. Those lines wait.
     rivals = {pair: sides for its in looks.values() for pair, sides in its["rivals"].items() if set(sides) <= {f["id"] for f in fighters}}
     real = [skin["id"] for f in fighters for skin in f["skins"] if "loads" in skin]
     return {"fighters": fighters, "axes": [{"id": k, "parts": [{"id": name, "unit": unit} for name, unit in parts]} for k, parts in AXES.items()],
-            "groups": {group.lower().replace(" ", "-"): jobs for group, jobs in bench.GROUPS.items()}, "chores": bench.CHORES,
+            "tags": look.TAGS, "groups": {group.lower().replace(" ", "-"): jobs for group, jobs in bench.GROUPS.items()}, "chores": bench.CHORES,
             "effects": {key: look.EFFECTS[key] for key in ("combos", "shapes")}, "big": found["big"], "knockout": found["knockout"], "usual": found["usual"],
             "show": {key: look.SHOWTIME[key] for key in (*look.STYLES.values(), "anyone")} | {"balloons": look.BALLOONS, "rivals": rivals},
             "real": real, "verdicts": "".join(found["call"](a, b) for a, b in combinations(real, 2)), "holders": found["holders"],
             "bonus": bonus(measured, real), "ladder": found["ladder"], "draw": score.DRAW,
-            "measured": {"rounds": measured["rounds"], "date": measured["finished"][:10], **measured["machine"]}, "join": JOIN}
+            "measured": {"rounds": measured["rounds"], "date": measured["finished"][:10], **measured["machine"]}, "join": JOIN, "chat": CHAT}
 
 
 def shown(value, unit):

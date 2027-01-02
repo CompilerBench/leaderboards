@@ -1,0 +1,55 @@
+// A node's index is its insertion time. Old trees ignore links to newer
+// nodes. Duplicates keep the same tree and still get a version number.
+struct Branch { key: u32, left: u32, right: u32 }
+
+job snapshots(seed: u32, n: u32) -> u32 {
+    if n == 4294967295u { panic("too many versions"); }
+    let nodes = new Branch[n + 1u];
+    let first = new u32[8192u];
+    each i in n {
+        seed = draw(seed);
+        let key = seed >> 12u;
+        // Every earlier key outside a prefix sends the whole interval to
+        // the same side. Its first occupant is therefore a common ancestor.
+        var id = 1u;
+        each j in 3u {
+            let slot = (1048576u | key) >> (16u - 4u*j);
+            if first[slot] == 0u { first[slot] = i + 1u; }
+            else { id = first[slot]; }
+        }
+        if i == 0u { nodes[1u].key = key; continue; }
+        while true {
+            let node = nodes[id];
+            if key == node.key { break; }
+            var next = node.right;
+            if key < node.key { next = node.left; }
+            if next == 0u {
+                if key < node.key { nodes[id].left = i + 1u; }
+                else { nodes[id].right = i + 1u; }
+                nodes[i + 1u].key = key;
+                break;
+            }
+            id = next;
+        }
+    }
+    fold total by i in n times 31u {
+        seed = draw(seed);
+        let version = seed % n + 1u;
+        seed = draw(seed);
+        let key = seed >> 12u;
+        var id = 1u;
+        each j in 3u {
+            let k = first[(1048576u | key) >> (16u - 4u*j)];
+            if k != 0u && k <= version { id = k; }
+        }
+        while true {
+            let node = nodes[id];
+            var next = node.left;
+            if key > node.key { next = node.right; }
+            if next == 0u || next > version || key == node.key { break; }
+            id = next;
+        }
+        yield nodes[id].key;
+    }
+    return total;
+}

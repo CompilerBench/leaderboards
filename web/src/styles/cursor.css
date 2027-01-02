@@ -1,0 +1,30 @@
+/* The shapes are in lib/cursor.ts. Anything that can be pressed says cursor: var(--press). What starts a fight has data-punch. */
+html {
+  cursor: var(--aim);
+}
+
+:where(a[href], button, select, summary, input[type="color"], label:has(select, input)) {
+  cursor: var(--press);
+}
+
+:where(button, select):disabled {
+  cursor: var(--aim);
+}
+
+[data-punch]:not(:disabled) {
+  cursor: var(--punch);
+}
+
+/* Code is there to be read and copied. */
+.popup pre {
+  cursor: text;
+}
+
+/* Somebody who needs strong contrast has set up a mouse they can see. */
+@media (prefers-contrast:more), (forced-colors:active) {
+  html {
+    --aim: default!important;
+    --press: pointer!important;
+    --punch: pointer!important;
+  }
+}

@@ -26,7 +26,7 @@ fn assemble(text: string) -> List[Op]:
     let mut code: List[Op] = []
     while true:
         let .Some(name) = tokens.next() else:
-            break
+            return code
         let mut arg = fn(): tokens.next().expect("a number").parse::[u32]().expect("a number")
         code.push(
             match name:
@@ -44,40 +44,32 @@ fn assemble(text: string) -> List[Op]:
                 "halt" => .Halt
                 _ => panic("no instruction called $name")
         )
-    code
 
-fn execute(code: &List[Op], seed: u32, loops: u32) -> u32:
-    let mut slots = [seed, 0, 0, loops]
-    let mut memory: List[u32] = List::filled(256, 0)
+fn execute(code: &List[Op], mut slots: List[u32]) -> u32:
+    let mut memory = List::filled(256, 0u32)
     let mut stack: List[u32] = []
+    let mut push = fn(n: u32): stack.push(n)
+    let mut pop = fn(): stack.pop().expect("a value")
     let at: usize = 0
     while true:
-        op := code[at]
         at += 1
-        match op:
-            .Push(n) => stack.push(n)
-            .Get(slot) => stack.push(slots[slot])
-            .Set(slot) => slots[slot] = stack.pop().expect("a value")
-            .Load => stack.push(memory[usize(stack.pop().expect("a value"))])
-            .Store =>
-                to := usize(stack.pop().expect("a value"))
-                memory[to] = stack.pop().expect("a value")
+        match code[at - 1]:
+            .Push(n) => push(n)
+            .Get(slot) => push(slots[slot])
+            .Set(slot) => slots[slot] = pop()
+            .Load => push(memory[usize(pop())])
+            .Store => memory[usize(pop())] = pop()
+            .Add => push(pop().wrapping_add(pop()))
+            .Mul => push(pop().wrapping_mul(pop()))
+            .Xor => push(pop() ^ pop())
+            .And => push(pop() & pop())
+            .Shr =>
+                by := pop()
+                push(pop() >> by)
             .Jump(to) =>
-                if stack.pop().expect("a value") != 0:
+                if pop() != 0:
                     at = to
-            .Halt => break
-            _ =>
-                b := stack.pop().expect("a value")
-                a := stack.pop().expect("a value")
-                stack.push(
-                    match op:
-                        .Add => a.wrapping_add(b)
-                        .Mul => a.wrapping_mul(b)
-                        .Xor => a ^ b
-                        .And => a & b
-                        _ => a >> b
-                )
-    slots[1]
+            .Halt => return slots[1]
 
 pub fn run(seed: u32, loops: u32) -> u32:
-    execute(&assemble(PROGRAM), seed, loops)
+    execute(&assemble(PROGRAM), [seed, 0, 0, loops])

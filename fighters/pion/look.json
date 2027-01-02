@@ -2,6 +2,7 @@
   "color": "#5e6ad2",
   "tile": "#0a0a0b",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["qbe"], "memory": ["rc"], "style": ["imperative"]},
   "entrance": "beam",
   "victory": "bow",
   "moves": {

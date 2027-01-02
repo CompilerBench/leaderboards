@@ -1,0 +1,47 @@
+import "kit"
+import "std/fs" as fs
+import "std/path" as path
+import "std/time" as time
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  p = path.join(fs.temp_dir(), "hl_chore_#{seed}_#{time.monotonic_ns()}.txt")
+  buf = Array[U8].new()
+  i: I64 = 0
+  while i < n
+    w = dice.word()
+    j: Usize = 0
+    while j < w.len
+      buf.push(w[j])
+      j += 1
+    end
+    buf.push('\n')
+    i += 1
+  end
+  if !fs.write_bytes(p, buf.as_slice)
+    return 0
+  end
+  defer fs.remove(p)
+  raw = fs.read_file(p)
+  if raw == nil
+    return 0
+  end
+  total: U32 = 0
+  start: Usize = 0
+  k: Usize = 0
+  while k < raw.len
+    if raw[k] == '\n'
+      stop = k
+      if stop > start and raw[stop - 1] == '\r'
+        stop -= 1
+      end
+      total = kit.fold(total, kit.fnv_bytes(raw.slice(start, stop)))
+      start = k + 1
+    end
+    k += 1
+  end
+  if start < raw.len
+    total = kit.fold(total, kit.fnv_bytes(raw.slice(start, raw.len)))
+  end
+  total
+end

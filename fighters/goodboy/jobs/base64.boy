@@ -1,0 +1,6 @@
+job base64(seed: u32, n: u32) -> u32 {
+    let data = lcg_bytes(seed, n, 1664525u, 1013904223u);
+    let text = base64_encode(data);
+    if base64_decode(text) != data { return 0u; }
+    return fnv1a(text);
+}

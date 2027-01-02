@@ -65,8 +65,8 @@ defineEmits<{ toggle: [] }>()
   transform: scaleY(.35);
 }
 
-/* On a phone only the bars. Silent ones stand still, grey and struck out. */
-@media (max-width:42rem) {
+/* Without room for words, only the bars. Silent ones stand still, grey and struck out. */
+@media (max-width:60rem) {
   .sound :is(span, small) {
     position: absolute;
     width: 1px;

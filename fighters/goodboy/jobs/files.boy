@@ -1,0 +1,14 @@
+job files(seed: u32, n: u32) -> u32 {
+    let dice = rng(seed);
+    let file = temp_file();
+    each i in n { file_write(file, word(dice) + "\n"); }
+    file_rewind(file);
+    var total = 0u;
+    while true {
+        let line = file_read_line(file);
+        if file_eof(file) { break; }
+        total = checksum(total, fnv1a(line));
+    }
+    file_close(file);
+    return total;
+}

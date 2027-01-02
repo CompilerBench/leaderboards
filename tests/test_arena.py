@@ -1,4 +1,5 @@
 import copy
+from functools import lru_cache
 from html import escape
 import importlib.util
 from itertools import combinations
@@ -10,7 +11,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from engine import bench, ci, code, look, oracle, page, place, report, review, roster, score, numbers
+from engine import bench, ci, code, look, oracle, page, place, report, review, roster, score, share, numbers, snippets
 
 spec = importlib.util.spec_from_file_location("pretend", Path(__file__).with_name("pretend.py"))
 pretend = importlib.util.module_from_spec(spec)
@@ -391,7 +392,31 @@ class MergeTests(unittest.TestCase):
 built = unittest.skipUnless((page.DOCS / "assets/app.js").exists(), "the site is not built: run pnpm install and pnpm build in web/")
 
 
+@lru_cache
+def game():
+    """Every page of the game, with the invented numbers."""
+    return page.game(MEASURED)
+
+
 class PageTests(unittest.TestCase):
+    def test_the_code_on_a_page_is_the_code_in_the_folder(self):
+        for lang in sorted({card["lang"] for card in bench.load().values()}):
+            with self.subTest(lang):
+                text = snippets.scripts()[f"{lang}.js"]
+                jobs = json.loads(text[text.index("]=") + 2:])
+                self.assertLessEqual(set(jobs), {*bench.JOBS, *bench.CHORES})
+                for job in jobs.values():
+                    self.assertEqual("".join(words for _, words in job["code"]).strip("\n"), (bench.HOME / lang / job["path"]).read_text().strip("\n"))
+        self.assertIn("base64", snippets.scripts()["java.js"])
+
+    def test_a_program_is_counted_the_way_the_language_is(self):
+        files = code.sources(bench.HOME / "go")
+        counts = snippets.counts("go")
+        self.assertEqual(set(counts), {*bench.JOBS, *bench.CHORES})
+        self.assertEqual(counts["mix"], len(code.tokens(code.bare(snippets.program("go", "mix")))))
+        self.assertLess(sum(counts.values()), code.measure(bench.HOME / "go")["tokens"])
+        self.assertGreater(len(files), len(counts))
+
     def test_every_measured_stat_has_all_its_parts(self):
         for ident, six in roster.results(MEASURED)["parts"].items():
             for row, (axis, parts) in zip(six, roster.AXES.items(), strict=True):
@@ -420,7 +445,9 @@ class PageTests(unittest.TestCase):
         data = roster.data(empty)
         self.assertEqual((data["ladder"], data["real"], set(data["holders"])), ([], [], {None}))
         self.assertEqual(sum(len(f["skins"]) for f in data["fighters"]), len(bench.load()))
-        self.assertIn("arena-data", page.build(empty))
+        files = page.game(empty)
+        self.assertEqual(set(files), set(game()))
+        self.assertIn("No numbers until it fights", files["fighter/rust/index.html"])
 
     def test_a_third_of_the_results_are_big(self):
         shares = [50 + n / 2 for n in range(1, 91)]
@@ -444,21 +471,64 @@ class PageTests(unittest.TestCase):
             numbers = Path(folder) / "numbers.json"
             numbers.write_text(json.dumps(pretend.measured()))
             page.preview(numbers, Path(folder) / "site")
-            self.assertIn("INVENTED TEST DATA", (Path(folder) / "site/index.html").read_text())
+            self.assertIn("INVENTED TEST DATA", (Path(folder) / "site/assets" / page.NUMBERS).read_text())
+            self.assertTrue((Path(folder) / "site/fighter/rust/index.html").exists())
             self.assertTrue((Path(folder) / "site/assets/app.js").exists())
         self.assertEqual(before, mine.exists() and mine.read_bytes())
 
     @built
-    def test_the_page_asks_no_other_host_for_anything(self):
-        html = page.build(MEASURED)
-        shell = html.replace(html.split('id="arena-data">')[1].split("</script>")[0], "")
-        self.assertNotIn("http", shell)
-        self.assertEqual(html.count("</script>"), 3)  # the app, what runs before it, and the numbers
+    def test_no_page_asks_another_host_for_anything(self):
+        for path, html in game().items():
+            if path.endswith(".html"):
+                shell = re.sub(r'<meta [^>]*>|<link rel="canonical"[^>]*>', "", html)  # a browser loads nothing from these
+                self.assertNotIn("http", shell, path)
+                self.assertEqual(html.count("</script>"), 3, path)  # the numbers, the app, and what runs before it
+
+    @built
+    def test_every_page_has_the_icon(self):
+        for path, html in page.site(MEASURED).items():
+            if path.endswith(".html"):
+                up = "/leaderboards/" if path == "404.html" else "../" * path.count("/")
+                for name in re.findall(r'<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"', html) or self.fail(path):
+                    self.assertTrue(name.startswith(f"{up}images/"), (path, name))
+                    self.assertTrue((page.DOCS / name.removeprefix(up)).exists(), name)
+
+    def test_a_category_ranks_the_best_skin_that_belongs_there(self):
+        def skin(ident, tags, **more):
+            return {"id": ident, "tags": tags, **more}
+        data = {"fighters": [{"id": "a", "skins": [skin("a-fast", ["jit"], score=70), skin("a-slow", ["jit", "gc"], score=30)]},
+                             {"id": "b", "skins": [skin("b-one", ["gc"], score=50)]}, {"id": "new", "skins": [skin("new-one", ["gc"])]}]}
+        self.assertEqual([(f["id"], score) for f, score in page.league(data, "gc")], [("b", 50), ("a", 30), ("new", -1)])
+        self.assertEqual([(f["id"], score) for f, score in page.league(data, "jit")], [("a", 70)])
+
+    @built
+    def test_every_page_finds_its_files_from_its_own_folder(self):
+        for path, html in game().items():
+            if not path.endswith(".html"):
+                continue
+            up = "/leaderboards/" if path == "404.html" else "../" * path.count("/")  # that one is shown at any depth
+            asked = re.findall(r'(?:href|src)="([^"]*assets/[^"]*)"|url\((.*?)\)', html)
+            self.assertEqual(len(asked), 7, path)
+            for name in ("".join(pair) for pair in asked):
+                self.assertTrue(name.startswith(f"{up}assets/"), (path, name))
+                there = name.removeprefix(up).split("?")[0]
+                self.assertTrue(there in game() or (page.DOCS / there).exists(), (path, name))
+
+    @built
+    def test_a_language_that_left_takes_its_page_along(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(page, "site", lambda _: {"fighter/c/index.html": "c"}), mock.patch.object(page, "readme", lambda _: (Path(folder) / "README.md", "")), \
+                mock.patch.object(page, "DOCS", Path(folder)), mock.patch.object(bench, "ROOT", Path(folder)), mock.patch.object(snippets, "write"), mock.patch.object(roster, "published"):
+            old = Path(folder) / "fighter/gone/index.html"
+            old.parent.mkdir(parents=True)
+            old.write_text("gone")
+            self.assertEqual((page.render(check=True), old.exists()), (1, True))
+            page.render()
+            self.assertEqual((old.parent.exists(), (Path(folder) / "fighter/c/index.html").read_text()), (False, "c"))
 
     @built
     def test_the_page_names_every_built_file_by_its_hash(self):
-        html = page.build(MEASURED)
-        for name in ("app.css", "app.js", "ring.js", "sound.js", "words/*.js"):
+        html = game()["index.html"]
+        for name in ("app.css", "app.js", "ring.js", "sound.js", "colours.js", "words/*.js"):
             self.assertIn(f'"{page.stamp(name)}"', html)
         self.assertIn((page.DOCS / "assets/early.js").read_text().strip(), html)
         built = {f.stem for f in (page.DOCS / "assets/words").glob("*.js")}
@@ -468,15 +538,75 @@ class PageTests(unittest.TestCase):
 
     @built
     def test_the_top_bar_is_there_before_the_script(self):
-        shell = page.build(MEASURED).split('<div id="app">')[1].split("<script")[0]
+        shell = game()["index.html"].split('<div id="app">')[1].split("<script")[0]
         self.assertIn("Compiler<b>Bench</b>", shell)
         self.assertIn("<noscript><h1>", shell)
         self.assertLess(len(page.BAR), 1024)
         self.assertEqual(re.findall(r"url\((.*?)\)", page.BAR), [f"assets/{page.FONTS[1]}.woff2"])
-        # It wears the first stage, so the real bar takes over without a flash.
-        stage = (bench.ROOT / "web/src/styles/arena.css").read_text().split(':root[data-stage="0"] {')[1].split("}")[0]
-        for color in ("bg", "card", "ink", "border", "teal", "glow"):
-            self.assertIn(re.search(rf"--{color}: (#\w+);", stage)[1], page.BAR)
+        # It wears the colours of whichever stage was drawn, so the real bar takes over without a flash.
+        css, early = (bench.ROOT / "web/src/styles/arena.css").read_text(), page.colors()
+        stages = re.findall(r':root\[data-stage="(\d)"\]', css)
+        self.assertEqual(len(stages), 5)
+        for n in stages:
+            stage, mine = css.split(f':root[data-stage="{n}"] {{')[1].split("}")[0], early.split(f'[data-stage="{n}"]{{')[1].split("}")[0]
+            for color in set(re.findall(r"var\(--(\w+)\)", page.BAR)):
+                self.assertIn(re.search(rf"--{color}: #\w+", stage)[0], mine.split(";"))
+        self.assertLess(len(early), 128 * len(stages))  # every page carries it, so a stage may not take more
+
+    @built
+    def test_a_shared_link_has_a_preview(self):
+        """Other sites read these tags, and they need whole addresses. A fork previews its own page."""
+        with mock.patch.dict("os.environ", {"GITHUB_REPOSITORY": "SomeBody/leaderboards"}), mock.patch.object(share, "FIGHTER", "images/nobody/{}-{}.jpg"):
+            pages = {path.removesuffix("index.html"): html for path, html in page.site(MEASURED).items() if path.endswith(".html")}
+        site = "https://somebody.github.io/leaderboards/"
+        homes = {path: "" for path in pages if path.startswith("fight/")} | {f"fighter/{ident}/": f"fighter/{card['lang']}/" for ident, card in bench.load().items()}
+        said = {}
+        for path, html in pages.items():
+            tags = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', html))
+            if path == "404.html":
+                continue
+            game = not path or path.startswith("fight/")  # a language's own page shows the language
+            self.assertEqual(site + path, tags["og:url"])
+            # Every skin is the same page as its language, so search engines only list that one.
+            self.assertIn(f'<link rel="canonical" href="{site}{homes.get(path, path)}">', html)
+            for name in ("description", "twitter:title", "twitter:description", "twitter:image:alt", "og:title", "og:image:alt"):
+                self.assertTrue(tags[name], name)
+            self.assertEqual(site + share.WIDE, tags["og:image"])
+            self.assertEqual("player" if game else "summary_large_image", tags["twitter:card"])
+            self.assertEqual(site + (share.SQUARE if game else share.WIDE), tags["twitter:image"])
+            self.assertEqual(game, "twitter:player" in tags)
+            said.setdefault(tags["og:title"], set()).add(homes.get(path, path))
+        self.assertEqual({len(paths) for paths in said.values()}, {1}, "two pages have the same title")
+        self.assertIn(f'<meta name="twitter:player" content="{site}?card">', pages[""])
+        self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust/?card">', pages["fight/rust/"])
+        self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust-vs-go/?card">', pages["fight/rust-vs-go/"])
+
+    def test_a_language_is_shared_with_its_own_picture(self):
+        """web/pictures.mjs takes them. Until it did, the picture of the game has to do."""
+        self.assertEqual((share.WIDE, share.SQUARE, share.PICTURE), share.pictures())
+        with mock.patch.object(share, "FIGHTER", "images/nobody/{}-{}.jpg"):
+            self.assertEqual((share.WIDE, share.SQUARE, share.PICTURE), share.pictures("rust", "Rust"))
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(bench, "ROOT", Path(folder)):
+            (Path(folder) / "docs/images/fighters").mkdir(parents=True)
+            for shape in ("wide", "square"):
+                (Path(folder) / f"docs/images/fighters/rust-{shape}.jpg").touch()
+            wide, square, said = share.pictures("rust", "Rust")
+            self.assertEqual(("images/fighters/rust-wide.jpg", "images/fighters/rust-square.jpg"), (wide, square))
+            self.assertIn("Rust", said)
+            self.assertNotIn("grades", said)
+            self.assertIn("grades", share.pictures("rust", "Rust", True)[2])
+            self.assertIn(f'name="twitter:image" content="{share.address()}{wide}"', share.tags("Rust", "", star=("rust", "Rust", True)))
+            self.assertIn(f'content="{share.address()}{square}"', share.tags("Rust", "", kind="player", star=("rust", "Rust")))
+
+    def test_the_preview_pictures_have_the_size_the_tags_promise(self):
+        for name, size in ((share.WIDE, (1200, 630)), (share.SQUARE, (800, 800))):
+            jpeg = (bench.ROOT / "docs" / name).read_bytes()
+            self.assertEqual(b"\xff\xd8", jpeg[:2])
+            self.assertLess(len(jpeg), 1_000_000)
+            at = 2
+            while jpeg[at + 1] not in (0xC0, 0xC2):  # the part of a JPEG that holds its size
+                at += 2 + int.from_bytes(jpeg[at + 2:at + 4], "big")
+            self.assertEqual(size, (int.from_bytes(jpeg[at + 7:at + 9], "big"), int.from_bytes(jpeg[at + 5:at + 7], "big")))
 
 
 class ReportTests(unittest.TestCase):
@@ -498,6 +628,10 @@ class ReportTests(unittest.TestCase):
         for link in links:
             self.assertIn('target="_blank" rel="noopener"', link)
 
+    def test_the_readme_and_the_page_link_to_the_same_group_chat(self):
+        self.assertIn(f"]({roster.CHAT})", (bench.ROOT / "README.md").read_text())
+        self.assertEqual(roster.CHAT, roster.data(MEASURED)["chat"])
+
     def test_the_same_numbers_give_the_same_page(self):
         self.assertEqual(report.build(MEASURED), report.build(MEASURED))
 
@@ -515,7 +649,10 @@ class ReportTests(unittest.TestCase):
         self.assertIn("round 1: wrong &lt;answer&gt;", html)
 
     def test_the_page_loads_nothing(self):
-        html = report.build(MEASURED)
+        html = re.sub(r'<link rel="canonical"[^>]*>', "", report.build(MEASURED))  # an address, which no browser loads
+        icon = share.ICON.format("../")  # our own file, next to the page
+        self.assertEqual(html.count(icon), 1)
+        html = html.replace(icon, "")
         self.assertNotRegex(html, r'<(?:script|img|iframe|link)[^>]*(?:src|href)=|@import|url\(')
 
     def test_axes_have_a_few_round_ticks(self):
@@ -546,7 +683,7 @@ class LookTests(unittest.TestCase):
     def test_everybody_in_the_repo_looks_fine(self):
         looks = look.load()
         for lang, its in looks.items():
-            self.assertTrue(its["logo"] and its["color"] and its["moves"]["moves"] and its["show"], lang)
+            self.assertTrue(its["logo"] and its["color"] and its["moves"]["moves"] and its["show"] and its["tags"], f"{lang} needs a logo, a colour, a move, a line and tags: docs/FIGHTER.md")
 
     def test_both_files_are_optional(self):
         its = self.read("{}", svg=None)
@@ -573,6 +710,21 @@ class LookTests(unittest.TestCase):
         for gear, words in (("cap", "not in engine/assets/gear.json"), ([{"part": "laser"}], "unknown part"), ([{"part": "cone", "at": [1, 2]}], "needs tall, wide"),
                             ([{**part, "sparkle": 1}], "has no sparkle"), ([{**part, "move": "dance"}], "move must be one of")):
             self.refuse(words, dressed(gear=gear))
+
+    def test_tags_are_checked(self):
+        every = {"runs": ["native"], "built": ["c", "gcc", "tcc dev"], "memory": ["rc"], "style": ["functional"]}
+        self.assertEqual(self.read({"tags": every})["tags"], {"one": {"tags": ["native", "c", "gcc", "tcc", "rc", "functional"], "dev": ["tcc"]}})
+        its = self.read({"tags": every, "skins": {"one": {"tags": {"runs": ["jit"]}}}})
+        self.assertEqual((its["tags"]["one"]["tags"][0], its["skins"]), ("jit", {}))
+        self.assertEqual(self.read()["tags"], {})
+        for tags, words in (({**every, "speed": ["fast"]}, "and nothing else"), ({**every, "built": ["LLVM"]}, "there is no tag 'LLVM' for built"), ({**every, "style": []}, "1 to 3 tags"),
+                            ({**every, "built": ["tcc", "tcc dev"]}, "same tag twice"), ({"runs": ["native"]}, "don't answer built, memory, style")):
+            self.refuse(words, {"tags": tags})
+
+    def test_every_tag_has_its_words(self):
+        for question, tags in look.TAGS.items():
+            for key in (f"cat.{question}", f"cat.{question}.short", *(f"tag.{tag}" for tag in tags), *(f"tag.{tag}.about" for tag in tags)):
+                self.assertIn(key, roster.WORDS)
 
     def test_moves_are_checked(self):
         self.assertEqual(self.read({"moves": {"jab": self.MOVE}})["moves"]["moves"]["jab"]["icon"], look.EFFECTS["icons"]["bolt"])

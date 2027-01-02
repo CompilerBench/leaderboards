@@ -1,15 +1,15 @@
 use "kit.tas"
 
 pub fn job_dates(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = kit_rng_new(seed)
+    var rng = KitRng.new(seed)
     var total = 0
     for i in 0..n {
-        let days = kit_roll(mut rng) % 40000
+        let days = rng.roll() % 40000
         var out = Bytes.with_capacity(12)
         std.date.push_iso(mut out, days)
         if std.date.parse_iso_bytes(out, 0) != days { return 0 }
-        out.push(32)
-        out.push(48 + std.date.iso_weekday(days))
+        out.push(' ')
+        out.push('0' + std.date.iso_weekday(days))
         total = kit_fold_step(total, kit_fnv_bytes(out))
     }
     total

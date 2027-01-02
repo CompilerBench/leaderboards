@@ -1,0 +1,24 @@
+import "kit"
+import "std/map" as map
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  counts = map.StrIntMap.new()
+  i: I64 = 0
+  while i < n
+    w = dice.word()
+    cur = counts.get(w) ?? 0
+    counts.set(w, cur + 1)
+    i += 1
+  end
+  total: U32 = 0
+  k: Usize = 0
+  while k < counts.states.len
+    if counts.states[k] == 1
+      c = counts.vals[k].to_u32
+      total += kit.fnv_str(counts.keys[k]) * c * c
+    end
+    k += 1
+  end
+  total ^ counts.len().to_u32
+end

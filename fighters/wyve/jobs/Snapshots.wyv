@@ -1,0 +1,56 @@
+#import "Kit.wyv"
+
+@interface Version : Object
+@property UInt32 key;
+@property (strong) Version *left;
+@property (strong) Version *right;
++ (Version *)versionWithKey:(UInt32)key left:(Version *)left right:(Version *)right;
+/// A new tree with the key in it. The old one stays as it was.
++ (Version *)insert:(UInt32)key into:(Version *)old;
+@end
+
+@interface Snapshots
++ (UInt32)run:(UInt32)seed count:(UInt32)n;
+@end
+
+@implementation Version
++ (Version *)versionWithKey:(UInt32)key left:(Version *)left right:(Version *)right
+{
+    Version *v = [[Version alloc] init];
+    v.key = key;
+    v.left = left;
+    v.right = right;
+    return v;
+}
++ (Version *)insert:(UInt32)key into:(Version *)old
+{
+    if (old == nil) { return [Version versionWithKey:key left:nil right:nil]; }
+    if (key < old.key) { return [Version versionWithKey:old.key left:[Version insert:key into:old.left] right:old.right]; }
+    if (key > old.key) { return [Version versionWithKey:old.key left:old.left right:[Version insert:key into:old.right]]; }
+    return old;
+}
+@end
+
+@implementation Snapshots
++ (UInt32)run:(UInt32)seed count:(UInt32)n
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableArray<Version *> *versions = [MutableArray array];
+    Version *tree = nil;
+    for (UInt32 i = 0; i < n; i++) {
+        tree = [Version insert:[dice roll] >> 12 into:tree];
+        [versions addObject:tree];
+    }
+    UInt32 total = 0;
+    for (UInt32 i = 0; i < n; i++) {
+        Version *at = versions[[dice roll] % n];
+        UInt32 key = [dice roll] >> 12, last = 0;
+        while (at != nil && last != key) {
+            last = at.key;
+            at = key < last ? at.left : at.right;
+        }
+        total = [Wrap fold:total with:last];
+    }
+    return total;
+}
+@end

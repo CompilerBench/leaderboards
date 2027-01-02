@@ -1,6 +1,6 @@
 /**
  * Turns the songs into the recordings the page plays.
- *   pnpm music [rooftop dojo datacenter snow] [--levels]
+ *   pnpm music [rooftop dojo datacenter snow jungle] [--levels]
  * Needs a Mac with GarageBand's sound library, Swift and ffmpeg. Everybody else can use the checked-in files.
  */
 import { execFileSync } from 'node:child_process'
@@ -192,13 +192,15 @@ function perform(song, players) {
   const secs = length(song)
   const size = Math.round(secs * RATE)
   const mixes = [0, 1].map(() => ({ dry: [new Float32Array(size), new Float32Array(size)], send: [new Float32Array(size), new Float32Array(size)] }))
+  // Whatever ducks under the kick is mixed apart first.
+  const pumped = [0, 1].map(() => ({ dry: [new Float32Array(size), new Float32Array(size)], send: [new Float32Array(size), new Float32Array(size)] }))
   const rnd = dice(song.steps * 97)
   const parts = new Map()
   const taps = once((_, n) => new Float32Array(n))
   const waves = once((key) => { const [inst, which] = key.split(':'); return record(inst, STUDIO[inst], Number(which)) })
   for (const note of score(song)) {
-    const mix = mixes[note.hot ? 1 : 0]
     const own = STUDIO[note.inst]
+    const mix = (song.pump && !own.drum ? pumped : mixes)[note.hot ? 1 : 0]
     const tap = LEVELS && taps(note.hot ? `${note.inst} (bout)` : note.inst, size)
     for (const part of CAST[song.file][note.inst]?.(note) ?? [{ kind: 'model', scale: 1 }]) {
       if (part.kind === 'player') {
@@ -213,7 +215,7 @@ function perform(song, players) {
         })
       } else if (part.kind === 'drum') {
         const file = part.files[Math.round(note.at) % part.files.length]
-        lay(mix, sound(file), { at: note.start, gain: part.gain * note.vel, pan: part.pan, send: part.send, tap, rate: 0.995 + rnd() * 0.01 })
+        lay(mix, sound(file), { at: note.start, gain: part.gain * note.vel, pan: part.pan, send: part.send, tap, rate: (part.rate ?? 1) * (0.995 + rnd() * 0.01) })
       } else {
         const near = singers(part.dir).toSorted((a, b) => Math.abs(a.midi - note.midi) - Math.abs(b.midi - note.midi))
         for (let v = 0; v < part.copies; v++) {
@@ -224,6 +226,17 @@ function perform(song, players) {
           })
         }
       }
+    }
+  }
+  if (song.pump) {
+    const beat = stepTime(song) * song.beat
+    for (let i = 0; i < size; i++) {
+      const t = i / RATE, phase = (t % beat) / beat
+      // Down in a few milliseconds, and back up before the next kick.
+      const back = Math.min(1, Math.max(0, (phase - 0.08) / 0.62))
+      const duck = phase < 0.01 ? phase / 0.01 : 1 - back * back * (3 - 2 * back)
+      const g = 1 - song.pump(Math.floor(t / (stepTime(song) * song.steps))) * duck
+      mixes.forEach((m, h) => { for (const bus of ['dry', 'send']) for (const c of [0, 1]) m[bus][c][i] += pumped[h][bus][c][i] * g })
     }
   }
   const job = { rate: RATE, secs: secs + 4, parts: [...parts.values()].map((p, i) => ({ instrument: p.path, out: join(TMP, `${song.file}-${i}.f32`), notes: p.notes })) }
@@ -265,8 +278,8 @@ try {
   for (const song of SONGS.filter((s) => !wanted.length || wanted.includes(s.file))) {
     const began = Date.now()
     const [calm, hot] = perform(song, players)
-    write(master(calm, 0.42), join(OUT, `${song.file}.m4a`), '112k')
-    write(master(hot, 0.62), join(OUT, `${song.file}-bout.m4a`), '80k')
+    write(master(calm, 0.42 * (song.loud ?? 1)), join(OUT, `${song.file}.m4a`), '112k')
+    write(master(hot, 0.62 * (song.loud ?? 1)), join(OUT, `${song.file}-bout.m4a`), '80k')
     console.log(`${song.name}: ${length(song).toFixed(1)} s of music in ${((Date.now() - began) / 1000).toFixed(0)} s`)
   }
 } finally {

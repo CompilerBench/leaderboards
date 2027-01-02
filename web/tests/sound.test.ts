@@ -17,11 +17,13 @@ import type { Defense } from '../src/motion/moves'
 import { theme } from '../src/audio/theme'
 import { babble, syllables, voice } from '../src/audio/voice'
 import { TRACKS } from '../src/audio/tracks'
+import { STAGES } from '../src/lib/places'
 import { published } from './page'
 
 describe('songs', () => {
   test('there is one per stage, and every note fits its bar and has a player', () => {
-    expect(SONGS).toHaveLength(4)
+    expect(SONGS.map((s) => s.file)).toEqual(TRACKS.map((s) => s.file))
+    expect(SONGS).toHaveLength(STAGES.length)
     for (const song of SONGS) {
       expect(song.climax).toBeLessThan(song.bars)
       for (let n = 0; n < song.bars; n++) {
@@ -202,6 +204,7 @@ describe('the toggle', () => {
     made = 0
     loaded.length = 0
     window.localStorage.clear()
+    document.documentElement.dataset.stage = '0'
     vi.stubGlobal('AudioContext', Context)
     for (const name of ['GainNode', 'ConvolverNode', 'DynamicsCompressorNode', 'AudioBufferSourceNode', 'StereoPannerNode', 'PannerNode']) vi.stubGlobal(name, Part)
     vi.stubGlobal('fetch', (url: string) => { loaded.push(url); return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)) }) })
@@ -228,10 +231,11 @@ describe('the toggle', () => {
     expect(button().getAttribute('aria-pressed')).toBe('true')
     // The sound code arrives first, and that takes as long as it takes.
     await vi.waitFor(() => expect(document.body.textContent).toContain('Overtime on Seventh'), 10_000)
-    expect(loaded).toEqual(['audio/rooftop.m4a', 'audio/rooftop-bout.m4a'])
+    const song = (name: string) => new URL(`/audio/${name}.m4a`, window.location.href).href
+    expect(loaded.map(String)).toEqual([song('rooftop'), song('rooftop-bout')])
     document.querySelector<HTMLElement>('[data-stage="3"]')!.click()
     await wait()
-    expect(loaded.at(-1)).toBe('audio/snow-bout.m4a')
+    expect(String(loaded.at(-1))).toBe(song('snow-bout'))
     document.querySelector<HTMLElement>('.fight')!.click()
     await nextTick()
     expect(window.localStorage.getItem('sound')).toBe('on')

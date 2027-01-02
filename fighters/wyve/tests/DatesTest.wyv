@@ -1,0 +1,15 @@
+#import "../jobs/Dates.wyv"
+#import "Check.wyv"
+
+@interface DatesTest
++ (void)run:(Check *)check;
+@end
+
+@implementation DatesTest
++ (void)run:(Check *)check
+{
+    [check that:@"dates" gives:0xcf77366d not:[Dates run:1 count:20]];
+    [check that:@"dates" gives:0x10e41e19 not:[Dates run:9 count:20]];
+    [check that:@"dates" gives:0x02a64521 not:[Dates run:2026 count:20]];
+}
+@end

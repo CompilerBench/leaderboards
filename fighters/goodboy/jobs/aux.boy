@@ -1,0 +1,27 @@
+// The benchmark's pseudo-random stream and checksum, shared by the jobs.
+fn draw(x: u32) -> u32 { return x * 1664525u + 1013904223u; }
+fn checksum(h: u32, x: u32) -> u32 { return h * 31u + x; }
+
+fn rng(seed: u32) -> [u32] {
+    let state = new u32[1u];
+    state[0u] = seed;
+    return state;
+}
+fn roll(state: [u32]) -> u32 {
+    state[0u] = draw(state[0u]);
+    return state[0u];
+}
+
+fn word_len(x: u32) -> u32 { return (x >> 30u) + 3u; }
+fn letter(x: u32) -> u32 { return 97u + ((x >> 24u) & 15u); }
+fn spell(state: [u32], out: Buffer) {
+    let size = word_len(roll(state));
+    each i in size { append_byte(out, letter(roll(state))); }
+}
+fn word_into(state: [u32], out: Buffer) -> str {
+    let start = len(contents(out));
+    spell(state, out);
+    let bytes = contents(out);
+    return slice(bytes, start, len(bytes));
+}
+fn word(state: [u32]) -> str { return word_into(state, buffer(6u)); }

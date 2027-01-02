@@ -8,7 +8,14 @@ __pycache__/
 # CI builds the site. Here, pnpm build in web/ and python3 arena.py render do.
 /docs/assets/
 /docs/index.html
+/docs/404.html
+/docs/fight/
+/docs/fighter/
+/docs/rankings/
+/docs/category/
+/docs/rules/
 /docs/results/
+/docs/images/fighters/
 /docs/data/numbers.json
 # CI resolves package versions when it measures and records them there.
 /fighters/*/build/
@@ -17,6 +24,7 @@ __pycache__/
 /fighters/java/lib/
 /fighters/java/testlib/
 /fighters/gleam/manifest.toml
+/fighters/hd/hd.sum
 /fighters/rust/Cargo.lock
 /fighters/rust/target/
 /fighters/swift/Package.resolved

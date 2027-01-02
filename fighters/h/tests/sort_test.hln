@@ -1,0 +1,8 @@
+import "std/test" as t
+import "sort" as j
+
+def test_sort() -> Void
+  t.assert_eq_u64(j.run(1, 100).to_u64, 0x4469fb69, "sort 1 100")
+  t.assert_eq_u64(j.run(9, 100).to_u64, 0xf1ab87d8, "sort 9 100")
+  t.assert_eq_u64(j.run(2026, 100).to_u64, 0xd0eca2f6, "sort 2026 100")
+end

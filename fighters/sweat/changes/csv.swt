@@ -1,0 +1,44 @@
+use arena.kit (MASK, dice, fold)
+use std.rt (to_int, to_usize)
+
+fn field(ref s: Bytes, inout i: USize) -> String {
+  out := Bytes.with_capacity(24); let quoted = i < #s && s[i] == 34
+  if quoted i++
+  while i < #s {
+    let c = s[i]; i++
+    if quoted {
+      if c != 34 { out.push(c) }
+      else if i < #s && s[i] == 34 { out.push(c); i++ }
+      else { if i < #s i++; break }
+    } else if c in [44, 10] break
+    else { out.push(c) }
+  }
+  out.as_string()
+}
+
+pub fn run(seed: Int, n: Int) -> total: Int {
+  let cities = ["cairo", "lima", "oslo", "tokyo"]
+  d := dice(seed)
+  s := Bytes.from_string("city,note,amount\n")
+  for _ in n {
+    let city = cities[to_usize(d.roll() >> 30)]
+    let quoted = (d.roll() >> 31) == 1
+    let w = d.word()
+    let note = quoted ? "\"{w}, \"\"{d.word()}\"\"\"" : w
+    let amt = d.roll() >> 20
+    let col = (d.roll() >> 29) == 0 ? "n/a" : "{amt}"
+    s.extend("{city},{note},{col}\n")
+  }
+  i := (s.find_byte(10, 0) else #s) + 1
+  var sums: Map[String, Int] = Map.empty()
+  bad := List.empty.[Int]()
+  for rn in 1..=n {
+    let city = field(s, inout i)
+    let note = field(s, inout i)
+    let raw = field(s, inout i)
+    let amt = raw.parse_int() else { bad.push(rn); continue }
+    sums.update(city, 0, fn(v) (v + amt + to_int(#note)) & MASK)
+  }
+  for c in 4usize total = fold(total, sums.get(cities[c]) else 0)
+  for r in bad total = fold(total, r)
+}

@@ -1,0 +1,21 @@
+#import "Kit.wyv"
+
+@interface Words
++ (UInt32)run:(UInt32)seed count:(UInteger)n;
+@end
+
+@implementation Words
++ (UInt32)run:(UInt32)seed count:(UInteger)n
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableDictionary<String *, UInt32> *counts = [MutableDictionary dictionary];
+    for (UInteger i = 0; i < n; i++) { counts[[dice word]] += 1; }
+    MutableArray<String *> *words = [[counts allKeys] mutableCopy];
+    [words sortUsingComparator:^(String *a, String *b) { return counts[a] > counts[b] ? -1 : counts[a] < counts[b] ? 1 : [a compare:b]; }];
+    UInt32 total = 0;
+    for (UInteger i = 0; i < MIN(words.count, 10); i++) {
+        total = [Wrap low:(UInt64)total * 31 + [Wrap hash:words[i]] + counts[words[i]]];
+    }
+    return total;
+}
+@end

@@ -1,0 +1,15 @@
+#import "../jobs/Mix.wyv"
+#import "Check.wyv"
+
+@interface MixTest
++ (void)run:(Check *)check;
+@end
+
+@implementation MixTest
++ (void)run:(Check *)check
+{
+    [check that:@"mix" gives:0x18d7f22c not:[Mix run:1 steps:50]];
+    [check that:@"mix" gives:0xa3033a3c not:[Mix run:9 steps:50]];
+    [check that:@"mix" gives:0x8ba33c0d not:[Mix run:2026 steps:50]];
+}
+@end

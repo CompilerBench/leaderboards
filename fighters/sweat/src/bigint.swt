@@ -1,0 +1,55 @@
+use arena.kit (Dice, dice, fnv_bytes, fold)
+use std.rt (wrapping_add, wrapping_mul)
+
+const BASE: Int = 1000000000
+
+fn norm(inout acc: List[Int], lo: USize, hi: USize) {
+  var carry; k := lo
+  while k < hi || carry > 0 {
+    if k == #acc { acc.push(0) }
+    let cur = acc[k] + carry; acc[k] = cur % BASE; carry = cur / BASE; k++
+  }
+}
+
+fn mul(ref a: List[Int], ref b: List[Int]) -> List[Int] {
+  let na = #a; let nb = #b
+  acc := List.filled(na + nb, 0)
+  for i in na {
+    let ai = a[i]
+    for j in nb acc[i + j] = wrapping_add(acc[i + j], wrapping_mul(ai, b[j]))
+    if (i & 7) == 7 { norm(inout acc, i - 7, i + nb) }
+  }
+  norm(inout acc, 0, #acc)
+  while #acc > 1 && acc[#acc - 1] == 0 { let _ = acc.pop() }
+  acc
+}
+
+fn product(inout d: Dice, n: Int) -> List[Int] {
+  if n == 1 {
+    let v = d.roll() | 1
+    return v >= BASE ? List.from([v % BASE, v / BASE]) : List.from([v])
+  }
+  let m = n / 2
+  let l = product(inout d, m)
+  mul(l, product(inout d, n - m))
+}
+
+pub fn run(seed: Int, n: Int, rounds: Int) -> total: Int {
+  d := dice(seed)
+  for _ in rounds {
+    let a = product(inout d, n)
+    b := product(inout d, n)
+    b[0] += 1; norm(inout b, 0, #b)
+    let prod = mul(a, b)
+    i := #prod - 1
+    out := Bytes.with_capacity(#prod * 9)
+    out.push_int(prod[i])
+    while i > 0 {
+      i--
+      let v = prod[i]; p := 100000000
+      while p > 1 && v < p { out.push(48); p /= 10 }
+      out.push_int(v)
+    }
+    total = fold(total, fnv_bytes(out))
+  }
+}

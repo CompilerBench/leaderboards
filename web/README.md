@@ -5,9 +5,10 @@ for every fighter.
 
     pnpm install
     pnpm build                    # writes ../docs/assets
-    python3 ../arena.py render    # writes ../docs/index.html, with a hash on each asset link
-    pnpm dev                      # serves ../docs/index.html with live source
+    python3 ../arena.py render    # writes every page into ../docs, with a hash on each asset link
+    pnpm dev                      # serves the pages in ../docs with live source
     pnpm check                    # types, lint, tests
+    pnpm pictures rust go         # the pictures of shared links, after arena.py render. No names: everybody
 
 The first time, build and render before the rest: both read the real page. None of what they write is
 in git. CI does the same in `.github/actions/site`, and `site.yml` publishes it.
@@ -16,14 +17,15 @@ in git. CI does the same in `.github/actions/site`, and `site.yml` publishes it.
 
 | Part | Where |
 |---|---|
-| Numbers, verdicts, belts, ladder | Python. `engine/roster.py` writes them into the page as JSON |
+| Numbers, verdicts, belts, ladder | Python. `engine/roster.py` collects them, `engine/page.py` writes them into `docs/assets/numbers.js` for every page |
 | Logos, colours, gear, special moves, lines | `fighters/<lang>/logo.svg` and `look.json`. What everybody shares is in `engine/assets/` |
 | Every word on the screen | `src/words/<steam code>.json`. English is the one that has them all |
 | Fight logic | `src/lib/` (plain functions, except `words.ts`, which follows the chosen language) |
 | Shared state | `src/composables/` |
 | Screen parts and their styles | `src/components/` |
 | Pages | `src/pages/` |
-| Addresses and how one page turns into the next | `src/composables/useRoute.ts`, `src/styles/moves.css` |
+| Addresses | `src/lib/address.ts`, and a file for each from `engine/page.py` |
+| How one page turns into the next | `src/composables/useRoute.ts`, `src/styles/moves.css` |
 | Moves, poses, entrances and effects | `src/motion/` |
 | Playing by hand: rules and the computer rival | `src/play/`, wired up in `src/composables/usePlay.ts` |
 | Music: notes, players and the recorder | `music/`, which writes `../docs/audio` |
@@ -87,7 +89,7 @@ Sound is off until a visitor turns it on. Before that the page creates no audio
 and loads no recording. The code that makes the noise is a file of its own, `docs/assets/sound.js`. Each stage has one song in two files that run in step:
 the song, and the extra players who join during a fight.
 
-    pnpm music                  # record all four songs
+    pnpm music                  # record all five songs
     pnpm music dojo --levels    # one song, with each player's level printed
 
 Recording needs a Mac with GarageBand's sound library, Swift and ffmpeg. Nobody
@@ -119,5 +121,14 @@ stats from `english.json`.
 - Motion runs only when the visitor hasn't asked for reduced motion.
 - Fonts are bundled: Chakra Petch for text, Saira for headlines. Their licences
   ship in `docs/assets/FONT-LICENSES.txt`. Nothing loads from another host.
+- Every address is a real file, such as `docs/fighter/rust/index.html`, so a page can be loaded, shared and previewed
+  by its own address. Links between them don't load a page. Write them with `link()`, and never ask for a file
+  relative to the page: start at `ROOT` in `src/lib/files.ts`.
+- A shared link to a language shows that language: its fighter, its radar and its grades. `pictures.mjs` has Chrome take the
+  pictures from `src/lib/billboard.ts` when CI builds the site, so nobody draws one for a new language. They stay out of git.
+  Only `/` and `/fight/` links play the game inside a post on X.
+- Two languages in the ring have an address too: `/fight/rust-vs-go/`, or `/fight/rust/` against anybody. Two skins,
+  such as `/fight/c-gcc-vs-c-clang/`, have no file, so GitHub Pages answers with `404.html`, which draws them all the same.
+- Opened from disk, a page may not change its path, so there the address stays behind a `#`. Old links with one still work.
 - The build is classic scripts only, so `docs/index.html` also opens from disk. `app.js` starts the page.
-  `ring.js`, `sound.js` and the languages come when somebody needs them.
+  `ring.js`, `sound.js`, `colours.js` and the languages come when somebody needs them.

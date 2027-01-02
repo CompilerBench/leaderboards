@@ -2,6 +2,7 @@
   "color": "#d9473c",
   "tile": "#b03931",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["tracing-gc"], "style": ["object-oriented", "imperative"]},
   "entrance": "elevator",
   "moves": {
     "mixin-mash": {"name": "Mixin Mash", "feature": "Text that turns into code", "icon": "patch", "script": "swell leap slamdown hopback", "fx": ["scroll text=mixin", "drop shape=braces size=1.7 > blast + stamp text=mixin!"]},

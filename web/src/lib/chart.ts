@@ -8,8 +8,8 @@ export const SHOUT = 'Saira, "Avenir Next", "Segoe UI", system-ui, sans-serif'
 const ring = (list: string) => new Path2D(`M${list.replaceAll(' ', 'L')}Z`)
 const BADGE = 'M0-17 14.700-8.500V8.500L0 17-14.700 8.500V-8.500Z'
 
-/** `lamp` is the colour of the light on one stat. A poster has no light, and shows grades. */
-export function paintRadar(c: CanvasRenderingContext2D, { shapes, colors, leads, now, turn, glow, axes }: RadarPicture, { lamp = '#b7a9e6', grades = [] }: { lamp?: string; grades?: string[] }) {
+/** `lamp` is the colour of the light on one stat. A poster has no light, and shows grades. `words` makes the names and grades bigger, for a picture that will be shown small. */
+export function paintRadar(c: CanvasRenderingContext2D, { shapes, colors, leads, now, turn, glow, axes }: RadarPicture, { lamp = '#b7a9e6', grades = [], words = 1 }: { lamp?: string; grades?: string[]; words?: number }) {
   const HEX = ring(outline(Array<number>(6).fill(1)))
   const badge = new Path2D(BADGE)
   c.lineJoin = c.lineCap = 'round'
@@ -122,6 +122,7 @@ export function paintRadar(c: CanvasRenderingContext2D, { shapes, colors, leads,
     c.lineWidth = 2.2
     c.stroke(new Path2D(GLYPHS[id] ?? 'M12 9A3 3 0 1 0 12 15 3 3 0 0 0 12 9'))
     c.restore()
+    c.scale(words, words)
     c.font = `800 19px ${SHOUT}`
     c.textAlign = side ? (side > 0 ? 'left' : 'right') : 'center'
     c.fillStyle = '#fff'

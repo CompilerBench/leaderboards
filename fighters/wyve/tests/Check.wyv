@@ -1,0 +1,14 @@
+/// Says which answer is wrong, and counts them.
+@interface Check : Object
+@property int wrong;
+- (void)that:(String *)job gives:(UInt32)answer not:(UInt32)got;
+@end
+
+@implementation Check
+- (void)that:(String *)job gives:(UInt32)answer not:(UInt32)got
+{
+    if (got == answer) { return; }
+    Log(@"%@: %08x, and not %08x", job, answer, got);
+    self.wrong += 1;
+}
+@end

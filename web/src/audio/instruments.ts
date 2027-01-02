@@ -86,14 +86,11 @@ export const BAND = {
   // Players who can introduce a fighter
   koto: { gain: 0.42, pan: -0.3, send: 0.35, make: (f, r) => finish(body(string(f, 2.4, r, { t60: 2.6, soft: 0.22, bright: 0.85, pick: 0.09 }), [[240, 3, 0.5], [610, 4, 0.4], [1500, 3, 0.35]], 0.7)) },
   shamisen: { gain: 0.4, pan: 0.35, send: 0.25, make: (f, r) => finish(mix(drive(body(string(f, 0.9, r, { t60: 0.7, soft: 0.12, bright: 0.95, pick: 0.05 }), [[900, 3, 0.9], [2300, 3, 0.6]], 0.6), 2.2), shape(filter(noise(0.03, r), 'band', 1500, 1), strike(0.02)), 0.7)) },
-  piano: { gain: 0.42, pan: -0.15, send: 0.25, make: (f, r) => {
-    // A piano with bolts between the strings, sampled by something with too few bits.
-    const x = mix(string(f, 1.6, r, { t60: 1.5, soft: 0.4, bright: 0.5, pick: 0.12 }), string(f * 1.004, 1.6, r, { t60: 1.3, soft: 0.4, bright: 0.5 }))
-    mix(x, modes(f, 1.6, [[2.76, 0.4, 0.25], [5.4, 0.25, 0.14], [7.1, 0.2, 0.09]]))
-    return finish(finish(x).map((_, i, all) => Math.round(all[i - (i % 2)]! * 24) / 24))
-  } },
   vibes: { gain: 0.4, pan: 0.15, send: 0.35, make: (f) => finish(shape(modes(f, 2.6, [[1, 1, 2.6], [4, 0.3, 0.9], [10, 0.12, 0.2]]), (t) => 0.82 + 0.18 * Math.cos(6.283 * 5.4 * t))) },
   celesta: { gain: 0.3, pan: 0.3, send: 0.5, make: (f) => finish(modes(f, 1.8, [[1, 1, 1.7], [3.01, 0.3, 0.6], [6.3, 0.18, 0.2], [9.1, 0.08, 0.08]])) },
+  marimba: { gain: 0.5, pan: -0.2, send: 0.25, make: (f, r) => finish(mix(modes(f, 1.1, [[1, 1, 0.9], [3.93, 0.3, 0.16], [9.3, 0.12, 0.05]]), shape(filter(noise(0.02, r), 'low', 1800), strike(0.012)), 0.35)) },
+  // Seven saws, none of them quite in tune. One would be a buzz, seven are a wall.
+  saw: { gain: 0.3, send: 0.3, release: 0.07, make: (f, r) => finish(shape(filter(mix(section(f, 1.6, r, { players: 7, detune: 17, vibrato: 0, late: 0 }), section(f * 2, 1.6, r, { players: 4, detune: 13, vibrato: 0, late: 0 }), 0.3), 'high', f * 0.8), hold(0.004, 0.75))) },
   bell: { gain: 0.34, pan: -0.25, send: 0.6, make: (f) => finish(modes(f, 4, BELL)) },
   gong: { drum: true, gain: 0.5, send: 0.6, make: (_, r) => finish(shape(mix(metal(4.5, r, 95, 46, 4.5), modes(78, 4.5, [[1, 0.8, 4.5], [1.52, 0.5, 3]])), (t) => Math.min(1, 0.35 + t * 3))) },
   flute: { gain: 0.4, pan: 0.1, send: 0.5, release: 0.14, make: (f, r) => {

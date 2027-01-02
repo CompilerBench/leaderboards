@@ -1,0 +1,66 @@
+#import "Kit.wyv"
+
+typedef enum : int { OpPush, OpGet, OpSet, OpLoad, OpStore, OpAdd, OpMul, OpXor, OpAnd, OpShr, OpRot, OpJump, OpHalt } Op;
+
+@interface Instruction : Struct
+@property Op op;
+@property UInt32 arg;
+@end
+
+@interface Vm
++ (UInt32)run:(UInt32)seed loops:(UInt32)loops;
+@end
+
+@implementation Vm
++ (Array<Instruction> *)assemble:(String *)text
+{
+    Array<String *> *names = @[@"push", @"get", @"set", @"load", @"store", @"add", @"mul", @"xor", @"and", @"shr", @"rot", @"jump", @"halt"];
+    MutableArray<Instruction> *code = [MutableArray array];
+    for (String *token in [text componentsSeparatedByString:@" "]) {
+        Result<Integer> *number = [token parseInteger];
+        if (number.ok) { code[code.count - 1].arg = (UInt32)number.value; continue; }
+        for (int i = 0; i < 13; i++) {
+            if ([names[(UInteger)i] isEqualToString:token]) { [code addObject:(Instruction){.op = (Op)i, .arg = 0}]; }
+        }
+    }
+    return code;
+}
++ (UInt32)execute:(Array<Instruction> *)code slots:(MutableArray<UInt32> *)slots
+{
+    UInt32 memory[256];
+    UInt32 stack[256];
+    UInteger top = 0, at = 0;
+    while (YES) {
+        Instruction now = code[at];
+        at += 1;
+        switch (now.op) {
+            case OpPush: stack[top] = now.arg; top += 1; break;
+            case OpGet: stack[top] = slots[now.arg]; top += 1; break;
+            case OpSet: top -= 1; slots[now.arg] = stack[top]; break;
+            case OpLoad: stack[top - 1] = memory[stack[top - 1]]; break;
+            case OpStore: top -= 2; memory[stack[top + 1]] = stack[top]; break;
+            case OpAdd: top -= 1; stack[top - 1] = [Wrap low:(UInt64)stack[top - 1] + stack[top]]; break;
+            case OpMul: top -= 1; stack[top - 1] = [Wrap low:(UInt64)stack[top - 1] * stack[top]]; break;
+            case OpXor: top -= 1; stack[top - 1] ^= stack[top]; break;
+            case OpAnd: top -= 1; stack[top - 1] &= stack[top]; break;
+            case OpShr: top -= 1; stack[top - 1] >>= stack[top]; break;
+            case OpRot: top -= 1; stack[top - 1] = stack[top - 1] << stack[top] | stack[top - 1] >> (32 - stack[top]); break;
+            case OpJump: top -= 1; if (stack[top] != 0) { at = now.arg; } break;
+            case OpHalt: return slots[1];
+        }
+    }
+}
++ (UInt32)run:(UInt32)seed loops:(UInt32)loops
+{
+    Array<Instruction> *code = [Vm assemble:
+        @"get 0 push 1664525 mul push 1013904223 add set 0 "
+        @"get 0 push 13 shr push 255 and set 2 "
+        @"get 2 load get 0 xor push 5 rot get 2 store "
+        @"get 1 get 2 load add set 1 "
+        @"get 3 push 4294967295 add set 3 "
+        @"get 3 jump 0 halt"];
+    MutableArray<UInt32> *slots = [MutableArray array];
+    [slots addObject:seed]; [slots addObject:0]; [slots addObject:0]; [slots addObject:loops];
+    return [Vm execute:code slots:slots];
+}
+@end

@@ -1,25 +1,31 @@
 ///|
-let endings : FixedArray[String] = ["com", "org", "net"]
+let endings : ReadOnlyArray[String] = ["com", "org", "net"]
 
 ///|
 fn letter(d : Dice, n : UInt32) -> String {
-  Array::makei(n.reinterpret_as_int(), _ => {
+  let count = n.reinterpret_as_int()
+  let out = StringBuilder(capacity=count * 16)
+  for i in 0..<count {
+    if i > 0 {
+      out.write_char(' ')
+    }
     let kind = d.roll() >> 30
-    let mut piece = d.word()
+    d.write_word(out)
     if kind is (0 | 2) {
-      piece = "\{piece}\{(d.roll() >> 20) & 255}"
+      out.write_object((d.roll() >> 20) & 255)
     }
     if kind < 3 {
-      let host = d.word()
-      let ending = if kind == 2 {
-        "xyz"
+      out.write_char('@')
+      d.write_word(out)
+      out.write_char('.')
+      if kind == 2 {
+        out.write_string("xyz")
       } else {
-        endings[(d.roll() % 3).reinterpret_as_int()]
+        out.write_string(endings[(d.roll() % 3).reinterpret_as_int()])
       }
-      piece = "\{piece}@\{host}.\{ending}"
     }
-    piece
-  }).join(" ")
+  }
+  out.to_string()
 }
 
 ///|

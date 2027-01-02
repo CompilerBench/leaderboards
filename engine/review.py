@@ -83,6 +83,8 @@ def sheet(lang, base=None):
             out += [f"  - `{name}:{n}` `{cut(line)}`" for name, n, line in hits[:MOST_PER_KIND]]
     else:
         out += ["A search for networks, other programs, clocks, hidden characters and tables of numbers found nothing."]
+    if its["tags"]:
+        out += ["", "What it says it is. The list is fixed, and the claim is yours to check:", "", *(f"- {cards[f'{lang}-{kit}' if f'{lang}-{kit}' in cards else lang]['skin']}: {', '.join(t + ' (dev)' * (t in tags.get('dev', ())) for t in tags['tags'])}" for kit, tags in its["tags"].items())]
     out += ["", "## Smile at this", ""]
     if its["moves"]["moves"]:
         out += ["| Move | Named after | The body | The fireworks |", "|---|---|---|---|"]
@@ -95,7 +97,7 @@ def sheet(lang, base=None):
         for mine, reply in zip(sides[lang].get("meet", []), sides[other].get("meet", []), strict=True):
             out += [f"- {lang}: \"{mine}\"", f"- {other}: \"{reply}\""]
         out += [f"- {who}, {mood}: \"{line}\"" for who, moods in sides.items() for mood, given in moods.items() if mood != "meet" for line in given]
-    missing = [what for what, there in (("a logo", its["logo"]), ("a colour", its["color"]), ("a move", its["moves"]["moves"]), ("a line", said)) if not there]
+    missing = [what for what, there in (("a logo", its["logo"]), ("a colour", its["color"]), ("a move", its["moves"]["moves"]), ("a line", said), ("tags", its["tags"])) if not there]
     if missing:
-        out += ["", f"Still missing: {', '.join(missing)}. It can fight without, but the tests on a pull request want all four: a logo, a colour, a move and a line."]
+        out += ["", f"Still missing: {', '.join(missing)}. It can fight without, but the tests on a pull request want all five: a logo, a colour, a move, a line and tags."]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip() + "\n"

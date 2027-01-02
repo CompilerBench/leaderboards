@@ -2,7 +2,6 @@ name = "arena"
 version = "0.1.0"
 
 [deps]
-crypto = { git = "github.com/sidra-lang/crypto.sdr", version = "0.3.0" }
-datetime = { git = "github.com/sidra-lang/datetime.sdr", version = "0.2.0" }
-json = { git = "github.com/sidra-lang/json.sdr", version = "0.3.0" }
-regex = { git = "github.com/sidra-lang/regex.sdr", version = "0.2.0" }
+crypto = { git = "github.com/sidra-lang/crypto.sdr", version = "0.3.1" }
+datetime = { git = "github.com/sidra-lang/datetime.sdr", version = "0.2.1" }
+json = { git = "github.com/sidra-lang/json.sdr", version = "0.3.1" }

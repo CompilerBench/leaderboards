@@ -1,0 +1,62 @@
+#import "Kit.wyv"
+
+/// A whole number of any size: nine decimal digits in each place, the lowest first.
+@interface BigInt
++ (UInt32)run:(UInt32)seed count:(UInt32)n rounds:(UInt32)rounds;
+@end
+
+@implementation BigInt
++ (Array<UInt64> *)product:(Dice *)dice count:(UInt32)n
+{
+    MutableArray<UInt64> *value = [MutableArray array];
+    [value addObject:1];
+    for (UInt32 i = 0; i < n; i++) {
+        UInt64 by = [dice roll] | 1, carry = 0;
+        for (UInteger k = 0; k < value.count; k++) {
+            carry += value[k] * by;
+            value[k] = carry % 1000000000;
+            carry /= 1000000000;
+        }
+        while (carry > 0) { [value addObject:carry % 1000000000]; carry /= 1000000000; }
+    }
+    return value;
+}
++ (Array<UInt64> *)multiply:(Array<UInt64> *)a by:(Array<UInt64> *)b
+{
+    MutableArray<UInt64> *out = [MutableArray arrayWithLength:a.count + b.count];
+    for (UInteger i = 0; i < a.count; i++) {
+        UInt64 carry = 0;
+        for (UInteger j = 0; j < b.count; j++) {
+            carry += out[i + j] + a[i] * b[j];
+            out[i + j] = carry % 1000000000;
+            carry /= 1000000000;
+        }
+        out[i + b.count] = carry;
+    }
+    while (out.count > 1 && out[out.count - 1] == 0) { [out removeLastObject]; }
+    return out;
+}
++ (String *)text:(Array<UInt64> *)a
+{
+    MutableString *out = [MutableString string];
+    [out appendFormat:@"%llu", a[a.count - 1]];
+    for (UInteger i = a.count - 1; i > 0; i--) { [out appendFormat:@"%09llu", a[i - 1]]; }
+    return out;
+}
++ (UInt32)run:(UInt32)seed count:(UInt32)n rounds:(UInt32)rounds
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    UInt32 total = 0;
+    for (UInt32 r = 0; r < rounds; r++) {
+        @autoreleasepool {
+            Array<UInt64> *a = [BigInt product:dice count:n];
+            MutableArray<UInt64> *b = [[BigInt product:dice count:n] mutableCopy];
+            UInteger k = 0;
+            while (k < b.count && b[k] == 999999999) { b[k] = 0; k += 1; }
+            if (k == b.count) { [b addObject:1]; } else { b[k] += 1; }
+            total = [Wrap fold:total with:[Wrap hash:[BigInt text:[BigInt multiply:a by:b]]]];
+        }
+    }
+    return total;
+}
+@end

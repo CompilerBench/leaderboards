@@ -19,69 +19,62 @@ fn sheet(dice: &mut Dice, terms: u32) -> string:
             open -= 1
     text.build() + ")".repeat(open)
 
+# The text ends in '\0', so there is always a next character.
 struct Parser:
     text: List[char]
-    at: usize
+    at: usize = 0
     x: u32
 
 impl Parser:
-    # Skips blanks and returns the next character, or '\0' at the end.
-    fn peek(&mut self) -> char:
-        while self.at < self.text.len() && self.text[self.at] == ' ':
+    # Skips blanks, and the character after them if it is this one.
+    fn take(&mut self, c: char) -> bool:
+        while self.text[self.at] == ' ':
             self.at += 1
-        if self.at < self.text.len(): self.text[self.at] else: '\0'
+        found := self.text[self.at] == c
+        if found:
+            self.at += 1
+        found
 
     fn factor(&mut self) -> u32?:
-        match self.peek():
-            'x' =>
-                self.at += 1
-                .Some(self.x)
-            '(' =>
-                self.at += 1
-                value := self.expression()?
-                self.peek()
-                self.at += 1
-                .Some(value)
-            _ =>
-                let value: u32 = 0
-                while self.at < self.text.len() && self.text[self.at].is_ascii_digit():
-                    value = value * 10 + self.text[self.at].to_u32() - '0'.to_u32()
-                    self.at += 1
-                .Some(value)
+        if self.take('x'):
+            return .Some(self.x)
+        if self.take('('):
+            value := self.expression()?
+            self.take(')')
+            return .Some(value)
+        let value: u32 = 0
+        while self.text[self.at].is_ascii_digit():
+            value = value * 10 + self.text[self.at].to_u32() - '0'.to_u32()
+            self.at += 1
+        .Some(value)
 
     # Nothing means something was divided by zero.
     fn term(&mut self) -> u32?:
         let value = self.factor()?
         while true:
-            match self.peek():
-                '*' =>
-                    self.at += 1
-                    value = value.wrapping_mul(self.factor()?)
-                '/' =>
-                    self.at += 1
-                    value = value.checked_div(self.factor()?)?
-                _ => break
-        .Some(value)
+            if self.take('*'):
+                value = value.wrapping_mul(self.factor()?)
+            else if self.take('/'):
+                value = value.checked_div(self.factor()?)?
+            else:
+                return .Some(value)
 
     fn expression(&mut self) -> u32?:
         let value = self.term()?
         while true:
-            match self.peek():
-                '+' =>
-                    self.at += 1
-                    value = value.wrapping_add(self.term()?)
-                '-' =>
-                    self.at += 1
-                    value = value.wrapping_sub(self.term()?)
-                _ => break
-        .Some(value)
+            if self.take('+'):
+                value = value.wrapping_add(self.term()?)
+            else if self.take('-'):
+                value = value.wrapping_sub(self.term()?)
+            else:
+                return .Some(value)
 
 pub fn run(seed: u32, terms: u32, rounds: u32) -> u32:
-    let mut dice = Dice { x: seed }
-    let mut parser = Parser { text: sheet(&mut dice, terms).chars().collect(), at: 0, x: seed }
+    let mut dice = Dice(seed)
+    let mut parser = Parser { text: (sheet(&mut dice, terms) + "\0").chars().collect(), x: seed }
     let total: u32 = 0
-    for r in 0..rounds:
-        parser.at = 0
-        parser.x = seed.wrapping_add(r)
+    for _ in 0..rounds:
         total = total.wrapping_mul(33).wrapping_add(parser.expression().unwrap_or(57005))
+        parser.at = 0
+        parser.x = parser.x.wrapping_add(1)
     total

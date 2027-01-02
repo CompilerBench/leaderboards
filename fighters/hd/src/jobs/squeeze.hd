@@ -1,84 +1,64 @@
-use std.collections.Heap
 use pkg.jobs.kit.{Dice, fnv}
 
 enum Tree:
     Leaf(byte: u8)
     Fork(left: *Tree, right: *Tree)
 
-struct Code:
-    bits: u32
-    size: u32
-
 fn plant(data: &List[u8]) -> *Tree:
-    let mut counts: List[i32] = List::filled(256, 0)
+    let mut counts = List::filled(256, 0u32)
     for byte in data:
         counts[usize(*byte)] += 1
-    # The heap gives its largest item first, so counts and places go in negated.
-    let mut trees: List[*Tree] = []
-    let mut open: Heap[(i32, i32)] = Heap::new()
-    for (byte, count) in counts.enumerate():
-        trees.push(box(Tree.Leaf(u8(byte))))
-        if *count > 0:
-            open.push((-*count, -i32(byte)))
-    while true:
-        let (a, left) = open.pop().expect("some data")
-        let .Some((b, right)) = open.pop() else:
-            return trees[usize(-left)]
-        open.push((a + b, -i32(trees.len())))
-        trees.push(box(Tree.Fork(trees[usize(-left)], trees[usize(-right)])))
+    let mut trees = [for byte in 0..256 => box(Tree.Leaf(u8(byte)))]
+    let mut open = [for (byte, count) in counts.enumerate() if *count > 0 => (*count, byte)]
+    while open.len() > 1:
+        open.sort()
+        let (a, left) = open.remove(0)
+        let (b, right) = open.remove(0)
+        open.push((a + b, trees.len()))
+        trees.push(box(Tree.Fork(trees[left], trees[right])))
+    trees[open[0]._1]
 
-fn codes(tree: &Tree, bits: u32, size: u32, table: &mut List[Code]) -> void:
+# Writes down the bits of every byte, and how many there are.
+fn codes(tree: &Tree, bits: u32, size: u32, table: &mut List[(u32, u32)]) -> void:
     match tree:
-        .Leaf(byte) => table[usize(byte)] = Code { bits, size }
+        .Leaf(byte) => table[usize(byte)] = (bits, size)
         .Fork(left, right) =>
             codes(left, bits << 1, size + 1, table)
             codes(right, bits << 1 | 1, size + 1, table)
 
-fn pack(data: &List[u8], table: &List[Code]) -> (List[u8], u32):
+fn pack(data: &List[u8], table: &List[(u32, u32)]) -> (List[u8], u32):
     let mut out: List[u8] = []
-    let hold: u32 = 0
-    let held: u32 = 0
-    let total: u32 = 0
+    let (hold, held, total) = (0u32, 0u32, 0u32)
     for byte in data:
-        code := table[usize(*byte)]
-        hold = hold << code.size | code.bits
-        held += code.size
-        total += code.size
+        let (bits, size) = table[usize(*byte)]
+        hold = hold << size | bits
+        held += size
+        total += size
         while held >= 8:
             held -= 8
-            out.push(u8(hold >> held & 255))
+            out.push(u8(hold >> held))
     if held > 0:
-        out.push(u8(hold << (8 - held) & 255))
+        out.push(u8(hold << (8 - held)))
     (out, total)
 
 fn unpack(packed: &List[u8], total: u32, tree: *Tree) -> List[u8]:
     let mut out: List[u8] = []
     let node = tree
     for i in 0..total:
-        match *node:
-            .Fork(left, right) =>
-                node = if packed[usize(i >> 3)] >> (7 - (i & 7)) & 1 == 1: right else: left
-            .Leaf(_) => ()
-        match *node:
-            .Leaf(byte) =>
-                out.push(byte)
-                node = tree
-            .Fork(_, _) => ()
+        let .Fork(left, right) = *node else:
+            break
+        node = if packed[usize(i >> 3)] >> (7 - (i & 7)) & 1 == 1: right else: left
+        let .Leaf(byte) = *node else:
+            continue
+        out.push(byte)
+        node = tree
     out
 
 pub fn run(seed: u32, n: u32) -> u32:
-    let mut dice = Dice { x: seed }
-    let mut data: List[u8] = []
-    for _ in 0..n:
-        x := dice.roll()
-        data.push(u8((x & dice.roll()) >> 28))
+    let mut dice = Dice(seed)
+    data := [for _ in 0..n => u8((dice.roll() & dice.roll()) >> 28)]
     tree := plant(&data)
-    let mut table = List::filled(256, Code { bits: 0, size: 0 })
+    let mut table = List::filled(256, (0, 0))
     codes(tree, 0, 0, &mut table)
     let (packed, total) = pack(&data, &table)
-    if unpack(&packed, total, tree) != data:
-        return 0
-    let h: u32 = 2166136261
-    for byte in &packed:
-        h = (h ^ u32(*byte)).wrapping_mul(16777619)
-    h ^ total
+    if unpack(&packed, total, tree) == data: fnv(packed.into_iter()) ^ total else: 0

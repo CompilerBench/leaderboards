@@ -1,0 +1,12 @@
+def run(seed: U32, n: I64) -> U32
+  salt: U32 = 2654435761
+  x = seed
+  i: U32 = 0
+  limit = n.to_u32
+  while i < limit
+    x = (x ^ (x >> 13)) * 1597334677
+    x = (x ^ (x >> 15)) + (i ^ salt)
+    i += 1
+  end
+  x
+end

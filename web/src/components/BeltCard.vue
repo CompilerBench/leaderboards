@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useArena } from '../composables/useArena'
+import { link } from '../lib/address'
 import { average, field, headline, ratio, reach, times } from '../lib/arena'
 import { t } from '../lib/words'
 import BeltPlate from './BeltPlate.vue'
@@ -30,7 +31,7 @@ const bars = computed(() => {
 
 <template>
   <a
-    class="belt-card" :class="{ on, vacant: !top.holder }" :href="`#/rankings/${on ? '' : axis.id}`" :aria-current="on || undefined"
+    class="belt-card" :class="{ on, vacant: !top.holder }" :href="link('rankings', on ? '' : axis.id)" :aria-current="on || undefined"
     :style="{ '--c': top.holder?.color ?? 'var(--muted)' }" @pointerenter="hotAxis = props.axis" @pointerleave="hotAxis = null"
   >
     <span class="lit" aria-hidden="true"><LogoMark v-if="top.holder" :fighter="top.holder" :data-face="null" /></span>
@@ -62,7 +63,7 @@ const bars = computed(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: .85rem .75rem .8rem;
+  padding: .7rem .75rem .6rem;
   color: var(--ink);
   text-align: center;
   text-decoration: none;
@@ -129,7 +130,7 @@ const bars = computed(() => {
 .belt-card .belt {
   width: calc(100% + 1.1rem);
   max-width: 17rem;
-  margin: .5rem -.55rem .1rem;
+  margin: .3rem -.55rem 0;
   filter: drop-shadow(0 .7rem .5rem rgb(0 0 0/.55));
 }
 
@@ -140,9 +141,9 @@ const bars = computed(() => {
   gap: .1rem;
   width: calc(100% + 1.5rem);
   container-type: inline-size;
-  min-height: 5.7rem;
+  min-height: 4.5rem;
   margin-top: .3rem;
-  padding: .55rem .6rem .5rem;
+  padding: .4rem .6rem .35rem;
   background: linear-gradient(180deg, rgb(9 7 15/.82), rgb(9 7 15/.5));
   border-block: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
 }
@@ -166,7 +167,7 @@ const bars = computed(() => {
   display: grid;
   gap: .3rem;
   width: 100%;
-  margin-top: .75rem;
+  margin-top: .6rem;
 }
 
 .lead i {
@@ -192,7 +193,7 @@ const bars = computed(() => {
 }
 
 .belt-card .note {
-  margin-top: .5rem;
+  margin-top: .4rem;
   color: #cfc9dc;
   font-size: .8rem;
   line-height: 1.3;

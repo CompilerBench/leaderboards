@@ -1,0 +1,29 @@
+import "kit"
+import "std/base64" as base64
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  data = Array[U8].new()
+  i: I64 = 0
+  while i < n
+    data.push((dice.roll() >> 24).to_u8)
+    i += 1
+  end
+  text = base64.encode(data.as_slice)
+  match base64.decode(text)
+  when .ok(decoded)
+    if decoded.len != data.len
+      return 0
+    end
+    j: Usize = 0
+    while j < data.len
+      if decoded[j] != data[j]
+        return 0
+      end
+      j += 1
+    end
+    kit.fnv_str(text)
+  when .err(_)
+    0
+  end
+end

@@ -1,0 +1,15 @@
+#import "../jobs/BigInt.wyv"
+#import "Check.wyv"
+
+@interface BigIntTest
++ (void)run:(Check *)check;
+@end
+
+@implementation BigIntTest
++ (void)run:(Check *)check
+{
+    [check that:@"bigint" gives:0xb8b10f3d not:[BigInt run:1 count:5 rounds:2]];
+    [check that:@"bigint" gives:0x0821646c not:[BigInt run:9 count:5 rounds:2]];
+    [check that:@"bigint" gives:0x9079bbb2 not:[BigInt run:2026 count:5 rounds:2]];
+}
+@end

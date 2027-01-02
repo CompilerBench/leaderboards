@@ -1,0 +1,112 @@
+import fs
+import io
+import str
+import kit
+import mix
+import nbody
+import matrix
+import sieve
+import sort
+import words
+import route
+import life
+import trees
+import shapes
+import lru
+import snapshots
+import parse
+import vm
+import markdown
+import squeeze
+import regex
+import bigint
+import json
+import digest
+import csv
+import base64
+import dates
+import files
+
+def dispatch(name: String, seed: U32, a: I64, b: I64) -> U32
+  match name
+  when "mix"
+    mix.run(seed, a)
+  when "nbody"
+    nbody.run(seed, a)
+  when "matrix"
+    matrix.run(seed, a)
+  when "sieve"
+    sieve.run(seed, a)
+  when "sort"
+    sort.run(seed, a)
+  when "words"
+    words.run(seed, a)
+  when "route"
+    route.run(seed, a)
+  when "life"
+    life.run(seed, a, b)
+  when "trees"
+    trees.run(seed, a, b)
+  when "shapes"
+    shapes.run(seed, a)
+  when "lru"
+    lru.run(seed, a, b)
+  when "snapshots"
+    snapshots.run(seed, a)
+  when "parse"
+    parse.run(seed, a, b)
+  when "vm"
+    vm.run(seed, a)
+  when "markdown"
+    markdown.run(seed, a)
+  when "squeeze"
+    squeeze.run(seed, a)
+  when "regex"
+    regex.run(seed, a)
+  when "bigint"
+    bigint.run(seed, a, b)
+  when "json"
+    json.run(seed, a)
+  when "digest"
+    digest.run(seed, a, b)
+  when "csv"
+    csv.run(seed, a)
+  when "base64"
+    base64.run(seed, a)
+  when "dates"
+    dates.run(seed, a)
+  when "files"
+    files.run(seed, a)
+  else
+    0
+  end
+end
+
+def main() -> I32
+  reader = io.BufReader.new(fs.stdin_file())
+  defer reader.close()
+  out = fs.stdout_file()
+  while true
+    match reader.read_line()
+    when .ok(opt)
+      if opt == nil
+        break
+      end
+      parts = str.fields(opt)
+      if parts.len < 3
+        next
+      end
+      seed: U32 = (str.parse_u64(parts[1]) ?? 0).to_u32
+      a: I64 = str.parse_i64(parts[2]) ?? 0
+      b: I64 = 0
+      if parts.len > 3
+        b = str.parse_i64(parts[3]) ?? 0
+      end
+      ans = dispatch(parts[0], seed, a, b)
+      _ = out.write_str(kit.hex8(ans) + "\n")
+    when .err(_)
+      break
+    end
+  end
+  0
+end

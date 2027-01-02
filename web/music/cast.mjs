@@ -20,7 +20,8 @@ const choir = (n) => [
   model(0.45),
 ]
 const FUNK = kit('Gritty Funk')
-const STEEL = kit('Steely Beats')
+const CLUB = kit('Modern Club')
+const LIVE = kit('Indie Disco')
 const crash = () => [drum(0.4, 0.3, 0.25, `${FUNK}/SS_Kit05_Crash.aif`), model(0.5)]
 
 export const CAST = {
@@ -45,12 +46,13 @@ export const CAST = {
     relay: () => [drum(0.4, 0.4, 0.4, `${FUNK}/SS_Kit05_Woodblock.aif`)],
   },
   datacenter: {
-    piano: () => [model(1.9)],
-    brass: (n) => [horns(n), trumpets(n)],
-    strings, choir, crash,
-    kick: () => [drum(0.8, 0, 0.02, `${STEEL}/WA_gpark_kick1.aif`), model(0.4)],
-    snare: () => [drum(0.62, 0, 0.2, `${STEEL}/WA_gpark_snare1.aif`), model(0.4)],
-    hat: () => [drum(0.2, 0.3, 0.05, `${STEEL}/WA_gpark_hat1.aif`, `${STEEL}/WA_gpark_hat2.aif`, `${STEEL}/WA_gpark_hat3.aif`)],
+    kick: () => [drum(0.95, 0, 0, `${CLUB}/SS_Kit02_Kick_1.aif`), model(0.5)],
+    clap: () => [drum(0.5, 0, 0.22, `${CLUB}/SS_Kit02_Clap.aif`), model(0.45)],
+    snare: () => [drum(0.5, 0.05, 0.18, `${CLUB}/SS_Kit02_Snare_1.aif`, `${CLUB}/SS_Kit02_Snare_2.aif`)],
+    hat: () => [drum(0.16, 0.3, 0.03, `${CLUB}/SS_Kit02_Closed_Hat_1.aif`, `${CLUB}/SS_Kit02_Closed_Hat_2.aif`)],
+    ohat: () => [drum(0.28, 0.2, 0.05, `${CLUB}/SS_Kit02_Open_Hat_1.aif`)],
+    ride: () => [drum(0.18, -0.35, 0.08, `${CLUB}/SS_Kit02_Ride.aif`)],
+    crash,
   },
   snow: {
     celesta: () => [model(1.6)],
@@ -59,5 +61,15 @@ export const CAST = {
     flute: () => [player('09 Orchestral/01 Woodwinds/Flute Solo+', 0.55, 0.12, 0.5)],
     hum: () => [{ kind: 'voices', dir: `${VOICES}/Sustain/Tom Sustain/Solo Tom Oh`, copies: 4, gain: 0.13, send: 0.8 }, model(0.5)],
     snare: () => [drum(0.4, 0.1, 0.4, `${FUNK}/SS_Kit05_Snare_1.aif`, `${FUNK}/SS_Kit05_Snare_2.aif`)],
+  },
+  jungle: {
+    // Real skins, slowed down until they are as big as a man.
+    huehuetl: () => [{ ...drum(1.15, -0.05, 0.3, `${LIVE}/SS_Kit04_Tom_Low.aif`), rate: 0.6 }, model(0.5)],
+    tom: () => [{ ...drum(0.6, -0.35, 0.3, `${LIVE}/SS_Kit04_Tom_Mid.aif`, `${LIVE}/SS_Kit04_Tom_Low.aif`), rate: 0.78 }],
+    slap: () => [{ ...drum(0.7, 0.4, 0.25, `${LIVE}/SS_Kit04_Conga_Mid.aif`, `${LIVE}/SS_Kit04_Conga_Low.aif`, `${FUNK}/SS_Kit05_Conga_Mid.aif`), rate: 0.8 }],
+    rattle: () => [drum(0.3, -0.4, 0.2, `${LIVE}/SS_Kit04_Maraca.aif`, `${FUNK}/SS_Kit05_Maraca.aif`), model()],
+    marimba: () => [model(1.3)],
+    chant: () => [{ kind: 'voices', dir: `${VOICES}/Sustain/Tom Sustain/Solo Tom Ahh`, copies: 7, gain: 0.34, send: 0.35 }, model(0.5)],
+    hum: () => [{ kind: 'voices', dir: `${VOICES}/Sustain/Tom Sustain/Solo Tom Oh`, copies: 4, gain: 0.15, send: 0.9 }, model(0.4)],
   },
 }

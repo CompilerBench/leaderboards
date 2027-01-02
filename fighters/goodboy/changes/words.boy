@@ -1,0 +1,22 @@
+job words(seed: u32, n: u32) -> u32 {
+    let counts = short_counts(n);
+    each i in n {
+        seed = draw(seed);
+        var k = short_key();
+        each j in word_len(seed) {
+            seed = draw(seed);
+            k = key_append(k, letter(seed));
+        }
+        count_insert(counts, k);
+    }
+    let size = count_size(counts);
+    let names = count_lexical(counts);
+    rank keys, order by i in size { yield ~count_at(counts, names[i]); }
+    var take = size;
+    if take > 10u { take = 10u; }
+    fold total by i in take times 31u {
+        let id = names[order[i]];
+        yield count_hash(counts, id) + count_at(counts, id);
+    }
+    return total;
+}

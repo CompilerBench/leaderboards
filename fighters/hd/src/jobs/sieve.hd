@@ -1,15 +1,14 @@
 use pkg.jobs.kit.fold
 
 pub fn run(seed: u32, n: u32) -> u32:
-    top := usize(n + seed % 1000)
-    let mut crossed = List::filled(top + 1, false)
-    let total: u32 = 0
+    top := u64(n + seed % 1000)
+    let mut crossed = List::filled(usize(top + 1), false)
+    let mut primes: List[u32] = []
     for i in 2..top + 1:
-        if crossed[i]:
-            continue
-        total = fold(total, u32(i))
-        let k = u64(i) * u64(i)
-        while k <= u64(top):
-            crossed[usize(k)] = true
-            k += u64(i)
-    total
+        if !crossed[usize(i)]:
+            primes.push(u32(i))
+            let k = i * i
+            while k <= top:
+                crossed[usize(k)] = true
+                k += i
+    fold(primes)

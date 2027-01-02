@@ -1,69 +1,55 @@
 use std.text.StringBuilder
 use pkg.jobs.kit.{Dice, fnv}
 
+fn piece(dice: &mut Dice) -> string:
+    match dice.roll() >> 28:
+        0 => "**${dice.word()}**"
+        1 => "`${dice.word()}`"
+        2 => "<"
+        3 => "&"
+        _ => dice.word()
+
 fn phrase(dice: &mut Dice) -> string:
-    let mut parts: List[string] = []
-    for _ in 0..3 + (dice.roll() >> 29):
-        parts.push(
-            match dice.roll() >> 28:
-                0 => "**${dice.word()}**"
-                1 => "`${dice.word()}`"
-                2 => "<"
-                3 => "&"
-                _ => dice.word()
-        )
-    parts.join(" ")
+    [for _ in 0..3 + (dice.roll() >> 29) => piece(dice)].join(" ")
 
 fn block(dice: &mut Dice) -> string:
     match dice.roll() >> 29:
-        0 =>
-            marks := "#".repeat(1 + usize(dice.roll() >> 30) % 3)
-            "$marks ${phrase(dice)}"
+        0 => "${"#".repeat(1 + usize(dice.roll() >> 30) % 3)} ${phrase(dice)}"
+        1..=3 => "- ${phrase(dice)}"
         4 => ""
-        n =>
-            if n < 4: "- ${phrase(dice)}" else: phrase(dice)
+        _ => phrase(dice)
+
+# Turns every other mark into an opening tag, and the rest into closing ones.
+fn tagged(text: string, mark: string, tag: string) -> string:
+    out := StringBuilder::new()
+    for (i, part) in text.split(mark).enumerate():
+        if i > 0:
+            out.push(if i % 2 == 1: "<$tag>" else: "</$tag>")
+        out.push(part)
+    out.build()
 
 fn inline(text: string) -> string:
-    out := StringBuilder::new()
-    let bold = false
-    let code = false
-    let mut chars = text.chars().peekable()
-    while true:
-        let .Some(c) = chars.next() else:
-            break
-        if c == '*' && chars.next_if(fn(after): *after == '*').is_some():
-            bold = !bold
-            out.push(if bold: "<b>" else: "</b>")
-            continue
-        match c:
-            '`' =>
-                code = !code
-                out.push(if code: "<code>" else: "</code>")
-            '<' => out.push("&lt;")
-            '&' => out.push("&amp;")
-            _ => out.push_char(c)
-    out.build()
+    escaped := text.replace("&", "&amp;").replace("<", "&lt;")
+    tagged(tagged(escaped, "**", "b"), "`", "code")
 
 fn render(text: string) -> string:
     out := StringBuilder::new()
     let listed = false
     for line in text.split("\n"):
-        item := line.strip_prefix("- ")
-        if item.is_some() != listed:
+        let (mark, rest) = line.split_once(" ").unwrap_or((line, ""))
+        if (mark == "-") != listed:
             listed = !listed
             out.push(if listed: "<ul>\n" else: "</ul>\n")
-        match item:
-            .Some(item) => out.push("<li>${inline(item)}</li>\n")
-            .None =>
-                if line.starts_with("#"):
-                    let (marks, title) = line.split_once(" ").unwrap_or((line, ""))
-                    out.push("<h${marks.len()}>${inline(title)}</h${marks.len()}>\n")
-                else if !line.is_empty():
-                    out.push("<p>${inline(line)}</p>\n")
+        if listed:
+            out.push("<li>${inline(rest)}</li>\n")
+        else if mark.starts_with("#"):
+            out.push("<h${mark.len()}>${inline(rest)}</h${mark.len()}>\n")
+        else if !line.is_empty():
+            out.push("<p>${inline(line)}</p>\n")
     if listed:
         out.push("</ul>\n")
     out.build()
 
 pub fn run(seed: u32, blocks: u32) -> u32:
-    let mut dice = Dice { x: seed }
-    fnv(render([for _ in 0..blocks => block(&mut dice)].join("\n")))
+    let mut dice = Dice(seed)
+    fnv(render([for _ in 0..blocks => block(&mut dice)].join("\n")).bytes())

@@ -5,7 +5,7 @@ import { cel, pen } from './cel'
 import { LOOK } from './look'
 import { dice } from './paint'
 
-export type FanKind = 'people' | 'cats' | 'ducks' | 'penguins'
+export type FanKind = 'people' | 'cats' | 'ducks' | 'penguins' | 'frogs'
 type Part = [shape: BufferGeometry, color: string]
 interface Look {
   /** How many sit in a row, and how much bigger than a person each one is. */
@@ -67,6 +67,16 @@ const LOOKS: Record<FanKind, () => Look> = {
     ],
     badge: [[collar(0.22, 0.075, 0.32), '#fff'], [new BoxGeometry(0.12, 0.3, 0.05).rotateZ(0.16).translate(0.13, 0.12, 0.27), '#fff']],
     arm: [[ball(0.2, 0.02, 0.16, 0, 0.32, 1, 0.6), '#1b2740']],
+  }),
+  frogs: () => ({
+    across: 23, size: 1.4, waving: 1, hand: [0.3, 0.08],
+    body: [
+      [ball(0.38, 0, 0, 0, 1.05, 0.85, 0.9), '#8fdc4c'], [ball(0.29, 0, -0.05, 0.13, 1, 0.9, 0.8), '#f7fbd0'],
+      [ball(0.31, 0, 0.4, 0.04, 1.2, 0.72, 0.95), '#8fdc4c'], [new BoxGeometry(0.4, 0.025, 0.04).translate(0, 0.35, 0.33), INK],
+      ...pair((s) => ball(0.125, s * 0.2, 0.62, 0.08), '#8fdc4c'), ...pair((s) => ball(0.09, s * 0.2, 0.64, 0.15), '#fffbe0'), ...pair((s) => ball(0.045, s * 0.2, 0.645, 0.225), INK),
+    ],
+    badge: [[collar(0.27, 0.06, 0.22), '#fff']],
+    arm: [[new CapsuleGeometry(0.06, 0.26, 4, 8).translate(0, 0.16, 0), '#8fdc4c'], [ball(0.1, 0, 0.34, 0, 1.3, 0.7, 0.8), '#b6f06a']],
   }),
 }
 

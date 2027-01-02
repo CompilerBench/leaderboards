@@ -1,0 +1,8 @@
+import "std/test" as t
+import "life" as j
+
+def test_life() -> Void
+  t.assert_eq_u64(j.run(1, 16, 4).to_u64, 0x63ecb126, "life 1 16 4")
+  t.assert_eq_u64(j.run(9, 16, 4).to_u64, 0x0d6b5feb, "life 9 16 4")
+  t.assert_eq_u64(j.run(2026, 16, 4).to_u64, 0xcf00c721, "life 2026 16 4")
+end

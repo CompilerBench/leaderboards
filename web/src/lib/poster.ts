@@ -5,6 +5,7 @@ import { SHOUT, paintRadar } from './chart'
 import { mix } from './color'
 import { markPaint, markParts, monogram } from './mark'
 import { broken } from './radar'
+import type { RadarPicture } from './radar'
 import { loadBooth } from './ring'
 import { place as scenery } from './stills'
 import { decimal, t, tongue } from './words'
@@ -17,8 +18,8 @@ import { TONGUES } from './tongues'
 const [W, H] = [1200, 630]
 /** Twice as fine, because every site makes pictures smaller. */
 const FINE = 2
-const BODY = '"Chakra Petch", "Avenir Next", "Segoe UI", system-ui, sans-serif'
-const FACES = [`italic 900 40px ${SHOUT}`, `800 20px ${SHOUT}`, `500 16px ${BODY}`, `700 16px ${BODY}`]
+export const BODY = '"Chakra Petch", "Avenir Next", "Segoe UI", system-ui, sans-serif'
+export const FACES = [`italic 900 40px ${SHOUT}`, `800 20px ${SHOUT}`, `500 16px ${BODY}`, `700 16px ${BODY}`]
 const [INK, SOFT, GOLD] = ['#fff', '#cfcad8', '#ffd977']
 /** Where the moves begin, and the margin on the left and right. */
 const [SHELF, EDGE] = [442, 32]
@@ -54,24 +55,24 @@ export function wrap(c: Pick<CanvasRenderingContext2D, 'measureText'>, text: str
 }
 
 /** Sets the font as big as asked, or smaller when the text is too long. */
-function fit(c: CanvasRenderingContext2D, text: string, width: number, size: number, font: (size: number) => string) {
+export function fit(c: CanvasRenderingContext2D, text: string, width: number, size: number, font: (size: number) => string) {
   c.font = font(size)
   const wide = c.measureText(text).width
   if (wide > width) c.font = font(Math.floor(size * width / wide))
 }
 
 /** One line about a model of the photo studio: how big, and what to take. */
-async function shoot(make: (booth: NonNullable<Awaited<ReturnType<typeof loadBooth>>>) => { draw(to: HTMLCanvasElement): void; drop(): void }, w: number, h: number) {
+export async function shoot(make: (booth: NonNullable<Awaited<ReturnType<typeof loadBooth>>>) => { draw(to: HTMLCanvasElement): void; drop(): void }, w: number, h: number, fine = FINE) {
   const booth = await loadBooth()
   if (!booth) return null
-  const shot = Object.assign(document.createElement('canvas'), { width: Math.round(w * FINE), height: Math.round(h * FINE) })
+  const shot = Object.assign(document.createElement('canvas'), { width: Math.round(w * fine), height: Math.round(h * fine) })
   const model = make(booth)
   model.draw(shot)
   model.drop()
   return shot
 }
 
-function logo(c: CanvasRenderingContext2D, f: Fighter, x: number, y: number, size: number) {
+export function logo(c: CanvasRenderingContext2D, f: Fighter, x: number, y: number, size: number) {
   const { tile, ink } = markPaint(f)
   c.save()
   c.translate(x, y)
@@ -100,6 +101,15 @@ function logo(c: CanvasRenderingContext2D, f: Fighter, x: number, y: number, siz
 export function address({ protocol, hostname, host, pathname }: Pick<Location, 'protocol' | 'hostname' | 'host' | 'pathname'>): string {
   if (!protocol.startsWith('http') || /^(localhost|127\.|\[)/.test(hostname)) return ''
   return (host + pathname).replace(/(index\.html)?$/, '').replace(/\/$/, '')
+}
+
+/** Its six stats the way a picture shows them: the shape, whose belt it is, and the grades. */
+export function shape(data: ArenaData, me: Fighter): [RadarPicture, { grades: string[] }] {
+  const reaches = data.axes.map((_, i) => reach(data, me.loads?.[i], i))
+  return [{
+    shapes: [reaches], colors: [me.color], leads: data.axes.map((_, i) => (find(data, data.holders[i] ?? '')?.id === me.id ? 'p1' : '')),
+    now: null, turn: 0, glow: 0, axes: data.axes.map(({ id }) => ({ id, label: t(`axis.${id}`) })),
+  }, { grades: data.axes.map((_, i) => (typeof me.loads?.[i] === 'number' ? grade(reaches[i]!) : '')) }]
 }
 
 export async function poster(data: ArenaData, me: Fighter, stage: number): Promise<HTMLCanvasElement> {
@@ -246,8 +256,8 @@ export async function poster(data: ArenaData, me: Fighter, stage: number): Promi
   c.textAlign = 'left'
 
   // Its shape, as big as the names around it allow, halfway up as well.
-  const reaches = data.axes.map((_, i) => reach(data, me.loads?.[i], i))
-  const labels = data.axes.map(({ id }) => t(`axis.${id}`))
+  const stats = shape(data, me)
+  const labels = stats[0].axes.map(({ label }) => label)
   c.font = `800 19px ${SHOUT}`
   const [left, right] = [[4, 5], [1, 2]].map((side) => 190 + Math.max(...side.flatMap((i) => broken(labels[i]!, true).map((line) => c.measureText(line).width)))) as [number, number]
   const [from, to] = [x + room4 + 12, W - 20]
@@ -255,10 +265,7 @@ export async function poster(data: ArenaData, me: Fighter, stage: number): Promi
   c.save()
   c.translate((from + to + (left - right) * zoom) / 2, SHELF / 2)
   c.scale(zoom, zoom)
-  paintRadar(c, {
-    shapes: [reaches], colors: [me.color], leads: data.axes.map((_, i) => (find(data, data.holders[i] ?? '')?.id === me.id ? 'p1' : '')),
-    now: null, turn: 0, glow: 0, axes: data.axes.map(({ id }, i) => ({ id, label: labels[i]! })),
-  }, { grades: data.axes.map((_, i) => (typeof me.loads?.[i] === 'number' ? grade(reaches[i]!) : '')) })
+  paintRadar(c, ...stats)
   c.restore()
 
   // What it throws.

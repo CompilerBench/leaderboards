@@ -15,7 +15,8 @@ ASSETS = bench.ROOT / "engine/assets"
 STYLES = {"entrance": "entrances", "victory": "victories", "defeat": "defeats"}
 MOST_MOVES = 6
 MOST_BYTES = 40_000
-FIELDS = {"color", "tile", "paint", "skins", "moves", "shapes", "lines", "rivals", *STYLES}
+MOST_TAGS = 3  # for one question
+FIELDS = {"color", "tile", "paint", "tags", "skins", "moves", "shapes", "lines", "rivals", *STYLES}
 SVG = "{http://www.w3.org/2000/svg}"
 PATH = r"[Mm][-+0-9.eEMmLlHhVvCcSsQqTtAaZz ,\n]+"
 
@@ -135,6 +136,32 @@ def check_lines(where, moods, given):
     return given
 
 
+def check_tags(where, given):
+    """{question: tags} from the fixed list in engine/assets/tags.json. "tcc dev" is a tag that only its dev builds have."""
+    need(isinstance(given, dict) and set(given) <= set(TAGS), f"{where}: tags answers {listed(TAGS)}, and nothing else")
+    for question, tags in given.items():
+        need(isinstance(tags, list) and 0 < len(tags) <= MOST_TAGS and all(isinstance(tag, str) for tag in tags), f"{where}: {question} needs a list of 1 to {MOST_TAGS} tags")
+        for tag in tags:
+            need(tag.removesuffix(" dev") in TAGS[question], f"{where}: there is no tag {tag!r} for {question}. There is {listed(TAGS[question])}")
+        need(len({tag.removesuffix(" dev") for tag in tags}) == len(tags), f"{where}: {question} has the same tag twice")
+    return given
+
+
+def tagged(where, shared, skins, kits):
+    """The tags of every skin: its own answers, and the language's for the rest. Without all four answers nobody can be compared."""
+    shared = check_tags(where, shared)
+    given = {kit: {**shared, **check_tags(f"{where}: the skin {kit}", skins.get(kit, {}).get("tags", {}))} for kit in kits}
+    if not any(given.values()):
+        return {}
+    out = {}
+    for kit, answers in given.items():
+        need(set(answers) == set(TAGS), f"{where}: the tags of {kit} don't answer {listed(set(TAGS) - set(answers))}")
+        every = [tag for question in TAGS for tag in answers[question]]
+        dev = [tag.removesuffix(" dev") for tag in every if tag.endswith(" dev")]
+        out[kit] = {"tags": [tag.removesuffix(" dev") for tag in every], **({"dev": dev} if dev else {})}
+    return out
+
+
 def check_rivals(where, lang, rivals, show, known):
     """What two languages say only to each other. Whoever's folder it is in opens the conversation, and then they take turns."""
     out = {}
@@ -180,7 +207,9 @@ def read(folder, known=None):
     skins = {}
     for kit, skin in given.get("skins", {}).items():
         need(kit in kits, f"{where}: there is no skin called {kit}. fighter.json has {listed(kits)}")
-        need(set(skin) <= {"color", "gear", "tile"}, f"{where}: the skin {kit} may only have color, gear and tile")
+        need(set(skin) <= {"color", "gear", "tile", "tags"}, f"{where}: the skin {kit} may only have color, gear, tile and tags")
+        if set(skin) == {"tags"}:
+            continue  # it runs differently and looks the same
         badge = mark(folder, f"logo-{kit}.svg", skin.get("tile"), f"{where}: the skin {kit}")
         skins[kit] = {"color": check_color(f"{where}: the color of {kit}", skin.get("color")), "wears": check_gear(f"{where}: {kit}", skin.get("gear", []), GEAR),
                       **({"badge": {key: badge[key] for key in ("tile", "ink", "path")}} if badge else {})}
@@ -192,6 +221,7 @@ def read(folder, known=None):
     shapes = given.get("shapes", {})
     need(all(isinstance(d, str) and re.fullmatch(PATH, d) for d in shapes.values()), f"{where}: shapes must be SVG paths")
     return {"color": check_color(f"{where}: color", given["color"]) if "color" in given else None, "logo": {**logo, "paint": paint} if logo else None, "skins": skins,
+            "tags": tagged(where, given.get("tags", {}), given.get("skins", {}), kits),
             "moves": {"moves": check_moves(where, given.get("moves", {}), EFFECTS), **({"shapes": shapes} if shapes else {})},
             "show": {**styles, **check_lines(f"{where}: lines", SHOWTIME["anyone"], given.get("lines", {}))},
             "rivals": check_rivals(where, lang, given.get("rivals", {}), SHOWTIME, known or everybody())}
@@ -213,6 +243,7 @@ def load():
 
 EFFECTS = json.loads((ASSETS / "effects.json").read_text())
 GEAR = json.loads((ASSETS / "gear.json").read_text())["pieces"]
+TAGS = json.loads((ASSETS / "tags.json").read_text())
 SHOWTIME = json.loads((ASSETS / "showtime.json").read_text())
 for mood, lines in SHOWTIME["anyone"].items():
     check_lines("showtime.json: anyone", {mood}, {mood: lines})

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import type { App as VueApp } from 'vue'
 import App from '../src/App.vue'
+import { visit as go } from '../src/lib/address'
 import { headline, load } from '../src/lib/arena'
 import { stage } from '../src/lib/bout'
 import type { RawData, RawFighter, RawSkin } from '../src/lib/types'
@@ -14,15 +15,15 @@ const all = (q: string) => [...document.querySelectorAll<HTMLElement>(q)]
 const text = (q: string) => $(q).textContent?.replace(/\s+/g, ' ').trim()
 const raw = published()
 const [one, two] = raw.ladder.map((r) => r.id) as [string, string]
-const rookie = (id: string, name: string): RawFighter => ({ id, name, color: '#445566', moves: {}, skins: [{ id: `${id}-only`, name: 'only', how: 'Native code' }] })
+const rookie = (id: string, name: string): RawFighter => ({ id, name, color: '#445566', moves: {}, skins: [{ id: `${id}-only`, name: 'only', how: 'Native code', tags: [] }] })
 const nobody = rookie('nobody', 'Nobody')
 /** A language with more than one measured skin. */
 const twins = raw.fighters.find((f) => f.skins.filter((k) => k.loads).length > 1)!
 /** Six rounds never take longer than this. */
 const WHOLE = 60_000
 
-function open(data: RawData = published(), query = '', hash = '') {
-  window.history.replaceState(null, '', `/${query}${hash}`)
+function open(data: RawData = published(), query = '', path = '/') {
+  window.history.replaceState(null, '', path + query)
   document.body.innerHTML = '<div id="app"></div>'
   app = createApp(App, { raw: data })
   app.mount('#app')
@@ -31,9 +32,8 @@ async function click(q: string) {
   $(q).click()
   await nextTick()
 }
-async function visit(hash: string) {
-  window.location.hash = hash
-  window.dispatchEvent(new Event('hashchange')) // happy-dom sends its own one too late
+async function visit(path: string) {
+  go(path)
   await vi.advanceTimersByTimeAsync(20)
 }
 
@@ -46,18 +46,18 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-test('a skin is changed in the ring, and the link remembers it', async () => {
+test('a skin is changed in the ring, and the address remembers it', async () => {
   open(published(), `?p1=${twins.id}`)
   const [first, second] = twins.skins as [RawSkin, RawSkin, ...RawSkin[]]
   expect($(`.hud .p1 [data-skin=${first.id}]`).getAttribute('aria-pressed')).toBe('true')
   await click(`.hud .p1 [data-skin=${second.id}]`)
   expect($(`.hud .p1 [data-skin=${second.id}]`).getAttribute('aria-pressed')).toBe('true')
-  expect(window.location.search).toContain(`p1=${second.id}`)
+  expect(window.location.pathname).toContain(`/fight/${second.id}-vs-`)
 })
 
 test('pressing the radar seven times makes its owner strike a pose, until it is over', async () => {
   open()
-  await visit(`#/fighter/${one}`)
+  await visit(`/fighter/${one}/`)
   const press = async () => {
     $('.shape .radar').dispatchEvent(new Event('click'))
     await nextTick()
@@ -79,7 +79,7 @@ test('the page opens with two measured languages at random, and a link decides f
     expect(a).not.toBe(b)
     expect([a, b]).not.toContain(nobody.name)
     pairs.add(`${a} ${b}`)
-    expect(window.location.search).toBe('') // so loading the page again draws again
+    expect(window.location.pathname).toBe('/') // so loading the page again draws again
     app.unmount()
   }
   expect(pairs.size).toBeGreaterThan(3)
@@ -90,6 +90,18 @@ test('the page opens with two measured languages at random, and a link decides f
   }
   open(published(), `?p1=${two}&p2=${one}`)
   expect(names()).toEqual([two, one].map((id) => raw.fighters.find((f) => f.id === id)!.name))
+})
+
+test('Random moves the fight to another stage, and the next visit does not remember it', async () => {
+  open()
+  const stage = () => $('.stages [aria-pressed=true]').dataset.stage
+  for (let n = 0; n < 8; n++) {
+    const was = stage()
+    await click('.random')
+    expect(stage()).not.toBe(was)
+    expect(document.documentElement.dataset.stage).toBe(stage())
+  }
+  expect(window.localStorage.getItem('stage')).toBeNull()
 })
 
 test('two skins of one language can fight, and go by the names of the skins', async () => {
@@ -158,7 +170,7 @@ test('picking someone else resets the ring, and the link carries the matchup', a
   await vi.advanceTimersByTimeAsync(2000)
   expect(all('.stage .ko')).toHaveLength(0)
   expect(text('.fight')).toBe('Fight')
-  expect(window.location.search).toContain(`p1=${raw.ladder[2]!.id}`)
+  expect(window.location.pathname).toContain(`/fight/${raw.ladder[2]!.id}-vs-`)
 })
 
 test('recolouring follows the fighter, is remembered, and can be undone', async () => {
@@ -176,13 +188,13 @@ test('recolouring follows the fighter, is remembered, and can be undone', async 
 })
 
 test('the rankings list everybody measured, best first, and keep leave nobody out', async () => {
-  open(published(), '', '#/rankings')
+  open(published(), '', '/rankings/')
   const names = all('.rungs .id b').map((n) => n.textContent)
   expect(names).toEqual(raw.ladder.map((r) => raw.fighters.find((f) => f.id === r.id)!.name))
   expect(all('.podium li')).toHaveLength(3)
   expect(all('.belts .belt-card')).toHaveLength(6)
   expect(all('.map').length).toBeGreaterThan(1)
-  await visit('#/rankings/startup')
+  await visit('/rankings/startup/')
   const data = load(published())
   const at = data.axes.findIndex((a) => a.id === 'startup')
   const quickest = data.fighters.filter((f) => f.loads).toSorted((a, b) => a.loads![at]! - b.loads![at]!)[0]!
@@ -193,7 +205,7 @@ test('the rankings list everybody measured, best first, and keep leave nobody ou
 test('every fighter has a page, and Fight there starts the bout in the ring', async () => {
   open()
   for (const f of raw.fighters) {
-    await visit(`#/fighter/${f.id}`)
+    await visit(`/fighter/${f.id}/`)
     expect(text('.bill h1')).toBe(f.name)
     expect(all('.stats li')).toHaveLength(6)
     expect(all('.hero .moveset li')).toHaveLength(Object.keys(f.moves).length)
@@ -202,16 +214,16 @@ test('every fighter has a page, and Fight there starts the bout in the ring', as
     expect(all('.radar-grade').map((g) => g.textContent).join('')).toMatch(/^[A-E]{6}$/)
     expect(all('.duels li')).toHaveLength(raw.fighters.length + f.skins.length - 2)
   }
-  await visit(`#/fighter/${one}`)
+  await visit(`/fighter/${one}/`)
   await click('.duels .go')
   await vi.advanceTimersByTimeAsync(1700)
-  expect(window.location.hash).toBe('#/')
+  expect(window.location.pathname).toMatch(new RegExp(`^/fight/${one}-vs-`))
   expect(text('.fight')).toBe('Skip')
   expect(all('.hud .name')[0]!.textContent).toBe(raw.fighters.find((f) => f.id === one)!.name)
 })
 
 test('during a move the words step back, and return after it', async () => {
-  open(published(), '', `#/fighter/${one}`)
+  open(published(), '', `/fighter/${one}/`)
   expect($('.front').classList.contains('acting')).toBe(false)
   await click('.moveset button')
   expect($('.front').classList.contains('acting')).toBe(true)
@@ -221,22 +233,22 @@ test('during a move the words step back, and return after it', async () => {
 
 test('a page for one skin opens with that skin on', async () => {
   const second = twins.skins[1]!
-  open(published(), '', `#/fighter/${second.id}`)
+  open(published(), '', `/fighter/${second.id}/`)
   expect(text('.bill h1')).toBe(twins.name)
   expect(text('.bill .how')).toContain(second.how)
   expect(all('.bill .skins button')).toHaveLength(twins.skins.length)
   await click(`.bill [data-skin=${twins.skins[0]!.id}]`)
-  await visit(window.location.hash)
+  await vi.advanceTimersByTimeAsync(20)
   expect(text('.bill .how')).toContain(twins.skins[0]!.how)
 })
 
 test('a fighter nobody measured says so and shows no numbers', async () => {
-  open({ ...published(), fighters: [...raw.fighters, nobody] }, '', '#/fighter/nobody')
+  open({ ...published(), fighters: [...raw.fighters, nobody] }, '', '/fighter/nobody/')
   expect(text('.rank')).toContain('Unranked')
   expect(all('.stats b').map((n) => n.textContent)).toEqual(['?', '?', '?', '?', '?', '?'])
-  await visit('#/rules')
+  await visit('/rules/')
   expect(all('.cards li')).toHaveLength(6)
-  await visit('#/fighter/who')
+  await visit('/fighter/who/')
   expect($('.game')).toBeTruthy()
 })
 
@@ -290,7 +302,7 @@ const hit = async (q: string, key: string) => {
 
 test('the search finds a language by name first, then by skin, then by any part of its name', async () => {
   const data = published()
-  data.fighters.push(rookie('quokka', 'Quokka'), rookie('mini-quo', 'Mini Quo'), { ...rookie('host', 'Host'), skins: [{ id: 'host-zap', name: 'Zapper', how: 'Native code' }] })
+  data.fighters.push(rookie('quokka', 'Quokka'), rookie('mini-quo', 'Mini Quo'), { ...rookie('host', 'Host'), skins: [{ id: 'host-zap', name: 'Zapper', how: 'Native code', tags: [] }] })
   open(data)
   await click('.controls .pick')
   const found = async (what: string) => { await seek(what); return all('.tile b').map((b) => b.textContent) }
@@ -348,7 +360,7 @@ test('pointing only introduces somebody, and the ring waits until both are picke
   await vi.advanceTimersByTimeAsync(1000)
   expect($('.stage').classList.contains('picking')).toBe(false)
   expect(names()).toEqual([first.name, second.name])
-  expect(window.location.search).toContain('p2=')
+  expect(window.location.pathname).toMatch(/^\/fight\/[\w-]+-vs-[\w-]+\/$/)
 })
 
 test('Esc takes one step back at a time, and brings the old pair back', async () => {
@@ -388,8 +400,8 @@ test('a bout from the shelf ends the picking, and nobody half picked gets in', a
 
 test('every link to another site opens in a new tab', async () => {
   let count = 0
-  for (const hash of ['', '#/rankings', `#/fighter/${one}`, '#/rules']) {
-    open(published(), '', hash)
+  for (const path of ['/', '/rankings/', `/fighter/${one}/`, '/rules/']) {
+    open(published(), '', path)
     await nextTick()
     const outside = all('a[href^=http]')
     count += outside.length
@@ -406,8 +418,44 @@ test('the rankings always stand beside the ring, for all six stats or one', asyn
   expect(text('.ranks .by')).toBe(english['axis.dev-loop'])
 })
 
+test('a click on a small chart opens the big one, where every logo is a link', async () => {
+  open()
+  await visit('/rankings/')
+  const card = $('.map')
+  const sheet = card.querySelector<HTMLDialogElement>('dialog')!
+  expect(card.querySelectorAll('.dots circle')).toHaveLength(raw.ladder.length)
+  expect(sheet.open).toBe(false)
+  card.querySelector<HTMLElement>('.grow')!.click()
+  await vi.advanceTimersByTimeAsync(20)
+  expect(sheet.open).toBe(true)
+  const links = [...sheet.querySelectorAll('.plot a')]
+  expect(links).toHaveLength(raw.ladder.length)
+  for (const a of links) expect(a.getAttribute('href')).toMatch(/^\/fighter\/[\w-]+\/$/)
+  const parts = (within: Element[]) => new Set(within.map((el) => (el as HTMLElement).dataset.share!).filter((name) => !/^[xy] /.test(name)))
+  const big = [...sheet.querySelectorAll('[data-share]')]
+  expect(parts(big), 'every part of the card has a place to fly to').toEqual(parts([...card.querySelectorAll('[data-share]')].filter((el) => !big.includes(el))))
+  links[0]!.dispatchEvent(new Event('focus'))
+  await nextTick()
+  expect(sheet.querySelector('.tell a')!.getAttribute('href')).toBe(links[0]!.getAttribute('href'))
+  sheet.querySelector<HTMLElement>('.shut')!.click()
+  // It flies back into its card first, and that takes as long as it takes.
+  await vi.waitFor(() => expect(sheet.open).toBe(false), 5000)
+  await nextTick()
+  expect(sheet.querySelector('.plot')).toBeNull()
+})
+
+test('another ladder starts at its top', async () => {
+  open()
+  await visit('/rankings/')
+  expect(all('.rungs .rung')).toHaveLength(raw.ladder.length)
+  $('.rungs').scrollTop = 500
+  await visit(`/rankings/${raw.axes[2]!.id}/`)
+  expect($('.rungs').scrollTop).toBe(0)
+})
+
 test('whoever lost can be played by hand, and the ladder does not care', async () => {
-  open(published(), `?p1=${one}&p2=${two}`)
+  // First against last: the first two can draw, and then nobody lost.
+  open(published(), `?p1=${one}&p2=${raw.ladder.at(-1)!.id}`)
   await vi.advanceTimersByTimeAsync(20)
   expect(text('.controls .play')).toBe(english['play.start'])
   await click('.controls .fight')
@@ -439,4 +487,76 @@ test('nobody swaps fighters in the middle of a game', async () => {
   expect($('.select')).toBeNull()
   await click('.controls .quit')
   expect($('.count')).toBeNull()
+})
+
+test('a pop-up shares its class with nothing else, so its frame stays its own', () => {
+  const files = import.meta.glob<string>('../src/**/*.{vue,css}', { query: '?raw', import: 'default', eager: true })
+  const users = Object.entries(files).filter(([, text]) => /class="[^"]*\bpopup\b(?!-)/.test(text)).map(([name]) => name.split('/').pop())
+  expect(users).toEqual(['SheetDialog.vue'])
+})
+
+test('all 24 programs open, with the code, and only the timed ones with times', async () => {
+  const [timed, chore] = [Object.values(raw.groups).flat()[0]!, raw.chores[0]!]
+  const shelf = window as { CompilerBenchCode?: unknown }
+  shelf.CompilerBenchCode = { [one]: Object.fromEntries([timed, chore].map((job) => [job, { path: `jobs/${job}.x`, code: [[1, '// note'], [0, `\nreturn ${job} 42`]] }])) }
+  open()
+  await visit(`/fighter/${one}/`)
+  const rows = all('.workout tbody button')
+  expect(rows.map((b) => b.textContent)).toEqual([...Object.values(raw.groups).flat(), ...raw.chores])
+  for (const [job, readings] of [[timed, 5], [chore, 2]] as const) {
+    rows.find((b) => b.textContent === job)!.click()
+    await vi.advanceTimersByTimeAsync(20)
+    expect($('dialog[open] pre').textContent).toBe(`// note\nreturn ${job} 42`)
+    expect($('dialog[open] pre [data-as=note]').textContent).toBe('// note')
+    expect(all('dialog[open] .readings button')).toHaveLength(readings)
+    expect(all('dialog[open] li')).toHaveLength(raw.fighters.filter((f) => f.skins.some((k) => k.more)).length)
+    const names = () => all('dialog[open] li b').map((b) => b.textContent!)
+    const before = names()
+    await click('dialog[open] .readings .name')
+    expect(names()).toEqual(before.toSorted((a, b) => a.localeCompare(b, 'en')))
+    await click('dialog[open] .readings button')
+    expect(names()).toEqual(before)
+    await click('dialog[open] .shut')
+  }
+  delete shelf.CompilerBenchCode
+})
+
+test('in an open program the arrows go to the next program and the next language', async () => {
+  const programs = [...Object.values(raw.groups).flat(), ...raw.chores]
+  const press = async (key: string, on = 'dialog[open]') => {
+    $(on).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    await vi.advanceTimersByTimeAsync(20)
+  }
+  const [title, author] = [() => text('dialog[open] h2')!.split(' ')[0], () => text('dialog[open] .source b')]
+  open()
+  await visit(`/fighter/${one}/`)
+  await click('.workout tbody button')
+  await vi.advanceTimersByTimeAsync(20)
+  const names = all('dialog[open] li b').map((b) => b.textContent)
+  const at = names.indexOf(author()!)
+  await press('ArrowDown')
+  expect(author()).toBe(names[(at + 1) % names.length])
+  await click('dialog[open] .step.up')
+  expect(author()).toBe(names[at])
+  await press('ArrowDown')
+  const who = author()
+  await press('ArrowLeft')
+  expect([title(), author()]).toEqual([programs.at(-1), who])
+  await press('ArrowRight')
+  await click('dialog[open] .turn.next')
+  expect([title(), author()]).toEqual([programs[1], who])
+})
+
+test('a program opened right after another was closed stays open', async () => {
+  open()
+  await visit(`/fighter/${one}/`)
+  const [first, second] = all('.workout tbody button')
+  first!.click()
+  await vi.advanceTimersByTimeAsync(20)
+  $('dialog[open] .shut').click()
+  second!.click()
+  await vi.advanceTimersByTimeAsync(20)
+  $('dialog[open]').dispatchEvent(new Event('close')) // the browser's own one, late
+  await vi.advanceTimersByTimeAsync(20)
+  expect(text('dialog[open] h2')).toContain(second!.textContent)
 })

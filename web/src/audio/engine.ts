@@ -1,3 +1,4 @@
+import { ROOT } from '../lib/files'
 import { hz, RATE } from './dsp'
 import type { Hit } from './effects'
 import { NEEDED } from './effects'
@@ -18,7 +19,7 @@ const rest = () => new Promise((done) => { window.setTimeout(done) })
 
 /** Loads a recording. Pages opened straight from disk may not, and then the ring just has no band. */
 async function fetchSong(ctx: AudioContext, file: string): Promise<AudioBuffer> {
-  const reply = await fetch(`audio/${file}.m4a`)
+  const reply = await fetch(new URL(`audio/${file}.m4a`, ROOT))
   if (!reply.ok) throw new Error(`${file}: ${reply.status}`)
   return ctx.decodeAudioData(await reply.arrayBuffer())
 }

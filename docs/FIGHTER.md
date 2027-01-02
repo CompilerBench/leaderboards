@@ -114,6 +114,21 @@ is a good one to read next to this list.
 
 - **`color`, `tile`:** your colour, and the colour of the box behind the logo. A visitor
   can recolour you. `paint` says whether that paints the `tile` or the `ink`.
+- **`tags`:** what you are, in four answers. Each category on the site ranks everybody with that tag.
+  Take one to three for each question, from the fixed list in [tags.json](../engine/assets/tags.json):
+
+  | Question | Tags |
+  |---|---|
+  | `runs`: how does it run? | `native`, `jit`, `bytecode`, `interpreted` |
+  | `built`: what is it built on? | `llvm`, `gcc`, `c` (you turn into C first), `tcc`, `qbe`, `homegrown`, `jvm`, `dotnet`, `beam`, `v8`, `jsc`, `wasm` |
+  | `memory`: how does it manage memory? | `tracing-gc`, `rc` (reference counting, with or without a cycle collector), `ownership`, `arenas`, `manual` |
+  | `style`: what style is it? | `functional`, `object-oriented`, `imperative`, `actors` |
+
+      "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"]}
+
+  Answer all four. Skins that differ answer for themselves, under `tags` in that skin. Something only
+  your dev builds use gets `dev` behind it, such as `"tcc dev"`. Nothing fits? Add a tag to the list
+  and its words to [english.json](../web/src/words/english.json) in a pull request of its own.
 - **`skins`:** what each skin wears. `gear` is the name of a piece in
   [gear.json](../engine/assets/gear.json), or your own list of parts: `horn`, `cone`, `ball`,
   `band`, `bar`, `tank`, `panel` (any SVG path) and `cloth`. Give each a place and a size,

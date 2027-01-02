@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { STAGES } from '../composables/useTheme'
+import { STAGES } from '../lib/places'
 import { t } from '../lib/words'
 import PlaceShot from './PlaceShot.vue'
 
@@ -29,7 +29,7 @@ defineEmits<{ pick: [stage: number] }>()
   padding: 0;
   border: 2px solid var(--border);
   background: none;
-  cursor: pointer;
+  cursor: var(--press);
   overflow: hidden;
 }
 

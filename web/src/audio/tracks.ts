@@ -25,6 +25,7 @@ export const LEAD_IN = 1
 export const TRACKS = [
   { name: 'Overtime on Seventh', file: 'rooftop', bpm: 114, beat: 4, steps: 16, bars: 32, climax: 8, scale: [64, 67, 69, 71, 74, 76, 79], leads: ['brass', 'vibes', 'flute'] },
   { name: 'Ten Steps to the Gate', file: 'dojo', bpm: 140, beat: 4, steps: 20, bars: 24, climax: 8, scale: [62, 63, 67, 69, 70, 74, 79], leads: ['flute', 'koto', 'shamisen'] },
-  { name: '0xDEADBEEF', file: 'datacenter', bpm: 134, beat: 4, steps: 14, bars: 32, climax: 8, scale: [62, 64, 69, 71, 74, 76, 81], leads: ['piano', 'celesta', 'brass'] },
+  { name: '0xDEADBEEF', file: 'datacenter', bpm: 128, beat: 4, steps: 16, bars: 32, climax: 8, scale: [64, 66, 68, 71, 73, 76, 80], leads: ['saw', 'vibes'] },
   { name: 'The Hill Has No Top', file: 'snow', bpm: 86, beat: 3, steps: 12, bars: 24, climax: 8, scale: [65, 68, 70, 72, 75, 77, 80], leads: ['brass', 'bell', 'choir'] },
+  { name: 'Deep Nesting', file: 'jungle', bpm: 108, beat: 3, steps: 12, bars: 32, climax: 24, scale: [62, 64, 65, 69, 74, 76, 77], leads: ['marimba'] },
 ] satisfies Track[]

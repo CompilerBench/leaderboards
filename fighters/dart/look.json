@@ -1,6 +1,7 @@
 {
   "color": "#00b4ab",
   "tile": "#ffffff",
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
   "entrance": "cannon",
   "victory": "bow",
   "defeat": "sit",

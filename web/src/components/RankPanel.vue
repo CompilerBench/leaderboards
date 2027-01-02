@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useArena } from '../composables/useArena'
-import { beltsOf, headline, reach, standings } from '../lib/arena'
+import { link } from '../lib/address'
+import { beltsOf, headline, reach, slug, standings } from '../lib/arena'
 import { GLYPHS } from '../lib/radar'
 import { decimal, t } from '../lib/words'
 import LogoMark from './LogoMark.vue'
@@ -25,7 +26,7 @@ const tabs = computed(() => [{ at: null, name: t('rank.overall'), glyph: CUP }, 
       <p v-else class="none">{{ t('rank.empty') }}</p>
       <TransitionGroup tag="ol" name="rungs">
         <li v-for="{ fighter: f, rank, place } in rows" :key="f.lang" :class="[`at${place}`, { in1: picks[0].lang === f.lang, in2: picks[1].lang === f.lang }]" :style="{ '--c': f.color }">
-          <a :href="`#/fighter/${f.id}`">
+          <a :href="link('fighter', slug(data, f))">
             <LogoMark :fighter="f" :data-face="null" class="ghost" />
             <i>{{ place }}</i><LogoMark :fighter="f" />
             <span>
@@ -35,9 +36,9 @@ const tabs = computed(() => [{ at: null, name: t('rank.overall'), glyph: CUP }, 
             <em :class="{ long: at !== null && headline(data, f, at).length > 10 }">{{ at === null ? decimal(rank.score, 1) : headline(data, f, at) }}</em>
           </a>
         </li>
-        <li v-for="f in waiting" :key="f.lang" class="waits" :style="{ '--c': f.color }"><a :href="`#/fighter/${f.id}`"><i>–</i><LogoMark :fighter="f" /><span><b>{{ f.name }}</b></span><em>{{ t('roster.unranked') }}</em></a></li>
+        <li v-for="f in waiting" :key="f.lang" class="waits" :style="{ '--c': f.color }"><a :href="link('fighter', slug(data, f))"><i>–</i><LogoMark :fighter="f" /><span><b>{{ f.name }}</b></span><em>{{ t('roster.unranked') }}</em></a></li>
       </TransitionGroup>
-      <a class="all" href="#/rankings">{{ t('rank.all') }} ›</a>
+      <a class="all" :href="link('rankings')">{{ t('rank.all') }} ›</a>
       <a v-if="rows.length && data.measured.ci_run" class="from" :href="data.measured.ci_run" target="_blank" rel="noopener">{{ t('rules.measured.ci') }} · {{ data.measured.date }} ↗</a>
       <a class="go join" :href="data.join" target="_blank" rel="noopener">{{ t('roster.join') }}</a>
     </div>
@@ -106,7 +107,7 @@ const tabs = computed(() => [{ at: null, name: t('rank.overall'), glyph: CUP }, 
   border-radius: .35rem;
   background: none;
   color: var(--muted);
-  cursor: pointer;
+  cursor: var(--press);
 }
 
 .ranks .tabs svg,

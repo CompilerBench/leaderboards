@@ -12,8 +12,8 @@ fn answer(line : String) -> UInt32 raise {
 
 ///|
 async fn main {
-  while @stdio.stdin.read_until("\n") is Some(line) {
-    let text = answer(line).to_string(radix=16).pad_start(8, '0')
-    @stdio.stdout.write("\{text}\n")
+  while @stdio.stdin.read_until(b"\n") is Some(line) {
+    let text = answer(@utf8.decode(line)).to_string(radix=16).pad_start(8, '0')
+    @stdio.stdout.write(@utf8.encode("\{text}\n"))
   }
 }

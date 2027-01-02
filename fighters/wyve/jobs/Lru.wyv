@@ -1,0 +1,60 @@
+#import "Kit.wyv"
+
+/// An entry of the cache, between the one that was used after it and the one before it. Entry 0 is the two ends.
+@interface Entry : Struct
+@property UInteger key, newer, older;
+@property UInt32 value;
+@end
+
+@interface Lru
++ (UInt32)run:(UInt32)seed room:(UInteger)room steps:(UInt32)steps;
+@end
+
+@implementation Lru
++ (void)unlink:(UInteger)at in:(MutableArray<Entry> *)entries
+{
+    UInteger newer = entries[at].newer, older = entries[at].older;
+    entries[newer].older = older;
+    entries[older].newer = newer;
+}
++ (void)link:(UInteger)at in:(MutableArray<Entry> *)entries
+{
+    UInteger first = entries[0].older;
+    entries[at].newer = 0;
+    entries[at].older = first;
+    entries[first].newer = at;
+    entries[0].older = at;
+}
++ (UInt32)run:(UInt32)seed room:(UInteger)room steps:(UInt32)steps
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableDictionary<UInteger, UInteger> *places = [MutableDictionary dictionary];
+    MutableArray<Entry> *entries = [MutableArray array];
+    [entries addObject:(Entry){.key = 0, .newer = 0, .older = 0, .value = 0}];
+    UInt32 total = 0;
+    for (UInt32 i = 0; i < steps; i++) {
+        UInt32 x = [dice roll], value = 1;
+        UInteger key = (x >> 8) % (room * 2);
+        UInteger at = places[key];
+        if (at > 0) {
+            value = entries[at].value;
+            [Lru unlink:at in:entries];
+        } else {
+            at = entries.count;
+            if (places.count == room) {
+                at = entries[0].newer;
+                [places removeObjectForKey:entries[at].key];
+                [Lru unlink:at in:entries];
+            } else {
+                [entries addObject:entries[0]];
+            }
+            entries[at].key = key;
+            entries[at].value = x;
+            places[key] = at;
+        }
+        [Lru link:at in:entries];
+        total = [Wrap fold:total with:value];
+    }
+    return total;
+}
+@end

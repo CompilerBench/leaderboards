@@ -1,0 +1,83 @@
+#import "Kit.wyv"
+
+/// A node of the code tree. A leaf has a byte as its id, and the others have children.
+@interface Branch : Struct
+@property UInteger count, id, left, right;
+@end
+
+@interface Code : Struct
+@property UInt64 bits;
+@property UInt32 size;
+@end
+
+@interface Squeeze
++ (UInt32)run:(UInt32)seed count:(UInteger)n;
+@end
+
+@implementation Squeeze
+/// The tree, with its root at the end
++ (Array<Branch> *)plant:(Array<Byte> *)data
+{
+    UInteger counts[256];
+    for (Byte b in data) { counts[b] += 1; }
+    MutableArray<Branch> *nodes = [MutableArray array], *tree = [MutableArray array];
+    for (UInteger i = 0; i < 256; i++) { if (counts[i] > 0) { [nodes addObject:(Branch){.count = counts[i], .id = i}]; } }
+    for (UInteger made = 256; nodes.count > 1; made++) {
+        [nodes sortUsingComparator:^(Branch a, Branch b) { return a.count != b.count ? (a.count > b.count ? -1 : 1) : a.id > b.id ? -1 : 1; }];
+        Branch a = nodes[nodes.count - 1], b = nodes[nodes.count - 2];
+        [nodes removeLastObject]; [nodes removeLastObject];
+        [tree addObject:a]; [tree addObject:b];
+        [nodes addObject:(Branch){.count = a.count + b.count, .id = made, .left = tree.count - 2, .right = tree.count - 1}];
+    }
+    [tree addObject:nodes[0]];
+    return tree;
+}
++ (void)code:(Array<Branch> *)tree at:(UInteger)at bits:(UInt64)bits size:(UInt32)size into:(MutableArray<Code> *)table
+{
+    Branch node = tree[at];
+    if (node.id < 256) { table[node.id] = (Code){.bits = bits, .size = size}; return; }
+    [Squeeze code:tree at:node.left bits:bits << 1 size:size + 1 into:table];
+    [Squeeze code:tree at:node.right bits:bits << 1 | 1 size:size + 1 into:table];
+}
++ (Array<Byte> *)unpack:(Array<Byte> *)packed bits:(UInteger)total tree:(Array<Branch> *)tree
+{
+    MutableArray<Byte> *out = [MutableArray array];
+    UInteger root = tree.count - 1, at = root;
+    for (UInteger i = 0; i < total; i++) {
+        at = (packed[i >> 3] >> (7 - (int)(i & 7)) & 1) == 1 ? tree[at].right : tree[at].left;
+        if (tree[at].id < 256) { [out addObject:(Byte)tree[at].id]; at = root; }
+    }
+    return out;
+}
++ (UInt32)run:(UInt32)seed count:(UInteger)n
+{
+    Dice *dice = [Dice diceWithSeed:seed];
+    MutableArray<Byte> *data = [MutableArray array];
+    for (UInteger i = 0; i < n; i++) {
+        UInt32 first = [dice roll];
+        [data addObject:(Byte)((first & [dice roll]) >> 28)];
+    }
+    Array<Branch> *tree = [Squeeze plant:data];
+    MutableArray<Code> *table = [MutableArray arrayWithLength:256];
+    [Squeeze code:tree at:tree.count - 1 bits:0 size:0 into:table];
+    MutableArray<Byte> *packed = [MutableArray array];
+    UInt64 hold = 0;
+    UInt32 held = 0;
+    UInteger total = 0;
+    for (Byte b in data) {
+        Code c = table[b];
+        hold = hold << c.size | c.bits;
+        held += c.size;
+        total += c.size;
+        while (held >= 8) {
+            held -= 8;
+            [packed addObject:(Byte)(hold >> held & 255)];
+            hold &= (1ull << held) - 1;
+        }
+    }
+    if (held > 0) { [packed addObject:(Byte)(hold << (8 - held) & 255)]; }
+    Array<Byte> *back = [Squeeze unpack:packed bits:total tree:tree];
+    if (![back isEqualToArray:data]) { return 0; }
+    return [Wrap hash:[String stringWithBytes:packed length:packed.count]] ^ (UInt32)total;
+}
+@end

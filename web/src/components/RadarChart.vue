@@ -263,7 +263,7 @@ onBeforeUnmount(() => eyes?.disconnect())
 }
 
 .radar-spot {
-  cursor: default;
+  cursor: var(--aim);
 }
 
 .radar-plate {

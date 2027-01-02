@@ -1,0 +1,12 @@
+job life(seed: u32, n: u32, rounds: u32) -> u32 {
+    if n > 65535u { panic("grid too large"); }
+    let size = n * n;
+    let cells = new bool[size];
+    each i in size {
+        seed = draw(seed);
+        cells[i] = seed >> 30u == 0u;
+    }
+    moore(cells, n, n, rounds, 1u << 3u, (1u << 2u) | (1u << 3u));
+    fold total by i in size times 31u { yield u32(cells[i]); }
+    return total;
+}

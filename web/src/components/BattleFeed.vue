@@ -244,7 +244,7 @@ watch(bout.log, async () => {
 }
 
 .tape li {
-  cursor: default;
+  cursor: var(--aim);
 }
 
 .tape li.hot {

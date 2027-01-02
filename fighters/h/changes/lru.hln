@@ -1,0 +1,138 @@
+import "kit"
+import "std/nogc_collections" as nc
+
+class Entry
+  key: U32
+  val: U32
+  since: I64
+  prev: I32
+  nxt: I32
+
+  def initialize(key: U32, val: U32, since: I64)
+    @key = key
+    @val = val
+    @since = since
+    @prev = -1
+    @nxt = -1
+  end
+end
+
+class Cache
+  room: I64
+  head: I32
+  tail: I32
+  free: I32
+  len: I64
+  pool: Array[Entry]
+  index: nc.U64Map[I32]
+
+  def initialize(room: I64)
+    @room = room
+    @head = -1
+    @tail = -1
+    @free = -1
+    @len = 0
+    @pool = Array[Entry].new()
+    @index = nc.u64_map_with_capacity[I32]((room * 2).to_usize)
+  end
+
+  def deinit() -> Void
+    @index.deinit()
+  end
+
+  def unlink(i: I32) -> Void
+    e = @pool[i.to_usize]
+    if e.prev >= 0
+      @pool[e.prev.to_usize].nxt = e.nxt
+    else
+      @head = e.nxt
+    end
+    if e.nxt >= 0
+      @pool[e.nxt.to_usize].prev = e.prev
+    else
+      @tail = e.prev
+    end
+    e.prev = -1
+    e.nxt = -1
+  end
+
+  def push_front(i: I32) -> Void
+    e = @pool[i.to_usize]
+    e.prev = -1
+    e.nxt = @head
+    if @head >= 0
+      @pool[@head.to_usize].prev = i
+    else
+      @tail = i
+    end
+    @head = i
+  end
+
+  def get(key: U32, now: I64) -> U32?
+    i = @index.get(key.to_u64)
+    if i == nil
+      return nil
+    end
+    e = @pool[i.to_usize]
+    if now - e.since >= @room
+      self.unlink(i)
+      _ = @index.remove(key.to_u64)
+      e.nxt = @free
+      @free = i
+      @len -= 1
+      return nil
+    end
+    if i != @head
+      self.unlink(i)
+      self.push_front(i)
+    end
+    e.val
+  end
+
+  def put(key: U32, val: U32, now: I64) -> Void
+    slot: I32 = 0
+    if @len == @room
+      slot = @tail
+      self.unlink(slot)
+      e = @pool[slot.to_usize]
+      _ = @index.remove(e.key.to_u64)
+      e.key = key
+      e.val = val
+      e.since = now
+    elsif @free >= 0
+      slot = @free
+      e = @pool[slot.to_usize]
+      @free = e.nxt
+      e.key = key
+      e.val = val
+      e.since = now
+      @len += 1
+    else
+      slot = @pool.len.to_i32
+      @pool.push(Entry.new(key, val, now))
+      @len += 1
+    end
+    self.push_front(slot)
+    _ = @index.put(key.to_u64, slot)
+  end
+end
+
+def run(seed: U32, room: I64, steps: I64) -> U32
+  dice = kit.Dice.new(seed)
+  cache = Cache.new(room)
+  defer cache.deinit()
+  mod = (room * 2).to_u32
+  total: U32 = 0
+  for now in 0..steps
+    x = dice.roll()
+    key = (x >> 8) % mod
+    v = cache.get(key, now)
+    if v == nil
+      cache.put(key, x, now)
+      total = kit.fold(total, 1)
+    else
+      total = kit.fold(total, v)
+    end
+  end
+  total
+end

@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      gpu-lexer:
+        specifier: 0.0.7
+        version: 0.0.7
       three:
         specifier: 0.188.0
         version: 0.188.0
@@ -648,6 +651,9 @@ packages:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
+
+  gpu-lexer@0.0.7:
+    resolution: {integrity: sha512-S6ATGw9S6IKO8VEAfe7/VoF1PjOwzFMc5TamGNc2m2IPw3NRwj2fk+4RHi4yaEIH751awD+N4GaF/nBO0LN4tA==}
 
   happy-dom@21.0.4:
     resolution: {integrity: sha512-tFm+GaLBgo6o0awHnvHaNoraVo27qJ+2tZEtZ+cIa08hXbeitrxAJajLI05hsUy/2/YTKcUjQYzHe5mCcraLBw==}
@@ -1266,6 +1272,8 @@ snapshots:
 
   fsevents@2.3.3:
     optional: true
+
+  gpu-lexer@0.0.7: {}
 
   happy-dom@21.0.4:
     dependencies:

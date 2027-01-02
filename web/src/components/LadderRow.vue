@@ -1,30 +1,31 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useArena } from '../composables/useArena'
-import { beltsOf, headline, howOf, margin, reach } from '../lib/arena'
+import { link } from '../lib/address'
+import { beltsOf, headline, howOf, margin, reach, slug, standing } from '../lib/arena'
 import type { Fighter, Rank } from '../lib/types'
 import { decimal, t } from '../lib/words'
 import LogoMark from './LogoMark.vue'
 import SkinTag from './SkinTag.vue'
 
-/** One line of a ladder: by overall score, or by one round when `axis` is set. */
-const props = defineProps<{ fighter: Fighter; rank: Rank; place: string; axis: number | null; best: Fighter | null }>()
+/** One line of a ladder: by overall score, or by one round when `axis` is set. Without a `rank` it says where they stand overall. */
+const props = defineProps<{ fighter: Fighter; rank: Rank | null; place: string; axis: number | null; best: Fighter | null }>()
 const { data } = useArena()
 const belts = computed(() => beltsOf(data, props.fighter))
-const bar = computed(() => (props.axis === null ? props.rank.score / 100 : reach(data, props.fighter.loads![props.axis], props.axis)))
+const bar = computed(() => (props.axis === null ? (props.fighter.skin.score ?? 0) / 100 : reach(data, props.fighter.loads![props.axis], props.axis)))
 const gap = computed(() => (props.axis === null || !props.best || props.best === props.fighter ? t('rank.best') : t('rank.behind', { times: margin(props.fighter, props.best, props.axis) })))
 </script>
 
 <template>
   <li class="rung" :class="{ first: place === '1' }" :style="{ '--c': fighter.color }">
-    <a :href="`#/fighter/${fighter.id}`">
+    <a :href="link('fighter', slug(data, fighter))">
       <i class="place">{{ place }}</i>
       <LogoMark :fighter="fighter" />
       <span class="id"><b>{{ fighter.name }}</b><small><SkinTag :fighter="fighter" /> {{ howOf(fighter) }}</small></span>
       <span class="worn"><em v-for="{ axis: a, i } in belts" :key="i" :class="{ hot: i === axis }" :title="t('belt.holds', { belt: t(`axis.${a.id}.belt`) })">{{ t(`axis.${a.id}.belt`) }}</em></span>
-      <span class="record"><b>{{ rank.wins }}-{{ rank.losses }}-{{ rank.draws }}</b><small>{{ t('rank.record') }}</small></span>
+      <span class="record"><b>{{ rank ? `${rank.wins}-${rank.losses}-${rank.draws}` : standing(data, fighter) }}</b><small>{{ t(rank ? 'rank.record' : 'rank.overall') }}</small></span>
       <span class="meter"><s :style="{ transform: `scaleX(${bar})` }" /></span>
-      <span class="total"><b :class="{ long: axis !== null && headline(data, fighter, axis).length > 10 }">{{ axis === null ? decimal(rank.score, 1) : headline(data, fighter, axis) }}</b><small>{{ axis === null ? t('rank.score') : gap }}</small></span>
+      <span class="total"><b :class="{ long: axis !== null && headline(data, fighter, axis).length > 10 }">{{ axis === null ? decimal(fighter.skin.score ?? 0, 1) : headline(data, fighter, axis) }}</b><small>{{ axis === null ? t('rank.score') : gap }}</small></span>
     </a>
   </li>
 </template>
@@ -33,10 +34,18 @@ const gap = computed(() => (props.axis === null || !props.best || props.best ===
 .rungs {
   position: relative;
   list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
+  align-content: start;
   gap: .4rem;
+  max-height: max(20rem, 66dvh);
+
+  /* Room for the glow of a row, and for the step it takes to the side. */
+  margin: 0 -1.2rem;
+  padding: .4rem 1.2rem 2.4rem;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--teal) 60%, transparent) transparent;
+  mask: linear-gradient(#000 calc(100% - 2.6rem), transparent);
 }
 
 .rung a {

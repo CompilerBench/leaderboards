@@ -1,38 +1,41 @@
-pub fn kit_mask(x: i64) -> i64 { x & 4294967295 }
+pub const U32 = 0xffffffff
+pub const FNV_INIT = 2166136261
+pub const FNV_PRIME = 16777619
+
+pub fn kit_mask(x: i64) -> i64 { x & U32 }
 
 pub struct KitRng { state: i64 }
 
-pub fn kit_rng_new(seed: i64) -> KitRng { KitRng { state: kit_mask(seed) } }
+impl KitRng {
+    pub fn new(seed: i64) -> KitRng { KitRng { state: seed & U32 } }
 
-pub fn kit_roll(mut rng: KitRng) -> i64 {
-    rng.state = kit_mask(rng.state * 1664525 + 1013904223)
-    rng.state
+    pub fn roll(mut self) -> i64 {
+        self.state = (self.state * 1664525 + 1013904223) & U32
+        self.state
+    }
+
+    pub fn push_word(mut self, mut out: Bytes) {
+        for i in 0..3 + (self.roll() >>> 30) {
+            out.push('a' + ((self.roll() >>> 24) & 15))
+        }
+    }
 }
 
-pub fn push_word(mut rng: KitRng, mut out: Bytes) {
-    let len = 3 + (kit_roll(mut rng) >> 30)
-    for i in 0..len { out.push(97 + ((kit_roll(mut rng) >> 24) & 15)) }
-}
-
-pub fn push_uint(mut out: Bytes, x: i64) {
-    if x >= 10 { push_uint(mut out, x / 10) }
-    out.push(48 + x % 10)
-}
+pub fn push_uint(mut out: Bytes, x: i64) { std.fmt.push_i64(mut out, x) }
 
 pub fn kit_fnv_bytes(b: Bytes) -> i64 {
-    var h = 2166136261
-    let n = b.len()
-    for i in 0..n { h = kit_mask((h ^ b[i]) * 16777619) }
+    var h = FNV_INIT
+    for c in b { h = ((h ^ c) * FNV_PRIME) & U32 }
     h
 }
 
-pub fn kit_fold_step(total: i64, n: i64) -> i64 { kit_mask(total * 31 + n) }
+pub fn kit_fold_step(total: i64, n: i64) -> i64 { (total * 31 + n) & U32 }
 
 pub fn read_uint(raw: Bytes, mut p: i64) -> i64 {
     var v = 0
     let n = raw.len()
-    while p < n && raw[p] >= 48 && raw[p] <= 57 {
-        v = v * 10 + raw[p] - 48
+    while p < n && raw[p] >= '0' && raw[p] <= '9' {
+        v = v * 10 + raw[p] - '0'
         p += 1
     }
     v

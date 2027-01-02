@@ -1,0 +1,10 @@
+job lru(seed: u32, room: u32, steps: u32) -> u32 {
+    if room > 2147483647u { panic("too many cache keys"); }
+    let keys = room * 2u;
+    let cache = lru_cache(room, keys, 0u);
+    fold total by tick in steps times 31u {
+        seed = draw(seed);
+        yield lru_fill(cache, (seed >> 8u) % keys, seed, tick, 1u);
+    }
+    return total;
+}
