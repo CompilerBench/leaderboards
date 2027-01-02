@@ -17,11 +17,17 @@ export function createPaper(storm: Storm, canvas: HTMLCanvasElement): { stop(): 
   const gl = storm.gl as Maker
   const stand = canvas as Drawer
   const copy = app.cloneNode(true) as HTMLElement
+  // Matched up before anything is taken out of the copy. Only what is on the page can be scrolled, so that happens below.
+  const twins = [...copy.querySelectorAll('*')]
+  const scrolled = [...app.querySelectorAll('*')].flatMap((el, i) => (el.scrollTop || el.scrollLeft ? [[twins[i]!, el.scrollLeft, el.scrollTop] as const] : []))
   // A copied canvas is empty, so its picture is copied by hand. The stage shows itself.
   const drawn = [...app.querySelectorAll('canvas')]
   for (const [i, el] of [...copy.querySelectorAll('canvas')].entries()) if (!el.closest('.stage') && drawn[i]?.width) el.getContext('2d')?.drawImage(drawn[i], 0, 0)
   for (const el of copy.querySelectorAll('.stage')) el.replaceChildren()
   for (const el of copy.querySelectorAll('[id]')) el.removeAttribute('id')
+  // In a copy every entrance would start over, with words that are not there yet.
+  const calm = document.createElement('style')
+  calm.textContent = '.paper, .paper *, .paper *::before, .paper *::after { animation: none !important; transition: none !important; }'
   const sheet = document.createElement('div')
   sheet.inert = true
   sheet.setAttribute('drawable', '')
@@ -29,10 +35,11 @@ export function createPaper(storm: Storm, canvas: HTMLCanvasElement): { stop(): 
   sheet.style.cssText = `position:relative;overflow:hidden;width:${window.innerWidth}px;height:${window.innerHeight}px;background:${getComputedStyle(document.body).background}`
   const box = app.getBoundingClientRect()
   copy.style.cssText += `;position:absolute;left:${box.left}px;top:${box.top}px;width:${box.width}px`
-  sheet.append(copy)
+  sheet.append(calm, copy)
   stand.setAttribute('content', 'drawable')
   stand.setAttribute('layoutsubtree', '') // what it was called before Chrome 155
   stand.append(sheet)
+  for (const [el, x, y] of scrolled) el.scrollTo(x, y)
   const texture = gl.createTexture()
   let done = false
   function paint() {
