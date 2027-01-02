@@ -8,9 +8,6 @@
   :files $ {} $ 'job-parse
     %{} 'FileEntry
       :defs $ {}
-        'ParseRes $ %{} 'CodeEntry
-          :code $ quote $ defstruct ParseRes (:val Number) (:at Number)
-          :schema $ quote StructDef
         'StackState $ %{} 'CodeEntry
           :code $ quote $ defstruct StackState
             :vals $ List Number
@@ -21,13 +18,12 @@
           :schema $ quote StructDef
         'apply-op $ %{} 'CodeEntry
           :code $ quote $ defn apply-op (a b op)
-            cond
-                = op 43
-                u32-add a b
-              (= op 45) (u32-sub a b)
-              (= op 47)
-                to-i32 $ floor $ / (to-u32 a) (to-u32 b)
-              true $ u32-mul a b
+            match op
+              43 $ u32-add a b
+              45 $ u32-sub a b
+              47 $ to-i32 $ floor
+                / (to-u32 a) (to-u32 b)
+              _ $ u32-mul a b
           :schema $ quote $ Fn Number Number Number (-> Number)
         'eval-codes $ %{} 'CodeEntry
           :code $ quote $ defn eval-codes (codes n x vals0 ops0)
@@ -40,11 +36,9 @@
               if (>= i n)
                 let
                     fin $ reduce-while vs vp os op-p 1
-                  if (:err fin) 57005 $ .unwrap-or
-                    .get (:vals fin) 0
-                    , 0
+                  if (:err fin) 57005 $ .get-or (:vals fin) 0 0
                 let
-                    c $ .unwrap-or (.get codes i) 0
+                    c $ .get-or codes i 0
                   cond
                       = c 32
                       recur (+ i 1) vs vp os op-p
@@ -71,38 +65,32 @@
                         if (:err st) 57005 $ recur (+ i 1) (:vals st) (:vp st)
                           assoc (:ops st) no c
                           + no 1
-                    true $ let
-                        num-res $ loop
-                            j i
-                            acc 0
-                          if (>= j n)
-                            ParseRes :val (to-i32 acc) :at j
-                            let
-                                d $ .unwrap-or (.get codes j) 0
-                              if
-                                and (>= d 48) (<= d 57)
-                                recur (+ j 1)
-                                  + (* acc 10) (- d 48)
-                                ParseRes :val (to-i32 acc) :at j
-                      recur (:at num-res)
-                        assoc vs vp $ :val num-res
-                        + vp 1
-                        , os op-p
-          :schema $ quote $ Fn (List Number) Number Number (List Number) (List Number) (-> Number)
+                    true $ let[] (val at)
+                      loop
+                          j i
+                          acc 0
+                        if (>= j n)
+                          pair (to-i32 acc) j
+                          let
+                              d $ .get-or codes j 0
+                            if
+                              and (>= d 48) (<= d 57)
+                              recur (+ j 1)
+                                + (* acc 10) (- d 48)
+                              pair (to-i32 acc) j
+                      recur at (assoc vs vp val) (+ vp 1) os op-p
+          :schema $ quote $ Fn Buffer Number Number (List Number) (List Number) (-> Number)
         'make-zeros $ %{} 'CodeEntry
           :code $ quote $ defn make-zeros (n)
             let
-                buf $ loop
-                    i 0
-                    b $ new-num-buf
-                  if (= i n) b $ recur (+ i 1) (&buf-list:push b 0)
-              &buf-list:to-list buf
+                buf $ the (BufList Number) (&buf-list:new)
+              loop
+                  i 0
+                if (= i n) (&buf-list:to-list buf)
+                  do (&buf-list:push buf 0)
+                    recur $ + i 1
           :schema $ quote $ Fn Number
             -> $ List Number
-        'new-num-buf $ %{} 'CodeEntry
-          :code $ quote $ defn new-num-buf () (&buf-list:new)
-          :schema $ quote $ Fn
-            -> $ BufList Number
         'new-str-buf $ %{} 'CodeEntry
           :code $ quote $ defn new-str-buf () (&buf-list:new)
           :schema $ quote $ Fn
@@ -117,9 +105,7 @@
               if (= o 0)
                 StackState :vals vs :vp v :ops os :op-p o :err false
                 let
-                    top $ .unwrap-or
-                      .get os $ - o 1
-                      , 0
+                    top $ .get-or os (- o 1) 0
                     prec $ cond
                         or (= top 42) (= top 47)
                         , 2
@@ -128,12 +114,8 @@
                       true 0
                   if (>= prec min-prec)
                     let
-                        b $ .unwrap-or
-                          .get vs $ - v 1
-                          , 0
-                        a $ .unwrap-or
-                          .get vs $ - v 2
-                          , 0
+                        b $ .get-or vs (- v 1) 0
+                        a $ .get-or vs (- v 2) 0
                       if
                         and (= top 47) (= b 0)
                         StackState :vals vs :vp v :ops os :op-p o :err true
@@ -149,9 +131,8 @@
           :code $ quote $ defn run (seed terms rounds)
             let
                 seed32 $ to-i32 seed
-                text $ sheet seed32 terms
-                codes $ text-to-codes text
-                n $ count codes
+                codes $ .to-utf8-bytes $ sheet seed32 terms
+                n $ .len codes
                 vals0 $ make-zeros 64
                 ops0 $ make-zeros 64
               loop
@@ -182,12 +163,7 @@
                         let
                             ns $ roll s
                             op-idx $ bit-and (u32-shr ns 28) 3
-                            op-str $ cond
-                                = op-idx 1
-                                , "| - "
-                              (= op-idx 2) "| * "
-                              (= op-idx 3) "| / "
-                              true "| + "
+                            op-str $ match op-idx (1 "| - ") (2 "| * ") (3 "| / ") (_ "| + ")
                           &buf-list:push buf op-str
                           , ns
                         , s
@@ -212,32 +188,6 @@
                         , depth2
                     recur (+ i 1) s4 depth3
           :schema $ quote $ Fn Number Number (-> String)
-        'text-to-codes $ %{} 'CodeEntry
-          :code $ quote $ defn text-to-codes (text)
-            let
-                parts $ split text "| "
-                pn $ count parts
-                buf $ loop
-                    pi 0
-                    b $ new-num-buf
-                  if (= pi pn) b $ let
-                      part $ .unwrap-or (.get parts pi) |
-                      chars $ split part |
-                      cn $ count chars
-                      b1 $ loop
-                          ci 0
-                          bb b
-                        if (= ci cn) bb $ let
-                            ch $ .unwrap-or (.get chars ci) |
-                          recur (+ ci 1)
-                            &buf-list:push bb $ get-char-code ch
-                    if
-                      < (+ pi 1) pn
-                      recur (+ pi 1) (&buf-list:push b1 32)
-                      recur (+ pi 1) b1
-              &buf-list:to-list buf
-          :schema $ quote $ Fn String
-            -> $ List Number
       :ns $ %{} 'NsEntry $ :code
         quote $ ns job-parse $ :require
-          arena-kit :refer $ to-i32 to-u32 u32-add u32-sub u32-mul u32-shr roll
+          arena-kit :refer $ to-i32 to-u32 u32-add u32-sub u32-mul u32-shr roll pair

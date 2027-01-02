@@ -8,9 +8,6 @@
   :files $ {} $ 'arena-kit
     %{} 'FileEntry
       :defs $ {}
-        'RolledWord $ %{} 'CodeEntry
-          :code $ quote $ defstruct RolledWord (:seed Number) (:word String)
-          :schema $ quote StructDef
         'fnv-step $ %{} 'CodeEntry
           :code $ quote $ defn fnv-step (h b)
             bit-imul (bit-xor h b) 16777619
@@ -18,23 +15,23 @@
         'fnv-str $ %{} 'CodeEntry
           :code $ quote $ defn fnv-str (s)
             let
-                n $ count s
+                bs $ .to-utf8-bytes s
+                n $ .len bs
               loop
                   i 0
                   h 2166136261
-                if (= i n) h $ let
-                    ch $ .unwrap-or (.nth s i) |
-                    b $ get-char-code ch
-                  recur (+ i 1) (fnv-step h b)
+                if (= i n) h $ recur (+ i 1)
+                  fnv-step h $ .get-or bs i 0
           :schema $ quote $ Fn String (-> Number)
         'fold-step $ %{} 'CodeEntry
           :code $ quote $ defn fold-step (total v)
             u32-add (bit-imul total 31) v
           :schema $ quote $ Fn Number Number (-> Number)
-        'parse-int $ %{} 'CodeEntry
-          :code $ quote $ defn parse-int (s)
-            .unwrap-or (parse-float s) 0
-          :schema $ quote $ Fn String (-> Number)
+        'pair $ %{} 'CodeEntry
+          :code $ quote $ defn pair (a b) ([] a b)
+          :schema $ quote $ Fn A B
+            -> $ Tuple A B
+            :generics A B
         'roll $ %{} 'CodeEntry
           :code $ quote $ defn roll (x)
             u32-add (bit-imul x 1664525) 1013904223
@@ -49,14 +46,15 @@
                   i 0
                   cur x1
                   out |
-                if (= i len) (RolledWord :seed cur :word out)
+                if (= i len) (pair cur out)
                   let
                       nx $ roll cur
                       ch $ .unwrap-or
                         .nth alpha $ bit-and (bit-ushr nx 24) 15
                         , |a
                     recur (+ i 1) nx $ str out ch
-          :schema $ quote $ Fn Number (-> RolledWord)
+          :schema $ quote $ Fn Number
+            -> $ Tuple Number String
         'to-i32 $ %{} 'CodeEntry
           :code $ quote $ defn to-i32 (x)
             let
@@ -77,17 +75,7 @@
           :schema $ quote $ Fn Number Number (-> Number)
         'u32-hex $ %{} 'CodeEntry
           :code $ quote $ defn u32-hex (x)
-            let
-                digits |0123456789abcdef
-              loop
-                  i 0
-                  out |
-                if (= i 8) out $ let
-                    nib $ bit-and
-                      bit-ushr x $ * (- 7 i) 4
-                      , 15
-                    ch $ .unwrap-or (.nth digits nib) |0
-                  recur (+ i 1) (str out ch)
+            -> (bit-ushr x 0) (.to-radix 16) (.pad-left 8 |0)
           :schema $ quote $ Fn Number (-> String)
         'u32-mul $ %{} 'CodeEntry
           :code $ quote $ defn u32-mul (a b) (bit-imul a b)

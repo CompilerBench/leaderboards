@@ -90,7 +90,7 @@
                         t6 $ scan-word w6 (+ lo 384) top t5
                       scan-word w7 (+ lo 448) top t6
                     let
-                        p $ .unwrap-or (.get primes pi) 3
+                        p $ .get-or primes pi 3
                         start $ first-odd-mult p lo
                       if (>= start hi)
                         recur (+ pi 1) 0 0 w0 w1 w2 w3 w4 w5 w6 w7
@@ -102,22 +102,15 @@
                       nm $ + m step
                       npi $ if (>= nm hi) (+ pi 1) pi
                       next-m $ if (>= nm hi) 0 nm
-                    cond
-                        = wi 0
-                        recur npi next-m step (bit-or w0 mask) w1 w2 w3 w4 w5 w6 w7
-                      (= wi 1)
-                        recur npi next-m step w0 (bit-or w1 mask) w2 w3 w4 w5 w6 w7
-                      (= wi 2)
-                        recur npi next-m step w0 w1 (bit-or w2 mask) w3 w4 w5 w6 w7
-                      (= wi 3)
-                        recur npi next-m step w0 w1 w2 (bit-or w3 mask) w4 w5 w6 w7
-                      (= wi 4)
-                        recur npi next-m step w0 w1 w2 w3 (bit-or w4 mask) w5 w6 w7
-                      (= wi 5)
-                        recur npi next-m step w0 w1 w2 w3 w4 (bit-or w5 mask) w6 w7
-                      (= wi 6)
-                        recur npi next-m step w0 w1 w2 w3 w4 w5 (bit-or w6 mask) w7
-                      true $ recur npi next-m step w0 w1 w2 w3 w4 w5 w6 $ bit-or w7 mask
+                    match wi
+                      0 $ recur npi next-m step (bit-or w0 mask) w1 w2 w3 w4 w5 w6 w7
+                      1 $ recur npi next-m step w0 (bit-or w1 mask) w2 w3 w4 w5 w6 w7
+                      2 $ recur npi next-m step w0 w1 (bit-or w2 mask) w3 w4 w5 w6 w7
+                      3 $ recur npi next-m step w0 w1 w2 (bit-or w3 mask) w4 w5 w6 w7
+                      4 $ recur npi next-m step w0 w1 w2 w3 (bit-or w4 mask) w5 w6 w7
+                      5 $ recur npi next-m step w0 w1 w2 w3 w4 (bit-or w5 mask) w6 w7
+                      6 $ recur npi next-m step w0 w1 w2 w3 w4 w5 (bit-or w6 mask) w7
+                      _ $ recur npi next-m step w0 w1 w2 w3 w4 w5 w6 $ bit-or w7 mask
           :schema $ quote $ Fn Number Number (List Number) Number Number (-> Number)
         'small-odd-primes $ %{} 'CodeEntry
           :code $ quote $ defn small-odd-primes (limit)
