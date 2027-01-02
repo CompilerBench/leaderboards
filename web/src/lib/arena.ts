@@ -64,17 +64,17 @@ export function league(data: ArenaData, tags: string[], at: number | null = null
   }).toSorted((a, b) => a.load - b.load)
   return { list: rows.map(({ fighter, load }) => ({ fighter, rank: null, place: String(rows.findIndex((r) => r.load === load) + 1) })), best: rows[0]?.fighter ?? null }
 }
-const middle = (all: number[]) => {
-  const sorted = all.toSorted((a, b) => a - b)
-  return (sorted[Math.floor((all.length - 1) / 2)]! + sorted[Math.floor(all.length / 2)]!) / 2
-}
-/** What a tag is good for in one round: the middle of everybody who has it, part by part, so one star can't carry the rest. The load comes from the numbers shown. */
+const mean = (all: number[]) => Math.exp(all.reduce((sum, v) => sum + Math.log(v), 0) / all.length)
+/** What a tag is good for in one round: the geometric mean of everybody who has it, each in their best skin, part by part. It is how the parts of one fighter are averaged too. */
 export function typical(data: ArenaData, tag: string, axis: number): { load: number; says: string; full: string } | null {
   const all = league(data, [tag], axis).list.flatMap(({ fighter: f }) => (f.skin.parts?.[axis] ? [f.skin.parts[axis]!] : []))
   if (!all.length) return null
-  const parts = all[0]!.map((_, n) => middle(all.map((p) => p[n]!)))
+  const parts = all[0]!.map((_, n) => mean(all.map((p) => p[n]!)))
+  const units = new Set(data.axes[axis]!.parts.map((p) => p.unit))
   return {
-    load: parts.reduce((sum, v) => sum + Math.log(v), 0) / parts.length, says: inShort(data, parts, axis),
+    load: parts.reduce((sum, v) => sum + Math.log(v), 0) / parts.length, 
+    // Three parts of different kinds don't fit in a few characters, and the first alone could contradict the order.
+    says: units.size > 1 && parts.length > 2 ? '' : inShort(data, parts, axis),
     full: data.axes[axis]!.parts.map((p, n) => `${t(`part.${p.id}` as Token)}: ${shown(parts[n]!, p.unit)}`).join('\n'),
   }
 }

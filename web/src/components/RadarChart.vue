@@ -43,8 +43,12 @@ const spots = data.axes.map(({ id: axis }, i) => {
 const goal = () => props.teams?.flatMap((team) => team.far) ?? props.fighters.flatMap((f) => data.axes.map((_, i) => reach(data, f.loads?.[i], i)))
 const now = useTween(goal, 620, true)
 const shapes = computed(() => Array.from({ length: size.value }, (_, n) => data.axes.map((_a, i) => now.value[n * 6 + i] ?? 0)))
-/** The first is drawn last, over the others, and the lit ones over the rest. */
-const back = computed(() => shapes.value.map((_, i) => shapes.value.length - 1 - i).toSorted((a, b) => Number(!props.teams?.[a]?.off) - Number(!props.teams?.[b]?.off)))
+/** The first is drawn last, over the others. This order never changes: a shape that moves in the page would open all over again. */
+const back = computed(() => shapes.value.map((_, i) => shapes.value.length - 1 - i))
+/** Singled out from the others. It snaps to its edge, from the inside. */
+const chosen = (n: number) => Boolean(props.teams && !props.teams[n]!.off && props.teams.some((team) => team.off))
+/** Nothing of a team leaves the hexagon, not even its glow. */
+const walls = computed(() => (props.teams ? `url(#${id}hex)` : undefined))
 const leads = computed(() => data.axes.map((_, i) => {
   const [a, b] = props.fighters
   if (!a || !b) return a && find(data, data.holders[i] ?? '')?.id === a.id ? 'p1' : ''
@@ -102,7 +106,7 @@ onBeforeUnmount(() => eyes?.disconnect())
 </script>
 
 <template>
-  <svg ref="svg" class="radar" :class="{ away, graded }" :viewBox="graded ? '-290 -240 580 480' : '-310 -240 620 480'" role="img" :aria-label="summary">
+  <svg ref="svg" class="radar" :class="{ away, graded, walled: teams }" :viewBox="graded ? '-290 -240 580 480' : '-310 -240 620 480'" role="img" :aria-label="summary">
     <defs>
       <radialGradient :id="`${id}core`" gradientUnits="userSpaceOnUse" cx="0" cy="0" :r="RADIUS">
         <stop offset="0" stop-color="#4b3d80" stop-opacity=".9" /><stop offset=".6" stop-color="#241c42" stop-opacity=".9" /><stop offset="1" stop-color="#120d1f" stop-opacity=".92" />
@@ -142,22 +146,27 @@ onBeforeUnmount(() => eyes?.disconnect())
       <g class="radar-beam" :transform="`rotate(${beam[0]})`" :opacity="beam[1]"><path v-for="s in SPREAD" :key="s" :d="slice(-s, s)" :fill="`url(#${id}light)`" /></g>
     </g>
 
-    <polygon v-for="n in back" :key="`f${n}`" class="radar-fill" :class="{ off: teams?.[n]?.off, many: size > 2 }" :points="outline(shapes[n]!)" :fill="`url(#${id}fill${n})`" />
+    <g v-for="n in back" :key="`f${n}`" class="radar-snap" :class="{ chosen: chosen(n) }"><polygon class="radar-fill" :class="{ off: teams?.[n]?.off, many: size > 2 }" :points="outline(shapes[n]!)" :fill="`url(#${id}fill${n})`" /></g>
     <polygon class="radar-sheen" :points="FULL" :fill="`url(#${id}sheen)`" />
     <polygon class="radar-rim" :points="FULL" :stroke="`url(#${id}rim)`" />
     <polygon v-if="graded" class="radar-boom" :points="FULL" />
 
     <g v-for="n in back" :key="n" class="radar-blade" :class="[`p${n + 1}`, { off: teams?.[n]?.off }]" :style="ink(n)">
-      <polygon v-for="[w, o] in lively(n) ? GLOW : []" :key="w" class="radar-halo" :points="outline(shapes[n]!)" :stroke-width="w" :stroke-opacity="o" />
-      <polygon class="area" :points="outline(shapes[n]!)" :stroke="`url(#${id}edge${n})`" />
-      <polygon v-for="[long, w] in lively(n) ? COMET : []" :key="long" class="radar-spark" :points="outline(shapes[n]!)" pathLength="1000" :stroke-width="w" :style="{ '--long': long, strokeDasharray: `${long} ${1000 - long}` }" />
-      <template v-if="teams || fighters[n]!.loads">
-        <g v-for="(r, i) in shapes[n]" :key="i" :transform="`translate(${point(i, r).join(' ')})`">
-          <circle v-if="props.now === i" class="radar-wave" r="10" />
-          <circle r="11" :fill="`url(#${id}orb${n})`" /><path v-if="n === 0" class="radar-gem" d="M0-4.500 4.500 0 0 4.500-4.500 0Z" /><circle v-else class="radar-gem" r="3.500" />
+      <g class="radar-snap" :class="{ chosen: chosen(n) }">
+        <g :clip-path="walls">
+          <polygon v-for="[w, o] in lively(n) ? GLOW : []" :key="w" class="radar-halo" :points="outline(shapes[n]!)" :stroke-width="w" :stroke-opacity="o" />
+          <polygon class="area" :points="outline(shapes[n]!)" :stroke="`url(#${id}edge${n})`" />
+          <polygon v-for="[long, w] in lively(n) ? COMET : []" :key="long" class="radar-spark" :points="outline(shapes[n]!)" pathLength="1000" :stroke-width="w" :style="{ '--long': long, strokeDasharray: `${long} ${1000 - long}` }" />
+          <template v-if="teams"><circle v-for="(r, i) in shapes[n]" :key="`o${i}`" :cx="point(i, r)[0]" :cy="point(i, r)[1]" r="11" :fill="`url(#${id}orb${n})`" /></template>
         </g>
-        <g class="radar-rider" :transform="`translate(${riders[n]})`" :opacity="beam[1]"><circle r="24" :fill="`url(#${id}orb${n})`" /><circle class="radar-gem" r="6" /></g>
-      </template>
+        <template v-if="teams || fighters[n]!.loads">
+          <g v-for="(r, i) in shapes[n]" :key="i" :transform="`translate(${point(i, r).join(' ')})`">
+            <circle v-if="props.now === i" class="radar-wave" r="10" />
+            <circle v-if="!teams" r="11" :fill="`url(#${id}orb${n})`" /><path v-if="n === 0" class="radar-gem" d="M0-4.500 4.500 0 0 4.500-4.500 0Z" /><circle v-else class="radar-gem" r="3.500" />
+          </g>
+          <g v-if="!teams" class="radar-rider" :transform="`translate(${riders[n]})`" :opacity="beam[1]"><circle r="24" :fill="`url(#${id}orb${n})`" /><circle class="radar-gem" r="6" /></g>
+        </template>
+      </g>
     </g>
 
     <g v-if="teams" class="radar-rule" aria-hidden="true"><text v-for="r in RINGS" :key="r" :x="-RADIUS * r * 0.866" y="4" text-anchor="middle">{{ 1 / r }}×</text></g>
@@ -427,6 +436,23 @@ onBeforeUnmount(() => eyes?.disconnect())
     animation: radar-open .55s cubic-bezier(.25, 1.5, .45, 1) calc(var(--wait, 0s) + .14s) backwards;
   }
 
+  /* These never swing past their edge. */
+  .radar.graded.walled :is(.radar-fill, .radar-blade) {
+    animation-timing-function: cubic-bezier(.16, .9, .3, 1);
+  }
+
+  .radar-snap.chosen {
+    animation: radar-snap .42s cubic-bezier(.16, .9, .3, 1);
+  }
+
+  .radar-snap.chosen .area {
+    animation: radar-flash .55s ease-out;
+  }
+
+  .radar-snap.chosen .radar-fill {
+    opacity: .85;
+  }
+
   .radar-boom {
     animation: radar-boom .5s cubic-bezier(.1, .7, .3, 1) calc(var(--wait, 0s) + .34s);
   }
@@ -504,6 +530,19 @@ onBeforeUnmount(() => eyes?.disconnect())
 @keyframes radar-open {
   from {
     transform: scale(0);
+  }
+}
+
+@keyframes radar-snap {
+  from {
+    transform: scale(.55);
+  }
+}
+
+@keyframes radar-flash {
+  from {
+    stroke: #fff;
+    stroke-width: 9;
   }
 }
 

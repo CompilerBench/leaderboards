@@ -232,7 +232,7 @@
 "cat.generics.about": "One copy or many?",
 "cat.made": "Made in {name}",
 "cat.back": "All categories",
-"cmp.about": "The rim is the best in each round. Halfway in costs twice as much, and so does half a bar. Click names to compare only those. Every number is the typical language of that kind.",
+"cmp.about": "The rim is the best in each round. Halfway in costs twice as much, and so does half a bar. Click names to compare only those. Every number is the geometric mean of all languages of that kind.",
 "cat.any": "Any",
 "cat.size": "Languages: {n}",
 "cat.leads": "{name} leads",

@@ -510,12 +510,12 @@ class PageTests(unittest.TestCase):
         self.assertEqual([(f["id"], score) for f, score in page.league(data, "gc")], [("b", 50), ("a", 30), ("new", -1)])
         self.assertEqual([(f["id"], score) for f, score in page.league(data, "jit")], [("a", 70)])
 
-    def test_a_comparison_takes_the_middle_language_of_each_tag(self):
+    def test_a_comparison_averages_the_languages_of_each_tag(self):
         def fighter(tag, n):
             return {"skins": [{"tags": [tag], "loads": [math.log(n)], "parts": [[n]]}, {"tags": [tag], "loads": [math.log(n * 9)], "parts": [[n * 9]]}, {"tags": [tag]}]}
-        data = {"axes": [{"id": "peak"}], "tags": {"runs": ["native", "jit", "bytecode"]}, "fighters": [fighter("native", n) for n in (1, 2, 50)] + [fighter("jit", 5), {"skins": [{"tags": ["bytecode"]}]}]}
+        data = {"axes": [{"id": "peak"}], "tags": {"runs": ["native", "jit", "bytecode"]}, "fighters": [fighter("native", n) for n in (1, 2, 32)] + [fighter("jit", 5), {"skins": [{"tags": ["bytecode"]}]}]}
         text = page.compared(data, "runs")
-        self.assertEqual(re.findall(r"<td>([\d.]+)×</td>", text), ["1.00", "2.50"])
+        self.assertEqual(re.findall(r"<td>([\d.]+)×</td>", text), ["1.00", "1.25"])
         self.assertNotIn("bytecode", text)
 
     def test_a_program_ranks_by_speed_and_a_chore_by_its_code(self):

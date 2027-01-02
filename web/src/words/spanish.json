@@ -232,7 +232,7 @@
 "cat.generics.about": "¿Una copia o muchas?",
 "cat.made": "Hecho en {name}",
 "cat.back": "Todas las categorías",
-"cmp.about": "El borde es lo mejor de cada asalto. A medio camino cuesta el doble, igual que media barra. Haz clic en los nombres para comparar solo esos. Cada número es el del lenguaje típico de esa clase.",
+"cmp.about": "El borde es lo mejor de cada asalto. A medio camino cuesta el doble, igual que media barra. Haz clic en los nombres para comparar solo esos. Cada número es la media geométrica de todos los lenguajes de esa clase.",
 "cat.any": "Todos",
 "cat.size": "Lenguajes: {n}",
 "cat.leads": "{name} manda",

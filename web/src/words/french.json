@@ -232,7 +232,7 @@
 "cat.generics.about": "Une copie ou plusieurs ?",
 "cat.made": "Écrit en {name}",
 "cat.back": "Toutes les catégories",
-"cmp.about": "Le bord, c'est le meilleur de chaque round. À mi-chemin, ça coûte deux fois plus, comme une demi-barre. Clique sur des noms pour ne comparer que ceux-là. Chaque chiffre est celui du langage typique du genre.",
+"cmp.about": "Le bord, c'est le meilleur de chaque round. À mi-chemin, ça coûte deux fois plus, comme une demi-barre. Clique sur des noms pour ne comparer que ceux-là. Chaque chiffre est la moyenne géométrique de tous les langages du genre.",
 "cat.any": "Tous",
 "cat.size": "Langages : {n}",
 "cat.leads": "{name} mène",

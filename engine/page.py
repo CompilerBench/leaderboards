@@ -6,7 +6,7 @@ import json
 from math import exp, log
 import re
 import shutil
-from statistics import fmean, median
+from statistics import fmean
 from urllib.parse import urlsplit
 
 from engine import bench, report, roster, share, snippets
@@ -89,21 +89,21 @@ def corner(data, tag):
 
 
 def compared(data, question):
-    """The tags of one category for anyone without JavaScript: how far the middle of each one is behind the best, round by round. The same middle as typical() in web/src/lib/arena.ts."""
+    """The tags of one category for anyone without JavaScript: how far the geometric mean of each one is behind the best, round by round. The same mean as typical() in web/src/lib/arena.ts."""
     rows = {}
     for tag in data["tags"][question]:
         row = []
         for i in range(len(data["axes"])):
             best = [min(pack, key=lambda s: s["loads"][i])["parts"][i] for f in data["fighters"]
                     if (pack := [s for s in f["skins"] if tag in s["tags"] and s.get("loads") and s["loads"][i] is not None])]
-            row.append(fmean(log(median(part)) for part in zip(*best, strict=True)) if best else None)
+            row.append(fmean(log(value) for parts in best for value in parts) if best else None)
         if any(n is not None for n in row):
             rows[tag] = row
     tops = [min((row[i] for row in rows.values() if row[i] is not None), default=0) for i in range(len(data["axes"]))]
     words = roster.WORDS
     head = "".join(f"<th>{escape(words[f'axis.{a['id']}'])}</th>" for a in data["axes"])
     body = "".join(f'<tr><td><a href="../../category/{tag}/">{escape(words[f"tag.{tag}"])}</a></td>' + "".join(f"<td>{'-' if n is None else f'{exp(n - top):.2f}×'}</td>" for n, top in zip(row, tops, strict=True)) + "</tr>" for tag, row in rows.items())
-    return f"<h1>{escape(words[f'cat.{question}'])}</h1><p>How many times behind the best approach the typical language of each one is.</p><table><tr><th></th>{head}</tr>{body}</table>"
+    return f"<h1>{escape(words[f'cat.{question}'])}</h1><p>How many times behind the best approach each one is, as the geometric mean of its languages.</p><table><tr><th></th>{head}</tr>{body}</table>"
 
 
 def workout(data, job):

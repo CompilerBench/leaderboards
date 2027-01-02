@@ -158,19 +158,32 @@ test('a category puts its tags on one chart, and the bars are plain ratios', asy
   }
 })
 
-test('the typical number of a tag has as many above it as below', () => {
-  const pack = league(data, [tag], 1).list.map((r) => r.fighter.loads![1]!)
-  const { load } = typical(data, tag, 1)!
-  expect(Math.abs(pack.filter((n) => n < load - 1e-9).length - pack.filter((n) => n > load + 1e-9).length)).toBeLessThanOrEqual(1)
+test('the number beside a bar never contradicts the order', async () => {
+  await open('/compare/built/')
+  for (const axis of data.axes) {
+    const said = all(`[data-round="${axis.id}"] li small`).map((n) => n.textContent)
+    expect(said.every((s) => Boolean(s) === (axis.id !== 'expressiveness')), axis.id).toBe(true)
+    expect(all(`[data-round="${axis.id}"] li`).every((row) => row.title.split('\n').length === axis.parts.length)).toBe(true)
+  }
+})
+
+test('a tag stands where the average of its languages stands, and everybody in it counts', () => {
+  for (const i of data.axes.keys()) {
+    const loads = league(data, [tag], i).list.map((r) => r.fighter.loads![i]!)
+    expect(typical(data, tag, i)!.load).toBeCloseTo(loads.reduce((sum, n) => sum + n, 0) / loads.length, 3)
+  }
 })
 
 test('names you click stay lit on the chart and in the bars, and the others step back', async () => {
   await open('/compare/runs/')
   const size = all('.six-names li').length
   expect(all('.six-chart .radar-blade.off')).toHaveLength(0)
+  const before = all('.six-chart .radar-blade')
   for (const n of [0, 1]) all('.six-names button')[n]!.click()
   await settle()
   expect(all('.six-chart .radar-blade.off')).toHaveLength(size - 2)
+  // A shape that moves in the page would open all over again.
+  expect(all('.six-chart .radar-blade').every((blade, n) => blade === before[n])).toBe(true)
   expect(all('.six-round li:not(.off)')).toHaveLength(2 * data.axes.length)
   for (const n of [0, 1]) all('.six-names button')[n]!.click()
   await settle()

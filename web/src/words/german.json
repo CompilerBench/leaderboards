@@ -232,7 +232,7 @@
 "cat.generics.about": "Eine Kopie oder viele?",
 "cat.made": "Made in {name}",
 "cat.back": "Alle Kategorien",
-"cmp.about": "Der Rand ist das Beste jeder Runde. Auf halbem Weg kostet es doppelt so viel, genau wie ein halber Balken. Klick Namen an, um nur die zu vergleichen. Jede Zahl steht für die typische Sprache dieser Art.",
+"cmp.about": "Der Rand ist das Beste jeder Runde. Auf halbem Weg kostet es doppelt so viel, genau wie ein halber Balken. Klick Namen an, um nur die zu vergleichen. Jede Zahl ist das geometrische Mittel aller Sprachen dieser Art.",
 "cat.any": "Egal",
 "cat.size": "Sprachen: {n}",
 "cat.leads": "{name} führt",
