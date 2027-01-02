@@ -1,0 +1,34 @@
+{
+  "name": "H",
+  "url": "https://h-lang.dev/",
+  "safety": {
+    "types": "Static type, nil, and @nogc checker",
+    "memory": "Bounds checks and a garbage collector"
+  },
+  "skins": {
+    "hlc": {
+      "name": "hlc",
+      "how": "Self-hosted compiler targeting native machine code via LLVM",
+      "tools": [
+        "hlc"
+      ],
+      "version": "hlc --version",
+      "says": "hlc ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && hlc --incremental --cache-dir build/cache -O0 -I src src/main.hln -o build/dev/arena",
+        "test": "hlc test --incremental --cache-dir build/cache -O0 -I src -I tests tests/all_test.hln",
+        "run": "build/dev/arena"
+      },
+      "release": {
+        "build": "mkdir -p build/release && hlc -O3 -I src src/main.hln -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

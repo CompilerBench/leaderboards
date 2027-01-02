@@ -1,0 +1,76 @@
+{
+  "color": "#e62429",
+  "tile": "#0a0a0c",
+  "paint": "tile",
+  "entrance": "assemble",
+  "victory": "point",
+  "defeat": "dizzy",
+  "moves": {
+    "no-gc": {
+      "name": "No GC Zone",
+      "feature": "Static @nogc checks without a collector",
+      "icon": "broom",
+      "script": "charge dash uppercut backflip",
+      "fx": ["speedlines color=own", "slash n=5 color=own > $boom"]
+    },
+    "arena-sweep": {
+      "name": "Arena Sweep",
+      "feature": "Lexical with_arena scoped memory",
+      "icon": "box",
+      "script": "crouch leap slamdown hopback",
+      "fx": ["runes text=with_arena color=own", "drop shape=box size=1.8 > quake + shockwave"]
+    },
+    "nil-guard": {
+      "name": "Nil Guard",
+      "feature": "Non-nullable types with nil narrowing",
+      "icon": "shield",
+      "script": "levitate push",
+      "fx": ["shell shape=shield color=own", "wave color=own > cage + stamp text=nil"]
+    },
+    "self-hosted": {
+      "name": "Self Hosted",
+      "feature": "Self-hosted compiler backed by LLVM",
+      "icon": "bolt",
+      "script": "bounce drill hammer glide",
+      "fx": ["static color=own", "pillar color=own > $boom + embers"]
+    },
+    "wasm-cast": {
+      "name": "Wasm Cast",
+      "feature": "Freestanding WebAssembly target",
+      "icon": "target",
+      "script": "blink hook blinkback",
+      "fx": ["orbit n=4 color=own", "fork n=4 color=own > shatter"]
+    },
+    "proof-cert": {
+      "name": "Proof Cert",
+      "feature": "Signed static proof certificates",
+      "icon": "checks",
+      "script": "inhale smite",
+      "fx": ["grid color=white", "laser color=own > blast + stamp text=ok"]
+    }
+  },
+  "lines": {
+    "enter": [
+      "One letter. Full toolchain. Zero excuses.",
+      "Static types, nil safety, and optional GC."
+    ],
+    "taunt": [
+      "Try escaping my arena scope."
+    ],
+    "hit": [
+      "Verified at compile time.",
+      "No GC pause on that swing."
+    ],
+    "hurt": [
+      "Wait, I forgot to add @nogc!",
+      "Narrow that nil first!"
+    ],
+    "win": [
+      "Self-hosted, statically checked, still standing.",
+      "Clean exit. Proof certificate signed."
+    ],
+    "lose": [
+      "Back to the compiler pass."
+    ]
+  }
+}

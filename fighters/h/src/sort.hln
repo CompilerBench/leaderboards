@@ -1,0 +1,45 @@
+import "kit"
+import "std/nogc_collections" as col
+
+struct Record
+  key: U32
+  id: U32
+end
+
+@[nogc]
+def by_key(a: Record, b: Record) -> I32
+  if a.key != b.key
+    if a.key < b.key
+      return -1
+    end
+    return 1
+  end
+  if a.id < b.id
+    return -1
+  end
+  if a.id > b.id
+    return 1
+  end
+  0
+end
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  m = n.to_usize
+  records = Heap.alloc_slice[Record](m)
+  defer Heap.free_slice(records)
+  i: Usize = 0
+  while i < m
+    records[i] = Record.new(dice.roll() >> 20, i.to_u32)
+    i += 1
+  end
+  col.sort_slice[Record](records, &by_key)
+  total: U32 = 0
+  i = 0
+  while i < m
+    r = records[i]
+    total = kit.fold(total, r.id ^ r.key)
+    i += 1
+  end
+  total
+end

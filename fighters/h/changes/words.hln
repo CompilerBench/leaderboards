@@ -1,0 +1,53 @@
+import "kit"
+import "std/map" as map
+import "std/nogc_collections" as col
+import "std/str" as str
+
+struct Entry
+  word: String
+  count: I64
+end
+
+@[nogc]
+def by_rank(a: Entry, b: Entry) -> I32
+  if a.count != b.count
+    if a.count > b.count
+      return -1
+    end
+    return 1
+  end
+  str.cmp(a.word, b.word)
+end
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  counts = map.StrIntMap.new()
+  i: I64 = 0
+  while i < n
+    w = dice.word()
+    cur = counts.get(w) ?? 0
+    counts.set(w, cur + 1)
+    i += 1
+  end
+  entries = Array[Entry].new()
+  k: Usize = 0
+  while k < counts.states.len
+    if counts.states[k] == 1
+      entries.push(Entry.new(counts.keys[k], counts.vals[k]))
+    end
+    k += 1
+  end
+  col.sort_slice[Entry](entries.as_slice, &by_rank)
+  limit: Usize = 10
+  if entries.len < limit
+    limit = entries.len
+  end
+  total: U32 = 0
+  j: Usize = 0
+  while j < limit
+    e = entries[j]
+    total = kit.fold(total, kit.fnv_str(e.word) + e.count.to_u32)
+    j += 1
+  end
+  total
+end

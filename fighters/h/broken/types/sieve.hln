@@ -1,0 +1,21 @@
+import "kit"
+
+def run(seed: U32, n: I64) -> U32
+  top = (n + (seed % 1000).to_i64).to_usize
+  crossed = Heap.alloc_slice[U8](top + 1)
+  defer Heap.free_slice(crossed)
+  total: U32 = 0
+  i: Usize = 2
+  while i <= top
+    if crossed[i] == 0
+      total = kit.fold(total, "i")
+      k = i * i
+      while k <= top
+        crossed[k] = 1
+        k += i
+      end
+    end
+    i += 1
+  end
+  total
+end

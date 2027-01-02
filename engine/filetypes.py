@@ -33,6 +33,7 @@ SYNTAX = {
     ".ml": (r"\(\*.*?\*\)", rf"{QUOTED}|{LETTER}|\{{\|.*?\|\}}"),
     **{end: (r";[^\n]*", QUOTED) for end in ("dune", "dune-project")},
     ".hd": (HASH, rf'"""(?:\\.|[^\\])*?"""|{QUOTED}|{LETTER}'),
+    ".hln": (HASH, rf"{QUOTED}|{LETTER}"),
     ".hs": (rf"(?<!{HS_SYMBOL})--+(?!{HS_SYMBOL})[^\n]*" r"|\{-(?:\{-.*?-\}|(?!\{-|-\}).)*-\}",
             rf"\{{-#.*?#-\}}|{QUOTED}|(?<![\w']){LETTER}"),  # compiler pragmas are source
     **{end: (HASH, QUOTED) for end in (".toml", ".rbs", ".ini", ".clang-tidy", ".opam")},

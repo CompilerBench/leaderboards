@@ -1,0 +1,190 @@
+import "kit"
+
+def push_str(buf: Array[U8], s: String) -> Void
+  for b in s
+    buf.push(b)
+  end
+end
+
+def push_phrase(buf: Array[U8], dice: kit.Dice) -> Void
+  count = (3 + (dice.roll() >> 29)).to_i64
+  for i in 0..count
+    if i > 0
+      buf.push(' ')
+    end
+    dress = dice.roll() >> 28
+    if dress == 0
+      push_str(buf, "**")
+      push_str(buf, dice.word())
+      push_str(buf, "**")
+    elsif dress == 1
+      buf.push('`')
+      push_str(buf, dice.word())
+      buf.push('`')
+    elsif dress == 2
+      buf.push('<')
+    elsif dress == 3
+      buf.push('&')
+    else
+      push_str(buf, dice.word())
+    end
+  end
+end
+
+def document(dice: kit.Dice, blocks: I64) -> String
+  buf = Array[U8].new()
+  for i in 0..blocks
+    if i > 0
+      buf.push('\n')
+    end
+    kind = dice.roll() >> 29
+    if kind == 0
+      lvl = (1 + ((dice.roll() >> 30) % 3)).to_i64
+      for _ in 0..lvl
+        buf.push('#')
+      end
+      buf.push(' ')
+      push_phrase(buf, dice)
+    elsif kind < 4
+      push_str(buf, "- ")
+      push_phrase(buf, dice)
+    elsif kind == 5
+      cells = (2 + (dice.roll() >> 31)).to_i64
+      push_str(buf, "| ")
+      for c in 0..cells
+        if c > 0
+          push_str(buf, " | ")
+        end
+        push_phrase(buf, dice)
+      end
+      push_str(buf, " |")
+    elsif kind > 4
+      push_phrase(buf, dice)
+    end
+  end
+  buf.as_slice.to_string
+end
+
+def inline(out: Array[U8], text: String, start: Usize, stop: Usize) -> Void
+  bold = false
+  code = false
+  at = start
+  while at < stop
+    c = text[at]
+    if c == '*' and at + 1 < stop and text[at + 1] == '*'
+      bold = !bold
+      if bold
+        push_str(out, "<b>")
+      else
+        push_str(out, "</b>")
+      end
+      at += 2
+    elsif c == '`'
+      code = !code
+      if code
+        push_str(out, "<code>")
+      else
+        push_str(out, "</code>")
+      end
+      at += 1
+    elsif c == '<'
+      push_str(out, "&lt;")
+      at += 1
+    elsif c == '&'
+      push_str(out, "&amp;")
+      at += 1
+    else
+      out.push(c)
+      at += 1
+    end
+  end
+end
+
+def render(text: String) -> String
+  out = Array[U8].new()
+  inside = ""
+  start: Usize = 0
+  while true
+    stop = start
+    while stop < text.len and text[stop] != '\n'
+      stop += 1
+    end
+    len = stop - start
+    around = ""
+    if len >= 2 and text[start] == '-' and text[start + 1] == ' '
+      around = "ul"
+    elsif len >= 2 and text[start] == '|' and text[start + 1] == ' '
+      around = "table"
+    end
+    if around != inside
+      if inside.len > 0
+        push_str(out, "</")
+        push_str(out, inside)
+        push_str(out, ">\n")
+      end
+      if around.len > 0
+        out.push('<')
+        push_str(out, around)
+        push_str(out, ">\n")
+      end
+      inside = around
+    end
+    if around == "ul"
+      push_str(out, "<li>")
+      inline(out, text, start + 2, stop)
+      push_str(out, "</li>\n")
+    elsif around == "table"
+      push_str(out, "<tr>")
+      cell = start + 2
+      limit = stop - 2
+      while true
+        bar = cell
+        while bar + 2 < limit and !(text[bar] == ' ' and text[bar + 1] == '|' and text[bar + 2] == ' ')
+          bar += 1
+        end
+        if bar + 2 >= limit
+          bar = limit
+        end
+        push_str(out, "<td>")
+        inline(out, text, cell, bar)
+        push_str(out, "</td>")
+        if bar >= limit
+          break
+        end
+        cell = bar + 3
+      end
+      push_str(out, "</tr>\n")
+    elsif len > 0 and text[start] == '#'
+      lvl: Usize = 0
+      while start + lvl < stop and text[start + lvl] != ' '
+        lvl += 1
+      end
+      d = ('0'.to_usize + lvl).to_u8
+      push_str(out, "<h")
+      out.push(d)
+      out.push('>')
+      inline(out, text, start + lvl + 1, stop)
+      push_str(out, "</h")
+      out.push(d)
+      push_str(out, ">\n")
+    elsif len > 0
+      push_str(out, "<p>")
+      inline(out, text, start, stop)
+      push_str(out, "</p>\n")
+    end
+    if stop >= text.len
+      break
+    end
+    start = stop + 1
+  end
+  if inside.len > 0
+    push_str(out, "</")
+    push_str(out, inside)
+    push_str(out, ">\n")
+  end
+  out.as_slice.to_string
+end
+
+def run(seed: U32, blocks: I64) -> U32
+  kit.fnv_str(render(document(kit.Dice.new(seed), blocks)))
+end

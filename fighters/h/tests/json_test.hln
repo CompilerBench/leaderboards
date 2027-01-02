@@ -1,0 +1,8 @@
+import "std/test" as t
+import "json" as j
+
+def test_json() -> Void
+  t.assert_eq_u64(j.run(1, 20).to_u64, 0xf791ede3, "json 1 20")
+  t.assert_eq_u64(j.run(9, 20).to_u64, 0x3b2fa895, "json 9 20")
+  t.assert_eq_u64(j.run(2026, 20).to_u64, 0x23ed4cba, "json 2026 20")
+end

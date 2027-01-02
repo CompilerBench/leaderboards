@@ -1,0 +1,133 @@
+import "kit"
+
+class Node
+  count: U32
+  id: U32
+  left: Node?
+  right: Node?
+
+  def initialize(count: U32, id: U32, left: Node?, right: Node?)
+    @count = count
+    @id = id
+    @left = left
+    @right = right
+  end
+end
+
+struct Code
+  bits: U32
+  size: U32
+end
+
+def less(a: Node, b: Node) -> Bool
+  a.count < b.count or (a.count == b.count and a.id < b.id)
+end
+
+def take_min(nodes: Array[Node]) -> Node
+  best: Usize = 0
+  for i in 1..nodes.len
+    if less(nodes[i], nodes[best])
+      best = i
+    end
+  end
+  picked = nodes[best]
+  last = nodes.len - 1
+  nodes[best] = nodes[last]
+  _ = nodes.pop()
+  picked
+end
+
+def plant(data: Slice[U8]) -> Node
+  counts = StaticArray[U32, 256].zero()
+  for b in data
+    counts[b.to_usize] += 1
+  end
+  nodes = Array[Node].new()
+  for i in 0..256
+    if counts[i.to_usize] > 0
+      nodes.push(Node.new(counts[i.to_usize], i.to_u32, nil, nil))
+    end
+  end
+  made: U32 = 256
+  while nodes.len > 1
+    a = take_min(nodes)
+    b = take_min(nodes)
+    nodes.push(Node.new(a.count + b.count, made, a, b))
+    made += 1
+  end
+  nodes[0]
+end
+
+def build_codes(node: Node, bits: U32, size: U32, table: Ptr[Code]) -> Void
+  l = node.left
+  r = node.right
+  if l != nil and r != nil
+    build_codes(l, bits << 1, size + 1, table)
+    build_codes(r, (bits << 1) | 1, size + 1, table)
+  else
+    table[node.id.to_usize] = Code.new(bits, size)
+  end
+end
+
+def unpack(packed: Slice[U8], total: U32, tree: Node) -> Array[U8]
+  out = Array[U8].new()
+  at = tree
+  i: U32 = 0
+  while i < total
+    bit = (packed[(i >> 3).to_usize] >> (7 - (i & 7)).to_u8) & 1
+    child = at.left
+    if bit != 0
+      child = at.right
+    end
+    if child != nil
+      if child.left == nil
+        out.push(child.id.to_u8)
+        at = tree
+      else
+        at = child
+      end
+    end
+    i += 1
+  end
+  out
+end
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  data = Array[U8].new()
+  for _ in 0..n
+    a = dice.roll()
+    b = dice.roll()
+    data.push(((a & b) >> 28).to_u8)
+  end
+  tree = plant(data.as_slice)
+  table = StaticArray[Code, 256].zero()
+  build_codes(tree, 0, 0, &table[0])
+  packed = Array[U8].new()
+  hold: U64 = 0
+  held: U32 = 0
+  total: U32 = 0
+  for b in data
+    c = table[b.to_usize]
+    hold = (hold << c.size.to_u64) | c.bits.to_u64
+    held += c.size
+    total += c.size
+    while held >= 8
+      held -= 8
+      packed.push(((hold >> held.to_u64) & 255).to_u8)
+    end
+  end
+  if held > 0
+    packed.push(((hold << (8 - held).to_u64) & 255).to_u8)
+  end
+  unpacked = unpack(packed.as_slice, total, tree)
+  if unpacked.len != data.len
+    return 0
+  end
+  for i in 0..data.len
+    if unpacked[i] != data[i]
+      return 0
+    end
+  end
+  kit.fnv_bytes(packed.as_slice) ^ total
+end

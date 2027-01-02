@@ -1,0 +1,56 @@
+class Dice
+  x: U32
+
+  def initialize(seed: U32)
+    @x = seed
+  end
+
+  def roll() -> U32
+    @x = @x * 1664525.to_u32 + 1013904223.to_u32
+    @x
+  end
+
+  def word() -> String
+    n = (3.to_u32 + (self.roll() >> 30.to_u32)).to_usize
+    buf = Array[U8].new()
+    i: Usize = 0
+    while i < n
+      buf.push((97.to_u32 + ((self.roll() >> 24.to_u32) & 15.to_u32)).to_u8)
+      i += 1
+    end
+    buf.as_slice.to_string
+  end
+end
+
+def fnv_bytes(s: Slice[U8]) -> U32
+  h: U32 = 2166136261
+  i: Usize = 0
+  while i < s.len
+    h = (h ^ s[i].to_u32) * 16777619.to_u32
+    i += 1
+  end
+  h
+end
+
+def fnv_str(s: String) -> U32
+  fnv_bytes(s.slice(0, s.len))
+end
+
+def fold(acc: U32, v: U32) -> U32
+  acc * 31.to_u32 + v
+end
+
+def hex8(v: U32) -> String
+  digits = "0123456789abcdef".cstr
+  buf = Array[U8].new()
+  shift: U32 = 28
+  i: I32 = 0
+  while i < 8
+    buf.push(digits[((v >> shift) & 15.to_u32).to_usize])
+    if shift >= 4.to_u32
+      shift -= 4.to_u32
+    end
+    i += 1
+  end
+  buf.as_slice.to_string
+end

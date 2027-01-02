@@ -1,0 +1,54 @@
+import "kit"
+
+class Node
+  key: U32
+  left: Node?
+  right: Node?
+
+  def initialize(key: U32, left: Node?, right: Node?)
+    @key = key
+    @left = left
+    @right = right
+  end
+end
+
+def insert(node: Node?, key: U32) -> Node
+  if node == nil
+    return Node.new(key, nil, nil)
+  end
+  if key < node.key
+    return Node.new(node.key, insert(node.left, key), node.right)
+  end
+  if key > node.key
+    return Node.new(node.key, node.left, insert(node.right, key))
+  end
+  node
+end
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  versions = Array[Node].new()
+  tree: Node? = nil
+  for _ in 0..n
+    t = insert(tree, dice.roll() >> 12)
+    tree = t
+    versions.push(t)
+  end
+  total: U32 = 0
+  nu = n.to_u32
+  for _ in 0..n
+    node: Node? = versions[(dice.roll() % nu).to_usize]
+    key = dice.roll() >> 12
+    last: U32 = 0
+    while node != nil and last != key
+      last = node.key
+      if key < last
+        node = node.left
+      else
+        node = node.right
+      end
+    end
+    total = kit.fold(total, last)
+  end
+  total
+end
