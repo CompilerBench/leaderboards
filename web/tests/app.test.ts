@@ -472,3 +472,9 @@ test('nobody swaps fighters in the middle of a game', async () => {
   await click('.controls .quit')
   expect($('.count')).toBeNull()
 })
+
+test('a pop-up shares its class with nothing else, so its frame stays its own', () => {
+  const files = import.meta.glob<string>('../src/**/*.{vue,css}', { query: '?raw', import: 'default', eager: true })
+  const users = Object.entries(files).filter(([, text]) => /class="[^"]*\bpopup\b(?!-)/.test(text)).map(([name]) => name.split('/').pop())
+  expect(users).toEqual(['SheetDialog.vue'])
+})

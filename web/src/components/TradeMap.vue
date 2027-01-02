@@ -2,8 +2,9 @@
 import { computed, ref } from 'vue'
 import { useArena } from '../composables/useArena'
 import { headline } from '../lib/arena'
-import { plot } from '../lib/tradeoff'
+import { plot, reading, unitOf } from '../lib/tradeoff'
 import type { AxisId } from '../lib/types'
+import type { Token } from '../lib/words'
 import { t } from '../lib/words'
 import LogoMark from './LogoMark.vue'
 import SheetDialog from './SheetDialog.vue'
@@ -14,6 +15,8 @@ const props = defineProps<{ axis: AxisId }>()
 const { data } = useArena()
 const at = (axis: AxisId) => data.axes.findIndex((a) => a.id === axis)
 const [x, y] = [at('peak'), at(props.axis)]
+/** What the numbers along an axis are. */
+const meaning = (id: AxisId) => t(`rank.maps.${id}` as Token)
 const small = ref<InstanceType<typeof TradePlot>>()
 const open = ref(false)
 const hot = ref<string | null>(null)
@@ -34,18 +37,19 @@ function show() {
     <figcaption><b>{{ t(`axis.${axis}`) }}</b>
       <button type="button" class="grow" :aria-label="t('rank.maps.open', { axis: t(`axis.${axis}`) })" @click="show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13.500 10.500M10 20H4V14M4 20L10.500 13.500" /></svg></button>
     </figcaption>
+    <small>{{ meaning(axis) }}</small>
     <TradePlot ref="small" :hot="open ? null : hot" :axis="axis" :wide="320" :high="206" @update:hot="hot = $event" />
-    <p><span v-if="picked && !open"><em :style="{ '--c': picked.color }">{{ picked.name }}</em> {{ headline(data, picked, y) }} · {{ headline(data, picked, x) }}</span><b>{{ t('axis.peak') }}</b></p>
+    <p><span v-if="picked && !open"><em :style="{ '--c': picked.color }">{{ picked.name }}</em> {{ reading(data, picked, y) }} · {{ headline(data, picked, x) }}</span><b>{{ t('axis.peak') }}</b></p>
 
     <SheetDialog v-model:open="open" class="big-map" :label="t('rank.maps.alt', { axis: t(`axis.${axis}`) })" @pointermove.stop @close="hot = null">
       <template #title>{{ t(`axis.${axis}`) }} <small>× {{ t('axis.peak') }}</small></template>
       <p class="tell">
-        <template v-if="picked"><a :href="`#/fighter/${picked.lang}`" :style="{ '--c': picked.color }"><LogoMark :fighter="picked" :data-face="null" />{{ picked.name }}</a><span>{{ t(`axis.${axis}`) }} <b>{{ headline(data, picked, y) }}</b></span><span>{{ t('axis.peak') }} <b>{{ headline(data, picked, x) }}</b></span></template>
+        <template v-if="picked"><a :href="`#/fighter/${picked.lang}`" :style="{ '--c': picked.color }"><LogoMark :fighter="picked" :data-face="null" />{{ picked.name }}</a><span>{{ t(`axis.${axis}`) }} <b>{{ reading(data, picked, y) }}</b><template v-if="!unitOf(data, y)"> · {{ headline(data, picked, y) }}</template></span><span>{{ t('axis.peak') }} <b>{{ headline(data, picked, x) }}</b></span></template>
         <template v-else>{{ t('rank.maps.about') }}</template>
       </p>
-      <b class="up">{{ t(`axis.${axis}`) }}</b>
+      <p class="up"><b>{{ t(`axis.${axis}`) }}</b> {{ meaning(axis) }}</p>
       <TradePlot v-model:hot="hot" big :axis="axis" v-bind="room" />
-      <b class="right">{{ t('axis.peak') }}</b>
+      <p class="right">{{ meaning('peak') }} <b>{{ t('axis.peak') }}</b></p>
       <h3>{{ t('rank.maps.edge') }}</h3>
       <ul><li v-for="f in edge" :key="f.id"><a :href="`#/fighter/${f.lang}`" :class="{ hot: hot === f.id }" :style="{ '--c': f.color }" @pointerenter="hot = f.id" @pointerleave="hot = null" @focus="hot = f.id" @blur="hot = null"><LogoMark :fighter="f" :data-face="null" />{{ f.name }}</a></li></ul>
     </SheetDialog>
@@ -61,6 +65,8 @@ function show() {
 
 .map {
   position: relative;
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: .8rem 1rem .7rem;
   border: 1px solid var(--border);
@@ -95,27 +101,49 @@ function show() {
 
 .map figcaption > b,
 .map > p b,
-.big-map :is(.up, .right) {
+.big-map :is(.up, .right) b {
   font: 800 .92rem/1.5rem var(--shout);
   text-transform: uppercase;
   color: var(--ink);
 }
 
-.map > p b,
-.big-map .right {
+.map > p b {
   margin-left: auto;
   font-size: .8rem;
   color: var(--muted);
 }
 
+/* A caption may need two lines. The charts still stand side by side. */
+.map > .plot {
+  margin-top: auto;
+}
+
+.map > small {
+  display: block;
+  margin: -.45rem 0 .5rem;
+  color: var(--muted);
+  font: 600 .76rem/1.3 var(--body);
+}
+
+.big-map :is(.up, .right) {
+  margin: 0 0 .3rem;
+  color: var(--muted);
+  font: 600 .84rem/1.4 var(--body);
+}
+
+.big-map .right {
+  margin: .1rem 0 0;
+  text-align: right;
+}
+
 .map figcaption > b::before,
-.big-map .up::before {
+.big-map .up b::before {
   content: "↑ ";
   color: var(--teal);
 }
 
 .map > p b::after,
-.big-map .right::after {
+.big-map .right b::after {
   content: " →";
   color: var(--teal);
 }
@@ -181,7 +209,7 @@ function show() {
 }
 
 /* On a laptop the whole chart fits without scrolling. */
-.sheet.big-map {
+.popup.big-map {
   width: min(100vw - 1.4rem, 76rem, max(34rem, 124dvh));
 }
 
