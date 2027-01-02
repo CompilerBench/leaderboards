@@ -127,10 +127,11 @@ pub fn run_json(seed: i64, n: i64) -> i64 {
             if b == 123 {
                 let end = find_obj_end(text, i)
                 let obj = str_slice(text, i, end)
-                let id = unwrap_or(json_get_i64(obj, "id"), 0)
-                let name = unwrap_or(json_get_str(obj, "name"), "")
-                let score = unwrap_or(json_get_i64(obj, "score"), 0)
-                let good = unwrap_or(json_get_bool(obj, "good"), false)
+                let j = JsonObj.new(obj)
+                let id = unwrap_or(j.get_i64("id"), 0)
+                let name = unwrap_or(j.get_str("name"), "")
+                let score = unwrap_or(j.get_i64("score"), 0)
+                let good = unwrap_or(j.get_bool("good"), false)
                 let tlen_tags = count_tags_in_obj(obj)
                 total = (total * 31 + id + name.len() + tlen_tags) & 4294967295
                 if good {

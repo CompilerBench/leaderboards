@@ -1,5 +1,5 @@
 FROM debian:trixie-slim AS zev-dev
-ARG ZEV_VERSION=v0.2.0
+ARG ZEV_VERSION=v0.3.0
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && \
     rm -rf /var/lib/apt/lists/* && \
     arch="$(uname -m)" && \
