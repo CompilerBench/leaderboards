@@ -1,0 +1,42 @@
+{
+  "color": "#000000",
+  "tile": "#ffffff",
+  "tags": {"memory": ["manual"], "style": ["imperative"], "compiler": ["hosted cpp"], "types": ["signatures"], "null": ["null"], "generics": ["mono"]},
+  "skins": {
+    "compiled": {"tags": {"runs": ["native"], "built": ["llvm"]}},
+    "interpreted": {"tags": {"runs": ["interpreted"], "built": ["homegrown"]}}
+  },
+  "lines": {
+    "enter": ["I'll do it out of Spite"]
+  },
+  "moves": {
+    "danger-zone": {
+      "name": "Danger Zone",
+      "feature": "I don't care about your \"memory safety\"",
+      "icon": "flame",
+      "script": "beckon charge leap hammer backflip",
+      "fx": ["dark", "throw shape=shield size=1.5 > shatter", "drop shape=bomb size=2 > $boom + burn + quake"]
+    },
+    "double-kick": {
+      "name": "Double Kick",
+      "feature": "Interpret code before compiling it",
+      "icon": "split",
+      "script": "bounce dash kick highkick backflip",
+      "fx": ["coderain", "@first slash color=white", "@land $boom + stamp text=compiled"]
+    },
+    "free-for-all": {
+      "name": "Free-for-All",
+      "feature": "Generics can be anything",
+      "icon": "shapes",
+      "script": "flourish leap flurry hopback",
+      "fx": ["throw shape=anvil", "volley shape=gear n=5", "volley shape=star n=5 color=gold", "@land $boom + shatter + dizzy"]
+    },
+    "right-hook": {
+      "name": "Right Hook",
+      "feature": "Hook into the interpreter with your code",
+      "icon": "hook",
+      "script": "crack dash hook swaggerback",
+      "fx": ["glitch", "coderain", "@land chain > $boom + dizzy"]
+    }
+  }
+}

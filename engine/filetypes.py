@@ -19,7 +19,7 @@ SYNTAX = {
     **{end: (SLASHES, rf"{QUOTED}|{LETTER}|`[^`]*`") for end in (".boy", ".c", ".h", ".go", ".java", ".rs", ".swift", ".mod", ".sdr", ".pion", ".grace", ".ichor", ".odin", ".zl", ".wyv")},
     **{end: (SLASHES, rf"{QUOTED}|{LETTER}|[#$]\|[^\n]*") for end in (".mbt", ".pkg")},
     ".cs": (SLASHES, rf'""".*?"""|@"[^"]*"|{QUOTED}|{LETTER}'),
-    **{end: (SLASHES, rf"{QUOTED}|{TEXTS}|`[^`]*`") for end in (".n", ".x")},
+    **{end: (SLASHES, rf"{QUOTED}|{TEXTS}|`[^`]*`") for end in (".n", ".x", ".sp")},
     ".zig": (SLASHES, rf"{QUOTED}|{LETTER}|\\\\[^\n]*"),
     ".blood": (r"//[^\n]*", rf'"""(?:\\.|[^\\])*?"""|r#".*?"#|r"[^"]*"|{QUOTED}|{LETTER}'),
     ".swt": (SLASHES, rf'"""(?:\\.|[^\\])*?"""|r"[^"]*"|#"[^"]*"#|{QUOTED}|{LETTER}'),
