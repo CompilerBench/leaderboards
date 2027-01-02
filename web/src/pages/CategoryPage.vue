@@ -49,8 +49,8 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
         <section v-for="g in groups" :key="g.question">
           <h2 class="shelf-title">{{ t(`cat.${g.question}` as Token) }} <small>{{ t(`cat.${g.question}.about` as Token) }}</small></h2>
           <ul class="corners">
-            <li v-for="c in g.cards" :key="c.tag" :style="{ '--c': c.champion?.color }"><a :href="link('category', c.tag)">
-              <span class="name"><b>{{ t(`tag.${c.tag}` as Token) }}</b><small>{{ t(`tag.${c.tag}.about` as Token) }}</small></span>
+            <li v-for="c in g.cards" :key="c.tag" :style="{ '--c': c.champion?.color }"><a :href="link('category', c.tag)" :data-row="c.tag">
+              <span class="name"><b :data-name="c.tag">{{ t(`tag.${c.tag}` as Token) }}</b><small>{{ t(`tag.${c.tag}.about` as Token) }}</small></span>
               <span class="faces" :title="c.champion ? t(c.size > 1 ? 'cat.leads' : 'cat.alone', { name: c.champion.name }) : undefined"><LogoMark v-for="f in c.faces" :key="f.id" :fighter="f" :data-face="null" /></span>
               <i :title="t('cat.size', { n: count(c.size) })">{{ count(c.size) }}</i>
             </a></li>
@@ -60,7 +60,7 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
     </template>
 
     <template v-else>
-      <header class="title"><h1 tabindex="-1" :style="{ '--long': longest }">{{ t(`tag.${id}` as Token) }}</h1><p>{{ t(`tag.${id}.about` as Token) }}</p>
+      <header class="title"><h1 tabindex="-1" :data-name="id" :style="{ '--long': longest }">{{ t(`tag.${id}` as Token) }}</h1><p>{{ t(`tag.${id}.about` as Token) }}</p>
         <button v-if="board.list.length > 1" type="button" class="go lot" data-punch :title="t('cat.random.about')" @click="draw()"><span>{{ t('cat.random') }}</span></button>
       </header>
       <nav class="kin" :aria-label="t(`cat.${group.question}` as Token)">
@@ -120,6 +120,11 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
   font-size: 1.02rem;
 }
 
+/* As wide as its words, because it travels to the name in the list and back. */
+.category .title h1 {
+  justify-self: start;
+}
+
 .corners {
   list-style: none;
   margin: 0;
@@ -148,6 +153,7 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
 }
 
 .corners b {
+  justify-self: start;
   font: italic 900 1.12rem/1.1 var(--shout);
   text-transform: uppercase;
   overflow-wrap: anywhere;

@@ -133,5 +133,14 @@ test('a random fight takes two different languages from the category, in the ski
 
 test('from category to category only the ladder changes', () => {
   const [list, one, two] = ['', 'llvm', 'jvm'].map((id) => ({ page: 'category' as const, id }))
-  expect([moveBetween(data, one!, two!), moveBetween(data, list!, one!), moveBetween(data, one!, list!)]).toEqual(['sort', 'climb', 'flip'])
+  expect([moveBetween(data, one!, two!), moveBetween(data, list!, one!), moveBetween(data, one!, list!)]).toEqual(['sort', 'open', 'shut'])
+})
+
+test('a category opens out of its row, and both pages show the name that travels', async () => {
+  await open('/category/')
+  const rows = all('[data-row]')
+  expect(rows.length).toBe(categories(data).flatMap((c) => c.tags).length)
+  for (const row of rows) expect(row.querySelector('[data-name]')!.getAttribute('data-name')).toBe(row.getAttribute('data-row'))
+  await open(`/category/${tag}/`)
+  expect($('h1')!.getAttribute('data-name')).toBe(tag)
 })

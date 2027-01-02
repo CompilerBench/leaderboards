@@ -122,6 +122,29 @@
     animation-timing-function: cubic-bezier(.85, 0, .4, 1);
   }
 
+  /* The row of a category grows into its page while the list goes dark behind it. Shut is the same film, backwards. */
+  [data-move=open]::view-transition-old(root) {
+    animation-name: go-dark;
+  }
+
+  [data-move=open]::view-transition-new(root) {
+    animation-name: from-row, over-row;
+    animation-timing-function: cubic-bezier(.6, 0, .15, 1), linear;
+  }
+
+  [data-move=shut]::view-transition-old(root) {
+    animation-name: from-row, over-row;
+    animation-direction: reverse;
+    animation-timing-function: cubic-bezier(.85, 0, .4, 1), linear;
+    z-index: 1;
+  }
+
+  [data-move=shut]::view-transition-new(root) {
+    animation-name: go-dark;
+    animation-direction: reverse;
+    animation-timing-function: cubic-bezier(.85, 0, .4, 1);
+  }
+
   [data-move=next]::view-transition-old(root) {
     animation-name: pass-left;
   }
@@ -174,6 +197,21 @@
   @keyframes cut-away {
     from { clip-path: polygon(-50% 0, 118% 0, 106% 100%, -50% 100%); }
     to { clip-path: polygon(-50% 0, -16% 0, -28% 100%, -50% 100%); }
+  }
+
+  @keyframes from-row {
+    from { clip-path: var(--row, inset(50% 20%)); }
+    to { clip-path: inset(0); }
+  }
+
+  /* The row and the page are never seen cut in half: one fades into the other while it is still small. */
+  @keyframes over-row {
+    0% { opacity: 0; }
+    38%, 100% { opacity: 1; }
+  }
+
+  @keyframes go-dark {
+    to { filter: brightness(.3); }
   }
 
   @keyframes pass-left {
