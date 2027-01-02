@@ -1,8 +1,8 @@
 import { ROOT } from './files'
 import { tongue } from './words'
 
-/** `pair` is who fights: rust-vs-go, or only one of them. A category without an id is the list of all of them. */
-export type Route = { page: 'arena'; pair?: string } | { page: 'rankings'; belt: string } | { page: 'fighter'; id: string } | { page: 'category'; id: string } | { page: 'rules' }
+/** `pair` is who fights: rust-vs-go, or only one of them. A category or a program without an id is the list of all of them. */
+export type Route = { page: 'arena'; pair?: string } | { page: 'rankings'; belt: string } | { page: 'fighter'; id: string } | { page: 'category'; id: string } | { page: 'program'; id: string } | { page: 'rules' }
 
 const BASE = new URL(ROOT).pathname
 /** A page opened from disk may not change its path, so there the address stays behind a #. */
@@ -15,7 +15,7 @@ export function parse(path: string): Route | null {
   if (!page) return { page: 'arena' }
   if (page === 'fight' && id) return { page: 'arena', pair: id }
   if (page === 'rankings') return { page, belt: id }
-  if (page === 'category') return { page, id }
+  if (page === 'category' || page === 'program') return { page, id }
   if (page === 'fighter' && id) return { page, id }
   return page === 'rules' && !id ? { page } : null
 }

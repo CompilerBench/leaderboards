@@ -510,6 +510,13 @@ class PageTests(unittest.TestCase):
         self.assertEqual([(f["id"], score) for f, score in page.league(data, "gc")], [("b", 50), ("a", 30), ("new", -1)])
         self.assertEqual([(f["id"], score) for f, score in page.league(data, "jit")], [("a", 70)])
 
+    def test_a_program_ranks_by_speed_and_a_chore_by_its_code(self):
+        def fighter(ident, ms, tokens):
+            return {"id": ident, "name": ident.upper(), "skins": [{"more": {"jobs": {"sort": [ms, 1, 2]}}}], "source": {"programs": {"csv": tokens} if tokens else {}}}
+        data = {"chores": ["csv"], "fighters": [fighter("a", 2, 50), fighter("b", 1, 90), fighter("c", 3, None), {"id": "new", "name": "NEW", "skins": [{}]}]}
+        order = lambda job: re.findall(r"fighter/(\w+)/", page.workout(data, job))
+        self.assertEqual((order("sort"), order("csv")), (["b", "a", "c"], ["a", "b"]))
+
     @built
     def test_every_page_finds_its_files_from_its_own_folder(self):
         for path, html in game().items():

@@ -68,6 +68,17 @@ export function seed(data: ArenaData, f: Fighter, tag: string): { n: number; tot
   const rivals = league(data, [tag]).list.filter((r) => r.fighter.lang !== f.lang)
   return f.loads && { n: rivals.filter((r) => weigh(r.fighter, null)! < weigh(f, null)!).length + 1, total: rivals.length + 1 }
 }
+/** All programs, in the order of the page. */
+export const programs = (data: ArenaData) => [...Object.values(data.groups).flat(), ...data.chores]
+/** The program before or after this one. It goes round. */
+export function beside(data: ArenaData, job: string, way: number): string {
+  const all = programs(data)
+  return all[(all.indexOf(job) + way + all.length) % all.length]!
+}
+/** Everybody at one program in their best skin, best first: by speed, or by the code where nobody takes the time. */
+export const feats = (data: ArenaData, job: string) => data.fighters
+  .map((f) => ({ f, n: (data.chores.includes(job) ? f.skin.more && f.source?.programs[job] : f.skin.more?.jobs[job]?.[0]) ?? Infinity }))
+  .filter((r) => r.n < Infinity).toSorted((a, b) => a.n - b.n)
 /** Everybody with this tag, measured or not. */
 export const members = (data: ArenaData, tag: string) => data.fighters.filter((f) => team(data, f).some((g) => g.skin.tags.includes(tag)))
 /** The tags somebody has, by question. */

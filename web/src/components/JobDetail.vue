@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import { useArena } from '../composables/useArena'
-import { ratio, shown } from '../lib/arena'
+import { link as address } from '../lib/address'
+import { feats, ratio, shown, slug } from '../lib/arena'
 import { morph } from '../lib/morph'
 import { colour, paint, program } from '../lib/source'
 import type { Paint, Program } from '../lib/source'
@@ -10,8 +11,8 @@ import type { Fighter, Unit } from '../lib/types'
 import { count, decimal, t } from '../lib/words'
 import LogoMark from './LogoMark.vue'
 
-/** One job: how everybody did at it, and how they wrote it. */
-const props = defineProps<{ fighter: Fighter; job: string }>()
+/** One job: how everybody did at it, and how they wrote it. On the page of a language it is about that one. Without a `fighter` it is about whoever's code is open. */
+const props = defineProps<{ fighter?: Fighter; job: string }>()
 const { data } = useArena()
 /** GitHub's own mark. */
 const OCTOCAT = 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'
@@ -19,7 +20,8 @@ const TOKENS = { at: -1, unit: 'tokens', name: 'page.job.tokens' } as const
 const READINGS = [{ at: 0, unit: 'ms', name: 'page.job.warm' }, { at: 2, unit: 'ms', name: 'page.job.first' }, { at: 1, unit: 'MiB', name: 'page.job.memory' }, TOKENS] as const
 const chosen = shallowRef<(typeof READINGS)[number]>(READINGS[0])
 /** Whose code is on the right. */
-const author = shallowRef(props.fighter)
+const author = shallowRef(props.fighter ?? feats(data, props.job)[0]!.f)
+const who = computed(() => props.fighter ?? author.value)
 const list = ref<HTMLElement>()
 const source = shallowRef<Program | null>(null)
 const ready = ref(false)
@@ -31,7 +33,7 @@ const id = useId()
 const timed = computed(() => !data.chores.includes(props.job))
 const reading = computed(() => (timed.value ? chosen.value : TOKENS))
 /** Everybody's best skin, and this page's own. */
-const field = computed(() => data.fighters.map((f) => (f.lang === props.fighter.lang ? props.fighter : f)).filter((f) => f.skin.more))
+const field = computed(() => data.fighters.map((f) => (f.lang === props.fighter?.lang ? props.fighter : f)).filter((f) => f.skin.more))
 /** Infinity when its code for this job can't be told from the rest. */
 const value = (f: Fighter, at: number) => (at < 0 ? f.source?.programs[props.job] ?? Infinity : f.skin.more!.jobs[props.job]![at]!)
 /** Half the field can be within a tenth of a millisecond, so short times get one more digit here. */
@@ -50,7 +52,7 @@ const rows = computed(() => {
   return all.map((r) => ({ ...r, value: said(r.n, reading.value.unit), fill: r.n === Infinity ? 0 : Math.max(0.02, 1 - Math.log10(r.times) / 2) }))
 })
 const readings = computed(() => (timed.value ? READINGS : [TOKENS]).map((r) => {
-  const { n, nth, times } = ranks(r.at).find((o) => o.f === props.fighter)!
+  const { n, nth, times } = ranks(r.at).find((o) => o.f === who.value)!
   return { ...r, r, value: said(n, r.unit), nth, known: n !== Infinity, note: times === 1 ? t('rank.best') : ratio(times), full: times === 1 ? t('rank.best') : t('rank.behind', { times: ratio(times) }) }
 }))
 function sort(by: (typeof READINGS)[number] | null) {
@@ -79,7 +81,7 @@ watch([author, () => props.job], async ([f, job]) => {
   const late = first ? null : await better
   if (late && !gone()) painted.value = late
 }, { immediate: true })
-watch(() => props.fighter, (f) => { author.value = f })
+watch(() => props.fighter, (f) => { if (f) author.value = f })
 
 /** The list shows where the language stands whose code is open. */
 function home() {
@@ -115,7 +117,7 @@ watch([reading, named, () => props.job], async () => {
 </script>
 
 <template>
-  <div class="job" :style="{ '--c': fighter.color }">
+  <div class="job" :style="{ '--c': who.color }">
     <div class="field">
       <p v-if="!timed" class="untimed">{{ t('page.job.untimed') }}</p>
       <p :id="`${id}sort`" class="by">{{ t('page.job.sort') }}</p>
@@ -130,7 +132,7 @@ watch([reading, named, () => props.job], async () => {
       </ol>
     </div>
     <div class="source" :style="{ '--c': author.color }">
-      <p><LogoMark :key="author.id" :fighter="author" :data-face="null" /><b :key="author.id">{{ author.name }}</b><span v-if="source" :key="source.path" class="file">{{ source.path }} · {{ t('page.job.lines', { n: lines }) }}</span>
+      <p><LogoMark :key="author.id" :fighter="author" :data-face="null" /><b :key="author.id"><a v-if="!fighter" :href="address('fighter', slug(data, author))">{{ author.name }}</a><template v-else>{{ author.name }}</template></b><span v-if="source" :key="source.path" class="file">{{ source.path }} · {{ t('page.job.lines', { n: lines }) }}</span>
         <a v-if="link" class="hub" :href="link" target="_blank" rel="noopener" :aria-label="t('page.job.github', { name: author.name })" :title="t('page.job.github', { name: author.name })"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="OCTOCAT" /></svg></a></p>
       <pre v-if="source" ref="code" tabindex="0" :aria-label="t('page.job.read', { name: author.name })"><code><template v-for="([as, text], n) in painted" :key="n"><template v-if="!text.trim()">{{ text }}</template><span v-else :data-as="as || undefined">{{ text }}</span></template></code></pre>
       <p v-else-if="ready" class="none">{{ t('page.job.shared', { name: author.name }) }}</p>
