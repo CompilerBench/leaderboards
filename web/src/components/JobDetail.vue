@@ -316,4 +316,16 @@ async function take() {
     max-height: 30rem;
   }
 }
+
+/* The name matters more than a long bar. */
+@media (max-width:30rem) {
+  .job li button {
+    grid-template-columns: 1.3rem 1.5rem minmax(0, 1fr) 3rem auto;
+    gap: .4rem;
+  }
+
+  .job li .meter {
+    min-width: 0;
+  }
+}
 </style>
