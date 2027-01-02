@@ -9,49 +9,50 @@ static void phrase(Buf *o, num *d) {
     }
 }
 
-static inline void tag(Buf *o, str p, str t) { cat(o, p), cat(o, t), push(o, '>'); }
+static void tag(Buf *o, str p, str t) { cat(o, p), cat(o, t), push(o, '>'); }
 
 static void elem(Buf *o, str t, str a, str e) {
     while (a < e && *a == ' ') a++;
     while (e > a && e[-1] == ' ') e--;
     tag(o, "<", t);
+    char *p = spot(o, (num)(e - a) * 7 + 8);
     for (int b = 0, c = 0; a < e; a++) {
-        if (*a == '*' && a + 1 < e && a[1] == '*') b = !b, put(o, b ? "<b>" : "</b>", 4 - b), a++;
-        else if (*a == '`') c = !c, put(o, c ? "<code>" : "</code>", 7 - c);
-        else if (*a == '<') lit(o, "&lt;");
-        else if (*a == '&') lit(o, "&amp;");
-        else push(o, *a);
+        if (*a == '*' && a + 1 < e && a[1] == '*') b = !b, memcpy(p, b ? "<b>" : "</b>", 4 - b), p += 4 - b, a++;
+        else if (*a == '`') c = !c, memcpy(p, c ? "<code>" : "</code>", 7 - c), p += 7 - c;
+        else if (*a == '<') memcpy(p, "&lt;", 5), p += 4;
+        else if (*a == '&') memcpy(p, "&amp;", 6), p += 5;
+        else *p++ = *a;
     }
-    tag(o, "</", t);
+    o->len = (num)(p - o->at), tag(o, "</", t);
 }
 
 num markdown(num d, num blocks, num) {
-    Buf doc = make(blocks * 80 + 16);
+    Buf doc = make(blocks * 80 + 16), *b = &doc;
     for (num i = 0; i < blocks; i++) {
         num k = roll(&d) >> 29;
-        if (!k) put(&doc, "###", 1 + (roll(&d) >> 30) % 3), push(&doc, ' ');
-        else if (k < 4) lit(&doc, "- ");
-        if (k == 5) { for (num c = 2 + (roll(&d) >> 31); c--; phrase(&doc, &d)) cat(&doc, "| "); push(&doc, '|'); }
-        else if (k != 4) phrase(&doc, &d);
-        push(&doc, '\n');
+        if (!k) put(b, "###", 1 + (roll(&d) >> 30) % 3), push(b, ' ');
+        else if (k < 4) lit(b, "- ");
+        if (k == 5) { for (num c = 2 + (roll(&d) >> 31); c--; phrase(b, &d)) lit(b, "| "); push(b, '|'); }
+        else if (k != 4) phrase(b, &d);
+        push(b, '\n');
     }
-    put(&doc, "\n", 2);
-    Buf out = make(doc.len * 2 + 64);
+    put(b, "\n", 2);
+    Buf out = make(doc.len * 2 + 64), *o = &out;
     str in = "";
     for (char *l = doc.at, *e; (e = strchr(l, '\n')); l = e + 1) {
         *e = 0;
         str ar = *l == '-' ? "ul" : *l == '|' ? "table" : "";
-        if (strcmp(ar, in) != 0) {
-            if (*in) tag(&out, "</", in), push(&out, '\n');
-            if (*ar) tag(&out, "<", ar), push(&out, '\n');
+        if (*ar != *in) {
+            if (*in) tag(o, "</", in), push(o, '\n');
+            if (*ar) tag(o, "<", ar), push(o, '\n');
             in = ar;
         }
         if (!*l) continue;
-        if (*l == '-') elem(&out, "li", l + 2, e);
-        else if (*l == '|') { cat(&out, "<tr>"); for (char *b; (b = strchr(++l, '|')); l = b) elem(&out, "td", l, b); cat(&out, "</tr>"); }
-        else if (*l == '#') { num n = strspn(l, "#"); elem(&out, (str[]){"", "h1", "h2", "h3"}[n], l + n + 1, e); }
-        else elem(&out, "p", l, e);
-        push(&out, '\n');
+        if (*l == '-') elem(o, "li", l + 2, e);
+        else if (*l == '|') { lit(o, "<tr>"); for (char *p; (p = strchr(++l, '|')); l = p) elem(o, "td", l, p); lit(o, "</tr>"); }
+        else if (*l == '#') { num n = strspn(l, "#"); char h[] = {'h', '0' + n, 0}; elem(o, h, l + n + 1, e); }
+        else elem(o, "p", l, e);
+        push(o, '\n');
     }
     num ans = hash(out.at, out.len);
     return drop(doc.at), drop(out.at), ans;

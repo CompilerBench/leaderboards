@@ -22,8 +22,7 @@ num json(num d, num n, num) {
     push(&out, '[');
     for (num id = 0; id < n; id++) {
         if (id) push(&out, ',');
-        lit(&out, "{\"id\":"), dec(&out, id);
-        lit(&out, ",\"name\":\""), say(&out, &d);
+        lit(&out, "{\"id\":"), dec(&out, id), lit(&out, ",\"name\":\""), say(&out, &d);
         lit(&out, "\",\"score\":"), dec(&out, roll(&d) >> 12);
         num g = roll(&d) >> 31;
         put(&out, g ? ",\"good\":true,\"tags\":[" : ",\"good\":false,\"tags\":[", 22 - g);

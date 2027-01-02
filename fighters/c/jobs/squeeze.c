@@ -1,40 +1,44 @@
 #include "kit.h"
 
 num squeeze(num d, num n, num) {
-    byte *data = need(n + 4), *pk = zeros(n + 16, 1), *out = pk;
+    byte *data = need(n + 8), *pk = zeros(n + 16, 1), *out = pk;
+    num cnt[16] = {0}, cb[32] = {0}, cl[32] = {0}, hi = 0;
+    for (num i = 0; i < n; i++) { num a = roll(&d); byte b = (a & roll(&d)) >> 28; data[i] = b, cnt[b]++; }
     ulong w[32] = {0}, hold = 0, l, r;
-    for (num i = 0; i < n; i++) { num a = roll(&d); byte b = (a & roll(&d)) >> 28; data[i] = b, w[b] = (w[b] | b) + 32; }
+    for (num i = 0; i < 16; i++) if (cnt[i]) w[i] = (ulong)cnt[i] << 5 | i;
     int par[32] = {0}, top = 16;
     for (; top < 31; top++) {
         take(w, top, &l), take(w, top, &r);
         if (!r) break;
         par[l & 31] = top * 2, par[r & 31] = top * 2 + 1, w[top] = ((l >> 5) + (r >> 5)) << 5 | top;
     }
-    num cb[32] = {0}, cl[32] = {0}, hi = 0, held = 0;
     for (int k = top - 1; k >= 0; k--)
         if (par[k]) {
             num p = par[k] >> 1;
             cb[k] = cb[p] << 1 | (par[k] & 1), cl[k] = cl[p] + 1;
             if (k < 16 && cl[k] > hi) hi = cl[k];
         }
-    for (num i = 0; i < n; i++) {
-        num c = data[i];
-        hold = hold << cl[c] | cb[c], held += cl[c];
-        if (held >= 32) { num v = __builtin_bswap32(hold >> (held -= 32)); memcpy(out, &v, 4), out += 4; }
+    num held = 0, i = 0, bit = 0, sh = 64 - hi, bad = 0;
+    for (; i < n;) {
+        for (num m = n - i < 3 ? n - i : 3; m--; i++) { num c = data[i]; hold = hold << cl[c] | cb[c], held += cl[c]; }
+        ulong v = __builtin_bswap64(hold << (64 - held));
+        memcpy(out, &v, 8), out += held >> 3, held &= 7;
     }
-    num bits = (out - pk) * 8 + held, size = 1u << hi, mask = size - 1, at = 0, ok = 1;
-    while (held >= 8) *out++ = hold >> (held -= 8);
-    if (held) *out++ = hold << (8 - held);
-    ushort *lut = zeros(size, 2);
-    for (num i = 0; i < 16; i++)
-        if (cl[i]) for (num s = hi - cl[i], k = cb[i] << s, e = (cb[i] + 1) << s; k < e; k++) lut[k] = cl[i] << 8 | i;
-    hold = held = 0;
-    for (num i = 0; i < n; i++) {
-        if (held < 32) { num v; memcpy(&v, pk + at, 4); hold = hold << 32 | __builtin_bswap32(v), held += 32, at += 4; }
-        ushort e = lut[(hold >> (held - hi)) & mask];
-        if ((byte)e != data[i]) { ok = 0; break; }
-        held -= e >> 8;
+    num bits = (out - pk) * 8 + held;
+    ushort *lut = zeros(1u << hi, 2);
+    for (num k = 0; k < 16; k++)
+        if (cl[k]) for (num s = hi - cl[k], j = cb[k] << s, e = (cb[k] + 1) << s; j < e; j++) lut[j] = cl[k] << 8 | k;
+    const byte *in = pk;
+    for (i = 0; i < n;) {
+        ulong v;
+        memcpy(&v, in, 8), v = __builtin_bswap64(v) << bit;
+        for (num m = n - i < 3 ? n - i : 3; m--; i++) {
+            ushort e = lut[v >> sh];
+            num b = e >> 8;
+            bad |= (byte)e ^ data[i], v <<= b, bit += b;
+        }
+        in += bit >> 3, bit &= 7;
     }
-    num ans = ok ? hash(pk, (bits + 7) / 8) ^ bits : 0;
+    num ans = !bad ? hash(pk, (bits + 7) / 8) ^ bits : 0;
     return drop(lut), drop(pk), drop(data), ans;
 }

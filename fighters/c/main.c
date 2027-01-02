@@ -1,12 +1,8 @@
 #include <stdio.h>
 #include "jobs/kit.h"
 
-#define J(x) {#x, x}
-static const struct { str name; Job *run; } jobs[] = {
-    J(base64), J(bigint), J(csv), J(dates), J(digest), J(files), J(json), J(life),
-    J(lru), J(markdown), J(matrix), J(mix), J(nbody), J(parse), J(regex), J(route),
-    J(shapes), J(sieve), J(snapshots), J(sort), J(squeeze), J(trees), J(vm), J(words),
-};
+#define J(x) {#x, x},
+static const struct { str name; Job *run; } jobs[] = {JOBS(J)};
 #undef J
 
 #ifdef ARENA_TEST

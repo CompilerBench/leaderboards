@@ -34,6 +34,7 @@ void *grow(void *o, size_t n) {
 #include "../jobs/bigint.c"
 #include "../jobs/csv.c"
 #include "../jobs/dates.c"
+#include "/usr/local/lib/md/sha2.c"
 #include "../jobs/digest.c"
 #include "../jobs/files.c"
 #include "../jobs/json.c"

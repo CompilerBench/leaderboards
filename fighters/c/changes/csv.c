@@ -12,38 +12,35 @@ static void cell(Buf *o, str s, char end) {
 }
 
 static num field(str *p, char *o) {
+    str s = *p;
     num n = 0;
-    if (**p == '"') {
-        for (++*p; **p != '"' || (*p)[1] == '"'; ++*p) { if (**p == '"') ++*p; o[n++] = **p; }
-        ++*p;
-    } else while (**p && **p != ',' && **p != '\n') o[n++] = *(*p)++;
-    if (**p) ++*p;
-    return o[n] = 0, n;
+    if (*s == '"') {
+        for (s++; *s != '"' || s[1] == '"'; s++) o[n++] = *s == '"' ? *++s : *s;
+        s++;
+    } else while (*s && *s != ',' && *s != '\n') o[n++] = *s++;
+    return *p = s + !!*s, o[n] = 0, n;
 }
 
 num csv(num d, num n, num) {
-    Buf out = make(n * 32 + 32);
-    lit(&out, "city,note,amount\n");
-    for (num r = 0; r < n; r++) {
-        str c = cities[roll(&d) >> 30];
-        num q = roll(&d) >> 31;
-        char note[24];
-        num nl = word(&d, note);
-        if (q) memcpy(note + nl, ", \"", 4), nl += 3 + word(&d, note + nl + 3), note[nl++] = '"', note[nl] = 0;
-        cell(&out, c, ','), cell(&out, note, ',');
-        num amt = roll(&d) >> 20;
-        if (roll(&d) >> 29) dec(&out, amt); else cat(&out, "n/a");
-        push(&out, '\n');
-    }
-    push(&out, 0);
-    num *sums = zeros(n + 4, 4), ns = 4, total = 0;
+    Buf out = make(n * 32 + 32), *o = &out;
+    lit(o, "city,note,amount\n");
     char c[16], note[32], amt[16];
+    for (num r = 0; r < n; r++) {
+        str city = cities[roll(&d) >> 30];
+        num q = roll(&d) >> 31, nl = word(&d, note);
+        if (q) memcpy(note + nl, ", \"", 4), nl += 3 + word(&d, note + nl + 3), note[nl++] = '"', note[nl] = 0;
+        cell(o, city, ','), cell(o, note, ',');
+        num val = roll(&d) >> 20;
+        if (roll(&d) >> 29) dec(o, val); else lit(o, "n/a");
+        push(o, '\n');
+    }
+    push(o, 0);
+    num *sums = zeros(n + 4, 4), ns = 4, total = 0;
     str at = strchr(out.at, '\n') + 1;
     for (num r = 0; r < n; r++) {
         field(&at, c);
-        num nl = field(&at, note);
+        num nl = field(&at, note), i = 0;
         field(&at, amt);
-        int i = 0;
         while (strcmp(c, cities[i]) != 0) i++;
         if (*amt == 'n') sums[ns++] = r + 1; else sums[i] += atoi(amt) + nl;
     }

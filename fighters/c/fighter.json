@@ -18,12 +18,12 @@
       "packages": null,
       "dev": {
         "check": null,
-        "build": "[ -d build/dev ] || mkdir -p build/dev; ftlc -j4 -O0 -DARENA_TEST -DARENA_GUARD -DARENA_UNITY -I. -Ijobs -I/usr/local/include -L/usr/local/lib -Wall -Wextra -Werror tests/main.c -lmd -o build/dev/arena",
+        "build": "[ -d build/dev ] || mkdir -p build/dev; ftlc -j6 -O0 -DARENA_TEST -DARENA_GUARD -DARENA_UNITY -I. -Ijobs -I/usr/local/include -I/usr/local/lib/md -Wall -Wextra -Werror tests/main.c -o build/dev/arena",
         "run": "build/dev/arena",
-        "test": "for f in tests/*.c; do [ \"$f\" -nt build/dev/arena ] && { ftlc -j4 -O0 -DARENA_TEST -DARENA_GUARD -DARENA_UNITY -I. -Ijobs -I/usr/local/include -L/usr/local/lib -Wall -Wextra -Werror tests/main.c -lmd -o build/dev/arena || exit 1; break; }; done; build/dev/arena --test"
+        "test": "for f in tests/*.c; do [ \"$f\" -nt build/dev/arena ] && { ftlc -j6 -O0 -DARENA_TEST -DARENA_GUARD -DARENA_UNITY -I. -Ijobs -I/usr/local/include -I/usr/local/lib/md -Wall -Wextra -Werror tests/main.c -o build/dev/arena || exit 1; break; }; done; build/dev/arena --test"
       },
       "release": {
-        "build": "mkdir -p build/release && ftlc -O3 -DNDEBUG -I/usr/local/include -L/usr/local/lib main.c jobs/*.c -lmd -o build/release/arena",
+        "build": "mkdir -p build/release && ftlc -O3 -DNDEBUG -DSHA2_UNROLL_TRANSFORM -I/usr/local/include -I/usr/local/lib/md main.c jobs/*.c /usr/local/lib/md/sha2.c -o build/release/arena",
         "run": "build/release/arena"
       },
       "ships": [

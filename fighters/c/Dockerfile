@@ -2,7 +2,7 @@
 FROM debian:trixie-slim AS ftlc-dl
 ARG FTLC_VERSION=0.6.2
 ARG LIBMD_VERSION=1.1.0
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils binutils \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils \
  && arch="$(uname -m)" \
  && case "$arch" in \
       aarch64|arm64) bin=ftlc-a64-linux; sha=6d856ee44332223061b4c559b2f54d5510e0407d660e20d5649019a7e4adeed6 ;; \
@@ -19,9 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && printf '#define _GNU_SOURCE 1\n' > /usr/local/lib/md/config.h \
  && cp /tmp/libmd-${LIBMD_VERSION}/include/sha2.h /tmp/libmd-${LIBMD_VERSION}/include/sha256.h /usr/local/include/ \
  && cp /tmp/libmd-${LIBMD_VERSION}/src/sha2.c /tmp/libmd-${LIBMD_VERSION}/src/local-link.h /usr/local/lib/md/ \
- && ftlc -O3 -I/usr/local/lib/md -I/usr/local/include -c /usr/local/lib/md/sha2.c -o /tmp/sha2.o \
- && ar rcs /usr/local/lib/libmd.a /tmp/sha2.o \
- && rm -rf /tmp/libmd* /tmp/sha2.o
+ && rm -rf /tmp/libmd*
 
 FROM debian:trixie-slim AS ftlc-dev
 COPY --from=ftlc-dl /usr/local/bin/ftlc /usr/local/bin/ftlc
