@@ -44,10 +44,10 @@ export function createPrint(renderer: WebGLRenderer) {
   // Shafts of light: the bright parts of the place, pulled away from where the light is. Whoever stands in front of them throws a shadow into the air.
   const shafts = [0, 1].map(() => new WebGLRenderTarget(8, 8, { type: HalfFloatType, depthBuffer: false }))
   const pull = new ShaderMaterial({
-    depthTest: false, depthWrite: false, uniforms: { s: { value: shot.texture as Texture }, w: { value: who.texture }, sun: { value: new Vector2(0.5, 0.5) }, first: { value: 1 }, long: { value: 0.5 } },
+    depthTest: false, depthWrite: false, uniforms: { s: { value: shot.texture as Texture }, w: { value: who.texture }, sun: { value: new Vector2(0.5, 0.5) }, first: { value: 1 }, pace: { value: 0.5 } },
     vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
-    fragmentShader: `varying vec2 v; uniform sampler2D s,w; uniform vec2 sun; uniform float first,long;
-      void main(){ vec3 c=vec3(0.); float n=0.; vec2 d=(sun-v)*long/10.; for(int i=0;i<10;i++){ vec2 p=v+d*float(i); vec3 k=texture2D(s,p).rgb;
+    fragmentShader: `varying vec2 v; uniform sampler2D s,w; uniform vec2 sun; uniform float first,pace;
+      void main(){ vec3 c=vec3(0.); float n=0.; vec2 d=(sun-v)*pace/10.; for(int i=0;i<10;i++){ vec2 p=v+d*float(i); vec3 k=texture2D(s,p).rgb;
         if(first>.5){ k=min(max(k-.3,0.),vec3(1.2))*(1.-texture2D(w,p).a)*smoothstep(.9,.1,length((p-sun)*vec2(1.3,1.))); } float q=1.-float(i)*.055; c+=k*q; n+=q; } gl_FragColor=vec4(c/n,1.); }`,
   })
   const uniforms = {
@@ -196,10 +196,10 @@ export function createPrint(renderer: WebGLRenderer) {
       if (rich && uniforms.rays.value) {
         quad.material = pull
         const p = pull.uniforms
-        for (const [to, from, long] of [[0, shot, 0.7], [1, shafts[0]!, 0.09]] as const) {
+        for (const [to, from, pace] of [[0, shot, 0.7], [1, shafts[0]!, 0.09]] as const) {
           p.first!.value = to ? 0 : 1
           p.s!.value = from.texture
-          p.long!.value = long
+          p.pace!.value = pace
           renderer.setRenderTarget(shafts[to]!)
           renderer.render(page, flat)
         }
