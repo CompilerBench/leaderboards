@@ -1,0 +1,37 @@
+import jobs.kit (fold, roll)
+
+type Tree = | Empty | Node(Tree, Int, Tree)
+
+// Gives a new tree and leaves the old one as it was.
+fn insert(tree: Tree, key: Int) -> Tree {
+  match tree {
+    Empty => Node(Empty, key, Empty)
+    Node(left, at, right) if key < at => Node(insert(left, key), at, right)
+    Node(left, at, right) if key > at => Node(left, at, insert(right, key))
+    _ => tree
+  }
+}
+
+// The key, or the last one on the way to where it would be.
+fn find(tree: Tree, key: Int, last: Int) -> Int {
+  match tree {
+    Node(left, at, right) if last != key => find(if key < at { left } else { right }, key, at)
+    _ => last
+  }
+}
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  let mut tree = Empty
+  let mut versions = []
+  for _ in 0..n {
+    tree = insert(tree, roll(mut dice).shr(12))
+    versions = versions.append(tree)
+  }
+  let mut total = 0
+  for _ in 0..n {
+    let version = versions.get(roll(mut dice) % n)
+    total = fold(total, find(version, roll(mut dice).shr(12), 0))
+  }
+  total
+}

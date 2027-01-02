@@ -1,0 +1,24 @@
+import std.json
+import jobs.kit (fold, low, many, roll, word)
+
+type Person = { id: Int, name: String, score: Int, good: Bool, tags: Array<String> }
+
+fn person(mut dice: Int, id: Int) -> Person {
+  let name = word(mut dice)
+  let score = roll(mut dice).shr(12)
+  let good = roll(mut dice).shr(31) == 1
+  let count = roll(mut dice).shr(30)
+  Person { id: id, name: name, score: score, good: good, tags: many(mut dice, count, word) }
+}
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  let mut people = []
+  for id in 0..n { people = people.append(person(mut dice, id)) }
+  let text = json.encode(people) catch { e: json.WriteError => panic("${e}") }
+  let everybody: Array<Person> = json.decode(text) catch { _: json.JsonError | json.Unfit => panic("this is not what was written") }
+  everybody.fold(0, fn(total, p) => {
+    let next = fold(total, p.id + p.name.length() + p.tags.length())
+    if p.good { low(next + p.score) } else { next }
+  })
+}

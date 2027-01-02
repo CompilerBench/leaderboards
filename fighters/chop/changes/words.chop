@@ -1,0 +1,8 @@
+import jobs.kit (fnv, fold, word)
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  let mut counts: Map<String, Int> = Map.new()
+  for _ in 0..n { counts = counts.update_from(word(mut dice), 0, fn(count) => count + 1) }
+  counts.entries().sort_by_key(fn((word, count)) => (-count, word)).take(10).fold(0, fn(total, (word, count)) => fold(total, fnv(word.to_bytes()) + count))
+}

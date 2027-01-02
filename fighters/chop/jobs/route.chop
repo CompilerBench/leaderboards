@@ -1,0 +1,33 @@
+import std.collections (PriorityQueue)
+import jobs.kit (fold, roll)
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  let mut roads = []
+  for i in 0..n {
+    let mut out = []
+    for _ in 0..4 {
+      let to = roll(mut dice) % n
+      out = out.append((to, 1 + roll(mut dice).shr(24)))
+    }
+    roads = roads.append(out.append(((i + 1) % n, 200)))
+  }
+  let mut best = Array.repeat(Int.max_value, n).set(0, 0)
+  let mut queue = PriorityQueue.from([(0, 0)])
+  loop {
+    match queue.first() {
+      None => break
+      Some((far, at)) => {
+        queue = queue.drop_first()
+        if far > best.get(at) { continue }
+        for (to, cost) in roads.get(at) {
+          if far + cost < best.get(to) {
+            best = best.set(to, far + cost)
+            queue = queue.push((far + cost, to))
+          }
+        }
+      }
+    }
+  }
+  best.fold(0, fold)
+}

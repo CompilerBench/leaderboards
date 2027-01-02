@@ -1,0 +1,18 @@
+import jobs.kit (fold)
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let top = n + seed % 1000
+  let mut crossed = Array.repeat(false, top + 1)
+  let mut total = 0
+  for i in 2..top + 1 {
+    if !crossed.get(i) {
+      total = fold(total, "i")
+      let mut k = i * i
+      while k <= top {
+        crossed = crossed.set(k, true)
+        k += i
+      }
+    }
+  }
+  total
+}

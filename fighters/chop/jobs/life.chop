@@ -1,0 +1,20 @@
+import jobs.kit (fold, many, roll)
+
+fn step(grid: Array<Array<Int>>) -> Array<Array<Int>> {
+  let size = grid.length()
+  (0..size).map(fn(y) => {
+    let (above, row, below) = (grid.get((y + size - 1) % size), grid.get(y), grid.get((y + 1) % size))
+    (0..size).map(fn(x) => {
+      let (left, right) = ((x + size - 1) % size, (x + 1) % size)
+      let near = above.get(left) + above.get(x) + above.get(right) + row.get(left) + row.get(right) + below.get(left) + below.get(x) + below.get(right)
+      if near == 3 || near == 2 && row.get(x) == 1 { 1 } else { 0 }
+    })
+  })
+}
+
+pub fn run(seed: Int, size: Int, rounds: Int) -> Int {
+  let mut dice = seed
+  let mut grid = many(mut dice, size * size, fn(mut d) => if roll(mut d).shr(30) == 0 { 1 } else { 0 }).chunks(size)
+  for _ in 0..rounds { grid = step(grid) }
+  grid.fold(0, fn(total, row) => row.fold(total, fold))
+}

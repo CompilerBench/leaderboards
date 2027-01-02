@@ -1,0 +1,19 @@
+import jobs.kit (fold, many, roll)
+
+fn numbers(mut dice: Int, n: Int) -> Array<Array<Float>> = many(mut dice, n * n, fn(mut d) => (roll(mut d).shr(8) % 1000).to_float()).chunks(n)
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  let a = numbers(mut dice, n)
+  let b = numbers(mut dice, n)
+  let turned = (0..n).map(fn(x) => b.map(fn(row) => row.get(x)))
+  let mut total = 0
+  for row in a {
+    for column in turned {
+      let mut cell = 0.0
+      for i in 0..n { cell += row.get(i) * column.get(i) }
+      total = fold(total, cell.to_int())
+    }
+  }
+  total
+}

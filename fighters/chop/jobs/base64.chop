@@ -1,0 +1,10 @@
+import std.base64
+import jobs.kit (bytes, fnv)
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  let data = bytes(mut dice, n)
+  let text = base64.encode(data)
+  let back = base64.decode(text) catch { _: base64.NotBase64 => return 0 }
+  if back == data { fnv(text.to_bytes()) } else { 0 }
+}

@@ -1,0 +1,32 @@
+import jobs.kit (fnv, fold, roll)
+
+// Days since 1970 of a date, and back, with years that begin in March (Hinnant's days_from_civil).
+fn days(year: Int, month: Int, day: Int) -> Int {
+  let y = if month > 2 { year } else { year - 1 }
+  y * 365 + y / 4 - y / 100 + y / 400 + (153 * ((month + 9) % 12) + 2) / 5 + day - 719469
+}
+
+fn date(n: Int) -> String {
+  let z = n + 719468
+  let era = z % 146097
+  let y = (era - era / 1460 + era / 36524 - era / 146096) / 365
+  let day = era - (365 * y + y / 4 - y / 100)
+  let m = (5 * day + 2) / 153
+  let month = (m + 2) % 12 + 1
+  let year = z / 146097 * 400 + y + if month > 2 { 0 } else { 1 }
+  "${year:04}-${month:02}-${day - (153 * m + 2) / 5 + 1:02}"
+}
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  let mut total = 0
+  for _ in 0..n {
+    let day = roll(mut dice) % 40000
+    let text = date(day)
+    match text {
+      "${y: Int}-${m: Int}-${d: Int}" if days(y, m, d) == day => { total = fold(total, fnv("${text} ${(day + 3) % 7 + 1}".to_bytes())) }
+      _ => return 0
+    }
+  }
+  total
+}

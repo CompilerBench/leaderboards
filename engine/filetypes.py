@@ -45,6 +45,7 @@ SYNTAX = {
     ".hlv": (HASH, rf"{QUOTED}|{LETTER}"),
     ".v": (SLASHES, rf"\br(?:'[^']*'|\"[^\"]*\")|'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`"),  # a text may span lines
     ".scala": (r"//(?!> using)[^\n]*|/\*.*?\*/", rf'""".*?"""+|{QUOTED}|{LETTER}'),  # //> using names the packages, so it is source
+    ".chop": (r"//[^\n]*", rf'\br(?P<hashes>#*)(?:""".*?"""|"[^\n]*?")(?P=hashes)|""".*?"""|{QUOTED}|{LETTER}'),
     ".cpp": (SLASHES, rf"{QUOTED}|{LETTER}"),
     ".tas": (SLASHES, QUOTED),
     **{end: (SLASHES, rf'""".*?"""|{QUOTED}|{LETTER}') for end in (".kt", ".kts", ".goose")},

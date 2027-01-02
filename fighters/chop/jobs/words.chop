@@ -1,0 +1,10 @@
+import jobs.kit (fnv, low, word)
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  let mut counts: Map<String, Int> = Map.new()
+  for _ in 0..n { counts = counts.update_from(word(mut dice), 0, fn(count) => count + 1) }
+  let mut total = 0
+  for (word, count) in counts { total = low(total + low(fnv(word.to_bytes()) * count) * count) }
+  total.xor(counts.length())
+}
