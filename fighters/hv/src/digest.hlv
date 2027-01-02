@@ -1,0 +1,20 @@
+import "kit"
+import "std/binary" as binary
+import "std/hash/sha256" as sha256
+
+def run(seed: U32, n: I64, rounds: I64) -> U32
+  dice = kit.Dice.new(seed)
+  raw = Array[U8].new()
+  i: I64 = 0
+  while i < n
+    raw.push((dice.roll() >> 24).to_u8)
+    i += 1
+  end
+  data = sha256.digest(raw.as_slice)
+  r: I64 = 0
+  while r < rounds
+    data = sha256.digest(data.as_slice)
+    r += 1
+  end
+  binary.get_u32_be(data.as_slice, 0)
+end

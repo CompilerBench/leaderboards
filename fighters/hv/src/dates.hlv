@@ -1,0 +1,78 @@
+import "kit"
+import "std/str" as str
+
+struct CivilDate
+  year: I64
+  month: I64
+  day: I64
+end
+
+priv def pad2(v: I64) -> String
+  if v < 10
+    return "0#{v}"
+  end
+  "#{v}"
+end
+
+priv def days_to_ymd(days: I64) -> CivilDate
+  z = days + 719468
+  era = z / 146097
+  doe = z - era * 146097
+  yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
+  y = yoe + era * 400
+  doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+  mp = (5 * doy + 2) / 153
+  d = doy - (153 * mp + 2) / 5 + 1
+  m = mp + 3
+  if mp >= 10
+    m = mp - 9
+  end
+  if m <= 2
+    y += 1
+  end
+  CivilDate.new(y, m, d)
+end
+
+priv def parse_iso_days(text: String) -> I64?
+  if text.len != 10 or text[4] != '-' or text[7] != '-'
+    return nil
+  end
+  y = str.parse_i64(text.slice(0, 4).to_string)
+  m = str.parse_i64(text.slice(5, 7).to_string)
+  d = str.parse_i64(text.slice(8, 10).to_string)
+  if y == nil or m == nil or d == nil
+    return nil
+  end
+  yr = y
+  if m <= 2
+    yr -= 1
+  end
+  era = yr / 400
+  yoe = yr - era * 400
+  mp = m + 9
+  if m > 2
+    mp = m - 3
+  end
+  doy = (153 * mp + 2) / 5 + d - 1
+  doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+  era * 146097 + doe - 719468
+end
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  total: U32 = 0
+  i: I64 = 0
+  while i < n
+    days = (dice.roll() % 40000).to_i64
+    dt = days_to_ymd(days)
+    text = "#{dt.year}-#{pad2(dt.month)}-#{pad2(dt.day)}"
+    parsed = parse_iso_days(text)
+    if parsed == nil or parsed != days
+      return 0
+    end
+    weekday = (days + 3) % 7 + 1
+    total = kit.fold(total, kit.fnv_str("#{text} #{weekday}"))
+    i += 1
+  end
+  total
+end

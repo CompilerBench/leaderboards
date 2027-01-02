@@ -1,0 +1,145 @@
+import "kit"
+
+def push_u32(buf: Array[U8], val: U32) -> Void
+  tmp = StaticArray[U8, 10].zero()
+  n: Usize = 0
+  v = val
+  if v == 0
+    buf.push('0')
+    return
+  end
+  while v > 0
+    tmp[n] = ('0'.to_u32 + (v % 10)).to_u8
+    n += 1
+    v /= 10
+  end
+  while n > 0
+    n -= 1
+    buf.push(tmp[n])
+  end
+end
+
+def sheet(seed: U32, terms: I64) -> String
+  dice = kit.Dice.new(seed)
+  ops = "+-*/"
+  buf = Array[U8].new()
+  depth: I32 = 0
+  for i in 0..terms
+    if i > 0
+      buf.push(' ')
+      buf.push(ops[((dice.roll() >> 28) & 3).to_usize])
+      buf.push(' ')
+    end
+    if (dice.roll() >> 30) == 0 and depth < 8
+      buf.push('(')
+      depth += 1
+    end
+    val = dice.roll()
+    if (val >> 28) != 0
+      push_u32(buf, (val >> 8) & 65535)
+    else
+      buf.push('x')
+    end
+    if (dice.roll() >> 30) == 0 and depth > 0
+      buf.push(')')
+      depth -= 1
+    end
+  end
+  while depth > 0
+    buf.push(')')
+    depth -= 1
+  end
+  buf.as_slice.to_string
+end
+
+struct Parser
+  text: String
+  at: Usize
+  x: U32
+  bad: Bool
+
+  mut def peek() -> U8
+    while @at < @text.len and @text[@at] == ' '
+      @at += 1
+    end
+    if @at < @text.len
+      @text[@at]
+    else
+      0
+    end
+  end
+
+  mut def factor() -> U32
+    c = self.peek()
+    if c == 'x'
+      @at += 1
+      return @x
+    end
+    if c == '('
+      @at += 1
+      v = self.expr()
+      _ = self.peek()
+      @at += 1
+      return v
+    end
+    v: U32 = 0
+    while @at < @text.len and @text[@at] >= '0' and @text[@at] <= '9'
+      v = v * 10 + (@text[@at] - '0').to_u32
+      @at += 1
+    end
+    v
+  end
+
+  mut def term() -> U32
+    v = self.factor()
+    while true
+      c = self.peek()
+      if c == '*'
+        @at += 1
+        v *= self.factor()
+      elsif c == '/'
+        @at += 1
+        d = self.factor()
+        if d == 0
+          @bad = true
+        else
+          v /= d
+        end
+      else
+        return v
+      end
+    end
+    v
+  end
+
+  mut def expr() -> U32
+    v = self.term()
+    while true
+      c = self.peek()
+      if c == '+'
+        @at += 1
+        v += self.term()
+      elsif c == '-'
+        @at += 1
+        v -= self.term()
+      else
+        return v
+      end
+    end
+    v
+  end
+end
+
+def run(seed: U32, terms: I64, rounds: I64) -> U32
+  text = sheet(seed, terms)
+  total: U32 = 0
+  for r in 0..rounds
+    p = Parser.new(text, 0, seed + r.to_u32, false)
+    v = p.expr()
+    if p.bad
+      v = 57005
+    end
+    total = total * 33 + v
+  end
+  total
+end

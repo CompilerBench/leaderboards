@@ -1,0 +1,14 @@
+import "words"
+
+def test_words() -> Bool
+  if words.run(1, 100) != 0x2cf3dbba
+    return false
+  end
+  if words.run(9, 100) != 0xb3284208
+    return false
+  end
+  if words.run(2026, 100) != 0xd96834a6
+    return false
+  end
+  true
+end

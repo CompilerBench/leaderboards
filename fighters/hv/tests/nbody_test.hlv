@@ -1,0 +1,14 @@
+import "nbody"
+
+def test_nbody() -> Bool
+  if nbody.run(1, 10) != 0x00347cb1
+    return false
+  end
+  if nbody.run(9, 10) != 0x0034cda5
+    return false
+  end
+  if nbody.run(2026, 10) != 0x0037d10c
+    return false
+  end
+  true
+end

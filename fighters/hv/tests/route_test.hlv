@@ -1,0 +1,14 @@
+import "route"
+
+def test_route() -> Bool
+  if route.run(1, 50) != 0x0121baa8
+    return false
+  end
+  if route.run(9, 50) != 0x40d3c8e8
+    return false
+  end
+  if route.run(2026, 50) != 0x5f766293
+    return false
+  end
+  true
+end

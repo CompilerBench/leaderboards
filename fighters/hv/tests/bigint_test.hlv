@@ -1,0 +1,14 @@
+import "bigint"
+
+def test_bigint() -> Bool
+  if bigint.run(1, 5, 2) != 0xb8b10f3d
+    return false
+  end
+  if bigint.run(9, 5, 2) != 0x0821646c
+    return false
+  end
+  if bigint.run(2026, 5, 2) != 0x9079bbb2
+    return false
+  end
+  true
+end

@@ -1,0 +1,14 @@
+import "matrix"
+
+def test_matrix() -> Bool
+  if matrix.run(1, 8) != 0x1937b450
+    return false
+  end
+  if matrix.run(9, 8) != 0x3716b440
+    return false
+  end
+  if matrix.run(2026, 8) != 0x26c7cb53
+    return false
+  end
+  true
+end

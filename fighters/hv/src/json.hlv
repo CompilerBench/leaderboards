@@ -1,0 +1,65 @@
+import "kit"
+import "std/json" as json
+
+def people(dice: kit.Dice, n: I64) -> json.JsonValue
+  items = Array[json.JsonValue].new()
+  i: I64 = 0
+  while i < n
+    name = dice.word()
+    score = (dice.roll() >> 12).to_i64
+    good = (dice.roll() >> 31) == 1
+    tag_count = (dice.roll() >> 30).to_usize
+    tags = Array[json.JsonValue].new()
+    t: Usize = 0
+    while t < tag_count
+      tags.push(json.j_str(dice.word()))
+      t += 1
+    end
+    fields = Array[json.JsonField].new()
+    fields.push(json.JsonField.new("id", json.j_int(i)))
+    fields.push(json.JsonField.new("name", json.j_str(name)))
+    fields.push(json.JsonField.new("score", json.j_int(score)))
+    fields.push(json.JsonField.new("good", json.j_bool(good)))
+    fields.push(json.JsonField.new("tags", json.j_arr(tags)))
+    items.push(json.j_obj(fields))
+    i += 1
+  end
+  json.j_arr(items)
+end
+
+def run(seed: U32, n: I64) -> U32
+  text = json.stringify(people(kit.Dice.new(seed), n))
+  parsed = json.parse(text)
+  total: U32 = 0
+  match parsed
+  when .ok(root)
+    everybody = json.as_arr(root)
+    if everybody == nil
+      return 0
+    end
+    i: Usize = 0
+    while i < everybody.len
+      person = everybody[i]
+      id = (json.obj_get_i64(person, "id") ?? 0).to_u32
+      name = json.obj_get_str(person, "name") ?? ""
+      score = (json.obj_get_i64(person, "score") ?? 0).to_u32
+      good = json.obj_get_bool(person, "good") ?? false
+      tags_len: U32 = 0
+      tags_v = json.obj_get(person, "tags")
+      if tags_v != nil
+        tags_a = json.as_arr(tags_v)
+        if tags_a != nil
+          tags_len = tags_a.len.to_u32
+        end
+      end
+      total = kit.fold(total, id + name.len.to_u32 + tags_len)
+      if good
+        total = total + score
+      end
+      i += 1
+    end
+  when .err(_)
+    return 0
+  end
+  total
+end

@@ -1,0 +1,121 @@
+import "std/hv" as hv
+import "mix_test"
+import "nbody_test"
+import "matrix_test"
+import "sieve_test"
+import "sort_test"
+import "words_test"
+import "route_test"
+import "life_test"
+import "trees_test"
+import "shapes_test"
+import "lru_test"
+import "snapshots_test"
+import "parse_test"
+import "vm_test"
+import "markdown_test"
+import "squeeze_test"
+import "regex_test"
+import "bigint_test"
+import "json_test"
+import "digest_test"
+import "csv_test"
+import "base64_test"
+import "dates_test"
+import "files_test"
+
+def test_mix() -> Bool
+  mix_test.test_mix()
+end
+
+def test_nbody() -> Bool
+  nbody_test.test_nbody()
+end
+
+def test_matrix() -> Bool
+  matrix_test.test_matrix()
+end
+
+def test_sieve() -> Bool
+  sieve_test.test_sieve()
+end
+
+def test_sort() -> Bool
+  sort_test.test_sort()
+end
+
+def test_words() -> Bool
+  words_test.test_words()
+end
+
+def test_route() -> Bool
+  route_test.test_route()
+end
+
+def test_life() -> Bool
+  life_test.test_life()
+end
+
+def test_trees() -> Bool
+  trees_test.test_trees()
+end
+
+def test_shapes() -> Bool
+  shapes_test.test_shapes()
+end
+
+def test_lru() -> Bool
+  lru_test.test_lru()
+end
+
+def test_snapshots() -> Bool
+  snapshots_test.test_snapshots()
+end
+
+def test_parse() -> Bool
+  parse_test.test_parse()
+end
+
+def test_vm() -> Bool
+  vm_test.test_vm()
+end
+
+def test_markdown() -> Bool
+  markdown_test.test_markdown()
+end
+
+def test_squeeze() -> Bool
+  squeeze_test.test_squeeze()
+end
+
+def test_regex() -> Bool
+  regex_test.test_regex()
+end
+
+def test_bigint() -> Bool
+  bigint_test.test_bigint()
+end
+
+def test_json() -> Bool
+  json_test.test_json()
+end
+
+def test_digest() -> Bool
+  digest_test.test_digest()
+end
+
+def test_csv() -> Bool
+  csv_test.test_csv()
+end
+
+def test_base64() -> Bool
+  base64_test.test_base64()
+end
+
+def test_dates() -> Bool
+  dates_test.test_dates()
+end
+
+def test_files() -> Bool
+  files_test.test_files()
+end

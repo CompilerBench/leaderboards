@@ -1,0 +1,86 @@
+import "kit"
+
+interface Shape
+  def hit(x: U32) -> U32
+end
+
+class Adder < Shape
+  state: U32
+
+  def initialize(state: U32)
+    @state = state
+  end
+
+  def hit(x: U32) -> U32
+    @state += x
+    @state >> 3
+  end
+end
+
+class Scaler < Shape
+  state: U32
+
+  def initialize(state: U32)
+    @state = state
+  end
+
+  def hit(x: U32) -> U32
+    @state = (@state ^ x) * 31
+    @state >> 5
+  end
+end
+
+class Turner < Shape
+  state: U32
+
+  def initialize(state: U32)
+    @state = state
+  end
+
+  def hit(x: U32) -> U32
+    @state = ((@state << 5) | (@state >> 27)) + x
+    @state
+  end
+end
+
+class Counter < Shape
+  state: U32
+
+  def initialize(state: U32)
+    @state = state
+  end
+
+  def hit(x: U32) -> U32
+    @state += 1
+    @state * x
+  end
+end
+
+def make_shape(x: U32) -> Shape
+  k = x >> 30
+  if k == 0
+    Adder.new(x)
+  elsif k == 1
+    Scaler.new(x)
+  elsif k == 2
+    Turner.new(x)
+  else
+    Counter.new(x)
+  end
+end
+
+def run(seed: U32, steps: I64) -> U32
+  dice = kit.Dice.new(seed)
+  shapes = Array[Shape].new()
+  for _ in 0..1024
+    shapes.push(make_shape(dice.roll()))
+  end
+  x = dice.x
+  for _ in 0..steps
+    x = (x * 1664525 + 1013904223) ^ shapes[((x >> 12) & 1023).to_usize].hit(x)
+  end
+  for s in shapes
+    x = x * 33 + s.hit(1)
+  end
+  x
+end

@@ -1,0 +1,67 @@
+import "kit"
+import "std/csv" as csv
+import "std/map" as map
+import "std/str" as str
+
+def table(dice: kit.Dice, n: I64) -> String
+  cities = ["cairo", "lima", "oslo", "tokyo"]
+  rows = Array[Array[String]].new()
+  rows.push(["city", "note", "amount"])
+  i: I64 = 0
+  while i < n
+    city = cities[(dice.roll() >> 30).to_usize]
+    quoted = (dice.roll() >> 31) != 0
+    note = dice.word()
+    if quoted
+      note = "#{note}, \"#{dice.word()}\""
+    end
+    amount = dice.roll() >> 20
+    amt_text = "#{amount}"
+    if (dice.roll() >> 29) == 0
+      amt_text = "n/a"
+    end
+    rows.push([city, note, amt_text])
+    i += 1
+  end
+  csv.stringify(rows)
+end
+
+def run(seed: U32, n: I64) -> U32
+  cities = ["cairo", "lima", "oslo", "tokyo"]
+  doc_res = csv.parse_with_headers(table(kit.Dice.new(seed), n))
+  sums = map.StrIntMap.new()
+  bad = Array[U32].new()
+  match doc_res
+  when .ok(doc)
+    ci = doc.col_index("city") ?? 0
+    ni = doc.col_index("note") ?? 1
+    ai = doc.col_index("amount") ?? 2
+    i: Usize = 0
+    while i < doc.rows.len
+      row = doc.rows[i]
+      amt = str.parse_i64(row[ai])
+      if amt != nil
+        city = row[ci]
+        cur = sums.get(city) ?? 0
+        sums.set(city, cur + amt + row[ni].len.to_i64)
+      else
+        bad.push((i + 1).to_u32)
+      end
+      i += 1
+    end
+  when .err(_)
+    return 0
+  end
+  total: U32 = 0
+  ci: Usize = 0
+  while ci < cities.len
+    total = kit.fold(total, (sums.get(cities[ci]) ?? 0).to_u32)
+    ci += 1
+  end
+  bi: Usize = 0
+  while bi < bad.len
+    total = kit.fold(total, bad[bi])
+    bi += 1
+  end
+  total
+end

@@ -1,0 +1,125 @@
+import "kit"
+
+const big_base: U64 = 1000000000
+
+priv def big_mul_u32(a: Array[U32], m: U32) -> Void
+  mu = m.to_u64
+  carry: U64 = 0
+  i: Usize = 0
+  while i < a.len
+    cur = a[i].to_u64 * mu + carry
+    a[i] = (cur % big_base).to_u32
+    carry = cur / big_base
+    i += 1
+  end
+  while carry > 0
+    a.push((carry % big_base).to_u32)
+    carry /= big_base
+  end
+end
+
+priv def big_add_u32(a: Array[U32], v: U32) -> Void
+  carry = v.to_u64
+  i: Usize = 0
+  while i < a.len and carry > 0
+    cur = a[i].to_u64 + carry
+    a[i] = (cur % big_base).to_u32
+    carry = cur / big_base
+    i += 1
+  end
+  while carry > 0
+    a.push((carry % big_base).to_u32)
+    carry /= big_base
+  end
+end
+
+priv def big_mul(a: Array[U32], b: Array[U32]) -> Array[U32]
+  out = Array[U32].new()
+  n = a.len + b.len
+  k: Usize = 0
+  while k < n
+    out.push(0)
+    k += 1
+  end
+  i: Usize = 0
+  while i < a.len
+    ai = a[i].to_u64
+    carry: U64 = 0
+    j: Usize = 0
+    while j < b.len
+      cur = out[i + j].to_u64 + ai * b[j].to_u64 + carry
+      out[i + j] = (cur % big_base).to_u32
+      carry = cur / big_base
+      j += 1
+    end
+    out[i + b.len] = (out[i + b.len].to_u64 + carry).to_u32
+    i += 1
+  end
+  while out.len > 1 and out[out.len - 1] == 0
+    _ = out.pop()
+  end
+  out
+end
+
+priv def big_decimal_bytes(a: Array[U32]) -> Array[U8]
+  buf = Array[U8].new()
+  top = a[a.len - 1]
+  if top == 0
+    buf.push('0')
+    return buf
+  end
+  tmp = StaticArray[U8, 10].zero()
+  n: Usize = 0
+  v = top
+  while v > 0
+    tmp[n] = ('0'.to_u32 + (v % 10)).to_u8
+    n += 1
+    v /= 10
+  end
+  while n > 0
+    n -= 1
+    buf.push(tmp[n])
+  end
+  idx = a.len - 1
+  while idx > 0
+    idx -= 1
+    v = a[idx]
+    d: Usize = 0
+    while d < 9
+      tmp[d] = ('0'.to_u32 + (v % 10)).to_u8
+      v /= 10
+      d += 1
+    end
+    while d > 0
+      d -= 1
+      buf.push(tmp[d])
+    end
+  end
+  buf
+end
+
+def product(dice: kit.Dice, n: I64) -> Array[U32]
+  value = Array[U32].new()
+  value.push(1)
+  i: I64 = 0
+  while i < n
+    big_mul_u32(value, dice.roll() | 1)
+    i += 1
+  end
+  value
+end
+
+def run(seed: U32, n: I64, rounds: I64) -> U32
+  dice = kit.Dice.new(seed)
+  total: U32 = 0
+  r: I64 = 0
+  while r < rounds
+    a = product(dice, n)
+    b = product(dice, n)
+    big_add_u32(b, 1)
+    digits = big_decimal_bytes(big_mul(a, b))
+    total = kit.fold(total, kit.fnv_bytes(digits.as_slice))
+    r += 1
+  end
+  total
+end

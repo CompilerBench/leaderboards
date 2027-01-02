@@ -1,0 +1,75 @@
+import "kit"
+import "std/regex" as regex
+
+priv def push_str(buf: Array[U8], s: String) -> Void
+  i: Usize = 0
+  while i < s.len
+    buf.push(s[i])
+    i += 1
+  end
+end
+
+priv def push_u32(buf: Array[U8], v: U32) -> Void
+  if v == 0
+    buf.push('0')
+    return
+  end
+  tmp = StaticArray[U8, 10].zero()
+  n: Usize = 0
+  x = v
+  while x > 0
+    tmp[n] = ('0'.to_u32 + (x % 10)).to_u8
+    n += 1
+    x /= 10
+  end
+  while n > 0
+    n -= 1
+    buf.push(tmp[n])
+  end
+end
+
+def letter(dice: kit.Dice, n: I64) -> String
+  tlds = ["com", "org", "net"]
+  buf = Array[U8].new()
+  i: I64 = 0
+  while i < n
+    if i > 0
+      buf.push(' ')
+    end
+    kind = dice.roll() >> 30
+    push_str(buf, dice.word())
+    if kind == 0 or kind == 2
+      push_u32(buf, (dice.roll() >> 20) & 255)
+    end
+    if kind < 3
+      buf.push('@')
+      push_str(buf, dice.word())
+      buf.push('.')
+      if kind == 2
+        push_str(buf, "xyz")
+      else
+        push_str(buf, tlds[(dice.roll() % 3).to_usize])
+      end
+    end
+    i += 1
+  end
+  buf.as_slice.to_string
+end
+
+def run(seed: U32, n: I64) -> U32
+  re_res = regex.compile("[a-z]+[0-9]+@[a-z]+\\.(?:com|org|net)")
+  text = letter(kit.Dice.new(seed), n)
+  total: U32 = 0
+  match re_res
+  when .ok(re)
+    matches = re.find_all(text)
+    i: Usize = 0
+    while i < matches.len
+      total = kit.fold(total, matches[i].end_idx.to_u32)
+      i += 1
+    end
+  when .err(_)
+    return 0
+  end
+  total
+end

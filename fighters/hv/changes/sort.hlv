@@ -1,0 +1,72 @@
+import "kit"
+
+struct Record
+  key: U32
+  id: U32
+end
+
+priv def less(a: Record, b: Record) -> Bool
+  if a.key != b.key
+    return a.key < b.key
+  end
+  a.id > b.id
+end
+
+priv def sift_down(a: Slice[Record], start: Usize, stop: Usize) -> Void
+  root = start
+  while true
+    child = root * 2 + 1
+    if child >= stop
+      return
+    end
+    swap_i = root
+    if less(a[swap_i], a[child])
+      swap_i = child
+    end
+    if child + 1 < stop and less(a[swap_i], a[child + 1])
+      swap_i = child + 1
+    end
+    if swap_i == root
+      return
+    end
+    tmp = a[root]
+    a[root] = a[swap_i]
+    a[swap_i] = tmp
+    root = swap_i
+  end
+end
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  m = n.to_usize
+  records = Heap.alloc_slice[Record](m)
+  defer Heap.free_slice(records)
+  i: Usize = 0
+  while i < m
+    records[i] = Record.new(dice.roll() >> 20, i.to_u32)
+    i += 1
+  end
+  if m > 1
+    s: I64 = (m / 2).to_i64 - 1
+    while s >= 0
+      sift_down(records, s.to_usize, m)
+      s -= 1
+    end
+    stop = m - 1
+    while stop > 0
+      tmp = records[stop]
+      records[stop] = records[0]
+      records[0] = tmp
+      sift_down(records, 0, stop)
+      stop -= 1
+    end
+  end
+  total: U32 = 0
+  i = 0
+  while i < m
+    r = records[i]
+    total = kit.fold(total, r.id ^ r.key)
+    i += 1
+  end
+  total
+end

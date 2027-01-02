@@ -1,0 +1,14 @@
+import "snapshots"
+
+def test_snapshots() -> Bool
+  if snapshots.run(1, 50) != 0xe171b969
+    return false
+  end
+  if snapshots.run(9, 50) != 0x099ec980
+    return false
+  end
+  if snapshots.run(2026, 50) != 0x1c7081bd
+    return false
+  end
+  true
+end
