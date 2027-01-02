@@ -20,7 +20,7 @@ const pad = computed(() => size.value * .5 + 10)
 const dots = computed(() => plot(data.fighters, x, y, props.wide, props.high, pad.value))
 /** The numbers stand outside the plot. Small charts are drawn smaller, so their letters are larger. */
 const letter = computed(() => (props.big && props.wide > 500 ? 12.5 : 14))
-const gutter = computed(() => ({ left: letter.value * 4.2, below: letter.value + 9 }))
+const gutter = computed(() => ({ left: letter.value * 4.8, below: letter.value + 9 }))
 const columns = computed(() => ticks(data, x, y, true, props.wide, pad.value, letter.value * 5.6))
 const lines = computed(() => ticks(data, x, y, false, props.high, pad.value, letter.value * 2.6))
 const logos = computed(() => marks(props.big ? dots.value : dots.value.filter((d) => d.edge), size.value, props.wide, props.high))
