@@ -51,7 +51,8 @@ function show() {
       <p class="up"><b>{{ t(`axis.${axis}`) }}</b> {{ meaning(axis) }}</p>
       <TradePlot v-model:hot="hot" big :axis="axis" v-bind="room" />
       <p class="right">{{ meaning('peak') }} <b>{{ t('axis.peak') }}</b></p>
-      <h3>{{ t('rank.maps.edge') }}</h3>
+      <h3>{{ t('rank.maps.pareto') }}</h3>
+      <p class="why">{{ t('rank.maps.edge') }}</p>
       <ul><li v-for="f in edge" :key="f.id"><a :href="`#/fighter/${f.lang}`" :class="{ hot: hot === f.id }" :style="{ '--c': f.color }" @pointerenter="hot = f.id" @pointerleave="hot = null" @focus="hot = f.id" @blur="hot = null"><LogoMark :fighter="f" :data-face="null" />{{ f.name }}</a></li></ul>
     </SheetDialog>
   </figure>
@@ -297,9 +298,36 @@ function show() {
 }
 
 .big-map h3 {
-  margin: .7rem 0 .5rem;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: .6rem 0 0;
+  color: var(--ink);
+  font: italic 900 1.15rem/1.2 var(--shout);
+  text-transform: uppercase;
+}
+
+/* The same slash as in front of every heading on the page, and a line in the colour of the edge. */
+.big-map h3::before {
+  content: "";
+  width: .3rem;
+  height: 1.05rem;
+  background: var(--teal);
+  box-shadow: 0 0 .7rem var(--glow);
+  transform: skewX(-14deg);
+}
+
+.big-map h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--teal) 60%, transparent), transparent);
+}
+
+.big-map .why {
+  margin: .1rem 0 .5rem;
   color: var(--muted);
-  font: 700 .86rem/1.2 var(--body);
+  font: 600 .84rem/1.35 var(--body);
 }
 
 .big-map ul {
