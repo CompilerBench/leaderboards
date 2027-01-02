@@ -1028,6 +1028,14 @@ onBeforeUnmount(() => {
   color: var(--ink);
 }
 
+/* Some languages have long words for these. */
+@media (max-width:68rem) {
+  .workout thead th:first-child {
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* The very first answer is one click away. The rest needs the room. */
 @media (max-width:30rem) {
   .workout table:not(.chores) :is(th, td):nth-child(3) {
@@ -1126,16 +1134,16 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion:no-preference) {
   @media (hover:hover) {
     :is(.turn, .step):hover svg {
-      animation: nudge .5s ease-in-out infinite alternate;
+      animation: arrow-nudge .5s ease-in-out infinite alternate;
     }
   }
 
   .prev { --to: -.3rem 0; }
   .next { --to: .3rem 0; }
-  .step.up { --to: 0 -.2rem; }
+  .step.up { --to: 0 -.18rem; }
   .step.down { --to: 0 .2rem; }
 
-  @keyframes nudge {
+  @keyframes arrow-nudge {
     to { translate: var(--to); }
   }
 }

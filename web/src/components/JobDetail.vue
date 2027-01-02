@@ -51,7 +51,7 @@ const rows = computed(() => {
 })
 const readings = computed(() => (timed.value ? READINGS : [TOKENS]).map((r) => {
   const { n, nth, times } = ranks(r.at).find((o) => o.f === props.fighter)!
-  return { ...r, r, value: said(n, r.unit), nth, known: n !== Infinity, note: times === 1 ? t('rank.best') : t('rank.behind', { times: ratio(times) }) }
+  return { ...r, r, value: said(n, r.unit), nth, known: n !== Infinity, note: times === 1 ? t('rank.best') : ratio(times), full: times === 1 ? t('rank.best') : t('rank.behind', { times: ratio(times) }) }
 }))
 function sort(by: (typeof READINGS)[number] | null) {
   named.value = !by
@@ -113,16 +113,14 @@ watch([reading, named, () => props.job], async () => {
       <p v-if="!timed" class="untimed">{{ t('page.job.untimed') }}</p>
       <p :id="`${id}sort`" class="by">{{ t('page.job.sort') }}</p>
       <div class="readings" :class="{ one: !timed }" role="group" :aria-labelledby="`${id}sort`">
-        <button v-for="r in readings" :key="r.at" type="button" :aria-pressed="reading === r.r && !named" :class="{ shown: reading === r.r }" @click="sort(r.r)"><small>{{ t(r.name) }}</small><b>{{ r.value }}</b><small v-if="r.known"><span>#{{ r.nth }} ·</span> <span>{{ r.note }}</span></small></button>
+        <button v-for="r in readings" :key="r.at" type="button" :aria-pressed="reading === r.r && !named" :class="{ shown: reading === r.r }" :title="r.known ? `#${r.nth} · ${r.full}` : undefined" @click="sort(r.r)"><small>{{ t(r.name) }}</small><b>{{ r.value }}</b><small>{{ r.known ? `#${r.nth} · ${r.note}` : '' }}</small></button>
         <button type="button" class="name" :aria-pressed="named" @click="sort(null)"><small>{{ t('page.job.name') }}</small><b>A–Z</b></button>
       </div>
-      <button type="button" class="step up" :title="t('page.job.up')" :aria-label="`${t('page.job.up')}: ${near(-1).name}`" @click="step(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15L12 4L21 15H15.500L21 21H3L8.500 15Z" /></svg>{{ near(-1).name }}</button>
       <ol ref="list" :aria-label="t('page.job.field')">
         <li v-for="r in rows" :key="r.f.id" :class="{ me: r.f === fighter }" :style="{ '--c': r.f.color }">
           <button type="button" :aria-pressed="author === r.f" :data-place="r.n === Infinity ? null : r.nth" :title="t('page.job.read', { name: r.f.name })" @click="author = r.f"><i>{{ r.n === Infinity ? '' : r.nth }}</i><LogoMark :fighter="r.f" :data-face="null" /><b>{{ r.f.name }}</b><span class="meter"><s :style="{ transform: `scaleX(${r.fill})` }" /></span><em>{{ r.value }}</em></button>
         </li>
       </ol>
-      <button type="button" class="step down" :title="t('page.job.down')" :aria-label="`${t('page.job.down')}: ${near(1).name}`" @click="step(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9L12 20L21 9H15.500L21 3H3L8.500 9Z" /></svg>{{ near(1).name }}</button>
     </div>
     <div class="source" :style="{ '--c': author.color }">
       <p><LogoMark :key="author.id" :fighter="author" :data-face="null" /><b :key="author.id">{{ author.name }}</b><span v-if="source" :key="source.path" class="file">{{ source.path }} · {{ t('page.job.lines', { n: lines }) }}</span>
@@ -130,6 +128,10 @@ watch([reading, named, () => props.job], async () => {
       <pre v-if="source" ref="code" tabindex="0" :aria-label="t('page.job.read', { name: author.name })"><code><template v-for="([as, text], n) in painted" :key="n"><template v-if="!text.trim()">{{ text }}</template><span v-else :class="as || undefined">{{ text }}</span></template></code></pre>
       <p v-else-if="ready" class="none">{{ t('page.job.shared', { name: author.name }) }}</p>
       <div ref="ghosts" class="ghosts" aria-hidden="true" />
+      <div class="steps">
+        <button type="button" class="step up" :title="t('page.job.up')" :aria-label="`${t('page.job.up')}: ${near(-1).name}`" @click="step(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15L12 4L21 15H15.500L21 21H3L8.500 15Z" /></svg>{{ near(-1).name }}</button>
+        <button type="button" class="step down" :title="t('page.job.down')" :aria-label="`${t('page.job.down')}: ${near(1).name}`" @click="step(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9L12 20L21 9H15.500L21 3H3L8.500 9Z" /></svg>{{ near(1).name }}</button>
+      </div>
     </div>
   </div>
 </template>
@@ -170,22 +172,27 @@ watch([reading, named, () => props.job], async () => {
   position: relative;
   isolation: isolate;
   display: grid;
+  align-content: center;
   justify-items: start;
-  gap: .1rem;
+  gap: .2rem;
+  height: 4.3rem;
+  min-width: 0;
   min-height: 0;
-  padding: .5rem .75rem;
+  padding: 0 .6rem 0 .75rem;
   border: 0;
   background: none;
+  text-align: left;
+  white-space: nowrap;
 }
 
 .job .readings b {
-  font: 900 1.15rem/1.1 var(--shout);
+  font: 900 1.08rem/1.1 var(--shout);
 }
 
 .job .readings small {
+  min-height: 1.3em;
   color: var(--muted);
   font: 600 .72rem/1.3 var(--body);
-  text-align: left;
 }
 
 .job ol {
@@ -303,6 +310,7 @@ watch([reading, named, () => props.job], async () => {
 
 .job .source {
   --bar: 2.9rem;
+  --foot: 2.7rem;
   position: relative;
   border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border));
   border-radius: .6rem;
@@ -343,32 +351,40 @@ watch([reading, named, () => props.job], async () => {
   height: 1.6rem;
 }
 
-/* A bar over the list and one under it: they move the choice up and down in there. */
-.job .step {
+/* A bar under the code turns to whoever is above or below in the list. */
+.job .steps {
   flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: var(--foot);
+  margin-top: auto;
+  border-top: 1px solid color-mix(in srgb, var(--c) 45%, var(--border));
+  background: color-mix(in srgb, var(--c) 12%, #0c0a13);
+}
+
+.job .step {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .6rem;
-  min-height: 1.9rem;
-  margin-top: .25rem;
+  gap: .7rem;
+  min-width: 0;
+  min-height: 0;
   padding: 0 .8rem;
-  border-color: color-mix(in srgb, var(--teal) 30%, var(--border));
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--teal) 20%, transparent), transparent), rgb(0 0 0/.2);
-  clip-path: polygon(1rem 0, calc(100% - 1rem) 0, 100% 100%, 0 100%);
+  border: 0;
   border-radius: 0;
-  color: color-mix(in srgb, var(--teal) 30%, #fff);
-  font: 800 .88rem/1 var(--shout);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--teal) 14%, transparent), transparent);
+  color: var(--ink);
+  font: 800 .95rem/1 var(--shout);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.job .step.down {
-  margin-top: 0;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 1rem) 100%, 1rem 100%);
+.job .step + .step {
+  border-left: 1px solid color-mix(in srgb, var(--c) 35%, var(--border));
 }
 
 .job .step:active {
-  background: color-mix(in srgb, var(--teal) 45%, transparent);
+  background: color-mix(in srgb, var(--teal) 42%, transparent);
 }
 
 .job .hub {
@@ -411,7 +427,7 @@ watch([reading, named, () => props.job], async () => {
 /* Words on their way out. They lie over the code, which starts below the bar. */
 .job .ghosts {
   position: absolute;
-  inset: var(--bar) 0 0;
+  inset: var(--bar) 0 var(--foot);
   overflow: hidden;
   pointer-events: none;
   color: #d9d5e6;
@@ -500,6 +516,10 @@ watch([reading, named, () => props.job], async () => {
     border-color: color-mix(in srgb, var(--c) 60%, #fff);
   }
 
+  .job .step:hover {
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--teal) 38%, transparent), transparent);
+  }
+
   .job li button:hover {
     box-shadow: 0 0 .9rem color-mix(in srgb, var(--c) 42%, transparent);
   }
@@ -512,15 +532,6 @@ watch([reading, named, () => props.job], async () => {
 
   .job .field {
     height: 29rem;
-  }
-
-  .job .readings button {
-    align-content: start;
-    padding-inline: .45rem;
-  }
-
-  .job .readings b {
-    font-size: 1rem;
   }
 
   .job .source {
@@ -553,8 +564,9 @@ watch([reading, named, () => props.job], async () => {
   .job .readings:not(.one) .name {
     grid-column: 1/-1;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: .5rem;
+    height: 2.4rem;
   }
 
   .job li button {
