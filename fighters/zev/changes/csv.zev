@@ -1,0 +1,153 @@
+import kit
+
+fn city_index(name: str) -> i64 {
+    if str_eq_bytes(name, "cairo") { return 0 }
+    if str_eq_bytes(name, "lima") { return 1 }
+    if str_eq_bytes(name, "oslo") { return 2 }
+    return 3
+}
+
+fn read_csv_field(s: str, pos: mut Vec[i64], out: mut StrBuf) {
+    out.clear()
+    let n = s.len()
+    var i = pos[0]
+    if i < n && (s.byte_at(i) as i64) == 34 {
+        i += 1
+        while i < n {
+            let b = s.byte_at(i) as i64
+            if b == 34 {
+                if i + 1 < n && (s.byte_at(i + 1) as i64) == 34 {
+                    out.push_byte(34)
+                    i += 2
+                } else {
+                    i += 1
+                    break
+                }
+            } else {
+                out.push_byte(b)
+                i += 1
+            }
+        }
+        if i < n && (s.byte_at(i) as i64) == 44 {
+            i += 1
+        }
+    } else {
+        while i < n {
+            let b = s.byte_at(i) as i64
+            if b == 44 {
+                i += 1
+                break
+            }
+            if b == 10 || b == 13 {
+                break
+            }
+            out.push_byte(b)
+            i += 1
+        }
+    }
+    pos[0] = i
+}
+
+fn write_csv_field(s: str, out: mut StrBuf) {
+    var needs_quote = false
+    let n = s.len()
+    for i in 0..n {
+        let b = s.byte_at(i) as i64
+        if b == 44 || b == 34 || b == 10 {
+            needs_quote = true
+            break
+        }
+    }
+    if needs_quote {
+        out.push_byte(34)
+        for i in 0..n {
+            let b = s.byte_at(i) as i64
+            if b == 34 {
+                out.push_byte(34)
+            }
+            out.push_byte(b)
+        }
+        out.push_byte(34)
+    } else {
+        out.push_str(s)
+    }
+}
+
+pub fn run_csv(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var csv = StrBuf.with_cap(r, n * 48 + 32)
+        csv.push_str("city,note,amount\n")
+        var note = StrBuf.with_cap(r, 32)
+        for _i in 0..n {
+            let ci = dice.roll() >> 30
+            if ci == 0 { csv.push_str("cairo") }
+            else if ci == 1 { csv.push_str("lima") }
+            else if ci == 2 { csv.push_str("oslo") }
+            else { csv.push_str("tokyo") }
+            csv.push_byte(44)
+            let quoted = dice.roll() >> 31
+            note.clear()
+            dice.word(mut note)
+            if quoted != 0 {
+                note.push_str(", \"")
+                dice.word(mut note)
+                note.push_byte(34)
+            }
+            write_csv_field(sbuf_as_str(ref note), mut csv)
+            csv.push_byte(44)
+            let amount = dice.roll() >> 20
+            if (dice.roll() >> 29) == 0 {
+                csv.push_str("n/a")
+            } else {
+                push_i64_str(mut csv, amount)
+            }
+            csv.push_byte(10)
+        }
+
+        let text = sbuf_as_str(ref csv)
+        let tlen = text.len()
+        var sums = Vec[i64].with_cap(r, 4)
+        for _i in 0..4 {
+            sums.push(0)
+        }
+        var bad = Vec[i64].with_cap(r, n)
+        var pos = Vec[i64].with_cap(r, 1)
+        pos.push(0)
+        var i: i64 = 0
+        while i < tlen && (text.byte_at(i) as i64) != 10 {
+            i += 1
+        }
+        pos[0] = i + 1
+        var f_city = StrBuf.with_cap(r, 16)
+        var f_note = StrBuf.with_cap(r, 64)
+        var f_amt = StrBuf.with_cap(r, 16)
+        var row_num: i64 = 0
+        while pos[0] < tlen {
+            row_num += 1
+            read_csv_field(text, mut pos, mut f_city)
+            read_csv_field(text, mut pos, mut f_note)
+            read_csv_field(text, mut pos, mut f_amt)
+            while pos[0] < tlen && ((text.byte_at(pos[0]) as i64) == 10 || (text.byte_at(pos[0]) as i64) == 13) {
+                pos[0] = pos[0] + 1
+            }
+            let amt_s = sbuf_as_str(ref f_amt)
+            if str_eq_bytes(amt_s, "n/a") {
+                bad.push(row_num)
+                continue
+            }
+            let cidx = city_index(sbuf_as_str(ref f_city))
+            let amt = parse_i64(amt_s)
+            let nlen = sbuf_len(ref f_note)
+            sums[cidx] = sums[cidx] + amt + nlen
+        }
+        var total: i64 = 0
+        for c in 0..4 {
+            total = (total * 31 + sums[c]) & 4294967295
+        }
+        for bi in 0..bad.len() {
+            total = (total * 31 + bad[bi]) & 4294967295
+        }
+        return total
+    }
+}

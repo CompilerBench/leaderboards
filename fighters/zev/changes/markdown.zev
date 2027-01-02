@@ -1,0 +1,176 @@
+import kit
+
+fn push_phrase(dice: mut Dice, out: mut StrBuf) {
+    let count = 3 + (dice.roll() >> 29)
+    for i in 0..count {
+        if i > 0 {
+            out.push_byte(32)
+        }
+        let dress = dice.roll() >> 28
+        if dress == 0 {
+            out.push_str("**")
+            dice.word(mut out)
+            out.push_str("**")
+        } else if dress == 1 {
+            out.push_byte(96)
+            dice.word(mut out)
+            out.push_byte(96)
+        } else if dress == 2 {
+            out.push_byte(60)
+        } else if dress == 3 {
+            out.push_byte(38)
+        } else {
+            dice.word(mut out)
+        }
+    }
+}
+
+fn render_inline(line: str, start: i64, end_pos: i64, out: mut StrBuf) {
+    var i = start
+    var bold = false
+    var code = false
+    while i < end_pos {
+        let b = line.byte_at(i) as i64
+        if b == 42 && i + 1 < end_pos && (line.byte_at(i + 1) as i64) == 42 {
+            bold = !bold
+            if bold {
+                out.push_str("<b>")
+            } else {
+                out.push_str("</b>")
+            }
+            i += 2
+        } else if b == 96 {
+            code = !code
+            if code {
+                out.push_str("<code>")
+            } else {
+                out.push_str("</code>")
+            }
+            i += 1
+        } else if b == 60 {
+            out.push_str("&lt;")
+            i += 1
+        } else if b == 38 {
+            out.push_str("&amp;")
+            i += 1
+        } else {
+            out.push_byte(b)
+            i += 1
+        }
+    }
+}
+
+pub fn run_markdown(seed: i64, blocks: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var doc = StrBuf.with_cap(r, blocks * 48 + 32)
+        for bi in 0..blocks {
+            if bi > 0 {
+                doc.push_byte(10)
+            }
+            let kind = dice.roll() >> 29
+            if kind == 0 {
+                let lvl = 1 + ((dice.roll() >> 30) % 3)
+                for _h in 0..lvl {
+                    doc.push_byte(35)
+                }
+                doc.push_byte(32)
+                push_phrase(mut dice, mut doc)
+            } else if kind < 4 {
+                doc.push_str("- ")
+                push_phrase(mut dice, mut doc)
+            } else if kind == 5 {
+                let cols = 2 + (dice.roll() >> 31)
+                doc.push_str("| ")
+                for c in 0..cols {
+                    if c > 0 {
+                        doc.push_str(" | ")
+                    }
+                    push_phrase(mut dice, mut doc)
+                }
+                doc.push_str(" |")
+            } else if kind == 4 {
+                // empty line
+            } else {
+                push_phrase(mut dice, mut doc)
+            }
+        }
+        let text = sbuf_as_str(ref doc)
+        var html = StrBuf.with_cap(r, text.len() * 2 + 64)
+        var inside: i64 = 0 // 0=none, 1=ul, 2=table
+        let n = text.len()
+        var start: i64 = 0
+        while start <= n {
+            var end = start
+            while end < n && text.byte_at(end) as i64 != 10 {
+                end += 1
+            }
+            let line = str_slice(text, start, end)
+            let llen = line.len()
+            var around: i64 = 0
+            if llen >= 2 && (line.byte_at(0) as i64) == 45 && (line.byte_at(1) as i64) == 32 {
+                around = 1
+            } else if llen >= 2 && (line.byte_at(0) as i64) == 124 && (line.byte_at(1) as i64) == 32 {
+                around = 2
+            }
+            if around != inside {
+                if inside == 1 { html.push_str("</ul>\n") }
+                else if inside == 2 { html.push_str("</table>\n") }
+                if around == 1 { html.push_str("<ul>\n") }
+                else if around == 2 { html.push_str("<table>\n") }
+                inside = around
+            }
+            if around == 1 {
+                html.push_str("<li>")
+                render_inline(line, 2, llen, mut html)
+                html.push_str("</li>\n")
+            } else if around == 2 {
+                html.push_str("<tr>")
+                var cs: i64 = 2
+                let ce = llen - 2
+                while cs <= ce {
+                    var sep = cs
+                    while sep < ce {
+                        if (line.byte_at(sep) as i64) == 32 && sep + 2 < ce
+                            && (line.byte_at(sep + 1) as i64) == 124
+                            && (line.byte_at(sep + 2) as i64) == 32 {
+                            break
+                        }
+                        sep += 1
+                    }
+                    html.push_str("<td>")
+                    render_inline(line, cs, sep, mut html)
+                    html.push_str("</td>")
+                    if sep >= ce {
+                        break
+                    }
+                    cs = sep + 3
+                }
+                html.push_str("</tr>\n")
+            } else if llen > 0 && (line.byte_at(0) as i64) == 35 {
+                var level: i64 = 0
+                while level < llen && (line.byte_at(level) as i64) != 32 {
+                    level += 1
+                }
+                html.push_str("<h")
+                push_i64_str(mut html, level)
+                html.push_byte(62)
+                render_inline(line, level + 1, llen, mut html)
+                html.push_str("</h")
+                push_i64_str(mut html, level)
+                html.push_str(">\n")
+            } else if llen > 0 {
+                html.push_str("<p>")
+                render_inline(line, 0, llen, mut html)
+                html.push_str("</p>\n")
+            }
+            if end == n {
+                break
+            }
+            start = end + 1
+        }
+        if inside == 1 { html.push_str("</ul>\n") }
+        else if inside == 2 { html.push_str("</table>\n") }
+        return fnv_str(sbuf_as_str(ref html))
+    }
+}

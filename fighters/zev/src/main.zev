@@ -1,0 +1,101 @@
+import std.io
+import kit
+import mix
+import nbody
+import matrix
+import sieve
+import sort
+import words
+import route
+import life
+import trees
+import shapes
+import lru
+import snapshots
+import parse
+import vm
+import markdown
+import squeeze
+import regex
+import bigint
+import json
+import digest
+import csv
+import base64
+import dates
+import files
+
+fn main() -> i64 {
+    region r {
+        var line = StrBuf.with_cap(r, 128)
+        while true {
+            line.clear()
+            let rd = read_stdin_line(mut line)
+            if !is_ok(rd) {
+                break
+            }
+            let n = unwrap_or(rd, 0)
+            if n == 0 {
+                break
+            }
+            let s = sbuf_as_str(ref line)
+            let slen = s.len()
+            if slen == 0 {
+                continue
+            }
+            var tok_start = Vec[i64].with_cap(r, 4)
+            var tok_end = Vec[i64].with_cap(r, 4)
+            var i: i64 = 0
+            while i < slen {
+                while i < slen && (s.byte_at(i) as i64 == 32 || s.byte_at(i) as i64 == 9) {
+                    i += 1
+                }
+                if i >= slen {
+                    break
+                }
+                tok_start.push(i)
+                while i < slen && s.byte_at(i) as i64 != 32 && s.byte_at(i) as i64 != 9 {
+                    i += 1
+                }
+                tok_end.push(i)
+            }
+            if tok_start.len() < 3 {
+                continue
+            }
+            let name = str_slice(s, tok_start[0], tok_end[0])
+            let a = parse_i64(str_slice(s, tok_start[1], tok_end[1]))
+            let b = parse_i64(str_slice(s, tok_start[2], tok_end[2]))
+            var c: i64 = 0
+            if tok_start.len() >= 4 {
+                c = parse_i64(str_slice(s, tok_start[3], tok_end[3]))
+            }
+            var ans: i64 = 0
+            if str_eq_bytes(name, "mix") { ans = run_mix(a, b) }
+            else if str_eq_bytes(name, "nbody") { ans = run_nbody(a, b) }
+            else if str_eq_bytes(name, "matrix") { ans = run_matrix(a, b) }
+            else if str_eq_bytes(name, "sieve") { ans = run_sieve(a, b) }
+            else if str_eq_bytes(name, "sort") { ans = run_sort(a, b) }
+            else if str_eq_bytes(name, "words") { ans = run_words(a, b) }
+            else if str_eq_bytes(name, "route") { ans = run_route(a, b) }
+            else if str_eq_bytes(name, "life") { ans = run_life(a, b, c) }
+            else if str_eq_bytes(name, "trees") { ans = run_trees(a, b, c) }
+            else if str_eq_bytes(name, "shapes") { ans = run_shapes(a, b) }
+            else if str_eq_bytes(name, "lru") { ans = run_lru(a, b, c) }
+            else if str_eq_bytes(name, "snapshots") { ans = run_snapshots(a, b) }
+            else if str_eq_bytes(name, "parse") { ans = run_parse(a, b, c) }
+            else if str_eq_bytes(name, "vm") { ans = run_vm(a, b) }
+            else if str_eq_bytes(name, "markdown") { ans = run_markdown(a, b) }
+            else if str_eq_bytes(name, "squeeze") { ans = run_squeeze(a, b) }
+            else if str_eq_bytes(name, "regex") { ans = run_regex(a, b) }
+            else if str_eq_bytes(name, "bigint") { ans = run_bigint(a, b, c) }
+            else if str_eq_bytes(name, "json") { ans = run_json(a, b) }
+            else if str_eq_bytes(name, "digest") { ans = run_digest(a, b, c) }
+            else if str_eq_bytes(name, "csv") { ans = run_csv(a, b) }
+            else if str_eq_bytes(name, "base64") { ans = run_base64(a, b) }
+            else if str_eq_bytes(name, "dates") { ans = run_dates(a, b) }
+            else if str_eq_bytes(name, "files") { ans = run_files(a, b) }
+            write_hex8_fd(1, ans)
+        }
+    }
+    return 0
+}

@@ -1,0 +1,51 @@
+import kit
+
+fn shape_hit(kind: i64, state: mut Vec[i64], idx: i64, x: i64) -> i64 {
+    let s = state[idx]
+    if kind == 0 {
+        let ns = (s + x) & 4294967295
+        state[idx] = ns
+        return ns >> 3
+    } else if kind == 1 {
+        let ns = ((s ^ x) * 31) & 4294967295
+        state[idx] = ns
+        return ns >> 5
+    } else if kind == 2 {
+        let rot = ((s << 5) | (s >> 27)) & 4294967295
+        let ns = (rot + x) & 4294967295
+        state[idx] = ns
+        return ns
+    } else if kind == 3 {
+        let ns = (s + 1) & 4294967295
+        state[idx] = ns
+        return (((ns as u64) * (x as u64)) as i64) & 4294967295
+    } else {
+        let ns = ((s + x) & 4294967295) ^ (s >> 7)
+        state[idx] = ns
+        return ns >> 1
+    }
+}
+
+pub fn run_shapes(seed: i64, steps: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var kinds = Vec[i64].with_cap(r, 1024)
+        var states = Vec[i64].with_cap(r, 1024)
+        for _i in 0..1024 {
+            let v = dice.roll()
+            kinds.push(v % 5)
+            states.push(v)
+        }
+        var x = dice.x
+        for _s in 0..steps {
+            let idx = (x >> 12) & 1023
+            let hit = shape_hit(kinds[idx], mut states, idx, x)
+            x = (((x * 1664525 + 1013904223) & 4294967295) ^ hit) & 4294967295
+        }
+        for i in 0..1024 {
+            let hit = shape_hit(kinds[i], mut states, i, 1)
+            x = (x * 33 + hit) & 4294967295
+        }
+        return x
+    }
+}

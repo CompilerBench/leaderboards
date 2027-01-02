@@ -1,0 +1,10 @@
+import kit
+
+pub fn run_mix(seed: i64, steps: i64) -> i64 {
+    var x = seed & 4294967295
+    for i in 0..steps {
+        x = ((x ^ (x >> 13)) * 1597334677) & 4294967295
+        x = ((x ^ (x >> 15)) + (i ^ 2654435761)) & 4294967295
+    }
+    return x
+}

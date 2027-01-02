@@ -1,0 +1,9 @@
+import ../src/mix
+
+@test
+fn test_mix() -> i64 {
+    if run_mix(1, 50) != 0x18d7f22c { return 1 }
+    if run_mix(9, 50) != 0xa3033a3c { return 2 }
+    if run_mix(2026, 50) != 0x8ba33c0d { return 3 }
+    return 0
+}

@@ -1,0 +1,103 @@
+import kit
+
+fn heap_push(h_dist: mut Vec[i64], h_node: mut Vec[i64], dist: i64, node: i64) {
+    var i = h_dist.len()
+    h_dist.push(dist)
+    h_node.push(node)
+    while i > 0 {
+        let p = (i - 1) / 2
+        if h_dist[p] <= h_dist[i] {
+            break
+        }
+        let td = h_dist[p]
+        let tn = h_node[p]
+        h_dist[p] = h_dist[i]
+        h_node[p] = h_node[i]
+        h_dist[i] = td
+        h_node[i] = tn
+        i = p
+    }
+}
+
+fn heap_pop(h_dist: mut Vec[i64], h_node: mut Vec[i64]) {
+    let last = h_dist.len() - 1
+    if last == 0 {
+        let _d = h_dist.pop()
+        let _n = h_node.pop()
+        return
+    }
+    h_dist[0] = h_dist[last]
+    h_node[0] = h_node[last]
+    let _d = h_dist.pop()
+    let _n = h_node.pop()
+    let sz = h_dist.len()
+    var i: i64 = 0
+    while true {
+        let l = i * 2 + 1
+        let r = i * 2 + 2
+        var sm = i
+        if l < sz && h_dist[l] < h_dist[sm] {
+            sm = l
+        }
+        if r < sz && h_dist[r] < h_dist[sm] {
+            sm = r
+        }
+        if sm == i {
+            break
+        }
+        let td = h_dist[i]
+        let tn = h_node[i]
+        h_dist[i] = h_dist[sm]
+        h_node[i] = h_node[sm]
+        h_dist[sm] = td
+        h_node[sm] = tn
+        i = sm
+    }
+}
+
+pub fn run_route(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    let inf: i64 = 4611686018427387903
+    region r {
+        var edge_to = Vec[i64].with_cap(r, n * 5)
+        var edge_cost = Vec[i64].with_cap(r, n * 5)
+        for i in 0..n {
+            for _e in 0..4 {
+                edge_to.push(dice.roll() % n)
+                edge_cost.push(1 + (dice.roll() >> 24))
+            }
+            edge_to.push((i + 1) % n)
+            edge_cost.push(200)
+        }
+        var best = Vec[i64].with_cap(r, n)
+        for _i in 0..n {
+            best.push(inf)
+        }
+        best[0] = 0
+        var h_dist = Vec[i64].with_cap(r, n * 2 + 16)
+        var h_node = Vec[i64].with_cap(r, n * 2 + 16)
+        heap_push(mut h_dist, mut h_node, 0, 0)
+        while h_dist.len() > 0 {
+            let far = h_dist[0]
+            let at = h_node[0]
+            heap_pop(mut h_dist, mut h_node)
+            if far > best[at] {
+                continue
+            }
+            let base = at * 5
+            for e in 0..5 {
+                let to = edge_to[base + e]
+                let nd = far + edge_cost[base + e]
+                if nd < best[to] {
+                    best[to] = nd
+                    heap_push(mut h_dist, mut h_node, nd, to)
+                }
+            }
+        }
+        var total: i64 = 0
+        for i in 0..n {
+            total = (total * 31 + best[i]) & 4294967295
+        }
+        return total
+    }
+}

@@ -1,0 +1,9 @@
+import ../src/route
+
+@test
+fn test_route() -> i64 {
+    if run_route(1, 50) != 0x0121baa8 { return 1 }
+    if run_route(9, 50) != 0x40d3c8e8 { return 2 }
+    if run_route(2026, 50) != 0x5f766293 { return 3 }
+    return 0
+}

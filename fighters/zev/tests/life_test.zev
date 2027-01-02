@@ -1,0 +1,9 @@
+import ../src/life
+
+@test
+fn test_life() -> i64 {
+    if run_life(1, 16, 4) != 0x63ecb126 { return 1 }
+    if run_life(9, 16, 4) != 0x0d6b5feb { return 2 }
+    if run_life(2026, 16, 4) != 0xcf00c721 { return 3 }
+    return 0
+}

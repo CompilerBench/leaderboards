@@ -1,0 +1,92 @@
+import kit
+
+fn pack_word(s: str) -> i64 {
+    // Pack into i64 ordered lexicographically for 3..6 char words over 'a'..'p'
+    let n = s.len()
+    var v: i64 = 0
+    for i in 0..6 {
+        v = v * 17
+        if i < n {
+            let ch = (s.byte_at(i) as i64) - 96
+            v = v + ch
+        }
+    }
+    return v
+}
+
+pub fn run_words(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var cap: i64 = 16
+        while cap < n * 2 {
+            cap *= 2
+        }
+        let mask = cap - 1
+        var keys = Vec[i64].with_cap(r, cap)
+        var hashes = Vec[i64].with_cap(r, cap)
+        var counts = Vec[i64].with_cap(r, cap)
+        for _i in 0..cap {
+            keys.push(0)
+            hashes.push(0)
+            counts.push(0)
+        }
+        var wb = StrBuf.with_cap(r, 16)
+        for _i in 0..n {
+            wb.clear()
+            dice.word(mut wb)
+            let w = sbuf_as_str(ref wb)
+            let k = pack_word(w)
+            let h = fnv_str(w)
+            var idx = h & mask
+            while true {
+                if counts[idx] == 0 {
+                    keys[idx] = k
+                    hashes[idx] = h
+                    counts[idx] = 1
+                    break
+                }
+                if keys[idx] == k {
+                    counts[idx] = counts[idx] + 1
+                    break
+                }
+                idx = (idx + 1) & mask
+            }
+        }
+        var e_key = Vec[i64].with_cap(r, n)
+        var e_hash = Vec[i64].with_cap(r, n)
+        var e_cnt = Vec[i64].with_cap(r, n)
+        for i in 0..cap {
+            if counts[i] > 0 {
+                e_key.push(keys[i])
+                e_hash.push(hashes[i])
+                e_cnt.push(counts[i])
+            }
+        }
+        // Select top 10 by (-count, word)
+        let elen = e_key.len()
+        var take: i64 = 10
+        if elen < take {
+            take = elen
+        }
+        var total: i64 = 0
+        for i in 0..take {
+            var best = i
+            for j in (i + 1)..elen {
+                if e_cnt[j] > e_cnt[best] || (e_cnt[j] == e_cnt[best] && e_key[j] < e_key[best]) {
+                    best = j
+                }
+            }
+            let tk = e_key[i]
+            let th = e_hash[i]
+            let tc = e_cnt[i]
+            e_key[i] = e_key[best]
+            e_hash[i] = e_hash[best]
+            e_cnt[i] = e_cnt[best]
+            e_key[best] = tk
+            e_hash[best] = th
+            e_cnt[best] = tc
+            total = (total * 31 + e_hash[i] + e_cnt[i]) & 4294967295
+        }
+        return total
+    }
+}

@@ -1,0 +1,9 @@
+import ../src/words
+
+@test
+fn test_words() -> i64 {
+    if run_words(1, 100) != 0x2cf3dbba { return 1 }
+    if run_words(9, 100) != 0xb3284208 { return 2 }
+    if run_words(2026, 100) != 0xd96834a6 { return 3 }
+    return 0
+}

@@ -1,0 +1,9 @@
+import ../src/trees
+
+@test
+fn test_trees() -> i64 {
+    if run_trees(1, 4, 2) != 0x1675ebf7 { return 1 }
+    if run_trees(9, 4, 2) != 0x176ad8af { return 2 }
+    if run_trees(2026, 4, 2) != 0xa72148fc { return 3 }
+    return 0
+}

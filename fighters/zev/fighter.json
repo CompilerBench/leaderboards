@@ -1,0 +1,34 @@
+{
+  "name": "Zev",
+  "url": "https://github.com/zev-lang/zev",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Lexical regions, scoped borrows, and bounds checks"
+  },
+  "skins": {
+    "zev": {
+      "name": "zev",
+      "how": "Compiled directly to native machine code without LLVM or libc",
+      "tools": [
+        "zev"
+      ],
+      "version": "zev --version",
+      "says": "zev",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": "zev check src/main.zev",
+        "build": "zev build src/main.zev -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "zev test tests"
+      },
+      "release": {
+        "build": "zev build src/main.zev --release -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+import ../src/lru
+
+@test
+fn test_lru() -> i64 {
+    if run_lru(1, 10, 200) != 0xf352ff62 { return 1 }
+    if run_lru(9, 10, 200) != 0x8b90ff8e { return 2 }
+    if run_lru(2026, 10, 200) != 0x72c6d165 { return 3 }
+    return 0
+}

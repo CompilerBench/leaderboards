@@ -1,0 +1,9 @@
+import ../src/dates
+
+@test
+fn test_dates() -> i64 {
+    if run_dates(1, 20) != 0xcf77366d { return 1 }
+    if run_dates(9, 20) != 0x10e41e19 { return 2 }
+    if run_dates(2026, 20) != 0x02a64521 { return 3 }
+    return 0
+}

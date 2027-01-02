@@ -1,0 +1,79 @@
+import std.math
+import kit
+
+pub fn run_nbody(seed: i64, steps: i64) -> i64 {
+    let pi: f64 = 3.141592653589793
+    let sun: f64 = 4.0 * pi * pi
+    var dice = Dice.new(seed)
+    region r {
+        var bx = Vec[f64].with_cap(r, 5)
+        var by = Vec[f64].with_cap(r, 5)
+        var bz = Vec[f64].with_cap(r, 5)
+        var vx = Vec[f64].with_cap(r, 5)
+        var vy = Vec[f64].with_cap(r, 5)
+        var vz = Vec[f64].with_cap(r, 5)
+        var mass = Vec[f64].with_cap(r, 5)
+
+        bx.push(0.0)
+        by.push(0.0)
+        bz.push(0.0)
+        vx.push(0.0)
+        vy.push(0.0)
+        vz.push(0.0)
+        mass.push(sun)
+
+        for i in 1..5 {
+            let fi = i as f64
+            let rv = (dice.roll() >> 24) as f64
+            let far = 3.0 * fi + rv / 256.0
+            bx.push(far)
+            by.push(0.0)
+            bz.push(far / 16.0)
+            vx.push(0.0)
+            vy.push(sqrt_f64(sun / far))
+            vz.push(0.0)
+            mass.push(sun / (1000.0 * fi))
+        }
+
+        for _s in 0..steps {
+            for i in 0..5 {
+                for j in (i + 1)..5 {
+                    let dx = bx[i] - bx[j]
+                    let dy = by[i] - by[j]
+                    let dz = bz[i] - bz[j]
+                    let near = dx * dx + dy * dy + dz * dz
+                    let pull = 0.01 / (near * sqrt_f64(near))
+                    let p = mass[j] * pull
+                    let q = mass[i] * pull
+                    vx[i] = vx[i] - dx * p
+                    vy[i] = vy[i] - dy * p
+                    vz[i] = vz[i] - dz * p
+                    vx[j] = vx[j] + dx * q
+                    vy[j] = vy[j] + dy * q
+                    vz[j] = vz[j] + dz * q
+                }
+            }
+            for i in 0..5 {
+                bx[i] = bx[i] + vx[i] * 0.01
+                by[i] = by[i] + vy[i] * 0.01
+                bz[i] = bz[i] + vz[i] * 0.01
+            }
+        }
+
+        var energy: f64 = 0.0
+        for i in 0..5 {
+            let v2 = vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]
+            energy = energy + mass[i] * v2 * 0.5
+        }
+        for i in 0..5 {
+            for j in (i + 1)..5 {
+                let dx = bx[i] - bx[j]
+                let dy = by[i] - by[j]
+                let dz = bz[i] - bz[j]
+                energy = energy - (mass[i] * mass[j]) / sqrt_f64(dx * dx + dy * dy + dz * dz)
+            }
+        }
+        let ae = abs_f64(energy) * 10000000.0 + 0.5
+        return (ae as i64) & 4294967295
+    }
+}

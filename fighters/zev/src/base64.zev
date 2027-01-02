@@ -1,0 +1,25 @@
+import std.base64
+import kit
+
+pub fn run_base64(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var raw = StrBuf.with_cap(r, n + 4)
+        for _i in 0..n {
+            raw.push_byte(dice.roll() >> 24)
+        }
+        let raw_s = sbuf_as_str(ref raw)
+        var enc = StrBuf.with_cap(r, (n * 4) / 3 + 16)
+        base64_encode_str(raw_s, mut enc)
+        let enc_s = sbuf_as_str(ref enc)
+        var dec = StrBuf.with_cap(r, n + 16)
+        let res = base64_decode_str(enc_s, mut dec)
+        if !is_ok(res) {
+            return 0
+        }
+        if str_eq_bytes(raw_s, sbuf_as_str(ref dec)) {
+            return fnv_str(enc_s)
+        }
+        return 0
+    }
+}

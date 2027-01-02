@@ -1,0 +1,75 @@
+import kit
+
+fn merge_sort(keys: mut Vec[i64], ids: mut Vec[i64], tmp_k: mut Vec[i64], tmp_i: mut Vec[i64], n: i64) {
+    var width: i64 = 1
+    while width < n {
+        var left: i64 = 0
+        while left < n {
+            var mid = left + width
+            if mid > n {
+                mid = n
+            }
+            var right = left + width * 2
+            if right > n {
+                right = n
+            }
+            var i = left
+            var j = mid
+            var k = left
+            while i < mid && j < right {
+                if keys[i] < keys[j] || (keys[i] == keys[j] && ids[i] >= ids[j]) {
+                    tmp_k[k] = keys[i]
+                    tmp_i[k] = ids[i]
+                    i += 1
+                } else {
+                    tmp_k[k] = keys[j]
+                    tmp_i[k] = ids[j]
+                    j += 1
+                }
+                k += 1
+            }
+            while i < mid {
+                tmp_k[k] = keys[i]
+                tmp_i[k] = ids[i]
+                i += 1
+                k += 1
+            }
+            while j < right {
+                tmp_k[k] = keys[j]
+                tmp_i[k] = ids[j]
+                j += 1
+                k += 1
+            }
+            var p = left
+            while p < right {
+                keys[p] = tmp_k[p]
+                ids[p] = tmp_i[p]
+                p += 1
+            }
+            left += width * 2
+        }
+        width *= 2
+    }
+}
+
+pub fn run_sort(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var keys = Vec[i64].with_cap(r, n)
+        var ids = Vec[i64].with_cap(r, n)
+        var tmp_k = Vec[i64].with_cap(r, n)
+        var tmp_i = Vec[i64].with_cap(r, n)
+        for i in 0..n {
+            keys.push(dice.roll() >> 20)
+            ids.push(i)
+            tmp_k.push(0)
+            tmp_i.push(0)
+        }
+        merge_sort(mut keys, mut ids, mut tmp_k, mut tmp_i, n)
+        var total: i64 = 0
+        for i in 0..n {
+            total = (total * 31 + (ids[i] ^ keys[i])) & 4294967295
+        }
+        return total
+    }
+}

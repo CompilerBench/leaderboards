@@ -1,0 +1,9 @@
+import ../src/sort
+
+@test
+fn test_sort() -> i64 {
+    if run_sort(1, 100) != 0x4469fb69 { return 1 }
+    if run_sort(9, 100) != 0xf1ab87d8 { return 2 }
+    if run_sort(2026, 100) != 0xd0eca2f6 { return 3 }
+    return 0
+}

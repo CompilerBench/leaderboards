@@ -1,0 +1,147 @@
+import std.json
+import kit
+
+fn skip_json_ws(s: str, pos: i64) -> i64 {
+    let n = s.len()
+    var i = pos
+    while i < n {
+        let b = s.byte_at(i) as i64
+        if b == 32 || b == 9 || b == 10 || b == 13 {
+            i += 1
+        } else {
+            break
+        }
+    }
+    return i
+}
+
+fn find_obj_end(s: str, start: i64) -> i64 {
+    let n = s.len()
+    var i = start + 1
+    var in_str = false
+    while i < n {
+        let b = s.byte_at(i) as i64
+        if in_str {
+            if b == 92 {
+                i += 2
+                continue
+            }
+            if b == 34 {
+                in_str = false
+            }
+        } else {
+            if b == 34 {
+                in_str = true
+            } else if b == 125 {
+                return i + 1
+            }
+        }
+        i += 1
+    }
+    return n
+}
+
+fn count_tags_in_obj(obj: str) -> i64 {
+    let n = obj.len()
+    var i: i64 = 0
+    while i < n && (obj.byte_at(i) as i64) != 91 {
+        i += 1
+    }
+    if i >= n {
+        return 0
+    }
+    i = skip_json_ws(obj, i + 1)
+    if i < n && (obj.byte_at(i) as i64) == 93 {
+        return 0
+    }
+    var count: i64 = 1
+    var in_str = false
+    while i < n {
+        let b = obj.byte_at(i) as i64
+        if in_str {
+            if b == 92 {
+                i += 2
+                continue
+            }
+            if b == 34 {
+                in_str = false
+            }
+        } else {
+            if b == 34 {
+                in_str = true
+            } else if b == 44 {
+                count += 1
+            } else if b == 93 {
+                break
+            }
+        }
+        i += 1
+    }
+    return count
+}
+
+pub fn run_json(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var sb = StrBuf.with_cap(r, n * 96 + 16)
+        var wb = StrBuf.with_cap(r, 16)
+        sb.push_byte(91)
+        for i in 0..n {
+            if i > 0 {
+                sb.push_byte(44)
+            }
+            sb.push_byte(123)
+            json_kv_i64(mut sb, "id", i, true)
+            wb.clear()
+            dice.word(mut wb)
+            json_kv_str(mut sb, "name", sbuf_as_str(ref wb), true)
+            json_kv_i64(mut sb, "score", dice.roll() >> 12, true)
+            json_kv_bool(mut sb, "good", (dice.roll() >> 31) == 1, true)
+            sb.push_str("\"tags\":[")
+            let tcount = dice.roll() >> 30
+            for t in 0..tcount {
+                if t > 0 {
+                    sb.push_byte(44)
+                }
+                wb.clear()
+                dice.word(mut wb)
+                json_push_str(mut sb, sbuf_as_str(ref wb))
+            }
+            sb.push_str("]}")
+        }
+        sb.push_byte(93)
+
+        let text = sbuf_as_str(ref sb)
+        let tlen = text.len()
+        var i = skip_json_ws(text, 1)
+        var total: i64 = 0
+        while i < tlen {
+            let b = text.byte_at(i) as i64
+            if b == 93 {
+                break
+            }
+            if b == 44 {
+                i = skip_json_ws(text, i + 1)
+                continue
+            }
+            if b == 123 {
+                let end = find_obj_end(text, i)
+                let obj = str_slice(text, i, end)
+                let j = JsonObj.new(obj)
+                let id = unwrap_or(j.get_i64("id"), 0)
+                let name = unwrap_or(j.get_str("name"), "")
+                let score = unwrap_or(j.get_i64("score"), 0)
+                let good = unwrap_or(j.get_bool("good"), false)
+                let tlen_tags = count_tags_in_obj(obj)
+                total = (total * 31 + id + name.len() + tlen_tags) & 4294967295
+                if good {
+                    total = (total + score) & 4294967295
+                }
+                i = skip_json_ws(text, end)
+            } else {
+                i += 1
+            }
+        }
+        return total
+    }
+}
