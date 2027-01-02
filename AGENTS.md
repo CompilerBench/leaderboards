@@ -16,7 +16,7 @@ CI resolves the versions and records them with the numbers. Never run unreviewed
 per-language shortcuts to a job.
 
 After changing web/, run pnpm check and pnpm build there, then python3 arena.py
-render. docs/assets, docs/index.html, docs/fighter, docs/rankings, docs/rules and docs/results are built and stay out of git: CI builds them
+render. docs/assets, docs/index.html, docs/404.html, docs/fight, docs/fighter, docs/rankings, docs/rules and docs/results are built and stay out of git: CI builds them
 with .github/actions/site before it publishes. Sound stays off until the visitor turns it on. Songs in docs/audio
 come from pnpm music. Never commit a GarageBand sample, and build sound effects in code.
 Python writes the numbers into the page; web/ only shows them. The page must work

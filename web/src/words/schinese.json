@@ -40,6 +40,7 @@
 "bonus.belt": "最省构建",
 "bonus.about": "从干净副本到全部答对，过程中最多用了多少内存，编译器也算在内。值一条腰带，但不算分。",
 "title.arena": "编程语言擂台",
+"title.fight": "{one} 对战 {two}",
 "nav.main": "主导航",
 "nav.arena": "擂台",
 "nav.rankings": "排行榜",

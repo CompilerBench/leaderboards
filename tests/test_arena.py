@@ -489,7 +489,7 @@ class PageTests(unittest.TestCase):
         for path, html in game().items():
             if not path.endswith(".html"):
                 continue
-            up = "../" * path.count("/")
+            up = "/leaderboards/" if path == "404.html" else "../" * path.count("/")  # that one is shown at any depth
             asked = re.findall(r'(?:href|src)="([^"]*assets/[^"]*)"|url\((.*?)\)', html)
             self.assertEqual(len(asked), 7, path)
             for name in ("".join(pair) for pair in asked):
@@ -540,11 +540,13 @@ class PageTests(unittest.TestCase):
         with mock.patch.dict("os.environ", {"GITHUB_REPOSITORY": "SomeBody/leaderboards"}):
             pages = {path.removesuffix("index.html"): html for path, html in page.site(MEASURED).items() if path.endswith(".html")}
         site = "https://somebody.github.io/leaderboards/"
-        homes = {f"fighter/{ident}/": f"fighter/{card['lang']}/" for ident, card in bench.load().items()}
+        homes = {path: "" for path in pages if path.startswith("fight/")} | {f"fighter/{ident}/": f"fighter/{card['lang']}/" for ident, card in bench.load().items()}
         said = {}
         for path, html in pages.items():
             tags = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', html))
-            game = not path or path.startswith("fighter/")
+            if path == "404.html":
+                continue
+            game = not path or path.startswith(("fighter/", "fight/"))
             self.assertEqual(site + path, tags["og:url"])
             # Every skin is the same page as its language, so search engines only list that one.
             self.assertIn(f'<link rel="canonical" href="{site}{homes.get(path, path)}">', html)
@@ -557,7 +559,8 @@ class PageTests(unittest.TestCase):
             said.setdefault(tags["og:title"], set()).add(homes.get(path, path))
         self.assertEqual({len(paths) for paths in said.values()}, {1}, "two pages have the same title")
         self.assertIn(f'<meta name="twitter:player" content="{site}?card">', pages[""])
-        self.assertIn(f'<meta name="twitter:player" content="{site}?card&amp;p1=rust">', pages["fighter/rust/"])
+        self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust/?card">', pages["fighter/rust/"])
+        self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust-vs-go/?card">', pages["fight/rust-vs-go/"])
 
     def test_the_preview_pictures_have_the_size_the_tags_promise(self):
         for name, size in ((share.WIDE, (1200, 630)), (share.SQUARE, (800, 800))):

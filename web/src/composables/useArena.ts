@@ -1,7 +1,7 @@
 import { computed, inject, reactive, ref, shallowReactive, watch } from 'vue'
 import type { InjectionKey } from 'vue'
 import { here, link } from '../lib/address'
-import { find as seek, load, other, team } from '../lib/arena'
+import { find as seek, load, other, slug, team } from '../lib/arena'
 import { isHex, kits } from '../lib/color'
 import { entrance } from '../lib/showtime'
 import { calm, keep, recall } from '../lib/storage'
@@ -29,10 +29,11 @@ const draw = <T>(list: T[]) => list.splice(Math.floor(Math.random() * list.lengt
 export function createArena(raw: RawData) {
   const data = reactive(load(raw))
   const find = (id: string | null) => seek(data, id)
-  // Whoever a link names, or who was here before the page was loaded again. Everybody else meets two languages at random, with numbers if there are enough of those.
+  // Whoever the address names. Everybody else meets two languages at random, with numbers if there are enough of those.
   const asked = new URLSearchParams(window.location.search)
-  const before = (window.history.state as { picks?: string[] } | null)?.picks ?? []
-  const named = [find(asked.get('p1') ?? before[0] ?? null), find(asked.get('p2') ?? before[1] ?? null)]
+  const at = here()
+  const [one, two] = at.page === 'arena' ? (at.pair ?? '').split('-vs-') : []
+  const named = [find(asked.get('p1') ?? one ?? null), find(asked.get('p2') ?? two ?? null)] // links once said ?p1= and ?p2=
   const free = data.fighters.filter((f) => !named.some((g) => g?.lang === f.lang))
   const pool = [free.filter((f) => f.loads), free].find((some) => some.length > 1) ?? [...data.fighters]
   const picks = reactive(named.map((f) => f ?? draw(pool) ?? data.fighters[0]!)) as [Fighter, Fighter]
@@ -57,8 +58,8 @@ export function createArena(raw: RawData) {
   const play = usePlay(picks, bout)
   let hide = 0
   /** Somebody or some link picked these two. Loading a page without names draws again. */
-  let chosen = named.some(Boolean)
-  const remind = () => { if (chosen) remember() }
+  const chosen = ref(named.some(Boolean))
+  const remind = () => { if (chosen.value) remember() }
 
   function announce(title: string, text: string) {
     toast.value = { title, text }
@@ -66,24 +67,19 @@ export function createArena(raw: RawData) {
     hide = window.setTimeout(() => { toast.value = null }, 3200)
   }
 
-  /** Loading the page again keeps these two. The address stays short, and only a link somebody shares names them. */
+  /** The address of this very fight. */
+  const invite = () => new URL(link('arena', picks.map((f) => slug(data, f)).join('-vs-')), window.location.href).href
+  /** Puts it into the bar, so that it can be copied and loading the page again keeps the two. */
   function remember() {
-    chosen = true
+    chosen.value = true
     if (here().page !== 'arena') return
-    const url = new URL(window.location.href)
-    url.searchParams.delete('p1')
-    url.searchParams.delete('p2')
+    const url = new URL(invite())
+    if (new URLSearchParams(window.location.search).has('card')) url.searchParams.set('card', '') // in a post on X
     try {
-      window.history.replaceState({ picks: picks.map((f) => f.id) }, '', url)
+      window.history.replaceState(null, '', url)
     } catch { /* file:// pages may refuse */ }
   }
   remind()
-  /** A link to these two. */
-  function invite() {
-    const url = new URL(link('arena'), window.location.href)
-    picks.forEach((f, i) => url.searchParams.set(`p${i + 1}`, f.id))
-    return url.href
-  }
 
   function seat(one: Fighter, two: Fighter) {
     cancel()
@@ -191,5 +187,5 @@ export function createArena(raw: RawData) {
   // A bout is told in the language it was fought in.
   watch(tongue, bout.reset)
 
-  return { data, dress, picks, corner, picking, select, aim, choose, back, cancel, lines, balloons, entrances, walks, enter, hotAxis, eager, toast, colors, bout, play, leave, announce, remember, remind, invite, seat, shuffle, recolor }
+  return { data, dress, picks, corner, picking, select, aim, choose, back, cancel, lines, balloons, entrances, walks, enter, hotAxis, eager, toast, colors, bout, play, leave, announce, remember, remind, invite, chosen, seat, shuffle, recolor }
 }

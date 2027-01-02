@@ -40,6 +40,7 @@
 "bonus.belt": "いちばん安いビルド",
 "bonus.about": "まっさらな状態から全問正解までに使った最大メモリ。コンパイラ込み。ベルトにはなるが、得点にはならない。",
 "title.arena": "プログラミング言語のアリーナ",
+"title.fight": "{one} 対 {two}",
 "nav.main": "メイン",
 "nav.arena": "アリーナ",
 "nav.rankings": "ランキング",

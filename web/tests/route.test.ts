@@ -36,6 +36,7 @@ test('addresses mean what they say, and nobody else gets caught', () => {
   expect(parse('index.html')).toEqual({ page: 'arena' })
   expect(parse('rankings/')).toEqual({ page: 'rankings', belt: '' })
   expect(parse('rankings/dev-loop')).toEqual({ page: 'rankings', belt: 'dev-loop' })
+  expect(parse('fight/rust-vs-go/')).toEqual({ page: 'arena', pair: 'rust-vs-go' })
   expect(parse('fighter/rust/index.html')).toEqual({ page: 'fighter', id: 'rust' })
   for (const odd of ['results/', 'fighter', 'nope/x', 'rules/x', 'rankings/a/b', 'fighter/<b>', 'data/numbers.json']) expect(parse(odd), odd).toBeNull()
 })
@@ -79,7 +80,7 @@ test('new tabs, other sites and the results page stay with the browser', async (
 
 test('an old link with a # still arrives, and the bar shows the real address', async () => {
   for (const [old, now, sign] of [['/#/rankings', '/rankings/', '.podium'], [`/?p1=${one}&p2=${two}#/fighter/${two}`, `/fighter/${two}/`, '.bill'], ['/#/rules', '/rules/', '.cards'],
-    [`/?p1=${one}&p2=${two}#/`, '/', '.game'], ['/?l=german#/rankings', '/rankings/?l=english', '.podium'], ['/index.html', '/', '.game'], ['/rankings', '/rankings/', '.podium']] as const) {
+    [`/?p1=${one}&p2=${two}#/`, `/fight/${one}-vs-${two}/`, '.game'], [`/?p1=${one}&p2=${two}`, `/fight/${one}-vs-${two}/`, '.game'], ['/fight/who/', '/fight/who/', '.game'], ['/nobody/was/here', '/', '.game'], ['/?l=german#/rankings', '/rankings/?l=english', '.podium'], ['/index.html', '/', '.game'], ['/rankings', '/rankings/', '.podium']] as const) {
     await open(old)
     expect([bar(), !!$(sign)], old).toEqual([now, true])
   }
@@ -90,32 +91,41 @@ test('an old link with a # still arrives, and the bar shows the real address', a
   expect([bar(), !!$('.cards')]).toEqual(['/rules/', true])
 })
 
-test('a link can name the two fighters, and after that the address stays short', async () => {
+test('the address says who fights, and nobody needs a query string for that', async () => {
   const [a, b] = [data.fighters[3]!, data.fighters[5]!]
   const names = () => [...document.querySelectorAll('.hud .name')].map((n) => n.textContent!.trim())
-  const again = async () => {
-    app!.unmount()
-    document.body.innerHTML = '<div id="app"></div>'
-    app = createApp(App, { raw: published() })
-    app.mount('#app')
-    await settle()
-  }
-  await open(`/?p1=${a.id}&p2=${b.id}`)
-  expect([bar(), ...names()]).toEqual(['/', a.name, b.name])
-  await again()
-  expect(names(), 'loading the page again changes nothing').toEqual([a.name, b.name])
-  for (const href of ['/rules/', '/']) {
-    $(`.bar nav a[href="${href}"]`).click()
-    await settle()
-    expect(bar()).toBe(href)
-  }
-  await again()
-  expect(names(), 'nor does a walk to another page').toEqual([a.name, b.name])
+  const fight = `/fight/${a.lang}-vs-${b.lang}/`
+  await open(fight)
+  expect([bar(), ...names()]).toEqual([fight, a.name, b.name])
+  expect(document.title).toBe(`${a.name} vs ${b.name} | CompilerBench`)
+  $('.bar nav a[href="/"]').click()
+  await settle()
+  expect(bar(), 'they are in the arena already').toBe(fight)
+  $('.bar nav a[href="/rules/"]').click()
+  await settle()
+  expect(bar()).toBe('/rules/')
+  $('.bar .brand').click()
+  await settle()
+  expect([bar(), ...names()], 'and still are after a walk').toEqual([fight, a.name, b.name])
   const copied = vi.fn<(text: string) => Promise<void>>(async () => {})
   vi.stubGlobal('navigator', { clipboard: { writeText: copied }, languages: [] })
   $('.controls .share').click()
   await settle()
-  expect(copied.mock.calls[0]![0]).toBe(`http://localhost:3000/?p1=${a.id}&p2=${b.id}`)
+  expect(copied.mock.calls[0]![0]).toBe(`http://localhost:3000${fight}`)
+})
+
+test('an address can name one language, or skins, and a random draw names nobody', async () => {
+  const names = () => [...document.querySelectorAll('.hud .name')].map((n) => n.textContent!.trim())
+  const me = data.fighters[4]!
+  await open(`/fight/${me.lang}/`)
+  expect(names()[0]).toBe(me.name)
+  expect(bar()).toMatch(new RegExp(`^/fight/${me.lang}-vs-[\\w-]+/$`))
+  const skins = data.skins.filter((s) => s.lang === data.skins.find((x) => data.fighters.find((f) => f.lang === x.lang)!.id !== x.id)!.lang)
+  await open(`/fight/${skins[0]!.id}-vs-${skins[1]!.id}/`)
+  expect(new Set(names())).toEqual(new Set([skins[0]!.name]))
+  expect(document.title, 'the title tells them apart').toBe(`${skins[0]!.skin.name} vs ${skins[1]!.skin.name} | CompilerBench`)
+  await open('/')
+  expect([bar(), document.title]).toEqual(['/', 'CompilerBench | The programming language arena'])
 })
 
 test('the champion dares you, and the button leads to the guide', async () => {
@@ -127,14 +137,14 @@ test('the champion dares you, and the button leads to the guide', async () => {
 
 test('a page from disk keeps its address behind a #', () => {
   vi.stubGlobal('location', { protocol: 'file:', pathname: '/home/docs/index.html', search: '', hash: '#/fighter/rust' })
-  expect([link('arena'), link('rankings'), link('rankings', 'peak'), link('fighter', 'rust')]).toEqual(['#/', '#/rankings', '#/rankings/peak', '#/fighter/rust'])
+  expect([link('arena'), link('rankings'), link('rankings', 'peak'), link('fighter', 'rust'), link('arena', 'rust-vs-go')]).toEqual(['#/', '#/rankings', '#/rankings/peak', '#/fighter/rust', '#/fight/rust-vs-go'])
   expect(here()).toEqual({ page: 'fighter', id: 'rust' })
 })
 
 test('every address has a file of its own, with the title the page gives itself', async () => {
-  const all = [link('arena'), link('rules'), link('rankings'), ...data.axes.map((a) => link('rankings', a.id)), ...data.fighters.flatMap((f) => [link('fighter', f.lang), link('fighter', f.id)])]
+  const all = [link('arena'), link('rules'), link('rankings'), ...data.axes.map((a) => link('rankings', a.id)), ...data.fighters.flatMap((f) => [link('fighter', f.lang), link('fighter', f.id), link('arena', f.lang)]), link('arena', `${one}-vs-${two}`)]
   for (const path of all) expect(existsSync(`../docs${path}index.html`), path).toBe(true)
-  for (const path of ['/', '/rules/', '/rankings/', '/rankings/peak/', `/fighter/${one}/`]) {
+  for (const path of ['/', '/rules/', '/rankings/', '/rankings/peak/', `/fighter/${one}/`, `/fight/${one}-vs-${two}/`]) {
     await open(path)
     const title = /<title>(.*)<\/title>/.exec(readFileSync(`../docs${path}index.html`, 'utf8'))![1]
     expect(document.title, path).toBe(title)

@@ -40,6 +40,7 @@
 "bonus.belt": "Build le plus économe",
 "bonus.about": "Le maximum de mémoire utilisé entre une copie propre et toutes les bonnes réponses, compilateurs compris. Ça vaut une ceinture, pas des points.",
 "title.arena": "L'arène des langages de programmation",
+"title.fight": "{one} contre {two}",
 "nav.main": "Principal",
 "nav.arena": "Arène",
 "nav.rankings": "Classement",

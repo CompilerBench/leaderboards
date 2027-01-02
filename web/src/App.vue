@@ -8,7 +8,7 @@ import { ArenaKey, createArena } from './composables/useArena'
 import { createRoute } from './composables/useRoute'
 import { useSound } from './composables/useSound'
 import { useTheme } from './composables/useTheme'
-import { find } from './lib/arena'
+import { called, find } from './lib/arena'
 import { t } from './lib/words'
 import type { Token } from './lib/words'
 import type { RawData } from './lib/types'
@@ -31,7 +31,7 @@ watch(() => route.value.page, (page) => { if (page === 'arena') arena.remind() }
 // The same titles engine/page.py writes, in the language you read.
 watchEffect(() => {
   const at = route.value
-  const name = fighter.value?.name ?? (at.page === 'rankings' ? t(at.belt && `axis.${at.belt}` in english ? (`axis.${at.belt}` as Token) : 'rank.title') : at.page === 'rules' ? t('rules.title') : '')
+  const name = fighter.value?.name ?? (at.page === 'rankings' ? t(at.belt && `axis.${at.belt}` in english ? (`axis.${at.belt}` as Token) : 'rank.title') : at.page === 'rules' ? t('rules.title') : arena.chosen.value ? t('title.fight', { one: called(arena.picks[0], arena.picks[1]), two: called(arena.picks[1], arena.picks[0]) }) : '')
   document.title = name ? `${name} | CompilerBench` : `CompilerBench | ${t('title.arena')}`
 })
 </script>

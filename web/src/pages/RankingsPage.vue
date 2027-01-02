@@ -168,6 +168,10 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   width: 9.4em;
 }
 
+.podium .step3 .puppet {
+  width: 6.4em;
+}
+
 /* The top of the block, seen from slightly above. */
 .block::before {
   content: "";
@@ -185,7 +189,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   justify-items: center;
   align-content: start;
   padding: .45em .5em .5em;
-  min-height: 6.6em;
+  min-height: 7.7em;
   border: 1px solid color-mix(in srgb, var(--c) 60%, var(--border));
   border-bottom: 0;
   border-top: .16em solid color-mix(in srgb, var(--c) 62%, #fff);
@@ -193,16 +197,24 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 .step1 .block {
-  min-height: 8.6em;
+  min-height: 9em;
 }
 
+/* The text has to fit into the lowest one, or it stands as high as the one before it. */
 .step3 .block {
-  min-height: 5.9em;
+  min-height: 0;
+  padding-block: .3em;
+  line-height: 1.3;
 }
 
 .block i {
   font: italic 900 2.2em/1 var(--shout);
-  color: #fff;
+  color: #e3eaf5;
+}
+
+.step3 .block i {
+  font-size: 1.75em;
+  color: #f0a06a;
 }
 
 .step1 .block i {
@@ -307,6 +319,10 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
   .podium .step1 .puppet {
     width: 7.6rem;
+  }
+
+  .podium .step3 .puppet {
+    width: 5.4rem;
   }
 
   .block b {

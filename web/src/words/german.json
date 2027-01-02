@@ -40,6 +40,7 @@
 "bonus.belt": "Sparsamster Build",
 "bonus.about": "Der meiste Speicher von der frischen Kopie bis zu allen richtigen Antworten, Compiler inklusive. Bringt einen Gürtel, aber keine Punkte.",
 "title.arena": "Die Arena der Programmiersprachen",
+"title.fight": "{one} gegen {two}",
 "nav.main": "Hauptmenü",
 "nav.arena": "Arena",
 "nav.rankings": "Rangliste",

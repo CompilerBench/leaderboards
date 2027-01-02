@@ -8,6 +8,8 @@ __pycache__/
 # CI builds the site. Here, pnpm build in web/ and python3 arena.py render do.
 /docs/assets/
 /docs/index.html
+/docs/404.html
+/docs/fight/
 /docs/fighter/
 /docs/rankings/
 /docs/rules/

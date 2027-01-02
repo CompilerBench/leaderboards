@@ -40,6 +40,8 @@ jobs:
             docs/rankings
             docs/rules
             docs/fighter
+            docs/fight
+            docs/404.html
             docs/results/index.html
             docs/assets
           retention-days: 3

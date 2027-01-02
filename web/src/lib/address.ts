@@ -1,7 +1,8 @@
 import { ROOT } from './files'
 import { tongue } from './words'
 
-export type Route = { page: 'arena' } | { page: 'rankings'; belt: string } | { page: 'fighter'; id: string } | { page: 'rules' }
+/** `pair` is who fights: rust-vs-go, or only one of them. */
+export type Route = { page: 'arena'; pair?: string } | { page: 'rankings'; belt: string } | { page: 'fighter'; id: string } | { page: 'rules' }
 
 const BASE = new URL(ROOT).pathname
 /** A page opened from disk may not change its path, so there the address stays behind a #. */
@@ -12,6 +13,7 @@ export function parse(path: string): Route | null {
   const [page, id = '', ...more] = path.replace(/(^|\/)index\.html$/, '').split('/').filter(Boolean)
   if (more.length || !/^[\w-]*$/.test(id)) return null
   if (!page) return { page: 'arena' }
+  if (page === 'fight' && id) return { page: 'arena', pair: id }
   if (page === 'rankings') return { page, belt: id }
   if (page === 'fighter' && id) return { page, id }
   return page === 'rules' && !id ? { page } : null
@@ -23,22 +25,26 @@ export const here = (): Route => old() ?? read(window.location) ?? { page: 'aren
 
 /** The address of a page. engine/page.py writes a real file for each. */
 export function link(page: Route['page'], id = ''): string {
-  const path = [page === 'arena' ? '' : page, id].filter(Boolean).join('/')
+  const path = page === 'arena' ? id && `fight/${id}` : [page, id].filter(Boolean).join('/')
   if (onDisk()) return `#/${path}`
   // Somebody who was sent the page in one language keeps it on the next page.
   const asked = new URLSearchParams(window.location.search).has('l') ? `?l=${tongue.value}` : ''
   return BASE + (path && `${path}/`) + asked
 }
-export const linkTo = (to: Route) => link(to.page, 'id' in to ? to.id : 'belt' in to ? to.belt : '')
-export const same = (a: Route, b: Route) => linkTo(a) === linkTo(b)
+export const linkTo = (to: Route) => link(to.page, 'id' in to ? to.id : 'belt' in to ? to.belt : 'pair' in to ? to.pair : '')
+/** Whoever fights, it is the same arena. */
+export const same = (a: Route, b: Route) => a.page === b.page && (a.page === 'arena' || linkTo(a) === linkTo(b))
 
 /** Goes to one of our pages without loading it. useRoute.ts hears about it the same way as about back and forward. */
 export function visit(href: string) {
-  if (onDisk()) window.location.hash = href
-  else if (new URL(href, window.location.href).pathname !== window.location.pathname) {
-    window.history.pushState(null, '', href)
-    window.dispatchEvent(new PopStateEvent('popstate'))
+  if (onDisk()) {
+    window.location.hash = href
+    return
   }
+  const to = read(new URL(href, window.location.href))
+  if (to && same(to, here())) return
+  window.history.pushState(null, '', href)
+  window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
 /** Puts the real address in the bar: for an old link with a #, and for one that ends in index.html. */
@@ -48,7 +54,7 @@ export function tidy() {
   const url = new URL(linkTo(to), window.location.href)
   if (url.pathname === window.location.pathname && !old()) return
   if (to.page === 'arena') url.search = window.location.search // ?card, for a post on X
-  window.history.replaceState(window.history.state, '', url)
+  window.history.replaceState(null, '', url)
 }
 
 /** A plain click on a link to one of our pages is a visit. Everything else is the browser's: new tabs, other sites, the results page. */

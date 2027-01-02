@@ -123,6 +123,8 @@ stats from `english.json`.
 - Every address is a real file, such as `docs/fighter/rust/index.html`, so a page can be loaded, shared and previewed
   by its own address. Links between them don't load a page. Write them with `link()`, and never ask for a file
   relative to the page: start at `ROOT` in `src/lib/files.ts`.
+- Two languages in the ring have an address too: `/fight/rust-vs-go/`, or `/fight/rust/` against anybody. Two skins,
+  such as `/fight/c-gcc-vs-c-clang/`, have no file, so GitHub Pages answers with `404.html`, which draws them all the same.
 - Opened from disk, a page may not change its path, so there the address stays behind a `#`. Old links with one still work.
 - The build is classic scripts only, so `docs/index.html` also opens from disk. `app.js` starts the page.
   `ring.js`, `sound.js`, `colours.js` and the languages come when somebody needs them.

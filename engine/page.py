@@ -5,6 +5,7 @@ from html import escape
 import json
 import re
 import shutil
+from urllib.parse import urlsplit
 
 from engine import bench, report, roster, share, snippets
 
@@ -36,6 +37,9 @@ def stamp(name):
     return f"assets/{name}?v={sha256(b''.join(f.read_bytes() for f in files)).hexdigest()[:10]}"
 
 
+NO_SCRIPT = '<p>The arena needs JavaScript. <a href="../../rankings/">The results</a> do not.</p>'
+
+
 def plain(data):
     """The ladder for anyone without JavaScript."""
     skins = {s["id"]: (f["name"], s) for f in data["fighters"] for s in f["skins"]}
@@ -64,9 +68,9 @@ def pitch(fighter, data):
     return f"Number {place} of {len(data['ladder'])}, {data['ladder'][place - 1]['score']} points{f', {belts} belt' + 's' * (belts > 1) if belts else ''}. Six rounds, every hit a measured number. Think yours hits harder?"
 
 
-def shell(path, title, about, text, scripts, **tags):
+def shell(path, title, about, text, scripts, up=None, **tags):
     """One page of the game. They differ in what other sites read and in what is there without JavaScript. The script draws the rest."""
-    up = "../" * path.count("/")
+    up = "../" * path.count("/") if up is None else up
     fonts = "\n".join(f'<link rel="preload" href="{up}assets/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in FONTS)
     css, app, early, data = scripts
     return f"""<!doctype html>
@@ -116,7 +120,18 @@ def game(measured):
         home = f"fighter/{f['id']}/"
         for ident in dict.fromkeys((f["id"], *(s["id"] for s in f["skins"]))):
             # A skin has an address of its own, and it is the same page with that skin on.
-            add(f"fighter/{ident}/", f["name"], pitch(f, data), card(f, data), kind=share.GAME, card=f"?card&p1={ident}", home=home)
+            add(f"fighter/{ident}/", f["name"], pitch(f, data), card(f, data), kind=share.GAME, card=f"fight/{ident}/?card", home=home)
+    # Who fights is part of the address too. Search engines only need the arena itself.
+    fight = {"kind": share.GAME, "home": ""}
+    bell = "Six rounds, and every hit is a measured number. Who goes down?"
+    for a in data["fighters"]:
+        add(f"fight/{a['id']}/", words["title.fight"].format(one=a["name"], two="?"), f"{a['name']} is in the ring and takes on anybody. {bell}", NO_SCRIPT, card=f"fight/{a['id']}/?card", **fight)
+        for b in data["fighters"]:
+            if a is not b:
+                path = f"fight/{a['id']}-vs-{b['id']}/"
+                add(path, words["title.fight"].format(one=a["name"], two=b["name"]), bell, NO_SCRIPT, card=f"{path}?card", **fight)
+    # GitHub Pages shows this one for every other address, at any depth: two skins in the ring, or a language that left.
+    out["404.html"] = shell("", TITLE, first, ladder, scripts, up=urlsplit(share.address()).path)
     return out
 
 
@@ -155,7 +170,7 @@ def render(check=False):
     measured = roster.published()
     files = {DOCS / name: text for name, text in site(measured).items()}
     stale = [(path, text) for path, text in (*files.items(), readme(measured)) if not path.exists() or path.read_text() != text]
-    gone = [path for folder in ("fighter", "rankings", "rules") for path in (DOCS / folder).rglob("index.html") if path not in files]
+    gone = [path for folder in ("fight", "fighter", "rankings", "rules") for path in (DOCS / folder).rglob("index.html") if path not in files]
     names = [str(path.relative_to(bench.ROOT)) for path, _ in stale] + [f"{path.relative_to(bench.ROOT)} (nobody needs it any more)" for path in gone]
     some = ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
     if not check:

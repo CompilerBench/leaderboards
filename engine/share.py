@@ -24,7 +24,7 @@ def address():
 
 
 def tags(title, about, page="", kind="summary_large_image", type="website", card="?card", home=None):
-    """Open Graph for most sites, and X's own for X. `card` is what a player opens. `home` is the page this one is another view of."""
+    """Open Graph for most sites, and X's own for X. `card` is the page a player opens. `home` is the page this one is another view of."""
     site = address()
     named = {"description": about, "twitter:card": kind, "twitter:title": title, "twitter:description": about,
              "twitter:image": site + (SQUARE if kind == "player" else WIDE), "twitter:image:alt": PICTURE}
