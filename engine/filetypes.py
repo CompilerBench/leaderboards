@@ -3,8 +3,8 @@
 Adding a kind of file here is not a new rule: it changes nothing for the languages that were there.
 `verify` counts every published language again, so a change that does touch one is noticed.
 """
-NOT_SOURCE = {"fighter.json", "look.json", "Dockerfile", ".DS_Store", "Cargo.lock", "Package.resolved", "package-lock.json", "caps.lock.cirru", "pion.lock", "pubspec.lock", "manifest.toml", "package.lock", "README.md"}
-OUTPUTS = {"build", "target", "_build", ".mooncakes", ".dart_tool", "zig-out", ".zig-cache", "node_modules", "lib", "testlib", "__pycache__", ".mypy_cache", ".calcit", "changes", "broken"}
+NOT_SOURCE = {"fighter.json", "look.json", "Dockerfile", ".DS_Store", "Cargo.lock", "Package.resolved", "package-lock.json", "caps.lock.cirru", "pion.lock", "pubspec.lock", "manifest.toml", "package.lock", "README.md", "prpl.lock"}
+OUTPUTS = {"build", "target", "_build", ".mooncakes", ".dart_tool", "zig-out", ".zig-cache", "node_modules", "lib", "testlib", "__pycache__", ".mypy_cache", ".calcit", ".prpl", "changes", "broken"}
 
 SLASHES = r"//[^\n]*|/\*.*?\*/"
 QUOTED = r'"(?:\\.|[^"\\\n])*"'
@@ -49,6 +49,7 @@ SYNTAX = {
     ".cpp": (SLASHES, rf"{QUOTED}|{LETTER}"),
     ".tas": (SLASHES, QUOTED),
     **{end: (SLASHES, rf'""".*?"""|{QUOTED}|{LETTER}') for end in (".kt", ".kts", ".goose")},
+    ".prpl": (SLASHES, r"`(?:\\.|[^`\\])*`"),
     ".gleam": (r"//[^\n]*", r'"(?:\\.|[^"\\])*"'),  # a text may go on for many lines
     ".fs": (r"//[^\n]*|\(\*(?!\)).*?\*\)", rf'"""(?:\\.|[^\\])*?"""|{QUOTED}|{LETTER}'),  # (*) is a function
     ".fsproj": (r"<!--.*?-->", QUOTED),

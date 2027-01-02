@@ -1,0 +1,60 @@
+{
+  "name": "PRPL",
+  "url": "https://prpl.sndv.xyz",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Bounds checks, affine ownership, and deterministic arenas with no garbage collector"
+  },
+  "skins": {
+    "clang": {
+      "name": "clang",
+      "how": "Compiled to C11 via prpl --emit-c and Clang with lld for fast dev loops and compact LTO binaries",
+      "tools": [
+        "prpl",
+        "clang"
+      ],
+      "version": "prpl --version",
+      "says": "prpl ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && prpl build --emit-c --tree-shake main.prpl -o build/dev/arena.c && clang -O0 -w -fuse-ld=lld -o build/dev/arena build/dev/arena.c -lm",
+        "test": "prpl test --vm --cached .",
+        "run": "build/dev/arena"
+      },
+      "release": {
+        "build": "mkdir -p build/release && prpl build --emit-c --tree-shake main.prpl -o build/release/arena.c && clang -O3 -march=native -flto -fno-math-errno -DNDEBUG -ffunction-sections -fdata-sections -Wl,--gc-sections -fuse-ld=lld -w -s -o build/release/arena build/release/arena.c -lm",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    },
+    "musl": {
+      "name": "musl",
+      "how": "Compiled to C11 via prpl --emit-c and musl-gcc for static zero-GC binaries",
+      "tools": [
+        "prpl",
+        "musl-gcc"
+      ],
+      "version": "prpl --version",
+      "says": "prpl ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && prpl build --emit-c --tree-shake main.prpl -o build/dev/arena.c && musl-gcc -O0 -w -static -o build/dev/arena build/dev/arena.c -lm",
+        "test": "prpl test --vm --cached .",
+        "run": "build/dev/arena"
+      },
+      "release": {
+        "build": "mkdir -p build/release && prpl build --emit-c --tree-shake main.prpl -o build/release/arena.c && musl-gcc -O3 -march=native -flto=auto -fno-math-errno -DNDEBUG -ffunction-sections -fdata-sections -Wl,--gc-sections -w -static -s -o build/release/arena build/release/arena.c -lm",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

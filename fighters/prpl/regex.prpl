@@ -1,0 +1,150 @@
+fn build_regex_doc(seed: int, n: int, mut doc: int[]): int {
+    let mut d: int[] = [seed & 0xFFFFFFFF]
+    let mut p = 0
+    for i in 0..n {
+        if i > 0 {
+            doc[p] = 32
+            p = p + 1
+        }
+        let kr = next_roll(d[0])
+        d[0] = kr
+        let kind = kr >>> 30
+        p = md_write_word(doc, p, d)
+        if kind == 0 || kind == 2 {
+            let nr = next_roll(d[0])
+            d[0] = nr
+            p = write_uint(doc, p, (nr >>> 20) & 255)
+        }
+        if kind < 3 {
+            doc[p] = 64
+            p = md_write_word(doc, p + 1, d)
+            doc[p] = 46
+            p = p + 1
+            if kind == 2 {
+                doc[p] = 120
+                doc[p + 1] = 121
+                doc[p + 2] = 122
+            } else {
+                let tr = next_roll(d[0])
+                d[0] = tr
+                let t = tr % 3
+                if t == 0 {
+                    doc[p] = 99
+                    doc[p + 1] = 111
+                    doc[p + 2] = 109
+                } else if t == 1 {
+                    doc[p] = 111
+                    doc[p + 1] = 114
+                    doc[p + 2] = 103
+                } else {
+                    doc[p] = 110
+                    doc[p + 1] = 101
+                    doc[p + 2] = 116
+                }
+            }
+            p = p + 3
+        }
+    }
+    return p
+}
+
+fn rx_grp(pat: int[], mut cur: int[], mut lo: int[], mut hi: int[], mut bef: int[], mut ns: int[], start: int): int {
+    let mut ends = 0
+    let mut now = start
+    for cur[0] < pat.len {
+        let c = pat[cur[0]]
+        cur[0] = cur[0] + 1
+        if c == 41 { stop }
+        if c == 40 {
+            now = rx_grp(pat, cur, lo, hi, bef, ns, now)
+        } else if c == 124 {
+            ends = ends | now
+            now = start
+        } else if c == 43 {
+            let idx = ns[0] - 1
+            bef[idx] = bef[idx] | now
+        } else {
+            let mut c_lo = c
+            let mut c_hi = c
+            if c == 91 {
+                c_lo = pat[cur[0]]
+                cur[0] = cur[0] + 1
+                if pat[cur[0]] == 45 {
+                    c_hi = pat[cur[0] + 1]
+                    cur[0] = cur[0] + 2
+                } else {
+                    c_hi = c_lo
+                }
+                cur[0] = cur[0] + 1
+            }
+            let idx = ns[0]
+            lo[idx] = c_lo
+            hi[idx] = c_hi
+            bef[idx] = now
+            now = 1 << idx
+            ns[0] = idx + 1
+        }
+    }
+    return ends | now
+}
+
+fn rx_compile(pat: int[], mut to: int[], mut acc: int[]) {
+    let mut lo = fill(32, 0)
+    let mut hi = fill(32, 0)
+    let mut bef = fill(32, 0)
+    let mut cur: int[] = [0]
+    let mut ns: int[] = [1]
+    let ends = rx_grp(pat, cur, lo, hi, bef, ns, 1)
+    let npos = ns[0]
+    let mut st = fill(32, 0)
+    st[0] = 1
+    let mut m = 1
+    let mut i = 0
+    for i < m {
+        let bset = (st[i] & ends) != 0 ? 1 : st[i]
+        acc[i] = (st[i] & ends) != 0 ? 1 : 0
+        let mut aft = fill(128, 0)
+        for j in 1..npos {
+            if (bef[j] & bset) != 0 {
+                let bit = 1 << j
+                for c in lo[j]..(hi[j] + 1) {
+                    aft[c] = aft[c] | bit
+                }
+            }
+        }
+        let row = i * 128
+        for c in 0..128 {
+            let t = aft[c] | 1
+            let mut k = 0
+            for k < m && st[k] != t { k = k + 1 }
+            if k == m {
+                st[m] = t
+                m = m + 1
+            }
+            to[row + c] = k
+        }
+        i = i + 1
+    }
+}
+
+fn rx_scan(doc: int[], dlen: int, to: int[], acc: int[]): int {
+    let mut total: int = 0
+    let mut s = 0
+    for i in 0..dlen {
+        s = to[(s << 7) + doc[i]]
+        if acc[s] != 0 {
+            total = (total * 31 + (i + 1)) & 0xFFFFFFFF
+        }
+    }
+    return total
+}
+
+fn run_regex(seed: int, n: int): int {
+    let mut doc = fill(n * 24 + 16, 0)
+    let dlen = build_regex_doc(seed, n, doc)
+    let pat = bytes.from_text(`[a-z]+[0-9]+@[a-z]+[.](com|org|net)`)
+    let mut to = fill(32 * 128, 0)
+    let mut acc = fill(32, 0)
+    rx_compile(pat, to, acc)
+    return rx_scan(doc, dlen, to, acc)
+}

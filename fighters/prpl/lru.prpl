@@ -1,0 +1,59 @@
+fn lru_move_tail(mut prev: int[], mut nxt: int[], mut ht: int[], idx: int) {
+    let tail = ht[1]
+    if idx == tail { return }
+    let p = prev[idx]
+    let n = nxt[idx]
+    if p >= 0 { nxt[p] = n } else { ht[0] = n }
+    if n >= 0 { prev[n] = p }
+    prev[idx] = tail
+    nxt[idx] = -1
+    if tail >= 0 { nxt[tail] = idx }
+    ht[1] = idx
+}
+
+fn lru_evict_or_alloc(mut pos: int[], keys: int[], mut prev: int[], mut nxt: int[], mut ht: int[], room: int): int {
+    let mut slot = ht[2]
+    if slot < room {
+        ht[2] = slot + 1
+        return slot
+    }
+    slot = ht[0]
+    pos[keys[slot]] = -1
+    let n = nxt[slot]
+    ht[0] = n
+    if n >= 0 { prev[n] = -1 } else { ht[1] = -1 }
+    return slot
+}
+
+fn run_lru(seed: int, room: int, steps: int): int {
+    let span = room * 2
+    let mut pos = fill(span, -1)
+    let mut keys = fill(room, -1)
+    let mut vals = fill(room, 0)
+    let mut prev = fill(room, -1)
+    let mut nxt = fill(room, -1)
+    let mut ht: int[] = [-1, -1, 0]
+    let mut s = seed & 0xFFFFFFFF
+    let mut total: int = 0
+    for _ in 0..steps {
+        s = next_roll(s)
+        let key = (s >>> 8) % span
+        let idx = pos[key]
+        if idx >= 0 {
+            lru_move_tail(prev, nxt, ht, idx)
+            total = (total * 31 + vals[idx]) & 0xFFFFFFFF
+        } else {
+            let slot = lru_evict_or_alloc(pos, keys, prev, nxt, ht, room)
+            keys[slot] = key
+            vals[slot] = s
+            let tail = ht[1]
+            prev[slot] = tail
+            nxt[slot] = -1
+            if tail >= 0 { nxt[tail] = slot } else { ht[0] = slot }
+            ht[1] = slot
+            pos[key] = slot
+            total = (total * 31 + 1) & 0xFFFFFFFF
+        }
+    }
+    return total
+}

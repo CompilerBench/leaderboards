@@ -1,0 +1,222 @@
+fn wtag2(mut out: int[], p: int, a: int, b: int): int {
+    out[p] = 60
+    out[p + 1] = a
+    out[p + 2] = b
+    out[p + 3] = 62
+    return p + 4
+}
+
+fn wtag_close2(mut out: int[], p: int, a: int, b: int): int {
+    out[p] = 60
+    out[p + 1] = 47
+    out[p + 2] = a
+    out[p + 3] = b
+    out[p + 4] = 62
+    out[p + 5] = 10
+    return p + 6
+}
+
+fn md_write_word(mut out: int[], pos: int, mut d: int[]): int {
+    let r = next_roll(d[0])
+    let n = 3 + (r >>> 30)
+    let mut s = r
+    let mut p = pos
+    for _ in 0..n {
+        s = next_roll(s)
+        out[p] = 97 + ((s >>> 24) & 15)
+        p = p + 1
+    }
+    d[0] = s
+    return p
+}
+
+fn md_write_phrase(mut out: int[], pos: int, mut d: int[]): int {
+    let r = next_roll(d[0])
+    d[0] = r
+    let count = 3 + (r >>> 29)
+    let mut p = pos
+    for i in 0..count {
+        if i > 0 {
+            out[p] = 32
+            p = p + 1
+        }
+        let dr = next_roll(d[0])
+        d[0] = dr
+        let dress = dr >>> 28
+        if dress == 0 {
+            out[p] = 42
+            out[p + 1] = 42
+            p = md_write_word(out, p + 2, d)
+            out[p] = 42
+            out[p + 1] = 42
+            p = p + 2
+        } else if dress == 1 {
+            out[p] = 96
+            p = md_write_word(out, p + 1, d)
+            out[p] = 96
+            p = p + 1
+        } else if dress == 2 {
+            out[p] = 60
+            p = p + 1
+        } else if dress == 3 {
+            out[p] = 38
+            p = p + 1
+        } else {
+            p = md_write_word(out, p, d)
+        }
+    }
+    return p
+}
+
+fn md_write_code_tag(mut out: int[], p: int, open: bool): int {
+    out[p] = 60
+    let mut k = p + 1
+    if !open {
+        out[k] = 47
+        k = k + 1
+    }
+    out[k] = 99
+    out[k + 1] = 111
+    out[k + 2] = 100
+    out[k + 3] = 101
+    out[k + 4] = 62
+    return k + 5
+}
+
+fn md_render_inline(src: int[], start: int, end: int, mut out: int[], pos: int): int {
+    let mut bold = false
+    let mut code = false
+    let mut at = start
+    let mut p = pos
+    for at < end {
+        let c = src[at]
+        if c == 42 && at + 1 < end && src[at + 1] == 42 {
+            bold = !bold
+            out[p] = 60
+            p = p + 1
+            if !bold {
+                out[p] = 47
+                p = p + 1
+            }
+            out[p] = 98
+            out[p + 1] = 62
+            p = p + 2
+            at = at + 2
+        } else if c == 96 {
+            code = !code
+            p = md_write_code_tag(out, p, code)
+            at = at + 1
+        } else if c == 60 {
+            out[p] = 38
+            out[p + 1] = 108
+            out[p + 2] = 116
+            out[p + 3] = 59
+            p = p + 4
+            at = at + 1
+        } else if c == 38 {
+            out[p] = 38
+            out[p + 1] = 97
+            out[p + 2] = 109
+            out[p + 3] = 112
+            out[p + 4] = 59
+            p = p + 5
+            at = at + 1
+        } else {
+            out[p] = c
+            p = p + 1
+            at = at + 1
+        }
+    }
+    return p
+}
+
+fn md_build_doc(seed: int, blocks: int, mut doc: int[]): int {
+    let mut d: int[] = [seed & 0xFFFFFFFF]
+    let mut p = 0
+    for b in 0..blocks {
+        if b > 0 {
+            doc[p] = 10
+            p = p + 1
+        }
+        let kr = next_roll(d[0])
+        d[0] = kr
+        let kind = kr >>> 29
+        if kind == 0 {
+            let lr = next_roll(d[0])
+            d[0] = lr
+            let level = 1 + ((lr >>> 30) % 3)
+            for _ in 0..level {
+                doc[p] = 35
+                p = p + 1
+            }
+            doc[p] = 32
+            p = md_write_phrase(doc, p + 1, d)
+        } else if kind < 4 {
+            doc[p] = 45
+            doc[p + 1] = 32
+            p = md_write_phrase(doc, p + 2, d)
+        } else if kind > 4 {
+            p = md_write_phrase(doc, p, d)
+        }
+    }
+    return p
+}
+
+fn md_render_line(doc: int[], pos: int, end: int, mut out: int[], op: int): int {
+    let llen = end - pos
+    let mut p = op
+    if llen >= 2 && doc[pos] == 45 && doc[pos + 1] == 32 {
+        p = wtag2(out, p, 108, 105)
+        p = md_render_inline(doc, pos + 2, end, out, p)
+        return wtag_close2(out, p, 108, 105)
+    }
+    if llen > 0 && doc[pos] == 35 {
+        let mut lv = 0
+        for pos + lv < end && doc[pos + lv] == 35 { lv = lv + 1 }
+        p = wtag2(out, p, 104, 48 + lv)
+        p = md_render_inline(doc, pos + lv + 1, end, out, p)
+        return wtag_close2(out, p, 104, 48 + lv)
+    }
+    if llen > 0 {
+        out[p] = 60
+        out[p + 1] = 112
+        out[p + 2] = 62
+        p = md_render_inline(doc, pos, end, out, p + 3)
+        out[p] = 60
+        out[p + 1] = 47
+        out[p + 2] = 112
+        out[p + 3] = 62
+        out[p + 4] = 10
+        return p + 5
+    }
+    return p
+}
+
+fn run_markdown(seed: int, blocks: int): int {
+    let mut doc = fill(blocks * 120 + 16, 0)
+    let n = md_build_doc(seed, blocks, doc)
+    let mut out = fill(n * 3 + blocks * 16 + 32, 0)
+    let mut op = 0
+    let mut listed = false
+    let mut pos = 0
+    for pos <= n {
+        let mut end = pos
+        for end < n && doc[end] != 10 { end = end + 1 }
+        let item = (end - pos) >= 2 && doc[pos] == 45 && doc[pos + 1] == 32
+        if item != listed {
+            if item {
+                op = wtag2(out, op, 117, 108)
+                out[op] = 10
+                op = op + 1
+            } else {
+                op = wtag_close2(out, op, 117, 108)
+            }
+            listed = item
+        }
+        op = md_render_line(doc, pos, end, out, op)
+        if end == n { stop }
+        pos = end + 1
+    }
+    if listed { op = wtag_close2(out, op, 117, 108) }
+    return fnv_bytes_n(out, op)
+}

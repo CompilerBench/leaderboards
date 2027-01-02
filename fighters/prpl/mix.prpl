@@ -1,0 +1,8 @@
+fn run_mix(seed: int, steps: int): int {
+    let mut x: int = seed & 0xFFFFFFFF
+    for i in 0..steps {
+        x = ((x xor (x >>> 13)) * 1597334677) & 0xFFFFFFFF
+        x = ((x xor (x >>> 15)) + (i xor 2654435761)) & 0xFFFFFFFF
+    }
+    return x
+}

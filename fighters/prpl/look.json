@@ -1,0 +1,77 @@
+{
+  "color": "#a855f7",
+  "tile": "#181024",
+  "paint": "tile",
+  "tags": {
+    "runs": ["native"],
+    "built": ["c", "gcc"],
+    "memory": ["ownership", "arenas"],
+    "style": ["imperative"]
+  },
+  "skins": {
+    "clang": {
+      "tags": {
+        "built": ["c", "llvm"]
+      }
+    }
+  },
+  "entrance": "cannon",
+  "victory": "swagger",
+  "defeat": "tantrum",
+  "moves": {
+    "arena-drop": {
+      "name": "Arena Drop",
+      "feature": "Deterministic arenas, zero GC",
+      "icon": "blocks",
+      "script": "leap hammer|slamdown backflip",
+      "fx": [
+        "drop shape=crate size=1.5 x3/140 > quake + shockwave"
+      ]
+    },
+    "proof-slash": {
+      "name": "Proof Slash",
+      "feature": "Compile-time bounds and ownership",
+      "icon": "checks",
+      "script": "flourish blink uppercut",
+      "fx": [
+        "runes color=gold",
+        "slash color=gold > $boom"
+      ]
+    },
+    "unboxed-rush": {
+      "name": "Unboxed Rush",
+      "feature": "Unboxed machine-scalar hot loops",
+      "icon": "split",
+      "script": "crouch dash roundhouse",
+      "fx": [
+        "clones n=3",
+        "swarm color=white > blast + speedlines"
+      ]
+    }
+  },
+  "lines": {
+    "enter": [
+      "Deterministic arenas ready.",
+      "Human authored, agent verified.",
+      "No garbage collector, no surprises."
+    ],
+    "taunt": [
+      "Your heap looks paused. Need an arena?"
+    ],
+    "hit": [
+      "Proved at compile time.",
+      "Unboxed and right on target."
+    ],
+    "hurt": [
+      "That slipped past my guard!",
+      "Rechecking the invariant!"
+    ],
+    "win": [
+      "Clean exit. Zero garbage left behind.",
+      "Verified and delivered."
+    ],
+    "lose": [
+      "Logging a counterexample. I will be back."
+    ]
+  }
+}

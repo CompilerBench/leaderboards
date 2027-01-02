@@ -1,0 +1,6 @@
+@unit
+test `matrix` {
+    assert(run_matrix(1, 8) == 0x1937b450, `matrix 1 8`)
+    assert(run_matrix(9, 8) == 0x3716b440, `matrix 9 8`)
+    assert(run_matrix(2026, 8) == 0x26c7cb53, `matrix 2026 8`)
+}

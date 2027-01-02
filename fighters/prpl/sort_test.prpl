@@ -1,0 +1,6 @@
+@unit
+test `sort` {
+    assert(run_sort(1, 100) == 0x4469fb69, `sort 1 100`)
+    assert(run_sort(9, 100) == 0xf1ab87d8, `sort 9 100`)
+    assert(run_sort(2026, 100) == 0xd0eca2f6, `sort 2026 100`)
+}

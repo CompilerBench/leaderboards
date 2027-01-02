@@ -1,0 +1,30 @@
+fn tree_sum(mut vals: int[], seed: int, depth: int): int {
+    vals[0] = seed & 0xFFFFFFFF
+    let internal = (1 << depth) - 1
+    for i in 0..internal {
+        let v = vals[i]
+        let base = (v * 1664525 + 1013904223) & 0xFFFFFFFF
+        vals[i * 2 + 1] = base
+        vals[i * 2 + 2] = (base + 1) & 0xFFFFFFFF
+    }
+    let mut i = internal - 1
+    for i >= 0 {
+        let a = vals[i * 2 + 1]
+        let b = vals[i * 2 + 2]
+        vals[i] = (((a * 31) xor b) + vals[i]) & 0xFFFFFFFF
+        i = i - 1
+    }
+    return vals[0]
+}
+
+fn run_trees(seed: int, depth: int, rounds: int): int {
+    let nodes = (1 << (depth + 1)) - 1
+    let mut keep_buf = fill(nodes, 0)
+    let keep = tree_sum(keep_buf, seed, depth)
+    let mut work = fill(nodes, 0)
+    let mut total: int = 0
+    for r in 0..rounds {
+        total = (total * 33 + tree_sum(work, (seed + r) & 0xFFFFFFFF, depth)) & 0xFFFFFFFF
+    }
+    return (total xor keep) & 0xFFFFFFFF
+}

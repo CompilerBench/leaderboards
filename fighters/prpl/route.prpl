@@ -1,0 +1,69 @@
+fn route_unlink(mut head: int[], mut prev: int[], mut next: int[], v: int, ob: int) {
+    let pv = prev[v]
+    let nv = next[v]
+    if pv >= 0 { next[pv] = nv } else { head[ob] = nv }
+    if nv >= 0 { prev[nv] = pv }
+}
+
+fn route_push(mut head: int[], mut prev: int[], mut next: int[], v: int, nb: int) {
+    let h = head[nb]
+    prev[v] = -1
+    next[v] = h
+    if h >= 0 { prev[h] = v }
+    head[nb] = v
+}
+
+fn run_route(seed: int, n: int): int {
+    let mut to = fill(n * 5, 0)
+    let mut cost = fill(n * 5, 0)
+    let mut s = seed & 0xFFFFFFFF
+    for i in 0..n {
+        let base = i * 5
+        for e in 0..4 {
+            s = next_roll(s)
+            to[base + e] = s % n
+            s = next_roll(s)
+            cost[base + e] = 1 + (s >>> 24)
+        }
+        to[base + 4] = (i + 1) % n
+        cost[base + 4] = 200
+    }
+    let inf: int = 1000000000000
+    let mut dist = fill(n, inf)
+    dist[0] = 0
+    let mut head = fill(512, -1)
+    let mut prev = fill(n, -1)
+    let mut next = fill(n, -1)
+    head[0] = 0
+    let mut rem = 1
+    let mut cur = 0
+    for rem > 0 {
+        for head[cur & 511] < 0 { cur = cur + 1 }
+        let b = cur & 511
+        let u = head[b]
+        let nu = next[u]
+        head[b] = nu
+        if nu >= 0 { prev[nu] = -1 }
+        next[u] = -1
+        rem = rem - 1
+        let d = dist[u]
+        let base = u * 5
+        for e in 0..5 {
+            let v = to[base + e]
+            let nd = d + cost[base + e]
+            let od = dist[v]
+            if nd < od {
+                if od < inf {
+                    route_unlink(head, prev, next, v, od & 511)
+                    rem = rem - 1
+                }
+                dist[v] = nd
+                route_push(head, prev, next, v, nd & 511)
+                rem = rem + 1
+            }
+        }
+    }
+    let mut total: int = 0
+    for i in 0..n { total = (total * 31 + dist[i]) & 0xFFFFFFFF }
+    return total
+}

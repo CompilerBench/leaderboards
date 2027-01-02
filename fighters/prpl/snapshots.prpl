@@ -1,0 +1,59 @@
+fn snap_insert(mut keys: int[], mut born: int[], mut left: int[], mut right: int[], mut sz: int[], key: int, ver: int) {
+    let n = sz[0]
+    if n == 0 {
+        keys[0] = key
+        born[0] = ver
+        sz[0] = 1
+        return
+    }
+    let mut at = 0
+    for keys[at] != key {
+        if key < keys[at] {
+            if left[at] < 0 {
+                let nid = sz[0]
+                left[at] = nid
+                keys[nid] = key
+                born[nid] = ver
+                sz[0] = nid + 1
+            }
+            at = left[at]
+        } else {
+            if right[at] < 0 {
+                let nid = sz[0]
+                right[at] = nid
+                keys[nid] = key
+                born[nid] = ver
+                sz[0] = nid + 1
+            }
+            at = right[at]
+        }
+    }
+}
+
+fn run_snapshots(seed: int, n: int): int {
+    let mut keys = fill(n, 0)
+    let mut born = fill(n, 0)
+    let mut left = fill(n, -1)
+    let mut right = fill(n, -1)
+    let mut sz: int[] = [0]
+    let mut s = seed & 0xFFFFFFFF
+    for i in 0..n {
+        s = next_roll(s)
+        snap_insert(keys, born, left, right, sz, s >>> 12, i)
+    }
+    let mut total: int = 0
+    for _ in 0..n {
+        s = next_roll(s)
+        let version = s % n
+        s = next_roll(s)
+        let key = s >>> 12
+        let mut at = 0
+        let mut last = 0
+        for at >= 0 && born[at] <= version {
+            last = keys[at]
+            if key == last { at = -1 } else if key < last { at = left[at] } else { at = right[at] }
+        }
+        total = (total * 31 + last) & 0xFFFFFFFF
+    }
+    return total
+}

@@ -1,0 +1,131 @@
+fn json_wstr(mut buf: int[], p: int, s: int[]): int {
+    let mut k = p
+    for i in 0..s.len {
+        buf[k] = s[i]
+        k = k + 1
+    }
+    return k
+}
+
+fn json_build(seed: int, n: int, mut buf: int[]): int {
+    let mut d: int[] = [seed & 0xFFFFFFFF]
+    let k_id = [123, 34, 105, 100, 34, 58]
+    let k_name = [44, 34, 110, 97, 109, 101, 34, 58, 34]
+    let k_score = [34, 44, 34, 115, 99, 111, 114, 101, 34, 58]
+    let k_good = [44, 34, 103, 111, 111, 100, 34, 58]
+    let k_true = [116, 114, 117, 101]
+    let k_false = [102, 97, 108, 115, 101]
+    let k_tags = [44, 34, 116, 97, 103, 115, 34, 58, 91]
+    let mut p = 0
+    buf[p] = 91
+    p = p + 1
+    for i in 0..n {
+        if i > 0 {
+            buf[p] = 44
+            p = p + 1
+        }
+        p = json_wstr(buf, p, k_id)
+        p = write_uint(buf, p, i)
+        p = json_wstr(buf, p, k_name)
+        p = md_write_word(buf, p, d)
+        p = json_wstr(buf, p, k_score)
+        let sr = next_roll(d[0])
+        d[0] = sr
+        p = write_uint(buf, p, sr >>> 12)
+        p = json_wstr(buf, p, k_good)
+        let gr = next_roll(d[0])
+        d[0] = gr
+        p = (gr >>> 31) == 1 ? json_wstr(buf, p, k_true) : json_wstr(buf, p, k_false)
+        p = json_wstr(buf, p, k_tags)
+        let tr = next_roll(d[0])
+        d[0] = tr
+        let tcount = tr >>> 30
+        for t in 0..tcount {
+            if t > 0 {
+                buf[p] = 44
+                p = p + 1
+            }
+            buf[p] = 34
+            p = md_write_word(buf, p + 1, d)
+            buf[p] = 34
+            p = p + 1
+        }
+        buf[p] = 93
+        buf[p + 1] = 125
+        p = p + 2
+    }
+    buf[p] = 93
+    return p + 1
+}
+
+fn json_skip_str(buf: int[], p: int): int {
+    let mut i = p + 1
+    for buf[i] != 34 { i = i + 1 }
+    return i + 1
+}
+
+fn json_read_uint(buf: int[], mut cur: int[]): int {
+    let mut p = cur[0]
+    let mut v = 0
+    for buf[p] >= 48 && buf[p] <= 57 {
+        v = v * 10 + (buf[p] - 48)
+        p = p + 1
+    }
+    cur[0] = p
+    return v
+}
+
+fn json_parse_tags(buf: int[], mut cur: int[]): int {
+    let mut p = cur[0] + 1
+    let mut tlen = 0
+    for buf[p] != 93 {
+        if buf[p] == 44 { p = p + 1 }
+        p = json_skip_str(buf, p)
+        tlen = tlen + 1
+    }
+    cur[0] = p + 1
+    return tlen
+}
+
+fn json_parse_obj(buf: int[], mut cur: int[]): int {
+    cur[0] = cur[0] + 1
+    let mut id = 0
+    let mut nlen = 0
+    let mut score = 0
+    let mut good = false
+    let mut tlen = 0
+    for buf[cur[0]] != 125 {
+        if buf[cur[0]] == 44 { cur[0] = cur[0] + 1 }
+        let key = buf[cur[0] + 1]
+        cur[0] = json_skip_str(buf, cur[0]) + 1
+        if key == 105 {
+            id = json_read_uint(buf, cur)
+        } else if key == 110 {
+            let q = json_skip_str(buf, cur[0])
+            nlen = q - cur[0] - 2
+            cur[0] = q
+        } else if key == 115 {
+            score = json_read_uint(buf, cur)
+        } else if key == 103 {
+            good = buf[cur[0]] == 116
+            cur[0] = cur[0] + (good ? 4 : 5)
+        } else {
+            tlen = json_parse_tags(buf, cur)
+        }
+    }
+    cur[0] = cur[0] + 1
+    return id + nlen + tlen + (good ? score : 0)
+}
+
+fn run_json(seed: int, n: int): int {
+    let mut buf = fill(n * 96 + 16, 0)
+    let blen = json_build(seed, n, buf)
+    let mut cur: int[] = [1]
+    let mut total: int = 0
+    for cur[0] < blen && buf[cur[0]] != 93 {
+        if buf[cur[0]] == 44 { cur[0] = cur[0] + 1 }
+        let val = json_parse_obj(buf, cur)
+        total = (total * 31 + val) & 0xFFFFFFFF
+    }
+    return total
+}

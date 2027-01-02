@@ -1,0 +1,30 @@
+fn run_sort(seed: int, n: int): int {
+    let mut keys = fill(n, 0)
+    let mut counts = fill(4096, 0)
+    let mut s = seed & 0xFFFFFFFF
+    for i in 0..n {
+        s = next_roll(s)
+        let k = s >>> 20
+        keys[i] = k
+        counts[k] = counts[k] + 1
+    }
+    let mut pos = fill(4096, 0)
+    let mut acc = 0
+    for b in 0..4096 {
+        pos[b] = acc
+        acc = acc + counts[b]
+    }
+    let mut order = fill(n, 0)
+    for i in 0..n {
+        let k = keys[i]
+        let p = pos[k]
+        order[p] = i
+        pos[k] = p + 1
+    }
+    let mut total: int = 0
+    for i in 0..n {
+        let id = order[i]
+        total = (total * 31 + (id xor keys[id])) & 0xFFFFFFFF
+    }
+    return total
+}

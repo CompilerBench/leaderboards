@@ -1,0 +1,49 @@
+use `std/bytes`
+
+fn next_roll(x: int): int {
+    return (x * 1664525 + 1013904223) & 0xFFFFFFFF
+}
+
+fn fnv_bytes_n(bs: int[], n: int): int {
+    let mut h: int = 2166136261
+    for i in 0..n {
+        h = ((h xor bs[i]) * 16777619) & 0xFFFFFFFF
+    }
+    return h
+}
+
+fn fnv_bytes(bs: int[]): int {
+    return fnv_bytes_n(bs, bs.len)
+}
+
+fn fnv_text(s: text): int {
+    return fnv_bytes(bytes.from_text(s))
+}
+
+fn next_word(mut d: int[]): text {
+    let letters = `abcdefghijklmnop`
+    let r = next_roll(d[0])
+    d[0] = r
+    let n = 3 + (r >>> 30)
+    let mut out = ``
+    let mut s = r
+    for _ in 0..n {
+        s = next_roll(s)
+        let idx = (s >>> 24) & 15
+        out = `{out}{letters[idx..idx + 1]}`
+    }
+    d[0] = s
+    return out
+}
+
+fn to_hex8(v: int): text {
+    let digits = `0123456789abcdef`
+    let mut out = ``
+    let mut shift = 28
+    for shift >= 0 {
+        let nib = (v >>> shift) & 15
+        out = `{out}{digits[nib..nib + 1]}`
+        shift = shift - 4
+    }
+    return out
+}

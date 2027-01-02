@@ -1,0 +1,63 @@
+use `std/os`
+use `std/text`
+
+fn dispatch_a(job: text, seed: int, a: int, b: int): int {
+    if job == `mix` { return run_mix(seed, a) }
+    if job == `nbody` { return run_nbody(seed, a) }
+    if job == `matrix` { return run_matrix(seed, a) }
+    if job == `sieve` { return run_sieve(seed, a) }
+    if job == `sort` { return run_sort(seed, a) }
+    if job == `words` { return run_words(seed, a) }
+    if job == `route` { return run_route(seed, a) }
+    if job == `life` { return run_life(seed, a, b) }
+    return -1
+}
+
+fn dispatch_b(job: text, seed: int, a: int, b: int): int {
+    if job == `trees` { return run_trees(seed, a, b) }
+    if job == `shapes` { return run_shapes(seed, a) }
+    if job == `lru` { return run_lru(seed, a, b) }
+    if job == `snapshots` { return run_snapshots(seed, a) }
+    if job == `parse` { return run_parse(seed, a, b) }
+    if job == `vm` { return run_vm(seed, a) }
+    if job == `markdown` { return run_markdown(seed, a) }
+    if job == `squeeze` { return run_squeeze(seed, a) }
+    return -1
+}
+
+fn dispatch_c(job: text, seed: int, a: int, b: int): int {
+    if job == `regex` { return run_regex(seed, a) }
+    if job == `bigint` { return run_bigint(seed, a, b) }
+    if job == `json` { return run_json(seed, a) }
+    if job == `digest` { return run_digest(seed, a, b) }
+    if job == `csv` { return run_csv(seed, a) }
+    if job == `base64` { return run_base64(seed, a) }
+    if job == `dates` { return run_dates(seed, a) }
+    if job == `files` { return run_files(seed, a) }
+    return 0
+}
+
+fn dispatch(job: text, seed: int, a: int, b: int): int {
+    let ra = dispatch_a(job, seed, a, b)
+    if ra >= 0 { return ra }
+    let rb = dispatch_b(job, seed, a, b)
+    if rb >= 0 { return rb }
+    return dispatch_c(job, seed, a, b)
+}
+
+for true {
+    let line = read_line() or stop
+    let trimmed = text.trim(line)
+    if trimmed.len == 0 {
+        skip
+    }
+    let parts = text.split(trimmed, ` `)
+    if parts.len < 3 {
+        skip
+    }
+    let seed = int(parts[1]) or 0
+    let a = int(parts[2]) or 0
+    let b = parts.len >= 4 ? (int(parts[3]) or 0) : 0
+    let ans = dispatch(parts[0], seed, a, b)
+    os.stdout_write(`{to_hex8(ans)}\n`)
+}
