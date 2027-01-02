@@ -25,13 +25,13 @@ const { data, picks } = arena
 
 const all = computed(() => sections(data, picks[0]))
 const query = ref('')
-const only = ref<'all' | 'new' | 'bad' | 'open'>('all')
+const only = ref<'all' | 'bad' | 'open'>('all')
 interface Mark { ok?: boolean; note?: string }
 const marks = reactive<Record<string, Mark>>({})
 try { Object.assign(marks, JSON.parse(recall('review') ?? '{}')) } catch { /* not ours */ }
 const save = () => keep('review', JSON.stringify(marks))
 const fits = (i: Item) => i.id.toLowerCase().includes(query.value.toLowerCase())
-  && (only.value === 'all' || (only.value === 'new' ? i.fresh : only.value === 'bad' ? marks[i.id]?.ok === false : marks[i.id]?.ok === undefined))
+  && (only.value === 'all' || (only.value === 'bad' ? marks[i.id]?.ok === false : marks[i.id]?.ok === undefined))
 const shown = computed(() => all.value.map((s) => ({ ...s, items: s.items.filter(fits) })).filter((s) => s.items.length))
 const line = computed(() => shown.value.flatMap((s) => s.items))
 
@@ -99,12 +99,12 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', key); bout.reset()
     <aside>
       <header>
         <input v-model="query" type="search" placeholder="Find a move" aria-label="Find a move">
-        <div class="row"><button v-for="(label, k) in { all: 'All', new: 'New', open: 'Not judged', bad: 'Bad' }" :key="k" type="button" :aria-pressed="only === k" @click="only = k">{{ label }}</button></div>
+        <div class="row"><button v-for="(label, k) in { all: 'All', open: 'Not judged', bad: 'Bad' }" :key="k" type="button" :aria-pressed="only === k" @click="only = k">{{ label }}</button></div>
       </header>
       <div ref="list" class="list">
         <section v-for="s in shown" :key="s.title">
           <h2>{{ s.title }} <small>{{ s.about }}</small></h2>
-          <button v-for="i in s.items" :key="i.id" type="button" data-piece :class="{ now: now?.id === i.id, good: marks[i.id]?.ok, bad: marks[i.id]?.ok === false, noted: marks[i.id]?.note }" :title="i.note" @click="play(i)">{{ i.name }}<em v-if="i.fresh">new</em></button>
+          <button v-for="i in s.items" :key="i.id" type="button" data-piece :class="{ now: now?.id === i.id, good: marks[i.id]?.ok, bad: marks[i.id]?.ok === false, noted: marks[i.id]?.note }" :title="i.note" @click="play(i)">{{ i.name }}</button>
         </section>
         <p v-if="!shown.length">Nothing here.</p>
       </div>
@@ -151,7 +151,6 @@ button:disabled { opacity: .45; }
 .good { box-shadow: inset 0 -3px #3ecf7a; }
 .bad { box-shadow: inset 0 -3px #ff5a5a; }
 .noted::after { content: " ✎"; }
-em { margin-left: .35rem; font-size: .7rem; font-style: normal; opacity: .7; }
 kbd { opacity: .6; font: inherit; font-weight: 400; }
 main { overflow-y: auto; padding: 1rem; }
 .ring { overflow: hidden; border: 1px solid var(--border); border-radius: .9rem; }

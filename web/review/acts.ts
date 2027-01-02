@@ -4,7 +4,7 @@ import type { Round } from '../src/lib/bout'
 import type { ArenaData, Fighter } from '../src/lib/types'
 import { seq, wait } from '../src/motion/clip'
 import type { Clip } from '../src/motion/clip'
-import { BARE, DEFEATS, ENTRANCES, GROUPS, KIN, POSES, VICTORIES, clash, perform, trade } from '../src/motion/moves'
+import { BARE, DEFEATS, ENTRANCES, GROUPS, POSES, VICTORIES, clash, perform, trade } from '../src/motion/moves'
 import type { Defense, Scene } from '../src/motion/moves'
 import { EFFECTS, direct, flair } from '../src/motion/show'
 import type { Cue } from '../src/motion/show'
@@ -15,18 +15,12 @@ import type { Breakout } from '../src/motion/ultimate'
 export type Act =
   | { kind: 'swing'; round: Round; scene: Scene; cues: Cue[]; pose?: Clip; finale?: Breakout }
   | { kind: 'walk' | 'win' | 'ko'; name: string }
-export interface Item { id: string; name: string; note: string; fresh: boolean; act: () => Act }
+export interface Item { id: string; name: string; note: string; act: () => Act }
 export interface Section { title: string; about: string; items: Item[] }
 
 const round = (more: Partial<Round>): Round => ({ axis: 0, attacker: 0, scored: true, special: null, margin: '', power: 0.25, big: false, head: '', line: '', log: '', ...more })
 /** Exactly this script: no relatives, no luck. */
 const exact = (script: string) => perform(script, Math.random, true)
-const FRESH = new Set([
-  ...Object.values(KIN).flat(),
-  ...'timber bobble accordion topspin splits rattled yawn dustoff toetap shadowbox airguitar squats'.split(' '),
-  ...'warp aurora disco petals fog pixel peel melt dent'.split(' '),
-  ...'cartwheelin moonwalkin surf jackinbox spindown unfold robot floss shredder backflips nap barbell balloon sulk drain snore'.split(' '),
-])
 /** What has to go around a word so that it makes sense. */
 const AROUND: Record<string, (name: string) => string> = {
   windup: (w) => `${w} dash jab hopback`, approach: (w) => `${w} jab hopback`, strike: (w) => `dash ${w} hopback`, cast: (w) => w, exit: (w) => `dash jab ${w}`, idle: (w) => w,
@@ -70,7 +64,7 @@ export function sections(data: ArenaData, me: Fighter): Section[] {
   const any = () => own[Math.floor(Math.random() * own.length)] ?? null
   const scripts = data.fighters.flatMap((f) => Object.values(f.moves))
   const uses = (word: string, where: 'script' | 'fx') => scripts.filter((m) => new RegExp(`(^|[^\\w$@=])${word}(?![\\w=])`).test([m[where]].flat().join(' '))).length
-  const item = (section: string, name: string, note: string, act: () => Act, fresh = false): Item => ({ id: `${section}/${name}`, name, note, fresh, act })
+  const item = (section: string, name: string, note: string, act: () => Act): Item => ({ id: `${section}/${name}`, name, note, act })
 
   return [
     { title: 'Attacks', about: 'the four kinds, as a fight shows them', items: [
@@ -81,22 +75,22 @@ export function sections(data: ArenaData, me: Fighter): Section[] {
     ] },
     { title: 'Breaks out of the ring', about: 'about 11%, once per fight. Any move that does this, and a different one each time', items: ULTIMATES.map((name) => {
       const some = data.fighters.flatMap((f) => specials(f)).filter((s) => breakout(s.move, combos).name === name)
-      return item('breakout', name, `${some.length} special moves do this`, () => { const s = some[Math.floor(Math.random() * some.length)] ?? null; return real(round({ margin: '38×', power: 0.99, big: true, special: s, head: s?.name ?? name }), combos, true) }, FRESH.has(name))
+      return item('breakout', name, `${some.length} special moves do this`, () => { const s = some[Math.floor(Math.random() * some.length)] ?? null; return real(round({ margin: '38×', power: 0.99, big: true, special: s, head: s?.name ?? name }), combos, true) })
     }) },
     { title: `Breakouts of ${me.name}`, about: 'its own moves', items: own.map((s) => item(`breakout ${me.lang}`, s.name, `${breakout(s.move, combos).name}: ${s.move.script} · ${s.move.fx.join(' · ')}`, () => real(round({ margin: '38×', power: 0.99, big: true, special: s, head: s.name }), combos, true))) },
     { title: `Special moves of ${me.name}`, about: 'as a big win', items: own.map((s) => item(`special ${me.lang}`, s.name, s.move.script, () => real(round({ margin: '5.6×', power: 0.94, big: true, special: s, head: s.name }), combos))) },
     ...Object.entries(GROUPS).map(([group, words]): Section => ({
       title: group, about: ABOUT[group] ?? '',
-      items: Object.keys(words).map((name) => item(group, name, `named by ${uses(name, 'script')} special moves`, () => body(group, name), FRESH.has(name))),
+      items: Object.keys(words).map((name) => item(group, name, `named by ${uses(name, 'script')} special moves`, () => body(group, name))),
     })),
     ...(['windup', 'travel', 'payoff', 'mood'] as const).map((role): Section => ({
       title: `Effects: ${role}`, about: { windup: 'before the blow', travel: 'on its way', payoff: 'where it lands', mood: 'all around' }[role],
-      items: Object.entries(EFFECTS).filter(([, e]) => e.role === role).map(([name]) => item('effect', name, `named by ${uses(name, 'fx')} special moves`, () => effect(name, role, combos), FRESH.has(name))),
+      items: Object.entries(EFFECTS).filter(([, e]) => e.role === role).map(([name]) => item('effect', name, `named by ${uses(name, 'fx')} special moves`, () => effect(name, role, combos))),
     })),
     { title: 'Combos', about: 'effects that go together', items: Object.entries(combos).map(([name, line]) => item('combo', `$${name}`, line, () => effect(`$${name}`, 'payoff', combos))) },
-    { title: 'Walking on', about: '', items: Object.keys(ENTRANCES).map((name) => item('entrance', name, '', () => ({ kind: 'walk', name }), FRESH.has(name))) },
-    { title: 'Winning', about: '', items: Object.keys(VICTORIES).map((name) => item('victory', name, '', () => ({ kind: 'win', name }), FRESH.has(name))) },
-    { title: 'Losing', about: '', items: Object.keys(DEFEATS).map((name) => item('defeat', name, '', () => ({ kind: 'ko', name }), FRESH.has(name))) },
+    { title: 'Walking on', about: '', items: Object.keys(ENTRANCES).map((name) => item('entrance', name, '', () => ({ kind: 'walk', name }))) },
+    { title: 'Winning', about: '', items: Object.keys(VICTORIES).map((name) => item('victory', name, '', () => ({ kind: 'win', name }))) },
+    { title: 'Losing', about: '', items: Object.keys(DEFEATS).map((name) => item('defeat', name, '', () => ({ kind: 'ko', name }))) },
   ].filter((s) => s.items.length)
 }
 export { CUT_MS }
