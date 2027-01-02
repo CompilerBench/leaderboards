@@ -14,6 +14,8 @@ async function sync() {
   if (!sheet.value?.open) sheet.value?.showModal()
 }
 function closed() {
+  // The browser says so a moment later. By then it may be open again.
+  if (sheet.value?.open) return
   open.value = false
   emit('close')
 }

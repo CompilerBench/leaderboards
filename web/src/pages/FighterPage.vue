@@ -1080,16 +1080,22 @@ onBeforeUnmount(() => {
   height: 2.2rem;
   min-height: 0;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: .5rem;
-  background: rgb(0 0 0/.2);
+  border: 1px solid color-mix(in srgb, var(--teal) 35%, var(--border));
+  border-radius: .35rem;
+  background: linear-gradient(180deg, rgb(255 255 255/.1), rgb(0 0 0/.25)), var(--card);
   color: var(--ink);
+  transform: skewX(-8deg);
   cursor: pointer;
 }
 
 :is(.turn, .step) button:hover {
   border-color: var(--teal);
   color: var(--teal);
+  box-shadow: 0 0 .8rem color-mix(in srgb, var(--glow) 60%, transparent);
+}
+
+:is(.turn, .step) button:active {
+  transform: skewX(-8deg) scale(.92);
 }
 
 :is(.turn, .step) svg {

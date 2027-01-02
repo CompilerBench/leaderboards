@@ -87,7 +87,7 @@ async function step(way: number) {
   await nextTick()
   const [box, mine] = [list.value!, list.value!.querySelector('[aria-pressed=true]')!.parentElement!]
   // No further than it has to go.
-  box.scrollTop = Math.max(mine.offsetTop + mine.offsetHeight - box.clientHeight, Math.min(box.scrollTop, mine.offsetTop))
+  box.scrollTop = Math.max(mine.offsetTop + mine.offsetHeight + 30 - box.clientHeight, Math.min(box.scrollTop, mine.offsetTop - 10))
 }
 defineExpose({ step })
 /** Everybody slides from where they were to where they are now. Whoever was out of sight comes in from the edge. */
@@ -118,7 +118,7 @@ watch([reading, named, () => props.job], async () => {
       </div>
       <ol ref="list" :aria-label="t('page.job.field')">
         <li v-for="r in rows" :key="r.f.id" :class="{ me: r.f === fighter }" :style="{ '--c': r.f.color }">
-          <button type="button" :aria-pressed="author === r.f" :title="t('page.job.read', { name: r.f.name })" @click="author = r.f"><i>{{ r.n === Infinity ? '' : r.nth }}</i><LogoMark :fighter="r.f" :data-face="null" /><b>{{ r.f.name }}</b><span class="meter"><s :style="{ transform: `scaleX(${r.fill})` }" /></span><em>{{ r.value }}</em></button>
+          <button type="button" :aria-pressed="author === r.f" :data-place="r.n === Infinity ? null : r.nth" :title="t('page.job.read', { name: r.f.name })" @click="author = r.f"><i>{{ r.n === Infinity ? '' : r.nth }}</i><LogoMark :fighter="r.f" :data-face="null" /><b>{{ r.f.name }}</b><span class="meter"><s :style="{ transform: `scaleX(${r.fill})` }" /></span><em>{{ r.value }}</em></button>
         </li>
       </ol>
     </div>
@@ -166,12 +166,15 @@ watch([reading, named, () => props.job], async () => {
 }
 
 .job .readings button {
+  position: relative;
+  isolation: isolate;
   display: grid;
   justify-items: start;
   gap: .1rem;
   min-height: 0;
-  padding: .45rem .6rem;
-  background: rgb(0 0 0/.2);
+  padding: .5rem .75rem;
+  border: 0;
+  background: none;
 }
 
 .job .readings b {
@@ -184,20 +187,16 @@ watch([reading, named, () => props.job], async () => {
   text-align: left;
 }
 
-.job [aria-pressed=true] {
-  border-color: color-mix(in srgb, var(--c) 70%, #fff);
-  background: color-mix(in srgb, var(--c) 22%, transparent);
-}
-
 .job ol {
   position: relative;
   flex: 1;
   min-height: 0;
   display: grid;
   align-content: start;
-  gap: .15rem;
-  margin: 0;
-  padding: 0 .3rem 0 0;
+  gap: .32rem;
+  margin: 0 -.4rem 0 -.6rem;
+  padding: .4rem .9rem 1.6rem .6rem;
+  mask: linear-gradient(transparent, #000 .5rem calc(100% - 1.8rem), transparent);
   list-style: none;
   overflow: hidden auto;
 }
@@ -210,31 +209,79 @@ watch([reading, named, () => props.job], async () => {
 
 .job li button {
   display: grid;
-  grid-template-columns: 1.5rem 1.5rem minmax(0, 1fr) 6.5rem 4.4rem;
+  grid-template-columns: 1.9rem 1.9rem minmax(0, 1fr) 6rem 4.6rem;
   align-items: center;
-  gap: .5rem;
+  gap: .6rem;
   width: 100%;
-  min-height: 2.1rem;
-  padding: .15rem .5rem .15rem .2rem;
-  border-color: transparent;
+  min-height: 2.6rem;
+  padding: .2rem .7rem .2rem .3rem;
+  border-left: .24rem solid var(--c);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 24%, var(--card)), var(--card) 48%);
   text-align: left;
 }
 
 .job .me button {
-  background: color-mix(in srgb, var(--c) 18%, transparent);
+  border-color: color-mix(in srgb, var(--c) 60%, var(--border));
+  border-left-color: #fff;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 46%, var(--card)), color-mix(in srgb, var(--c) 14%, var(--card)) 70%);
+}
+
+/* The plates lean like the buttons of the arena do. Sorted by name, the list still shows the number that is outlined. */
+.job .readings button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: linear-gradient(180deg, rgb(255 255 255/.07), rgb(0 0 0/.22)), var(--card);
+  transform: skewX(-6deg);
+}
+
+.job .readings .shown::before {
+  border-color: color-mix(in srgb, var(--c) 55%, var(--border));
+}
+
+.job .readings [aria-pressed=true]::before {
+  border-color: color-mix(in srgb, var(--c) 50%, #fff);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff 4%), color-mix(in srgb, var(--c) 48%, #000));
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--c) 55%, transparent);
+}
+
+.job .readings [aria-pressed=true] small {
+  color: rgb(255 255 255/.86);
+}
+
+.job li [aria-pressed=true] {
+  border-color: color-mix(in srgb, var(--c) 60%, #fff);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 62%, var(--card)), color-mix(in srgb, var(--c) 26%, var(--card)));
+  box-shadow: 0 0 .9rem color-mix(in srgb, var(--c) 50%, transparent);
+}
+
+.job li [data-place="1"] i {
+  color: #ffd977;
+  text-shadow: 0 0 .7rem rgb(255 207 98/.7);
+}
+
+.job li [data-place="2"] i {
+  color: #dfe6f2;
+}
+
+.job li [data-place="3"] i {
+  color: #e6a06a;
 }
 
 .job li i {
   color: var(--muted);
-  font: italic 800 .86rem/1 var(--shout);
-  text-align: right;
+  font: italic 900 1.15rem/1 var(--shout);
+  text-align: center;
 }
 
 .job li b {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 700 .9rem/1.2 var(--shout);
+  font: 800 1rem/1.2 var(--shout);
 }
 
 .job .me b {
@@ -242,15 +289,15 @@ watch([reading, named, () => props.job], async () => {
 }
 
 .job li em {
-  font: 600 .84rem/1 var(--body);
+  font: 900 .98rem/1 var(--shout);
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
 }
 
 .job li .logo {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.9rem;
+  height: 1.9rem;
 }
 
 .job .source {
@@ -387,8 +434,23 @@ watch([reading, named, () => props.job], async () => {
   }
 
   .job .hub,
-  .job button {
-    transition: color .18s, background .18s, border-color .18s;
+  .job button,
+  .job .readings button::before {
+    transition: color .18s, background .18s, border-color .18s, box-shadow .18s, transform .2s cubic-bezier(.3, 1.6, .5, 1);
+  }
+
+  .job li .logo {
+    transition: transform .25s cubic-bezier(.3, 1.8, .5, 1);
+  }
+
+  @media (hover:hover) {
+    .job li button:hover {
+      transform: translateX(.35rem);
+    }
+
+    .job li button:hover .logo {
+      transform: rotate(-8deg) scale(1.12);
+    }
   }
 
   .job .source,
@@ -414,8 +476,13 @@ watch([reading, named, () => props.job], async () => {
     background: rgb(255 255 255/.12);
   }
 
-  .job button:hover {
+  .job button:hover,
+  .job .readings button:hover::before {
     border-color: color-mix(in srgb, var(--c) 60%, #fff);
+  }
+
+  .job li button:hover {
+    box-shadow: 0 0 .9rem color-mix(in srgb, var(--c) 42%, transparent);
   }
 }
 
@@ -453,11 +520,6 @@ watch([reading, named, () => props.job], async () => {
   font: 600 .78rem/1.3 var(--body);
 }
 
-/* Sorted by name, the list still shows this number. */
-.job .readings .shown {
-  border-color: color-mix(in srgb, var(--c) 55%, var(--border));
-}
-
 .job .untimed {
   margin: 0 0 .5rem;
   color: var(--muted);
@@ -477,7 +539,7 @@ watch([reading, named, () => props.job], async () => {
   }
 
   .job li button {
-    grid-template-columns: 1.3rem 1.5rem minmax(0, 1fr) 3rem auto;
+    grid-template-columns: 1.5rem 1.6rem minmax(0, 1fr) 3rem auto;
     gap: .4rem;
   }
 

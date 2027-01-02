@@ -530,3 +530,17 @@ test('in an open program the arrows go to the next program and the next language
   await click('dialog[open] .turn button:last-of-type')
   expect([title(), author()]).toEqual([programs[1], who])
 })
+
+test('a program opened right after another was closed stays open', async () => {
+  open()
+  await visit(`#/fighter/${one}`)
+  const [first, second] = all('.workout tbody button')
+  first!.click()
+  await vi.advanceTimersByTimeAsync(20)
+  $('dialog[open] .shut').click()
+  second!.click()
+  await vi.advanceTimersByTimeAsync(20)
+  $('dialog[open]').dispatchEvent(new Event('close')) // the browser's own one, late
+  await vi.advanceTimersByTimeAsync(20)
+  expect(text('dialog[open] h2')).toContain(second!.textContent)
+})
