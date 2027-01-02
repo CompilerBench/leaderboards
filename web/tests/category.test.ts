@@ -97,7 +97,10 @@ test('the ladder can be narrowed down, and comes back whole', async () => {
 test('a language says what it is, and each tag leads to its category', async () => {
   const f = find(data, data.ladder[0]!.skin)!
   await open(`/fighter/${f.lang}/`)
-  expect(all('.kinds a:not(.maker)').map((a) => a.getAttribute('href'))).toEqual(f.skin.tags.map((t) => `/category/${t}/`))
+  expect(all('.traits a:not(.maker)').map((a) => a.getAttribute('href')).toSorted()).toEqual(f.skin.tags.map((t) => `/category/${t}/`).toSorted())
+  const places = all('.bill .kinds b').map((b) => Number(b.textContent!.slice(1)))
+  expect(places.length).toBeLessThanOrEqual(3)
+  expect(places).toEqual(places.toSorted((a, b) => a - b))
 })
 
 test('a compiler that is not self-hosted leads to the language it is written in', async () => {
@@ -105,7 +108,7 @@ test('a compiler that is not self-hosted leads to the language it is written in'
   expect(guests.length).toBeGreaterThan(0)
   for (const f of data.skins) expect(Boolean(f.skin.made && find(data, f.skin.made)), f.id).toBe(f.skin.tags.includes('hosted'))
   await open(`/fighter/${guests[0]!.lang}/`)
-  expect($('.kinds .maker')!.getAttribute('href')).toBe(`/fighter/${guests[0]!.skin.made}/`)
+  expect($('.traits .maker')!.getAttribute('href')).toBe(`/fighter/${guests[0]!.skin.made}/`)
   await open('/category/hosted/')
   const links = all('.kin a').map((a) => a.getAttribute('href'))
   for (const f of guests) expect(links).toContain(`/fighter/${f.skin.made}/`)
