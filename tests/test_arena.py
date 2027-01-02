@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from engine import bench, ci, code, look, oracle, page, place, report, review, roster, score, share, numbers
+from engine import bench, ci, code, look, oracle, page, place, report, review, roster, score, share, numbers, snippets
 
 spec = importlib.util.spec_from_file_location("pretend", Path(__file__).with_name("pretend.py"))
 pretend = importlib.util.module_from_spec(spec)
@@ -392,6 +392,16 @@ built = unittest.skipUnless((page.DOCS / "assets/app.js").exists(), "the site is
 
 
 class PageTests(unittest.TestCase):
+    def test_the_code_on_a_page_is_the_code_in_the_folder(self):
+        for lang in sorted({card["lang"] for card in bench.load().values()}):
+            with self.subTest(lang):
+                text = snippets.scripts()[f"{lang}.js"]
+                jobs = json.loads(text[text.index("]=") + 2:])
+                self.assertLessEqual(set(jobs), {*bench.JOBS, *bench.CHORES})
+                for job in jobs.values():
+                    self.assertEqual("".join(words for _, words in job["code"]).strip("\n"), (bench.HOME / lang / job["path"]).read_text().strip("\n"))
+        self.assertIn("base64", snippets.scripts()["java.js"])
+
     def test_every_measured_stat_has_all_its_parts(self):
         for ident, six in roster.results(MEASURED)["parts"].items():
             for row, (axis, parts) in zip(six, roster.AXES.items(), strict=True):

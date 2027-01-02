@@ -1114,7 +1114,7 @@ onBeforeUnmount(() => {
 
 .workout .meter {
   display: block;
-  min-width: 4.5rem;
+  width: 5rem;
   margin: .1rem 0 .35rem;
 }
 
