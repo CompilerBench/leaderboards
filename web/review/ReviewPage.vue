@@ -15,7 +15,7 @@ import { createStand } from './stand'
 
 const props = defineProps<{ raw: RawData }>()
 const real = createArena(props.raw)
-const { bout, show, speed } = createStand(real)
+const { bout, show, speed, quick } = createStand(real)
 // Everything of the real thing, only the fight is ours, and a click on a fighter opens nothing.
 const arena = { ...real, bout, select: () => {} }
 provide(ArenaKey, arena)
@@ -84,7 +84,7 @@ async function copy() {
 
 function key(e: KeyboardEvent) {
   if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof Element && e.target.closest('input, select'))) return
-  const act = { ArrowDown: () => move(1), ArrowRight: () => move(1), ArrowUp: () => move(-1), ArrowLeft: () => move(-1), ' ': () => play(now.value ?? line.value[0]), g: () => judge(true), b: () => judge(false), l: () => { loop.value = !loop.value } }[e.key]
+  const act = { ArrowDown: () => move(1), ArrowRight: () => move(1), ArrowUp: () => move(-1), ArrowLeft: () => move(-1), ' ': () => play(now.value ?? line.value[0]), g: () => judge(true), b: () => judge(false), l: () => { loop.value = !loop.value }, c: () => { quick.value = !quick.value } }[e.key]
   if (!act) return
   e.preventDefault()
   act()
@@ -104,7 +104,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', key); bout.reset()
       <div ref="list" class="list">
         <section v-for="s in shown" :key="s.title">
           <h2>{{ s.title }} <small>{{ s.about }}</small></h2>
-          <button v-for="i in s.items" :key="i.id" type="button" :class="{ now: now?.id === i.id, good: marks[i.id]?.ok, bad: marks[i.id]?.ok === false, noted: marks[i.id]?.note }" :title="i.note" @click="play(i)">{{ i.name }}<em v-if="i.fresh">new</em></button>
+          <button v-for="i in s.items" :key="i.id" type="button" data-piece :class="{ now: now?.id === i.id, good: marks[i.id]?.ok, bad: marks[i.id]?.ok === false, noted: marks[i.id]?.note }" :title="i.note" @click="play(i)">{{ i.name }}<em v-if="i.fresh">new</em></button>
         </section>
         <p v-if="!shown.length">Nothing here.</p>
       </div>
@@ -112,16 +112,17 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', key); bout.reset()
     <main>
       <div class="ring"><BattleStage :stage="stage" /></div>
       <div class="row now-row">
-        <div class="what"><b>{{ now?.id ?? 'Press a name on the left' }}</b><small>{{ now?.note }}</small></div>
-        <button type="button" @click="move(-1)">← Back</button>
-        <button type="button" @click="play(now ?? line[0])">Again <kbd>Space</kbd></button>
-        <button type="button" @click="move(1)">Next →</button>
-        <button type="button" :aria-pressed="loop" @click="loop = !loop">Loop <kbd>L</kbd></button>
-        <button v-for="n in [1, 0.5, 0.25]" :key="n" type="button" :aria-pressed="speed === n" @click="speed = n; play(now)">{{ n }}×</button>
+        <div class="what" data-piece><b>{{ now?.id ?? 'Press a name on the left' }}</b><small>{{ now?.note }}</small></div>
+        <button type="button" data-piece @click="move(-1)">← Back</button>
+        <button type="button" data-piece @click="play(now ?? line[0])">Again <kbd>Space</kbd></button>
+        <button type="button" data-piece @click="move(1)">Next →</button>
+        <button type="button" :aria-pressed="quick" title="Straight to the blow" data-piece @click="quick = !quick">No close-up <kbd>C</kbd></button>
+        <button type="button" :aria-pressed="loop" data-piece @click="loop = !loop">Loop <kbd>L</kbd></button>
+        <button v-for="n in [1, 0.5, 0.25]" :key="n" type="button" data-piece :aria-pressed="speed === n" @click="speed = n; play(now)">{{ n }}×</button>
       </div>
       <div class="row">
-        <button type="button" class="yes" :disabled="!now" :aria-pressed="!!now && marks[now.id]?.ok === true" @click="judge(true)">Good <kbd>G</kbd></button>
-        <button type="button" class="no" :disabled="!now" :aria-pressed="!!now && marks[now.id]?.ok === false" @click="judge(false)">Bad <kbd>B</kbd></button>
+        <button type="button" data-piece class="yes" :disabled="!now" :aria-pressed="!!now && marks[now.id]?.ok === true" @click="judge(true)">Good <kbd>G</kbd></button>
+        <button type="button" data-piece class="no" :disabled="!now" :aria-pressed="!!now && marks[now.id]?.ok === false" @click="judge(false)">Bad <kbd>B</kbd></button>
         <input class="note" :disabled="!now" :value="now ? (marks[now.id]?.note ?? '') : ''" placeholder="What should change?" aria-label="What should change?" @input="write">
         <button type="button" :disabled="!report" @click="copy">{{ copied ? 'Copied' : 'Copy my review' }}</button>
       </div>

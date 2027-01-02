@@ -32,7 +32,7 @@ const { lines, poke } = speech
 const ring = useRing(arena, speech, () => props.stage, cam, solid)
 const { deep, behind } = ring
 const { reach } = useCamera(arena, cam, canvas, ring)
-useUltimate(arena, root)
+useUltimate(arena, root, ring)
 const bodies = CORNERS.map(ring.pose)
 const special = computed(() => {
   const c = play.cut.value

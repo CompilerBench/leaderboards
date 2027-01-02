@@ -54,16 +54,20 @@ language can be performed, that every effect ends, and that no two sound alike.
 
 An ultimate is a special move that breaks out of the ring. `breakout()` in `src/motion/ultimate.ts` reads off the move what
 it does to the page. `src/page/storm.ts` draws that on a canvas over the page, with its own small WebGL programs and no
-three.js. `src/page/panels.ts` gives the real panels near the blow one soft nudge with the Web Animations API.
-It adds to what an element does and writes no style or class, so cancelling it puts everything back.
+three.js. The 3D stage hands it every picture it draws, so the stage breaks in every browser.
 
-Browsers with HTML in canvas get more: `src/page/paper.ts` draws a copy of the page into a texture, and the
-storm cracks, cuts or freezes that. It is an experiment in Chrome, so it is only used when every part of it is there,
-and the panels do the work everywhere else. To see that version in Chrome, start it with
-`--disable-features=CanvasDrawElement`.
+Browsers with HTML in canvas break the page beside it as well: `src/page/paper.ts` draws a copy of the page into a texture.
+It is an experiment in Chrome, so it is only used when every part of it is there. Everywhere else `src/page/panels.ts` pushes the
+real panels near the blow with the Web Animations API. It writes no style or class, so cancelling it puts everything back.
+To see that version in Chrome, start it with `--disable-features=CanvasDrawElement`.
 
-Keep it small: nothing happens further from the blow than `spill()` says, and nothing moves more than a few pixels.
-A page that spins or shakes makes people dizzy.
+Keep it close to the blow: nothing happens further away than `spill()` says. A whole page that moves makes people dizzy.
+
+## Blows that touch
+
+`src/motion/contact.ts` works out how far a pose reaches, and `trade()` in `src/motion/moves.ts` keeps the attacker just as far
+away, so a fist stops at the body. In a series every blow pushes the other one a little, and the last one pushes hard.
+`tests/contact.test.ts` measures it on the 3D bodies, for every strike there is.
 
 A new kind is a line in `DOES`, a branch in `src/page/glsl.ts` and a sound in `src/audio/spells.ts`.
 

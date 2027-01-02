@@ -1,4 +1,6 @@
 /** The programs of the storm over the page. Light comes out premultiplied: what glows covers the page only as much as it shines. */
+/** So many panels can be knocked aside at once. */
+export const KNOCKED = 14
 const NOISE = `
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -6,8 +8,24 @@ float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f)
 float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * mat2(1.6, 1.2, -1.2, 1.6) + 7.; a *= .5; } return v; }
 mat2 turn(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 `
+/** So many things on the stage stay readable whatever happens: the life bars, the call, the name of the move. */
+export const KEPT = 4
+/** Both pictures as one: the page, and where the stage is, the stage as it looks right now. */
+const SEE = `
+uniform sampler2D paper;  // the page itself, in browsers that can draw it
+uniform float held;       // 1 when there is such a picture
+uniform vec2 slid;        // how far somebody scrolled since it was taken
+uniform sampler2D live;   // the 3D stage
+uniform float lived;
+uniform vec4 view;        // where its canvas is: left, top, width, height
+bool inside(vec2 q) { return all(greaterThan(q, ring.xy)) && all(lessThan(q, ring.zw)); }
+bool known(vec2 q) { return inside(q) ? lived > .5 : held > .5; }
+vec3 see(vec2 q) { return inside(q) ? textureLod(live, (q - view.xy) / view.zw, 0.).rgb : textureLod(paper, (q + slid) / size, 0.).rgb; }
+`
 const HEAD = `#version 300 es
 precision highp float;
+precision highp int; // or the two halves of a program disagree about the kind, and it does not link
+#define ICE 1.15 // seconds from the blow until the ice breaks
 uniform vec2 size;   // of the window, in pixels of the page
 uniform vec2 at;     // where the blow landed
 uniform vec4 ring;   // the stage: left, top, right, bottom
@@ -23,11 +41,13 @@ uniform int kind;
 export const QUAD = `#version 300 es
 void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`
 
-export const SKY = `${HEAD}${NOISE}
+export const SKY = `${HEAD}${NOISE}${SEE}
 uniform float dpr;
-uniform sampler2D paper;  // the page itself, in browsers that can draw it
-uniform float held;       // 1 when there is such a picture
-uniform vec2 slid;        // how far somebody scrolled since it was taken
+uniform vec4 kept[${KEPT}];
+uniform vec2 moved;       // and since the blow
+uniform vec4 box[${KNOCKED}];   // panels next to the blow: left, top, width, height
+uniform vec4 shove[${KNOCKED}]; // where each goes: x, y, turn, and when the blow gets there
+uniform int boxes;
 out vec4 o;
 float h(float n) { return fract(sin(n * 91.3458 + 1.7) * 47453.5453); }
 float line(float d, float w) { return exp(-abs(d) / w); }
@@ -44,7 +64,7 @@ void main() {
   vec2 d = p - at; float r = length(d);
   vec3 c = vec3(0);
   // The ring keeps its light. Around the blow the page goes a little darker. Everywhere else it stays as it is.
-  vec2 q = max(ring.xy - p, p - ring.zw); float away = smoothstep(-30., 60., max(q.x, q.y));
+  bool on_ = inside(p); float away = on_ ? .35 : 1.;
   float fade = t < 0. ? omen : 1. - smoothstep(1.6, 2.6, t), live = t < 0. ? 0. : fade;
   float ahead = .5 + .5 * way * d.x / max(r, 1.);      // 1 where the blow goes, 0 behind it
   float near_ = r * (1.2 - .35 * ahead);               // so everything gets further in that direction
@@ -55,51 +75,67 @@ void main() {
   float wave = t < 0. ? 0. : line(near_ - t * reach * .95, 16. + t * 20.) * exp(-t * 1.7);
   c += mine * exp(-r / (reach * .26)) * burst * .7;
   // Where the letters in this place come from. They only give way a little and stay readable: a page that spins or shakes makes people dizzy.
-  vec2 from = p; float shade = 1., gap = 0.; vec3 glow = mix(mine, vec3(1, .9, .7), .3);
+  vec2 from = p; float shade = 1., split = 0., cold = 0.; vec3 glow = mix(mine, vec3(1, .9, .7), .3);
 
+  float K = reach / 450.;
   if (t < 0.) {
     // Nothing leaves the ring before the blow lands.
   } else if (kind == 0) {
-    // Cracked into slabs. Each one sits a hair out of place until the cracks close, the nearest ones most.
-    vec2 best, id; float rim; cells(p, 105., best, id, rim);
-    float l = length(best - at), late = t - l / (reach * 1.3), amp = late < 0. ? 0. : smoothstep(0., .08, late) * (1. - smoothstep(1.3, 2.1, t)) * exp(-l / (reach * .5));
-    from = best + turn((hash(id + 7.) - .5) * .03 * amp) * (p - best - (vec2(hash(id + 3.), hash(id + 5.)) - vec2(.5, .35)) * 7. * amp);
-    shade = 1. + (hash(id + 11.) - .5) * .5 * amp; gap = smoothstep(8. * amp + .01, 0., rim) * step(.03, amp);
-    if (held < .5) c += glow * gap * .5 * away;
+    // The page is a floor of heavy slabs. The ones near the blow sink and tilt, and it glows between them.
+    vec2 best, id; float rim; cells(p, 118. * K, best, id, rim);
+    float l = length(best - at), late = t - l / (reach * 2.2), amp = late < 0. ? 0. : (1. - exp(-late * 9.)) * (1. - smoothstep(1.2, 1.9, t)) * smoothstep(reach * .85, reach * .2, l);
+    vec2 tip = vec2(hash(id + 3.), hash(id + 5.)) - .5, k = p - best - vec2(tip.x * 10., 9. + 12. * hash(id + 9.)) * K * amp;
+    k = turn((hash(id + 7.) - .5) * .42 * amp) * k * (1. + .18 * amp) * (1. + dot(tip, p - best) / (60. * K) * .35 * amp);
+    from = best + k; vec2 b2, i2; float r2; cells(from, 118. * K, b2, i2, r2);
+    hole = (distance(i2, id) > .1 ? 1. : smoothstep(7. * K, 3. * K, r2)) * smoothstep(.02, .12, amp);
+    shade = 1. + (dot(tip, p - best) / (60. * K) * 1.5 - .3) * amp;
+    c += (glow * (.25 + 1.3 * pow(fbm(p / 24. + now * .2), 2.)) * exp(-l / (reach * .45)) * hole + vec3(1) * smoothstep(11. * K, 7. * K, r2) * (1. - hole) * .22 * amp);
   } else if (kind == 1) {
-    // The sky has nothing to do with it: the light comes from the blow, and comes once more.
-    float flick = exp(-t * 4.) + .6 * exp(-pow((t - .4) * 8., 2.));
-    c += mix(mine, vec3(.7, .85, 1), .55) * flick * .5 * exp(-near_ / (reach * .42));
-    dark *= 1.4;
+    // A short circuit. Rows of the page slip sideways, the colours come apart, and the light goes out and comes back.
+    float flick = exp(-t * 4.) + .6 * exp(-pow((t - .4) * 8., 2.)), tick = floor(t * 5.), broke = (1. - smoothstep(.9, 1.7, t)) * smoothstep(0., .06, t);
+    c += mix(mine, vec3(.7, .85, 1), .55) * flick * .4 * exp(-near_ / (reach * .42));
+    float row = floor(p.y / (13. * K)), some = step(.5, hash(vec2(row, tick))), big = hash(vec2(floor(row / 4.), tick + 3.)) - .5;
+    from.x += (big * 64. + (hash(vec2(row, tick + 9.)) - .5) * 26.) * K * some * broke; split = 7. * K * broke * (.3 + some);
+    float power = 1. - smoothstep(.0, .1, t) * (1. - smoothstep(.34, .4, t)) * .75 - smoothstep(.62, .7, t) * (1. - smoothstep(1., 1.5, t)) * .55;
+    dark = (1. - power) * local * away; shade = 1. - .22 * broke * step(.5, fract(p.y / 3.));
+    c += mix(mine, vec3(.6, .85, 1), .5) * some * step(.95, hash(vec2(floor(p.x / (26. * K)), row + tick * 7.))) * .35 * broke;
   } else if (kind == 2) {
+    // Sliced. What is above a cut slides one way along it, what is below slides the other way.
     for (float i = 0.; i < 3.; i++) {
       float u = t - i * .14, a = way * (-.34 + i * .62 - step(1.5, i) * 1.5); if (u < 0.) continue;
-      vec2 along = vec2(cos(a), sin(a)); float l = dot(d, along), s = dot(d, vec2(-along.y, along.x)), on = step(abs(l), u * reach * 3.);
-      float close = 1. - smoothstep(1.1, 1.9, u), thin = smoothstep(reach * .95, 0., abs(l));
-      c += (mix(mine, vec3(1), line(s, 2.)) * line(s, 1.5 + 9. * exp(-u * 7.)) * (1.5 * exp(-u * 2.2) + .35 * close) + mine * line(s, 34.) * .5 * exp(-u * 4.)) * on * thin;
-      from -= along * sign(s) * 4. * on * thin * smoothstep(0., .1, u) * close; gap = max(gap, smoothstep(2.6, .6, abs(s)) * on * thin * close);
+      vec2 along = vec2(cos(a), sin(a)), side = vec2(-along.y, along.x); float l = dot(d, along), s = dot(d, side), on = step(abs(l), u * reach * 3.);
+      float close = 1. - smoothstep(1.15, 1.75, u), thin = smoothstep(reach * .95, reach * .3, abs(l)), open_ = on * thin * smoothstep(.04, .3, u) * close, wide = 11. * K * open_;
+      float near2 = open_ * smoothstep(reach * .8, reach * .1, abs(s)); from -= (along * 26. + side * 11.) * K * sign(s) * near2;
+      hole = max(hole, step(abs(s), wide)); c += (mix(mine, vec3(1), .6) * line(abs(s) - wide, 1.5 + 7. * exp(-u * 7.)) * (1.5 * exp(-u * 2.) + .7 * close) + mine * line(s, 30. * K) * .6 * exp(-u * 3.)) * on * thin;
     }
   } else if (kind == 3) {
-    // The edge of the fire runs outwards. Behind it the page is charred for a moment, and then it is fine again.
-    float n = fbm(p / 46. + vec2(0, now * .7)), e = reach * .95 * (1. - exp(-t * 2.)) - near_ + (n - .5) * 120.;
-    float flame = smoothstep(-40., 0., e) * (1. - smoothstep(0., 30., e)), char_ = smoothstep(0., 26., e);
-    vec3 hot = mix(mix(vec3(1, .26, .04), mine, .3), vec3(1, .88, .5), line(e, 9.));
-    c += hot * (line(e, 7.) * 1.2 + flame * n * 1.5) * live + vec3(1, .36, .08) * char_ * pow(fbm(p / 22.), 4.) * 2.6 * live;
-    dark = max(dark, char_ * .6 * live); from.y += (noise(vec2(p.x * .05, p.y * .05 + now * 4.)) - .5) * 4. * flame;
+    // The page is paper. Holes burn into it with a glowing edge, and then it grows back.
+    float n = fbm(p / (52. * K)) * .75 + noise(p / (11. * K)) * .2, grow = (1. - exp(-t * 2.6)) * (1. - smoothstep(1.35, 2.15, t));
+    float e = (grow * 1.02 - near_ / (reach * .82) + (n - .45) * .85) * reach * .5; if (grow < .01) e = -999.;
+    hole = smoothstep(-1., 3. * K, e); float brown = smoothstep(-44. * K, -2., e) * (1. - hole);
+    vec3 hot = mix(vec3(1, .3, .05), vec3(1, .9, .55), line(e, 4. * K));
+    c += hot * (line(e, 4. * K) * 1.5 + line(e, 20. * K) * .45) + hole * (vec3(1, .28, .05) * pow(fbm(p / 17. + vec2(0, now * .5)), 4.) * 2.2 + mine * .1 * exp(-r / (reach * .3)));
+    float lick = fbm(vec2(p.x / (17. * K), p.y / (34. * K) + now * 2.4)); c += mix(vec3(1, .4, .08), mine, .25) * smoothstep(-52. * K, 0., e) * (1. - hole) * pow(lick, 2.) * 2.1;
+    dark = brown * .8; from += vec2(noise(p * .04 + now) - .5, noise(p * .04 + 9. - now) - .2) * 16. * K * brown;
   } else if (kind == 4) {
-    // Ice, one crystal after the other.
-    vec2 best, id; float rim; cells(p, 46., best, id, rim);
-    float e = reach * .95 * (1. - exp(-t * 2.1)) - length(best - at) * (1.2 - .35 * ahead) + (hash(id) - .5) * 90., in_ = smoothstep(0., 30., e) * live;
-    float vein = smoothstep(5., 0., rim), frost = fbm(p / 15.);
-    c += mix(vec3(.72, .9, 1), mine, .25) * in_ * (.1 + .16 * hash(id + 3.) + .5 * vein + .3 * pow(frost, 2.)) + vec3(.9, .97, 1) * in_ * exp(-e / 60.) * .5;
-    from += (vec2(hash(id + 5.), hash(id + 9.)) - .5) * 5. * in_;
+    // It freezes over, one crystal after the other. Each bends what is under it. Then the ice breaks off: see SHARD.
+    vec2 best, id; float rim; cells(p, 62. * K, best, id, rim);
+    float e = reach * .95 * (1. - exp(-t * 3.4)) - length(best - at) * (1.2 - .35 * ahead) + (hash(id) - .5) * 90. * K, in_ = smoothstep(0., 24., e) * (1. - step(ICE + r / (reach * 5.), t));
+    float frost = fbm(p / (13. * K)), vein = smoothstep(4. * K, 0., rim); vec2 tip = vec2(hash(id + 5.), hash(id + 9.)) - .5;
+    c += (mix(vec3(.62, .86, 1), mine, .2) * (.16 + .2 * hash(id + 3.) + .55 * pow(frost, 2.)) + vec3(.9, .97, 1) * (vein * .6 + .5 * pow(max(0., dot(tip, p - best) / (30. * K)), 2.) + exp(-e / 40.) * .7)) * in_;
+    from = mix(from, best + (p - best) * .8 + tip * 24. * K, in_); split = 2.5 * in_; cold = in_;
   } else if (kind == 5) {
-    // Rings like in a pond. They bend what they pass.
+    // Water. The letters swim on it, and every ring that passes lifts them.
+    vec2 slope = vec2(0);
     for (float i = 0.; i < 4.; i++) {
-      float u = t - i * .17; if (u < 0.) continue;
-      float g = (near_ - u * reach * .6) / 26.; from -= d / max(r, 1.) * g * exp(-g * g) * 9. * exp(-u * 1.1);
-      c += (mix(mine, vec3(1), .5) * line(g, .12) * .8 + mine * exp(-g * g) * .3) * exp(-u * 1.7);
+      float u = t - i * .24; if (u < 0.) continue;
+      float g = (near_ - u * reach * .62) / (34. * K); slope += d / max(r, 1.) * g * exp(-g * g) * exp(-u * .9) * 1.5;
+      c += mix(mine, vec3(1), .6) * line(g + .6, .1) * .5 * exp(-u * 1.5);
     }
+    float wet = smoothstep(0., .25, t) * (1. - smoothstep(1.4, 2.3, t)) * smoothstep(t * reach * .8 + 40., t * reach * .8 - 60., near_);
+    vec2 w = p / (44. * K); slope += (vec2(noise(w + vec2(0, now * 1.3)), noise(w.yx + vec2(now * 1.1, 5.))) - .5) * 1.1 * wet;
+    from -= slope * 24. * K; split = 3. * length(slope) * K;
+    float shine = dot(slope, normalize(vec2(-.5, -.85))); c += (vec3(.8, .95, 1) * pow(max(0., shine), 2.) * .9 + mix(mine, vec3(.1, .45, .8), .6) * .13 * wet); shade = 1. - max(0., -shine) * .5;
   } else if (kind == 6) {
     // A hole where the light goes, with what is left of it going round.
     float grow = t < 1.3 ? smoothstep(0., .5, t) : max(0., 1. - smoothstep(1.3, 1.52, t)), H = reach * .17 * grow + .001, l = r / H, a = atan(d.y, d.x);
@@ -112,7 +148,8 @@ void main() {
     c += hot * disk * 1.5 * on + mix(mine, vec3(.6, .5, 1), .5) * pow(arm, 3.) * 1.5 * exp(-r / (reach * .3)) * grow;
     hole = smoothstep(1.03, .97, l) * on; if (!(e.y > 0. && el > 1.2)) c *= 1. - hole;
     c += vec3(1, .9, .75) * line(l - 1.05, .035) * on * 1.3;
-    float g = t < 1.34 ? smoothstep(0., .9, t) : exp(-(t - 1.34) * 4.), w = exp(-r / (reach * .2)) * g; from = at + turn(w * .35) * d * (1. + w * .4); // only close to the hole
+    float g = t < 1.34 ? smoothstep(0., .9, t) : exp(-(t - 1.34) * 4.), w = exp(-r / (reach * .3)) * g; // everything near it gets long and thin on its way in
+    from = at + turn(w * .8 * way) * d * (1. + w * 1.5); split = 9. * w; shade = 1. - .5 * w;
     float u = t - 1.34; wave = u > 0. ? line(r - u * reach, 24.) * exp(-u * 2.) : 0.;
   } else {
     // Every piece that hits the page makes a small ring. The pieces themselves are in DUST.
@@ -124,14 +161,25 @@ void main() {
   c += mix(mine, vec3(1), .45) * wave * .9;
   from -= d / max(r, 1.) * wave * 5.;
   // Not one letter moves and nothing changes its colour further away than this.
-  c *= local; gap *= local; shade = mix(1., shade, local); from = mix(p, from, local);
-  if (held > .5 && away > .01) {
-    vec2 uv = (from + slid) / size, k = d / max(r, 1.) * (wave * 1.5 + .15 * live) * local / size;
-    vec3 seen = vec3(texture(paper, uv + k).r, texture(paper, uv).g, texture(paper, uv - k).b) * shade;
-    seen = mix(seen, glow * (.35 + .5 * noise(p * .05)), gap) * (1. - dark * .85) * (1. - hole);
-    // All or nothing: a place where both could be seen would show every letter twice.
-    float over = smoothstep(.01, .05, away);
-    o = vec4(mix(c, min(vec3(1), seen + c), over), mix(max(max(dark, hole), max(c.r, max(c.g, c.b))), 1., over)); o.a = max(o.a, max(o.r, max(o.g, o.b))); return;
+  c *= local; hole *= local * (on_ && kind == 3 ? .85 : 1.); split *= local; if (on_) c *= .7; shade = mix(1., shade, local); from = mix(p, from, local);
+  // What has to stay readable lies on top, and only the light reaches it.
+  for (int i = 0; i < ${KEPT}; i++) if (all(greaterThan(p, kept[i].xy)) && all(lessThan(p, kept[i].zw))) { o = vec4(c * .3, 0); o.a = max(o.r, max(o.g, o.b)); return; }
+  // Panels that were hit lie a little further on, and askew. Where they were it is dark.
+  float bare = 0.; vec2 f = from - moved;
+  if (!on_) for (int i = 0; i < boxes; i++) {
+    vec2 half_ = box[i].zw * .5, m = box[i].xy + half_; float u = t - shove[i].w, e = smoothstep(0., .15, u) * (1. - smoothstep(.84, 1.5, u)); if (e <= 0.) continue;
+    vec2 k = turn(-shove[i].z * e) * (f - m - shove[i].xy * e);
+    if (all(lessThan(abs(k), half_))) { from = m + k + moved; bare = 0.; break; }
+    if (all(lessThan(abs(f - m), half_))) bare = e;
+  }
+  // Where nothing happens the real page and the real stage stay in sight.
+  if (known(from) && (local > .002 || distance(from, p) > .01)) {
+    vec2 k = (kind == 1 ? vec2(1, 0) : d / max(r, 1.)) * (wave * 1.5 + split);
+    vec3 seen = vec3(see(from + k).r, see(from).g, see(from - k).b) * shade;
+    seen = mix(seen, vec3(.02, .015, .04) + mine * .1, min(1., bare * 6.));
+    seen = mix(seen, vec3(dot(seen, vec3(.3, .5, .2))) * vec3(.62, .86, 1.1), cold * .7);
+    seen = seen * (1. - dark * .85) * (1. - hole) + vec3(.016, .011, .03) * hole;
+    o = vec4(min(vec3(1), seen + c), 1); return;
   }
   dark = max(dark, hole);
   c = c / (1. + max(0., max(c.r, max(c.g, c.b)) - 1.) * .7); c = min(c, 1.);
@@ -222,4 +270,38 @@ void main() {
   float edge = smoothstep(1., .55, x + (n - .5) * .9), core = smoothstep(.42 + n * .2, .08, x);
   float heat = exp(-u * 1.1) * (.75 + .5 * n); vec3 lava = mix(kind == 0 ? mine : vec3(1, .4, .1), vec3(1, .92, .7), core * heat);
   vec3 c = lava * core * heat * 1.4 * cool; o = vec4(min(c, 1.), edge * .93 * cool); o.a = max(o.a, max(o.r, o.g));
+}`
+
+/** The stage and the page beside it, broken into pieces. They fly out, leave a hole, and find their way back. */
+export const SHARD = `${HEAD}
+in vec2 spot; in vec2 mid; in vec2 luck; // a corner, the middle of its piece, and two lucky numbers of that piece
+uniform vec2 moved; uniform float lying; // 1: the hole, 0: the piece that came out of it
+out vec2 from; out vec2 where; out vec3 rim; flat out float out_; flat out float lit;
+void main() {
+  vec2 d = mid - at + moved; float r = length(d), u = t - r / (reach * 3.);
+  out_ = u < 0. ? 0. : (1. - exp(-u * 7.)) * (1. - smoothstep(1.1, 1.75, u)); float e = out_ * (1. - lying); vec2 fall = vec2(0);
+  // Ice breaks off later, and it does not come back.
+  if (kind == 4) { u = t - ICE - r / (reach * 5.); out_ = u < 0. ? 0. : 1. - smoothstep(.45, 1.1, u); e = u < 0. ? 0. : min(1.4, u * 1.5); fall = vec2(0, 620. * u * u); }
+  float a = (luck.y - .5) * 3.4 * e, c = cos(a), s = sin(a), flip = cos((luck.x - .4) * 3. * e);
+  vec2 k = spot - mid; k.x *= flip; k = mat2(c, s, -s, c) * k * (1. + .3 * e);
+  where = mid + moved + k + (d / max(r, 1.) * reach * (.07 + .22 * luck.x) + vec2(0, 26. * luck.y)) * e + fall;
+  from = spot + moved; lit = .7 + .5 * flip; int i = gl_VertexID % 3; rim = vec3(i == 0, i == 1, i == 2);
+  vec2 g = where / size * 2. - 1.; gl_Position = vec4(g.x, -g.y, 0, 1);
+}`
+export const SHARD_PAINT = `${HEAD}${NOISE}${SEE}
+in vec2 from; in vec2 where; in vec3 rim; flat in float out_; flat in float lit;
+uniform float lying; uniform vec2 moved;
+out vec4 o;
+void main() {
+  if (out_ < .004) discard;
+  float r = length(where - at);
+  if (lying > .5) {
+    // Behind the page it is dark, apart from what the blow left glowing.
+    vec3 c = vec3(.014, .01, .03) + mine * exp(-r / (reach * .3)) * (.3 + .5 * fbm(where / 30. + now * .3)) * min(1., out_ * 1.4); o = vec4(c, 1) * smoothstep(0., .12, out_) * (inside(where) ? .6 : 1.); return;
+  }
+  if (kind == 4) { float n = fbm(from / 13.), b = min(rim.x, min(rim.y, rim.z)); vec3 i = mix(vec3(.5, .78, 1), mine, .15) * (.3 + .5 * lit + .5 * n * n) + vec3(1) * smoothstep(.07, 0., b) * .6; o = vec4(min(i, 1.), 1) * out_ * .8; return; }
+  vec3 c = known(from) ? see(from) : vec3(.12, .1, .19) + .05 * noise(from * .08);
+  float edge = min(rim.x, min(rim.y, rim.z)), w = fwidth(edge);
+  c = c * mix(1., lit, out_) * 1.15 + mix(mine, vec3(1), .35) * smoothstep(w * 2.2, w * .4, edge) * .85 * out_;
+  o = vec4(min(c, 1.), 1);
 }`

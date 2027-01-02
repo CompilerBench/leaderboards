@@ -437,9 +437,11 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
     // Two frames of ink and paper: first one way round, then the other.
     print.draw(scene, distance, camera, talk.root, time, bang > 0.045 ? 2 : bang > 0 ? 1 : 0, where, real, rich)
   }
+  let seeing: (() => void) | null = null
   function draw(dt: number, real = dt) {
     const all = passes(dt, real)
     while (!all.next().done);
+    seeing?.()
   }
 
   function step(to: number) {
@@ -693,6 +695,7 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
 
   if (!still) frame = requestAnimationFrame(tick)
   return {
+    film(see) { seeing = see },
     size(w, h, spots, bars, box) {
       if (!w || !h) return
       roof = bars

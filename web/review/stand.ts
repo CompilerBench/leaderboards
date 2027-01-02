@@ -25,6 +25,8 @@ export function createStand(arena: Arena) {
   const ended = shallowRef<Outcome | null>(null)
   const styles = reactive({ win: 'flex', ko: 'flat' })
   const speed = ref(1)
+  /** Straight to the blow, without the close-up. */
+  const quick = ref(false)
   let timers: number[] = []
   const later = (ms: number, act: () => void) => { timers.push(window.setTimeout(act, ms / speed.value)) }
 
@@ -53,7 +55,8 @@ export function createStand(arena: Arena) {
         status.value = 'done'
         return later(4200, then)
       }
-      const { round, pose, finale: out } = act
+      const { round, finale: out } = act
+      const pose = quick.value ? undefined : act.pose
       finales.value = out ? [out] : []
       status.value = 'running'
       now.value = round
@@ -90,5 +93,5 @@ export function createStand(arena: Arena) {
     pose: (n: Corner) => (status.value === 'done' && ended.value ? (ended.value.winner === n ? 'win' : 'ko') : null),
     reset, fight: () => {},
   }
-  return { bout, show, speed }
+  return { bout, show, speed, quick }
 }

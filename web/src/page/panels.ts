@@ -1,7 +1,7 @@
 import type { Throw } from '../motion/ultimate'
 
 /** The pieces a page falls into, from the biggest idea down. Where one is listed, nothing inside it is. */
-const PIECES = '.bar,.marquee,.show>*,.shelf-title,.belts>*,.shelf>*,.fine,.ranks li,.ranks>*'
+const PIECES = '[data-piece],.bar,.marquee,.show>:not(.stage,.controls),.controls>button,.stages>button,.ranks h2,.ranks .go,.shelf-title,.belts>*,.shelf>*,.fine,.ranks li,.ranks>*'
 const MOST = 70
 
 /** Every piece that can be seen right now. */

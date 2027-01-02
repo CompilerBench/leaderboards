@@ -1,7 +1,8 @@
 import type { Dice } from '../motion/clip'
 import { ULTIMATES } from '../motion/ultimate'
 import type { Ultimate } from '../motion/ultimate'
-import { DUST, DUST_PAINT, QUAD, RIBBON, RIBBON_PAINT, SKY } from './glsl'
+import type { Knock } from '../motion/ultimate'
+import { DUST, DUST_PAINT, KEPT, KNOCKED, QUAD, RIBBON, RIBBON_PAINT, SHARD, SHARD_PAINT, SKY } from './glsl'
 
 interface Point { x: number; y: number }
 /** One line of light or one crack, from its first point to its last. */
@@ -55,7 +56,27 @@ export function cracks(at: Point, reach: number, way: number, roll: Dice = Math.
   }).flat()
 }
 
-const FLOATS = 8
+/** What breaks: triangles between crooked corners, all of them close to the blow. Six numbers for each corner. */
+export function shards(at: Point, reach: number, roll: Dice = Math.random): Float32Array {
+  const S = Math.min(64, Math.max(30, reach * 0.12))
+  const n = Math.ceil((reach * 0.9) / S)
+  const corners = Array.from({ length: (2 * n + 1) ** 2 }, (_, i) => ({ x: at.x + ((i % (2 * n + 1)) - n + (roll() - 0.5) * 0.75) * S, y: at.y + (Math.floor(i / (2 * n + 1)) - n + (roll() - 0.5) * 0.75) * S }))
+  const out: number[] = []
+  for (let row = 0; row < 2 * n; row++) for (let col = 0; col < 2 * n; col++) {
+    const i = row * (2 * n + 1) + col
+    const [a, b, c, d] = [corners[i]!, corners[i + 1]!, corners[i + 2 * n + 1]!, corners[i + 2 * n + 2]!]
+    for (const three of roll() < 0.5 ? [[a, b, c], [b, d, c]] : [[a, b, d], [a, d, c]]) {
+      const x = three.reduce((sum, p) => sum + p.x / 3, 0)
+      const y = three.reduce((sum, p) => sum + p.y / 3, 0)
+      // The stage breaks, and the page beside it. The further out, the less of it.
+      if (Math.hypot(x - at.x, y - at.y) > reach * (0.44 + roll() * 0.28)) continue
+      const luck = [roll(), roll()]
+      for (const p of three) out.push(p.x, p.y, x, y, ...luck)
+    }
+  }
+  return new Float32Array(out)
+}
+
 /** Two triangles per step, thinner towards the end. */
 function strip(lines: Line[]): Float32Array {
   const out: number[] = []
@@ -83,6 +104,10 @@ export interface Weather {
   /** The stage, and where in it the blow lands, in pixels of the window. */
   ring: { left: number; top: number; right: number; bottom: number }
   at: Point
+  /** Where the canvas of the stage is. It moves when the camera shakes. */
+  view: { left: number; top: number; width: number; height: number }
+  /** What stays readable on the stage. */
+  kept: { left: number; top: number; right: number; bottom: number }[]
   /** Nothing happens further away than this. */
   reach: number
   /** 1 when the blow goes to the right, -1 when it goes to the left. */
@@ -111,7 +136,7 @@ export function createStorm(canvas: HTMLCanvasElement) {
     return { p, at: (name: string) => { if (!places.has(name)) places.set(name, gl!.getUniformLocation(p, name)); return places.get(name)! } }
   }
   // The driver works on all of them at once, in the background where it can. Nobody waits for it here.
-  const [sky, dust, ribbon] = [build(QUAD, SKY), build(DUST, DUST_PAINT), build(RIBBON, RIBBON_PAINT)]
+  const [sky, dust, ribbon, shard] = [build(QUAD, SKY), build(DUST, DUST_PAINT), build(RIBBON, RIBBON_PAINT), build(SHARD, SHARD_PAINT)]
   const later = gl.getExtension('KHR_parallel_shader_compile')
   const ready = () => !later || made.every((p) => gl.getProgramParameter(p, later.COMPLETION_STATUS_KHR) as boolean)
 
@@ -129,29 +154,35 @@ export function createStorm(canvas: HTMLCanvasElement) {
     gl!.enableVertexAttribArray(corner)
     gl!.vertexAttribPointer(corner, 2, gl!.FLOAT, false, 0, 0)
   }
-  function load(lines: Line[]) {
-    const data = strip(lines)
+  function load(data: Float32Array, { p }: typeof sky, parts: readonly (readonly [name: string, n: number])[]) {
+    const all = parts.reduce((sum, [, n]) => sum + n, 0)
     const vao = gl!.createVertexArray()
     const buffer = gl!.createBuffer()
     gl!.bindVertexArray(vao)
     gl!.bindBuffer(gl!.ARRAY_BUFFER, buffer)
     gl!.bufferData(gl!.ARRAY_BUFFER, data, gl!.STATIC_DRAW)
-    for (const [name, n, from] of [['spot', 2, 0], ['side', 2, 2], ['how', 4, 4]] as const) {
-      const place = gl!.getAttribLocation(ribbon.p, name)
+    let from = 0
+    for (const [name, n] of parts) {
+      const place = gl!.getAttribLocation(p, name)
       gl!.enableVertexAttribArray(place)
-      gl!.vertexAttribPointer(place, n, gl!.FLOAT, false, FLOATS * 4, from * 4)
+      gl!.vertexAttribPointer(place, n, gl!.FLOAT, false, all * 4, from * 4)
+      from += n
     }
-    return { vao, buffer, n: data.length / FLOATS }
+    return { vao, buffer, n: data.length / all }
   }
+  const lines = (all: Line[]) => load(strip(all), ribbon, [['spot', 2], ['side', 2], ['how', 4]])
   let light: ReturnType<typeof load> | null = null
   let marks: ReturnType<typeof load> | null = null
+  let broken: ReturnType<typeof load> | null = null
+  let knocked: Knock[] = []
   let home: Point = { x: 0, y: 0 }
   let paper: WebGLTexture | null = null
+  let live: WebGLTexture | null = null
   /** While the page is being copied. The copy is as sharp as the canvas is. */
   let posing = false
   let taken: Point = { x: 0, y: 0 }
 
-  const drop = () => { for (const it of [light, marks]) if (it) { gl.deleteVertexArray(it.vao); gl.deleteBuffer(it.buffer) } light = marks = null }
+  const drop = () => { for (const it of [light, marks, broken]) if (it) { gl.deleteVertexArray(it.vao); gl.deleteBuffer(it.buffer) } light = marks = broken = null; knocked = [] }
   function size() {
     [wide, tall] = [window.innerWidth, window.innerHeight]
     dpr = Math.min(window.devicePixelRatio, wide < 700 ? 1.5 : 1.25) * (posing ? 1 : fine)
@@ -159,17 +190,20 @@ export function createStorm(canvas: HTMLCanvasElement) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
   }
 
-  /** The blow lands here. Lightning and cracks are drawn from this point. */
-  function strike(kind: Ultimate, at: Point, way: number, reach: number) {
+  /** The blow lands. Lightning and cracks are drawn from this point, the edge of the stage breaks, and `near` are the panels it knocks aside. */
+  function strike({ kind, at, way, reach }: Weather, near: Knock[]) {
     drop()
     home = at
     if (!ready()) return
+    knocked = near.slice(0, KNOCKED)
+    // Only flying pieces smash the page, and only ice comes off it in pieces.
+    if (kind === 'shards' || kind === 'frost') broken = load(shards(at, reach), shard, [['spot', 2], ['mid', 2], ['luck', 2]])
     if (kind === 'bolt') {
       const all = bolts(at, reach, way)
-      light = load(all.light)
-      marks = load(all.marks)
+      light = lines(all.light)
+      marks = lines(all.marks)
     }
-    if (kind === 'crack') marks = load(cracks(at, reach, way))
+    if (kind === 'crack') marks = lines(cracks(at, reach, way))
   }
   function common({ p, at }: typeof sky, w: Weather) {
     gl!.useProgram(p)
@@ -184,6 +218,17 @@ export function createStorm(canvas: HTMLCanvasElement) {
     gl!.uniform1f(at('reach'), w.reach)
     gl!.uniform1i(at('kind'), ULTIMATES.indexOf(w.kind))
   }
+  /** The page and the stage, for the two programs that break them. */
+  function pictures({ at }: typeof sky, w: Weather) {
+    gl!.uniform1f(at('held'), paper ? 1 : 0)
+    gl!.uniform2f(at('slid'), window.scrollX - taken.x, window.scrollY - taken.y)
+    gl!.uniform1f(at('lived'), live ? 1 : 0)
+    gl!.uniform4f(at('view'), w.view.left, w.view.top, w.view.width, w.view.height)
+    gl!.uniform1i(at('paper'), 0)
+    gl!.uniform1i(at('live'), 1)
+    for (const [i, it] of [paper, live].entries()) { gl!.activeTexture(gl!.TEXTURE0 + i); gl!.bindTexture(gl!.TEXTURE_2D, it) }
+    gl!.activeTexture(gl!.TEXTURE0)
+  }
   function frame(w: Weather) {
     if (!ready() || gl!.isContextLost()) return
     if (!set) arrange()
@@ -195,9 +240,14 @@ export function createStorm(canvas: HTMLCanvasElement) {
     gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA)
     common(sky, w)
     gl!.uniform1f(sky.at('dpr'), dpr)
-    gl!.uniform1f(sky.at('held'), paper ? 1 : 0)
-    gl!.uniform2f(sky.at('slid'), window.scrollX - taken.x, window.scrollY - taken.y)
-    if (paper) gl!.bindTexture(gl!.TEXTURE_2D, paper)
+    pictures(sky, w)
+    gl!.uniform4fv(sky.at('kept'), Array.from({ length: KEPT }, (_, i) => { const k = w.kept[i]; return k ? [k.left, k.top, k.right, k.bottom] : [0, 0, 0, 0] }).flat())
+    gl!.uniform2f(sky.at('moved'), w.at.x - home.x, w.at.y - home.y)
+    gl!.uniform1i(sky.at('boxes'), knocked.length)
+    if (knocked.length) {
+      gl!.uniform4fv(sky.at('box'), knocked.flatMap(({ box }) => [box.x, box.y, box.width, box.height]))
+      gl!.uniform4fv(sky.at('shove'), knocked.flatMap((k) => [k.x, k.y, (k.turn * Math.PI) / 180, k.delay / 1000]))
+    }
     gl!.bindVertexArray(empty)
     gl!.drawArrays(gl!.TRIANGLES, 0, 3)
     for (const [it, look] of [[marks, 1], [light, 0]] as const) {
@@ -208,6 +258,16 @@ export function createStorm(canvas: HTMLCanvasElement) {
       gl!.uniform1f(ribbon.at('look'), look)
       gl!.bindVertexArray(it.vao)
       gl!.drawArrays(gl!.TRIANGLES, 0, it.n)
+    }
+    if (broken?.n && w.t >= 0) {
+      common(shard, w)
+      pictures(shard, w)
+      gl!.uniform2f(shard.at('moved'), w.at.x - home.x, w.at.y - home.y)
+      gl!.bindVertexArray(broken.vao)
+      for (const lying of w.kind === 'frost' ? [0] : [1, 0]) {
+        gl!.uniform1f(shard.at('lying'), lying)
+        gl!.drawArrays(gl!.TRIANGLES, 0, broken.n)
+      }
     }
     common(dust, w)
     gl!.bindVertexArray(quads)
@@ -222,6 +282,15 @@ export function createStorm(canvas: HTMLCanvasElement) {
       taken = { x: window.scrollX, y: window.scrollY }
     },
     holds: () => paper !== null,
+    /** The stage as it looks right now. Its canvas can only be read right after it was drawn. */
+    film(from: HTMLCanvasElement) {
+      live ??= gl.createTexture()
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D, live)
+      for (const [what, how] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, what, how)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from)
+      gl.activeTexture(gl.TEXTURE0)
+    },
     /** Somebody wants to copy the page, so no corners are cut until they have. */
     pose() { posing = true; size() },
     /** Too slow here: fewer pixels from now on. */

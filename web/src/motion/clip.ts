@@ -5,6 +5,7 @@
  */
 export type Channel =
   | 'x' /** 0 is home, 1 is within reach of the opponent, below 0 is backwards */
+  | 'near' /** how many widths nearer to the opponent it stands when x is 1, so that a blow touches and does not go through */
   | 'y' /** height in rem */
   | 'rot' /** turn around the middle, forwards is positive, in degrees */
   | 'turn' /** around itself, like on ice, in degrees */

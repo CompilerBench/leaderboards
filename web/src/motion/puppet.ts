@@ -21,11 +21,14 @@ export function createPuppet(el: HTMLElement, way: 1 | -1, reach: () => number, 
   let last = 0
   let frame = 0
   let distance = 0
+  let wide = 0
+  const measure = () => { distance = reach(); wide = el.offsetWidth }
   /** Somebody at the controls decides every pose. */
   let driver: ((dt: number) => Pose) | null = null
   let measured = 0
 
   function show(p: Pose) {
+    if (p.near && p.x && distance) p = { ...p, x: p.x * (1 + (p.near * wide) / distance) }
     body?.(p, distance)
     if (hidden()) return
     const { x = 0, y = 0, rot = 0, turn = 0, lean = 0, sx = 0, sy = 0, fade = 0, hue = 0 } = p
@@ -43,7 +46,7 @@ export function createPuppet(el: HTMLElement, way: 1 | -1, reach: () => number, 
     breath += dt
     const p: Pose = driver ? driver(dt / 1000) : { ...held }
     if (driver) {
-      if ((measured -= dt) < 0) { distance = reach(); measured = 500 }
+      if ((measured -= dt) < 0) { measure(); measured = 500 }
     } else if (clip) {
       now += dt
       if (now >= clip.ms) {
@@ -71,7 +74,7 @@ export function createPuppet(el: HTMLElement, way: 1 | -1, reach: () => number, 
   }
 
   function play(c: Clip, then: Clip | null = null) {
-    distance = reach()
+    measure()
     held = {}
     loop = then
     clip = c
@@ -79,7 +82,7 @@ export function createPuppet(el: HTMLElement, way: 1 | -1, reach: () => number, 
   }
   /** Straight to the last frame, for people who asked for less motion. */
   function freeze(c: Clip) {
-    distance = reach()
+    measure()
     show(sample(c, c.ms))
   }
   function reset() {

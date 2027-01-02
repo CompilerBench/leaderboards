@@ -4,7 +4,7 @@ import type { Round } from '../src/lib/bout'
 import type { ArenaData, Fighter } from '../src/lib/types'
 import { seq, wait } from '../src/motion/clip'
 import type { Clip } from '../src/motion/clip'
-import { BARE, DEFEATS, ENTRANCES, GROUPS, KIN, POSES, VICTORIES, clash, perform } from '../src/motion/moves'
+import { BARE, DEFEATS, ENTRANCES, GROUPS, KIN, POSES, VICTORIES, clash, perform, trade } from '../src/motion/moves'
 import type { Defense, Scene } from '../src/motion/moves'
 import { EFFECTS, direct, flair } from '../src/motion/show'
 import type { Cue } from '../src/motion/show'
@@ -32,6 +32,7 @@ const ABOUT: Record<string, string> = {
 
 /** One plays `mine`, and the other one answers at the moment the blow lands. */
 function scene(mine: Clip, answer: Clip | null, defense?: Defense): Scene {
+  if (!defense && mine.lands.length) return trade(mine, answer ?? exact('reel'))
   const lands = mine.lands.map((ms) => ({ ms, on: 1 as const, clean: !defense, ...(defense && { defense }) }))
   const at = Math.max(0, (defense ? (mine.lands[0] ?? 0) - 120 : (mine.take?.at ?? mine.lands.at(-1) ?? 0)))
   const reply = mine.take?.clip ?? answer

@@ -31,15 +31,16 @@ export const ULTIMATES = Object.keys(DOES) as Ultimate[]
 const SLAMS = /\b(hammer|slamdown|corkscrew|axekick|cannonball|smite|ground|stomp|shadowdrop|headbutt|dropkick|bash)\b/
 const SWINGS = /\b(\w*kick|roundhouse|cyclone|lariat|hook)\b/
 
-/** How a move breaks out of the ring, and in which colour. */
-export interface Breakout { name: Ultimate; color: string }
+/** How a move breaks out of the ring, in which colour, and how far: 1 to 1.4, by luck. */
+export interface Breakout { name: Ultimate; color: string; size: number }
 /** Read off the move itself, so the page is hit by the same thing as the fighter: the last of its effects that can do something to a page, or else the blow. */
-export function breakout({ script, fx }: { script: string; fx: string[] }, combos: Record<string, string>): Breakout {
+export function breakout({ script, fx }: { script: string; fx: string[] }, combos: Record<string, string>, roll: Dice = Math.random): Breakout {
+  const size = 1 + roll() * 0.4
   for (const { name, color } of direct(fx, combos, [], 0).toReversed()) {
     const kind = ULTIMATES.find((k) => (DOES[k] as string[]).includes(name))
-    if (kind) return { name: kind, color }
+    if (kind) return { name: kind, color, size }
   }
-  return { name: SLAMS.test(script) ? 'crack' : SWINGS.test(script) ? 'cut' : 'wave', color: 'own' }
+  return { name: SLAMS.test(script) ? 'crack' : SWINGS.test(script) ? 'cut' : 'wave', color: 'own', size }
 }
 
 /** How often the biggest win fills the page, in fights where somebody won big. */
@@ -58,20 +59,30 @@ export function plan(size: number[], roll: Dice = Math.random): number {
 /** A piece of the page and where the blow landed, both in pixels of the window. */
 export interface Piece { x: number; y: number; width: number; height: number }
 export interface Throw { frames: Keyframe[]; delay: number; ms: number }
-/** Nothing moves further than this, in pixels. A page that flies about makes people dizzy. */
-export const NUDGE = 5
 /** How far from the blow the page feels it, for a stage this wide. It spills over the edge of the ring, and the rest of the page stands still. */
-export const spill = (stage: number) => Math.min(540, Math.max(200, stage * 0.5))
+export const spill = (stage: number, size: number) => Math.min(700, Math.max(200, stage * 0.5 * size))
 
-/**
- * How one piece of the page feels the blow: one soft nudge, away from it or towards the hole, and back. It never turns and never shakes.
- * Nothing is written into the element: when the animation is over, or cancelled, it is exactly as before.
- */
-export function nudge(kind: Ultimate, p: Piece, at: { x: number; y: number }, reach: number): Throw {
-  const [dx, dy] = [p.x + p.width / 2 - at.x, p.y + p.height / 2 - at.y]
+/** Nothing moves further than this, in pixels and degrees. Only what is next to the blow moves at all: a page that flies about makes people dizzy. */
+export const SHOVE = 26
+export const TILT = 6
+/** Where a panel is for a moment after the blow: pushed aside, and a little askew. */
+export interface Knock { box: Piece; x: number; y: number; turn: number; /** Milliseconds until the blow gets there. */ delay: number }
+export const KNOCK_MS = 1500
+/** How hard each kind pushes the panels. Below 0 it pulls. The others do something else to them: burn them, freeze them, cut their power. */
+const PUSH: Record<Ultimate, number> = { crack: 0, bolt: 0, cut: 0, fire: 0, frost: 0, wave: 0.4, void: -1, shards: 1 }
+export function knock(kind: Ultimate, box: Piece, at: { x: number; y: number }, reach: number): Knock {
+  const [dx, dy] = [box.x + box.width / 2 - at.x, box.y + box.height / 2 - at.y]
   const far = Math.hypot(dx, dy)
-  const [ux, uy] = far > 1 ? [dx / far, dy / far] : [0, -1]
-  const size = NUDGE * Math.max(0, 1 - far / Math.max(1, reach)) * (kind === 'void' ? -1 : 1)
-  const rest = { transform: 'translate(0px,0px)' }
-  return { delay: Math.min(400, far * 0.3), ms: 1100, frames: [rest, { transform: `translate(${(ux * size).toFixed(1)}px,${(uy * size).toFixed(1)}px)`, offset: 0.25, easing: 'ease-in-out' }, rest] }
+  const long = Math.max(box.width, box.height, 1)
+  // The nearest get most of it, and something big is heavy.
+  const hard = Math.max(0, 1 - far / reach) ** 0.7 * Math.min(1, 320 / long)
+  const push = (SHOVE * hard * PUSH[kind]) / Math.max(1, far)
+  const turn = Math.min(TILT, (36 / long) * (180 / Math.PI)) * hard * PUSH[kind] * (dx * dy < 0 ? -1 : 1)
+  return { box, x: dx * push, y: dy * push, turn, delay: (far / (reach * 3)) * 1000 }
+}
+/** The same for a real panel. Nothing is written into the element: when the animation is over, or cancelled, it is exactly as before. */
+export function shove({ x, y, turn, delay }: Knock): Throw {
+  const rest = { transform: 'translate(0px,0px) rotate(0deg)' }
+  const out = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${turn.toFixed(2)}deg)`
+  return { delay, ms: KNOCK_MS, frames: [rest, { transform: out, offset: 0.1 }, { transform: out, offset: 0.56, easing: 'ease-in-out' }, rest] }
 }

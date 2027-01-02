@@ -1,4 +1,5 @@
-import { both, grab, land, lit, loosen, pace, seq, settle, snap, times, to, wait } from './clip'
+import { both, grab, land, lit, loosen, pace, sample, seq, settle, snap, times, to, wait } from './clip'
+import { near } from './contact'
 import type { Clip, Dice, Pose } from './clip'
 
 const REST: Pose = { uf: 0, lf: 0, ub: 0, lb: 0, tf: 0, sf: 0, tb: 0, sb: 0, glove: 0, lean: 0, sy: 0, sx: 0 }
@@ -256,23 +257,60 @@ export interface Scene {
   ms: number
 }
 
-/** Someone wins the round. The other one takes every hit. Without a script it is a normal attack. */
-export function hit(attacker: 0 | 1, script: string | null, power: number, roll: Dice = Math.random): Scene {
-  const act = script ? perform(script, roll) : perform(PLAIN[Math.floor(roll() * PLAIN.length)]!, roll, true)
-  const blows = act.lands.length ? act.lands : [act.ms * 0.5]
+/** How far one blow of a series pushes the other one back, as a part of the way between them. All of them together get no further than ALL. */
+const PUSH = 0.024
+const ALL = 0.14
+/** That way is about so many fighters long. */
+const WAY = 2.2
+/** Whoever is hit again is still leaning back, so the next fist has to come so many widths nearer. */
+const LEAN = 0.14
+/** The last blow of a series sends them flying this far. */
+const FLY = 0.3
+
+/** A blow in the middle of a series: head and shoulders fly back, and before they are up again the next one is there. */
+const jolt = (n: number, back: number, room: number): Clip => {
+  const quick = Math.min(45, room * 0.35)
+  // Once over the one side and once over the other.
+  const side = n % 2 ? 1 : -1
+  return seq(
+    to({ lean: -31 - side * 4, turn: 24 * side, x: -back, sx: -0.13, sy: 0.07, uf: -80, lf: 40, ub: 70, lb: -40, tf: -22, tb: 20 }, quick),
+    to({ lean: -15, turn: 8 * side, sx: 0.03, sy: -0.05, uf: -36, lf: 14, ub: 34, lb: -14 }, room - quick, 'both'),
+  )
+}
+
+/**
+ * One attacks and the other one takes it. Blows stop where they touch: the attacker stands as far away as its arm is long.
+ * In a series every blow pushes a little, the attacker comes after, and the last one pushes hard. `answer` is how that one is taken.
+ */
+export function trade(plan: Clip, answer: Clip, attacker: 0 | 1 = 0): Scene {
+  const blows = plan.lands.length ? plan.lands : [plan.ms * 0.5]
   const last = blows.at(-1)!
   // A throw says what the other one does, from the grip to getting up.
-  const until = act.take ? act.take.at : last
-  // A flinch for every blow. When they come fast, each one is cut short by the next.
-  let before = wait(0)
-  blows.filter((ms) => ms < Math.min(last, until)).forEach((ms, i, all) => {
-    const room = (all[i + 1] ?? last) - ms
-    before = seq(before, wait(Math.max(0, ms - before.ms)), pace(GROUPS.hurt.reel, Math.min(0.22, room / GROUPS.hurt.reel.ms)))
+  const until = plan.take ? plan.take.at : last
+  const early = blows.filter((ms) => ms < Math.min(last, until))
+  const each = Math.min(PUSH, ALL / Math.max(1, early.length))
+
+  const near_ = blows.flatMap((ms, i) => {
+    const p = sample(plan, ms)
+    // A throw holds on, and whoever strikes from afar stays there.
+    return (p.x ?? 0) < 0.5 || (plan.take && ms >= plan.take.at) ? [] : [{ at: ms, v: near(p) + Math.min(i, early.length) * each * WAY + (i ? LEAN : 0), ease: 'both' as const }]
   })
-  const big = act.take?.clip ?? perform(power > 0.7 ? 'launch|spinout|flatten|fold|wallbounce|crumple' : 'reel|stagger|skidback', roll)
-  const take = seq(before, wait(Math.max(0, until - before.ms)), big)
-  const clips: [Clip, Clip] = attacker ? [take, act] : [act, take]
-  return { clips, ms: Math.max(act.ms, take.ms), lands: blows.map((ms) => ({ ms, on: attacker ? 0 : 1, clean: true })) }
+  const act: Clip = near_.length ? { ...plan, keys: { ...plan.keys, near: [{ ...near_[0]!, at: 0 }, ...near_] } } : plan
+
+  let before = wait(0)
+  early.forEach((ms, i) => { before = seq(before, wait(Math.max(0, ms - before.ms)), jolt(i, (i + 1) * each, Math.min(210, (early[i + 1] ?? until) - ms))) })
+  if (before.ms) before = seq(before, to({ turn: 0 }, 1))
+  let end = plan.take?.clip ?? answer
+  const far = Math.max(0, ...(end.keys.x ?? []).map((k) => -k.v))
+  if (early.length > 1 && !plan.take && far) end = { ...end, keys: { ...end.keys, x: end.keys.x!.map((k) => ({ ...k, v: k.v * Math.max(1, FLY / far) })) } }
+  const take = seq(before, wait(Math.max(0, until - before.ms)), end)
+  return { clips: attacker ? [take, act] : [act, take], ms: Math.max(act.ms, take.ms), lands: blows.map((ms) => ({ ms, on: attacker ? 0 : 1, clean: true })) }
+}
+
+/** Someone wins the round. The other one takes every hit. Without a script it is a normal attack. */
+export function hit(attacker: 0 | 1, script: string | null, power: number, roll: Dice = Math.random): Scene {
+  const plan = script ? perform(script, roll) : perform(PLAIN[Math.floor(roll() * PLAIN.length)]!, roll, true)
+  return trade(plan, perform(power > 0.7 ? 'launch|spinout|flatten|fold|wallbounce|crumple' : 'reel|stagger|skidback', roll), attacker)
 }
 
 /** A dead heat: both attack, both defend, nobody gets through. */

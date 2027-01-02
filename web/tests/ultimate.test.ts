@@ -7,9 +7,10 @@ import { stage } from '../src/lib/bout'
 import type { Fighter } from '../src/lib/types'
 import { GROUPS, KIN, PLAIN, WORDS, clash, hit, perform } from '../src/motion/moves'
 import { EFFECTS, flair } from '../src/motion/show'
-import { NUDGE, ODDS, ULTIMATES, breakout, lights, nudge, plan } from '../src/motion/ultimate'
+import { ODDS, SHOVE, STRIKE_MS, TILT, ULTIMATES, breakout, knock, lights, plan, shove, spill } from '../src/motion/ultimate'
 import { createThrower, pieces } from '../src/page/panels'
 import { canCopy } from '../src/page/paper'
+import { shards } from '../src/page/storm'
 import { useBout } from '../src/composables/useBout'
 import { published } from './page'
 
@@ -45,7 +46,7 @@ test('a fight has one ultimate at most, and it is the biggest win', () => {
 test('the page is hit by what the move is made of', () => {
   const { combos } = data.effects
   const of = (script: string, ...fx: string[]) => breakout({ script, fx }, combos)
-  expect(of('dash jab', 'runes', 'fireball color=fire > burn color=toxic')).toEqual({ name: 'fire', color: 'toxic' })
+  expect(of('dash jab', 'runes', 'fireball color=fire > burn color=toxic')).toMatchObject({ name: 'fire', color: 'toxic' })
   expect(of('dash jab', '$judgement').name).toBe('crack')
   expect(of('dash jab', 'zap color=sky > blast').name).toBe('bolt')
   expect(of('leap hammer', 'blast + shockwave').name).toBe('crack')
@@ -54,6 +55,9 @@ test('the page is hit by what the move is made of', () => {
   const count = new Map<string, number>()
   for (const move of data.fighters.flatMap((f) => Object.values(f.moves))) { const { name } = breakout(move, combos); count.set(name, (count.get(name) ?? 0) + 1) }
   expect([...count.keys()].toSorted()).toEqual(ULTIMATES.toSorted())
+  // No two are quite the same size.
+  const wide = [0, 0.5, 0.99].map((luck) => spill(800, breakout({ script: 'push', fx: [] }, combos, () => luck).size))
+  expect(wide).toEqual([400, 480, expect.closeTo(558, 0)])
 })
 
 test('of ten rounds four are plain, three have effects, two get the close-up and one fills the page', () => {
@@ -80,15 +84,26 @@ test('a normal attack never glows and never grabs, so it cannot outshine a speci
   for (const script of PLAIN) for (const name of script.split(/[\s|+]+/)) expect(fancy.has(name), name).toBe(false)
 })
 
-test('the page only gives way a little: it never turns, and it ends where it began', () => {
-  for (const kind of ULTIMATES) for (const at of [{ x: 900, y: 500 }, { x: 260, y: 360 }, { x: 0, y: 0 }]) {
-    const { frames, ms, delay } = nudge(kind, box, at, 1600)
-    expect(frames[0]!.transform).toBe(frames.at(-1)!.transform)
-    expect(ms + delay, kind).toBeLessThanOrEqual(2700)
-    for (const { transform } of frames) {
-      const [, x, y] = /^translate\((.+)px,(.+)px\)$/.exec(transform as string)!
-      expect(Math.hypot(Number(x), Number(y))).toBeLessThanOrEqual(NUDGE + 0.1)
-    }
+test('only panels next to the blow are knocked aside, never far, and they end where they began', () => {
+  for (const kind of ULTIMATES) for (const at of [{ x: 420, y: 500 }, { x: 260, y: 360 }, { x: 90, y: 290 }]) {
+    const k = knock(kind, box, at, 400)
+    expect(Math.hypot(k.x, k.y)).toBeLessThanOrEqual(SHOVE)
+    expect(Math.abs(k.turn)).toBeLessThanOrEqual(TILT)
+    const { frames, ms, delay } = shove(k)
+    expect(frames[0]).toEqual(frames.at(-1))
+    expect(ms + delay, kind).toBeLessThanOrEqual(STRIKE_MS)
+  }
+  expect(Math.hypot(knock('shards', box, { x: 900, y: 900 }, 400).x, 0)).toBe(0)
+})
+
+test('only what is close to the blow breaks', () => {
+  const [at, reach] = [{ x: 420, y: 400 }, 420]
+  const all = shards(at, reach, dice(7))
+  expect(all.length % 18).toBe(0)
+  expect(all.length / 18).toBeGreaterThan(20)
+  for (let i = 0; i < all.length; i += 6) {
+    const [x, y] = [all[i + 2]!, all[i + 3]!]
+    expect(Math.hypot(x - at.x, y - at.y)).toBeLessThan(reach * 0.8)
   }
 })
 
@@ -103,7 +118,7 @@ test('the thrower writes nothing into the page, and lets go at once', () => {
     return { addEventListener() {}, cancel: () => { ended.push('cancelled') } } as unknown as Animation
   }) as never
   const thrower = createThrower()
-  thrower.play(el, nudge('crack', box, { x: 0, y: 0 }, 1000))
+  thrower.play(el, shove(knock('shards', box, { x: 0, y: 0 }, 1000)))
   expect(thrower.busy()).toBe(1)
   expect(document.body.innerHTML).toBe(before)
   thrower.stop()

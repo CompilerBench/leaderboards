@@ -99,6 +99,8 @@ export function useRing(arena: Arena, { lines, balloons }: ReturnType<typeof use
     },
     moved: (n: Corner) => moved[n]!,
     ripple: (at: { x: number; y: number }, power: number) => ring?.ripple(at, power),
+    /** Shows the stage's own picture to somebody, every time there is a new one. */
+    film: (see: ((from: HTMLCanvasElement) => void) | null) => ring?.film(see && (() => { if (deep.value && canvas.value) see(canvas.value) })),
     hit: (h: Hit) => ring?.hit(h),
     result: (winner: Corner | null) => ring?.result(winner),
     focus: (n: Corner | null) => ring?.focus(n),

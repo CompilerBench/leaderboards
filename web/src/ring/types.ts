@@ -48,6 +48,8 @@ export interface Ring {
   ripple(at: { x: number; y: number }, power: number): void
   /** The fight is over. Null clears it all up again. */
   result(winner: Corner | null): void
+  /** Calls this after every picture, while the canvas can still be read. Null stops it. */
+  film(see: (() => void) | null): void
   /** The pointer, from -0.5 to 0.5 across the stage. */
   look(x: number): void
   /** Resolves when everything asked for so far has been built and drawn. Fails if the stage broke. */
