@@ -9,7 +9,7 @@ import type { Show, Spot } from '../motion/particles'
 import { tempo } from '../motion/puppet'
 import { direct, flair, outlines, perform } from '../motion/show'
 import type { Cue, Room } from '../motion/show'
-import { arrive, guard, impact } from '../motion/spectacle'
+import { arrive, guard, impact, tap } from '../motion/spectacle'
 import type { useRing } from './useRing'
 import type { Arena } from './useArena'
 import { CUT_MS } from './useBout'
@@ -54,7 +54,7 @@ export function useCamera(arena: Arena, cam: Ref<HTMLElement | undefined>, canva
   function room(show: Show, n: Corner): Room {
     return {
       ...show, wide: cam.value?.offsetWidth ?? 800, tall: cam.value?.offsetHeight ?? 500,
-      shake: (power, ms) => { for (let at = 0; at < (ms ?? 1); at += 320) show.after(at, () => shake(power * 0.8, chest(n ? 0 : 1))) },
+      shake: (power, ms) => { for (let at = 0; at < (ms ?? 1); at += 320) show.after(at, () => shake(power * (bout.finale.value ? 0.2 : 0.8), chest(n ? 0 : 1))) },
       slow(ms, speed) {
         tempo.speed = speed
         window.clearTimeout(slow)
@@ -119,8 +119,10 @@ export function useCamera(arena: Arena, cam: Ref<HTMLElement | undefined>, canva
           guard(stage, { x: b.to.x - 60 * b.way, y: b.to.y }, how, b.way)
           return STOPS.includes(how) ? shake(0.12, b.to) : undefined
         }
-        impact(stage, b)
-        shake(b.power, b.to)
+        if (b.power < 0.3) tap(stage, b)
+        else impact(stage, b)
+        // When the whole page lights up, the camera stays calm.
+        shake(bout.finale.value ? b.power * 0.25 : b.power, b.to)
         if (final) hold(r.power)
       })
     }

@@ -4,7 +4,7 @@ import { mix } from '../lib/color'
 import { loadKit } from '../lib/ring'
 import { calm } from '../lib/storage'
 import type { Corner } from '../lib/types'
-import { STRIKE_MS, toss, tremble } from '../motion/ultimate'
+import { nudge, STRIKE_MS } from '../motion/ultimate'
 import type { Ultimate } from '../motion/ultimate'
 import { createThrower, pieces } from '../page/panels'
 import type { Storm, Weather } from '../page/storm'
@@ -18,7 +18,7 @@ const light = (hex: string): [number, number, number] => {
 const STILL_MS = 1100
 
 /**
- * Takes an ultimate out of the ring and over the page: a storm on a canvas above everything, and the real panels thrown about below it.
+ * Takes an ultimate out of the ring and over the page: a storm on a canvas above everything. The page below it stays where it is, apart from one soft nudge.
  * Both end by themselves. Leaving the page, skipping the fight, another pair or a switch to less motion ends them at once.
  */
 export function useUltimate({ bout, colors }: Arena, stage: Ref<HTMLElement | undefined>) {
@@ -74,7 +74,6 @@ export function useUltimate({ bout, colors }: Arena, stage: Ref<HTMLElement | un
     let hit = 0
     let was = born
     let late = 0
-    for (const { el, box } of pieces()) thrower.play(el, tremble(box, now.wait))
     const tick = (t: number) => {
       frame = requestAnimationFrame(tick)
       if (calm()) return stop()
@@ -86,10 +85,9 @@ export function useUltimate({ bout, colors }: Arena, stage: Ref<HTMLElement | un
         hit = t
         const { at } = weather(name, on, 1, 0)
         storm?.strike(name, at)
-        thrower.stop()
         const reach = Math.hypot(window.innerWidth, window.innerHeight)
         // Where the storm bends a picture of the page, the page below it stands still.
-        if (!storm?.holds()) for (const { el, box } of pieces()) thrower.play(el, toss(name, box, at, reach))
+        if (!storm?.holds()) for (const { el, box } of pieces()) thrower.play(el, nudge(name, box, at, reach))
       }
       const since = hit ? (t - hit) / 1000 : -1
       if (since * 1000 > STRIKE_MS) return stop()

@@ -76,15 +76,17 @@ export function stage(data: ArenaData, picks: readonly [Fighter, Fighter], roll:
     const attacker: Corner = v === 'a' ? 0 : 1
     const [mine, theirs] = [picks[attacker], picks[other(attacker)]]
     const lead = margin(mine, theirs, axis)
-    const gap = Math.abs(result!.rounds[axis]! - 50)
-    const big = data.big !== null && points(mine.loads![axis]!, theirs.loads![axis]!) >= data.big
+    // How far apart they are, whatever the round was worth: 0 is level, 1 is where big wins begin.
+    const share = points(mine.loads![axis]!, theirs.loads![axis]!)
+    const big = data.big !== null && share >= data.big
+    const gap = (share - 50) / ((data.big ?? 100) - 50)
     const special = draw(attacker)
     const line = t(`axis.${id}.win`, { times: lead })
     tally.wins[attacker]! += 1
     return {
       ...still, special, attacker, scored: true, big, head: big ? t('round.big') : head, line, margin: lead,
-      // A small win never looks like a big one, whatever it was worth.
-      power: big ? Math.min(1, 0.8 + gap * 0.004) : Math.min(0.6, 0.3 + gap * 0.01),
+      // The bigger the multiple, the harder the blow: a tap, then a punch with some light, then the big ones.
+      power: big ? 0.8 + (share - 50) * 0.004 : gap >= 0.46 ? 0.56 : 0.15 + gap * 0.2,
       log: [t(special ? 'bout.hit.log.move' : 'bout.hit.log', {
         ...words, name: name(attacker), move: special?.name ?? '', win: line, mine: headline(data, mine, axis), theirs: headline(data, theirs, axis),
       }), counts(data, axis, mine, theirs)].filter(Boolean).join(' '),

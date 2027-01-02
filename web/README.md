@@ -6,7 +6,7 @@ for every fighter.
     pnpm install
     pnpm build                    # writes ../docs/assets
     python3 ../arena.py render    # writes every page into ../docs, with a hash on each asset link
-    pnpm dev                      # serves the pages in ../docs with live source
+    pnpm dev                      # serves the pages in ../docs with live source, and /review/
     pnpm check                    # types, lint, tests
     pnpm pictures rust go         # the pictures of shared links, after arena.py render. No names: everybody
 
@@ -53,15 +53,15 @@ language can be performed, that every effect ends, and that no two sound alike.
 ## Ultimates
 
 An ultimate has two layers. `src/page/storm.ts` draws on a canvas over the page, with its own small
-WebGL programs and no three.js. `src/page/panels.ts` throws the real panels about with the Web Animations API.
+WebGL programs and no three.js. `src/page/panels.ts` gives the real panels one soft nudge with the Web Animations API.
 It adds to what an element does and writes no style or class, so cancelling it puts everything back.
 
 Browsers with HTML in canvas get more: `src/page/paper.ts` draws a copy of the page into a texture, and the
-storm bends and shatters that. It is an experiment in Chrome, so it is only used when every part of it is there,
+storm bends that a little. Keep it calm: a page that spins or shakes makes people dizzy, so nothing in it moves further than a few pixels. It is an experiment in Chrome, so it is only used when every part of it is there,
 and the panels do the work everywhere else. To see that version in Chrome, start it with
 `--disable-features=CanvasDrawElement`.
 
-A new ultimate is a name in `ULTIMATES`, a throw in `toss()`, a branch in `src/page/glsl.ts`, two sounds in
+A new ultimate is a name in `ULTIMATES`, a branch in `src/page/glsl.ts`, two sounds in
 `src/audio/spells.ts` and a token in every language.
 
 ## The 3D parts

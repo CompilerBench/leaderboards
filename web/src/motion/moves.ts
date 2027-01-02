@@ -223,21 +223,22 @@ export const KIN: Record<string, string[]> = {
 /**
  * Reads a script. A space means "then", + means "at the same time", | means "one of these",
  * and @group means "anything from that group". For example: `@windup leap uppercut|hammer backflip`
+ * `simple` leaves out every move that brings its own light or takes the other one along.
  */
-export function perform(script: string, roll: Dice = Math.random): Clip {
+export function perform(script: string, roll: Dice = Math.random, simple = false): Clip {
   const one = <T>(list: T[]) => list[Math.floor(roll() * list.length)]!
   const word = (name: string): Clip => {
     const group = name.startsWith('@') ? GROUPS[name.slice(1) as keyof typeof GROUPS] : undefined
-    if (group) return one(Object.values(group))
+    if (group) return one(Object.values(group).filter((c: Clip) => !simple || (!c.fx?.length && !c.take)))
     if (!WORDS[name]) throw new Error(`No move called ${name}`)
-    return WORDS[one([name, ...(KIN[name] ?? [])])]!
+    return WORDS[simple ? name : one([name, ...(KIN[name] ?? [])])]!
   }
   const parts = script.trim().split(/\s+/).map((part) => both(...one(part.split('|')).split('+').map(word)))
   return settle(loosen(seq(...parts), roll))
 }
 
-/** An ordinary win: in, one clean shot, and out again. The special moves are for the big ones. */
-export const PLAIN = ['@approach jab|hook|uppercut @exit', '@approach kick|highkick|sweepkick @exit', 'bounce @approach jab hook @exit', 'dash|slide bash|headbutt hopback|glide', 'crouch leap axekick|flipkick hopback|cartwheel', '@approach roundhouse @exit', 'dash skyuppercut hopback', 'dash|slide whirlkick @exit', 'flicker hundredfists flickerback', 'dash corkscrew hopback']
+/** A normal attack: in, one clean shot, and out again. It must never look better than a special move, so nothing in here glows. */
+export const PLAIN = ['@approach jab|hook|uppercut @exit', '@approach kick|highkick|sweepkick @exit', 'bounce @approach jab hook @exit', 'dash|slide bash|headbutt hopback|glide', 'crouch leap axekick|flipkick hopback|cartwheel', '@approach roundhouse @exit']
 /** A big win by somebody who brought no moves. */
 export const BARE = { script: '@windup @approach @strike @exit', fx: ['gather', 'blast + shockwave + ripple'] }
 /** What they do while the camera is on their face. */
@@ -255,9 +256,9 @@ export interface Scene {
   ms: number
 }
 
-/** Someone wins the round. The other one takes every hit. Without a script it is an ordinary win. */
+/** Someone wins the round. The other one takes every hit. Without a script it is a normal attack. */
 export function hit(attacker: 0 | 1, script: string | null, power: number, roll: Dice = Math.random): Scene {
-  const act = perform(script ?? PLAIN[Math.floor(roll() * PLAIN.length)]!, roll)
+  const act = script ? perform(script, roll) : perform(PLAIN[Math.floor(roll() * PLAIN.length)]!, roll, true)
   const blows = act.lands.length ? act.lands : [act.ms * 0.5]
   const last = blows.at(-1)!
   // A throw says what the other one does, from the grip to getting up.
@@ -277,11 +278,11 @@ export function hit(attacker: 0 | 1, script: string | null, power: number, roll:
 /** A dead heat: both attack, both defend, nobody gets through. */
 export function clash(roll: Dice = Math.random): Scene {
   const first = roll() < 0.5 ? 0 : 1
-  const go = pace(perform('dash|leap|slide|blink @strike @exit', roll), 0.9)
+  const go = pace(perform('dash|leap|slide|blink @strike @exit', roll, true), 0.9)
   const pick = () => { const all = Object.keys(GROUPS.defend) as Defense[]; return all[Math.floor(roll() * all.length)]! }
   const [theirs, mine] = [pick(), pick()]
   const dodge = (c: Clip, how: Defense) => seq(wait(Math.max(0, (c.lands[0] ?? 0) - 120)), perform(how, roll))
-  const back = pace(perform('dash|leap|roll|drill @strike @exit', roll), 0.9)
+  const back = pace(perform('dash|leap|roll|drill @strike @exit', roll, true), 0.9)
   const guard = dodge(go, theirs)
   const turn = Math.max(go.ms, guard.ms) * 0.86
   const one = seq(go, wait(Math.max(0, turn - go.ms)), dodge(back, mine))

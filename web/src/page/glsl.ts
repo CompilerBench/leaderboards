@@ -62,9 +62,9 @@ void main() {
     float drawn = smoothstep(0., .08, show * 1.15 - fract(a / 6.28318 + .25));
     float g = 0.;
     g += line(l - 1., w * 2.2) * 1.2 + line(l - .955, w) + line(l - .8, w) + line(l - .775, w * 1.6) + line(l - .5, w * 1.5) + line(l - .3, w);
-    vec2 s = turn(now * .22) * u;
+    vec2 s = turn(now * .05) * u;
     g += line(ngon(s, 3., .4), w * 1.4) * step(l, .81) + line(ngon(-s, 3., .4), w * 1.4) * step(l, .81);
-    vec2 s2 = turn(-now * .34) * u;
+    vec2 s2 = turn(-now * .07) * u;
     g += line(ngon(s2, 4., .353), w) * step(l, .51) + line(ngon(turn(.7854) * s2, 4., .353), w) * step(l, .51);
     float m = 52., aa = atan(s2.y, s2.x) / 6.28318 * m, cell = floor(aa);
     if (l > .82 && l < .94) g += rune(vec2(fract(aa), (l - .82) / .115), cell) * 1.1;
@@ -96,10 +96,10 @@ void main() {
     dark = .74 * (t < 1.3 ? max(omen, step(0., t)) : 1. - smoothstep(1.35, 2.3, t)) * mix(.5, 1., away);
     float l = r / H;
     vec2 e = turn(.32) * d; e.y *= 3.4; float el = length(e) / H;
-    float swirl = fbm(vec2(atan(e.y, e.x) * 2.2 + 7. / max(el, .3) + now * 2.2, el * 1.6 - now * 1.4));
+    float swirl = fbm(vec2(atan(e.y, e.x) * 2.2 + 7. / max(el, .3) + now * .6, el * 1.6 - now * .4));
     float disk = smoothstep(1.2, 1.7, el) * exp(-max(el - 1.7, 0.) * .62) * (.35 + 1.5 * swirl * swirl);
     vec3 hot = mix(mix(vec3(1, .5, .16), mine, .45), vec3(1, .95, .85), smoothstep(3., 1.3, el));
-    float arm = fbm(vec2(a * 1.5 + log(max(r, 1.)) * 3.2 - now * 3.2, log(max(r, 1.)) * 2.));
+    float arm = fbm(vec2(a * 1.5 + log(max(r, 1.)) * 3.2 - now * .7, log(max(r, 1.)) * 2.));
     float live = step(.02, grow);
     c += hot * disk * 1.5 * live * (e.y > 0. || l > 1. ? 1. : 0.);
     c += mix(mine, vec3(.6, .5, 1), .5) * pow(arm, 3.) * 1.5 * exp(-r / (reach * .3)) * live * min(1., grow * 1.6);
@@ -113,24 +113,24 @@ void main() {
   }
   c += mix(mine, vec3(1), .45) * wave * .9;
   if (held > .5 && away > .01) {
-    // The page itself gives way: these are its own letters. Every browser without this throws the real panels about instead.
-    float live = fade * step(-1., t); vec2 from = p - d / max(r, 1.) * wave * 38.; float shade = 1., gap = 0.;
-    if (t < 0.) from += (vec2(noise(vec2(now * 21., 1.)), noise(vec2(now * 23., 5.))) - .5) * 7. * omen * omen;
+    // These are the letters of the page itself. They give way a little and stay readable: a page that spins or shakes makes people dizzy.
+    float live = fade * step(-1., t); vec2 from = p - d / max(r, 1.) * wave * 7.; float shade = 1., gap = 0.;
+    if (t < 0.) from = p;
     else if (kind == 0) for (float i = 0.; i < 24.; i++) {
       vec2 hit = vec2(h(i + 9.) * size.x, size.y * (.25 + .75 * h(i + 19.))); float u = t - (.52 + h(i) * 1.25);
-      if (u > 0. && u < 1.) { vec2 e = p - hit; float l = length(e); from -= e / max(l, 1.) * sin((l - u * 420.) * .05) * exp(-abs(l - u * 420.) / 46.) * 17. * (1. - u); }
+      if (u > 0. && u < 1.) { vec2 e = p - hit; float l = length(e); from -= e / max(l, 1.) * sin((l - u * 420.) * .05) * exp(-abs(l - u * 420.) / 46.) * 4. * (1. - u); }
     }
-    else if (kind == 1) { float s = sign(d.x + (noise(vec2(p.y * .012, 3.)) - .5) * 90.); from -= vec2(s * 26. * exp(-abs(d.x) / 300.) * step(0., d.y), 0) * live * smoothstep(0., .1, t); }
+    else if (kind == 1) { float s = sign(d.x + (noise(vec2(p.y * .012, 3.)) - .5) * 90.); from -= vec2(s * 5. * exp(-abs(d.x) / 300.) * step(0., d.y), 0) * live * smoothstep(0., .1, t); }
     else if (kind == 2) {
-      // It breaks into slabs. Each tips over by itself, and they all find their way home.
+      // It cracks into slabs that glow at the edges. Each one sits a hair out of place until the cracks close.
       float S = 210.; vec2 g = floor(p / S), best = vec2(0), id = vec2(0); float n1 = 1e9, n2 = 1e9;
       for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 k = g + vec2(x, y); vec2 m = (k + .2 + .6 * vec2(hash(k), hash(k + 31.))) * S; float l = length(p - m); if (l < n1) { n2 = n1; n1 = l; best = m; id = k; } else n2 = min(n2, l); }
       float late = t - length(best - at) / (reach * 1.3), amp = late < 0. ? 0. : exp(-late * .9) * smoothstep(0., .1, late) * (1. - smoothstep(1.4, 2.1, t));
-      float tip = (hash(id + 7.) - .5) * .34 * amp; vec2 lift_ = (vec2(hash(id + 3.), hash(id + 5.)) - vec2(.5, .35)) * 74. * amp;
-      from = best + turn(tip) * (p - best - lift_); shade = 1. + (hash(id + 11.) - .5) * .7 * amp; gap = smoothstep(16. * amp + .01, 0., n2 - n1) * step(.02, amp);
+      float tip = (hash(id + 7.) - .5) * .022 * amp; vec2 lift_ = (vec2(hash(id + 3.), hash(id + 5.)) - vec2(.5, .35)) * 7. * amp;
+      from = best + turn(tip) * (p - best - lift_); shade = 1. + (hash(id + 11.) - .5) * .4 * amp; gap = smoothstep(16. * amp + .01, 0., n2 - n1) * step(.02, amp);
     }
-    else { float g = t < 1.34 ? smoothstep(0., .9, t) : exp(-(t - 1.34) * 4.) * cos((t - 1.34) * 9.); float w = exp(-r / (reach * .24)) * g; from = at + turn(w * 2.6) * d * (1. + w * 1.5); }
-    vec2 uv = (from + slid) / size, k = d / max(r, 1.) * (wave * 4. + .25 * live) / size;
+    else { float g = t < 1.34 ? smoothstep(0., .9, t) : exp(-(t - 1.34) * 4.); float w = exp(-r / (reach * .1)) * g; from = at + turn(w * .5) * d * (1. + w * .6); } // only close to the hole
+    vec2 uv = (from + slid) / size, k = d / max(r, 1.) * (wave * 1.5 + .15 * live) / size;
     vec3 seen = vec3(texture(paper, uv + k).r, texture(paper, uv).g, texture(paper, uv - k).b) * shade;
     seen = mix(seen, vec3(1, .42, .1) * (.4 + .6 * noise(p * .05)), gap) * (1. - dark * (kind == 2 ? .55 : .8)) * (kind == 3 ? 1. - smoothstep(1.02, .98, r / (min(size.x, size.y) * .15 * max(0., min(1., t < 1.34 ? 1. : 0.)) + .001)) : 1.);
     // All or nothing: a place where both could be seen would show every letter twice.
@@ -154,10 +154,10 @@ void main() {
   vec3 k = mix(mine, vec3(1, .9, .7), c * .7);
   if (t < 0.) {
     // From every corner of the page, all of it goes to one place.
-    float life = .7 + b * .6, u = fract(now / life + a), s = a * 6.28318 * 7. + floor(now / life + a) * 2.4;
+    float life = 1.9 + b * 1.4, u = fract(now / life + a), s = a * 6.28318 * 7. + floor(now / life + a) * 2.4;
     vec2 from = at + vec2(cos(s), sin(s)) * reach * (.3 + .42 * c);
     float g = u * u; float bow = (1. - u) * .5; vec2 d = from - at; float cs = cos(bow), sn = sin(bow);
-    p = at + mat2(cs, sn, -sn, cs) * d * (1. - g); v = -d; long_ = 3. + 9. * u; glow = omen * smoothstep(0., .2, u) * (1. - u * .5);
+    p = at + mat2(cs, sn, -sn, cs) * d * (1. - g); v = -d; long_ = 2. + 4. * u; glow = omen * smoothstep(0., .2, u) * (1. - u * .5);
   } else if (kind == 0) {
     if (n < 46.) {
       // Stars fall on the page, one here and one there.
@@ -181,17 +181,17 @@ void main() {
     long_ = fan ? 4. : 1.; k = mix(vec3(.72, .86, 1), vec3(1, .55, .2), smoothstep(.1, .8, u)); glow = u > 0. ? max(0., 1. - u / (1. + 1.3 * c)) * 1.3 : 0.;
   } else if (kind == 2) {
     // Pieces of the page go up and come down again.
-    float born = a * .5, u = t - born; vec2 from = vec2(h(n + 7.) * size.x, size.y * (.3 + .75 * b)); float f = 320. + 760. * c;
-    v = vec2((e - .5) * 260., -f + 1500. * u); p = from + vec2((e - .5) * 260. * u, -f * u + 750. * u * u);
+    float born = a * .5, u = t - born; vec2 from = vec2(h(n + 7.) * size.x, size.y * (.3 + .75 * b)); float f = 240. + 480. * c;
+    v = vec2((e - .5) * 260., -f + 1000. * u); p = from + vec2((e - .5) * 260. * u, -f * u + 500. * u * u);
     if (n < 260.) { rock = 1. + e; w = 4. + 13. * e * e; k = mix(vec3(.16, .13, .22), vec3(.42, .36, .5), c); glow = u > 0. ? smoothstep(2., 1.5, u) : 0.; }
     else { k = mix(vec3(1, .42, .1), mine, c * .5); p = from + vec2(sin(u * 3. + n) * 20., -(60. + 240. * e) * u); v = vec2(0, -1); long_ = 1.6; w *= .8; glow = u > 0. ? max(0., 1. - u / 1.7) : 0.; }
   } else {
     float s = a * 6.28318 * 9.;
     if (t < 1.34) {
-      float u = fract(t * (.5 + b * .6) + c), f = reach * (.06 + .6 * (1. - u) * (1. - u)); s += (1. - f / reach) * 7. + t * 1.4;
-      p = at + vec2(cos(s), sin(s)) * f; v = vec2(-sin(s), cos(s)) - vec2(cos(s), sin(s)) * .5; long_ = 4. + 6. * u; glow = smoothstep(0., .15, u) * .95 * smoothstep(1., 1.25, f / (min(size.x, size.y) * .15)); k = mix(k, vec3(.66, .55, 1), .5);
+      float u = fract(t * (.2 + b * .2) + c), f = reach * (.06 + .6 * (1. - u) * (1. - u)); s += (1. - f / reach) * 4. + t * .35;
+      p = at + vec2(cos(s), sin(s)) * f; v = vec2(-sin(s), cos(s)) - vec2(cos(s), sin(s)) * .5; long_ = 2. + 3. * u; glow = smoothstep(0., .15, u) * .95 * smoothstep(1., 1.25, f / (min(size.x, size.y) * .15)); k = mix(k, vec3(.66, .55, 1), .5);
     } else {
-      float u = t - 1.34, f = reach * (.25 + .9 * b); v = vec2(cos(s), sin(s)); p = at + v * f * (1. - exp(-u * 2.6)); long_ = 2. + 14. * exp(-u * 3.); glow = max(0., 1. - u / (.5 + .7 * c)) * 1.3;
+      float u = t - 1.34, f = reach * (.25 + .9 * b); v = vec2(cos(s), sin(s)); p = at + v * f * (1. - exp(-u * 1.8)); long_ = 2. + 5. * exp(-u * 3.); glow = max(0., 1. - u / (.5 + .7 * c)) * 1.3;
     }
   }
   vec2 dir = normalize(v + 1e-4), cr = corner;

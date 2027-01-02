@@ -204,7 +204,7 @@ export function createStorm(canvas: HTMLCanvasElement) {
     }
     common(dust, w)
     gl!.bindVertexArray(quads)
-    gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP, 0, 4, wide < 700 ? 620 : 1900)
+    gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP, 0, 4, wide < 700 ? 420 : 1200)
   }
   return {
     ready, strike, frame, size, gl,

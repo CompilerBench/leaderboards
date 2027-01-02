@@ -5,7 +5,7 @@ import { BARE, clash, hit, perform, POSES } from '../motion/moves'
 import type { Scene } from '../motion/moves'
 import { direct, flair } from '../motion/show'
 import type { Cue } from '../motion/show'
-import { draw, STRIKE_MS } from '../motion/ultimate'
+import { lights, plan, STRIKE_MS } from '../motion/ultimate'
 import type { Ultimate } from '../motion/ultimate'
 import { defeat, victory } from '../lib/showtime'
 import { calm } from '../lib/storage'
@@ -19,6 +19,17 @@ export const CUT_MS = 1700
 /** Time to read the comeback after the moving stops. */
 const TALK_MS = 700
 const SPLASH_MS = 1700
+
+/** What one round looks like: who moves how, and the effects that go with it. */
+export function swing(r: Round, combos: Record<string, string>): { scene: Scene; cues: Cue[] } {
+  // A normal attack gets the name of the move and a little light. The close-up and the fireworks are for big wins, and for showing off in sparring.
+  const move = r.scored && !r.big ? null : (r.special?.move ?? (r.big ? BARE : null))
+  const scene = r.attacker === null ? clash() : hit(r.attacker, move?.script ?? null, r.power)
+  const lines = (fx: string[]) => direct(fx, combos, scene.lands.map((l) => l.ms), scene.ms)
+  // Under every big win lies the same thunder, so that it always beats a normal attack.
+  const under = r.big ? (move === BARE ? [] : BARE.fx) : r.scored ? lights(r.power) : []
+  return { scene, cues: [...lines(under), ...(r.attacker === null ? [] : flair(scene.clips[r.attacker])), ...(move ? lines(move.fx) : [])] }
+}
 
 /** Plays a bout that is already decided, one round at a time. */
 export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
@@ -36,7 +47,7 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
   const scene = shallowRef<Scene | null>(null)
   /** The effects that go with it. */
   const cues = shallowRef<Cue[]>([])
-  /** Which rounds end in an ultimate. Drawn before the bell, so that the page can get ready. */
+  /** Which big win fills the whole page, if any. Drawn before the bell, so that the page can get ready. */
   const finales = shallowRef<(Ultimate | null)[]>([])
   /** The ultimate that is on right now: which one, whom it hits, and how long until it lands. */
   const finale = shallowRef<{ name: Ultimate; on: Corner; wait: number } | null>(null)
@@ -126,10 +137,8 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
     }
     cut.value = null
     if (!name) calmDown()
-    // A small win only gets the name of the move. The close-up and the fireworks are for big ones, and for showing off in sparring.
-    const move = next.scored && !next.big ? null : (next.special?.move ?? (next.big ? BARE : null))
-    const now = next.attacker === null ? clash() : hit(next.attacker, move?.script ?? null, next.power)
-    cues.value = [...(next.attacker === null ? [] : flair(now.clips[next.attacker])), ...(move ? direct(move.fx, data.effects.combos, now.lands.map((l) => l.ms), now.ms) : [])]
+    const { scene: now, cues: lit } = swing(next, data.effects.combos)
+    cues.value = lit
     scene.value = now
     played.value += 1
     const last = now.lands.at(-1)?.ms ?? 300
@@ -146,7 +155,7 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
     if (status.value === 'running') return finish()
     reset()
     bout.value = stage(data, picks)
-    finales.value = bout.value.rounds.map((r) => (r.big && r.attacker !== null ? draw() : null))
+    finales.value = plan(bout.value.rounds.map((r) => (r.big ? r.power : 0)))
     if (calm()) return finish()
     status.value = 'running'
     splash.value = t('splash.ready')

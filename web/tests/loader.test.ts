@@ -7,7 +7,7 @@ import { published } from './page'
 
 /** The 3D stage, as far as the page hears about it. */
 const ring = await vi.hoisted(async () => ({ progress: (await import('vue')).ref(0) }))
-vi.mock('../src/lib/ring', () => ({ progress: ring.progress, canDraw: () => true, openRing: async () => null, afterStage: async () => {}, loadBooth: async () => null }))
+vi.mock('../src/lib/ring', () => ({ progress: ring.progress, canDraw: () => true, openRing: async () => null, afterStage: async () => {}, loadBooth: async () => null, loadKit: async () => null }))
 
 const raw = published()
 let app: VueApp

@@ -181,8 +181,13 @@ the game shows where both begin right now.
 
 Big wins and knockouts are for the show. They never decide who wins.
 
-Every win names a special move. A big win also gets the close-up and the effects. It is worth no extra points: the score
-already counts the size of the gap.
+Every win names a special move. How it looks follows from the size of the gap:
+
+- A small win is a normal attack without effects.
+- A win about halfway to a big one brings a little light.
+- A big win gets the whole show: the close-up, the special move and its effects.
+
+None of it is worth extra points: the score already counts the size of the gap.
 
 ## Writing a special move
 
@@ -244,12 +249,13 @@ would have been right.
 
 ## Ultimates
 
-About one big win in five is an ultimate: the blow leaves the ring and hits the whole page.
-There are four: falling stars, a lightning bolt, an earthquake and a black hole. Which round gets
-one, and which one it is, is drawn when the fight starts. The draw knows nothing about the
+The biggest win of a fight can be an ultimate: it fills the whole page. There is never more than one in a fight,
+and about one round in ten is one. There are four: falling stars, a lightning bolt, an earthquake and a black hole.
+Whether there is one, and which, is drawn when the fight starts. The draw knows nothing about the
 languages or the stats, and it changes no result.
 
-Nothing in the page is rewritten for it, so the page is the same as before when it ends, or when
+The page itself stays in place and can still be read. It gives way by a few pixels at most, and never turns or shakes,
+because that makes people dizzy. Nothing in the page is rewritten for it, so the page is the same as before when it ends, or when
 somebody skips the fight or leaves. With reduced motion there is one still picture instead.
 Fights you play yourself have none. `web/src/motion/ultimate.ts` has the list and the odds.
 

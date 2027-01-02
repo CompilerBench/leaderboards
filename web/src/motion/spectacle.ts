@@ -22,6 +22,10 @@ export function impact(s: Show, { to, floor, color, way, power }: Blow) {
     }
   }
 }
+/** A small win: a few sparks where the glove lands, and nothing else. */
+export function tap(s: Show, { to, color, way, power }: Blow) {
+  s.burst(to, color, Math.round(6 + 30 * power), 320, way)
+}
 /** Nobody gets hurt: sparks when it was stopped, only wind when it missed. */
 export function guard(s: Show, p: Spot, defense: Defense, way: 1 | -1) {
   if (!STOPS.includes(defense)) {

@@ -5,9 +5,9 @@ import App from '../src/App.vue'
 import { find, load } from '../src/lib/arena'
 import { stage } from '../src/lib/bout'
 import type { Fighter } from '../src/lib/types'
-import { GROUPS, KIN, WORDS, perform } from '../src/motion/moves'
+import { GROUPS, KIN, PLAIN, WORDS, clash, hit, perform } from '../src/motion/moves'
 import { EFFECTS, flair } from '../src/motion/show'
-import { ODDS, ULTIMATES, draw, toss, tremble } from '../src/motion/ultimate'
+import { NUDGE, ODDS, ULTIMATES, lights, nudge, plan } from '../src/motion/ultimate'
 import { createThrower, pieces } from '../src/page/panels'
 import { canCopy } from '../src/page/paper'
 import { useBout } from '../src/composables/useBout'
@@ -33,27 +33,52 @@ test('every relative of a word is a move, and the new ones bring their own light
   expect(ways.size).toBeGreaterThan(2)
 })
 
-test('about one big win in five is an ultimate, and every kind comes up', () => {
+test('a fight has one ultimate at most, and it is the biggest win', () => {
   const roll = dice(11)
-  const all = Array.from({ length: 20_000 }, () => draw(roll))
-  expect(all.filter(Boolean).length / all.length).toBeCloseTo(ODDS, 1)
-  for (const kind of ULTIMATES) expect(all.filter((k) => k === kind).length / all.length).toBeCloseTo(ODDS / ULTIMATES.length, 1)
-  // It is told nothing about the fight, so it cannot lean to anybody.
-  expect(draw.length).toBe(0)
+  const all = Array.from({ length: 12_000 }, () => plan([0.85, 0, 0.9, 0.98, 0.81, 0.92], roll))
+  for (const finales of all) expect(finales.every((name, i) => !name || i === 3)).toBe(true)
+  const names = all.flatMap((finales) => finales.filter(Boolean))
+  expect(names.length / all.length).toBeCloseTo(ODDS, 1)
+  for (const kind of ULTIMATES) expect(names.filter((k) => k === kind).length / names.length).toBeCloseTo(1 / ULTIMATES.length, 1)
+  // Two wins of the same size still give one.
+  expect(plan([0.9, 0.9], () => 0)).toEqual([ULTIMATES[0], null])
+  expect(plan([0, 0], () => 0)).toEqual([null, null])
 })
 
-test('whatever is thrown comes back to where it was', () => {
-  for (const kind of ULTIMATES) for (let seed = 1; seed < 40; seed++) {
-    const { frames, ms, delay } = toss(kind, box, { x: 900, y: 500 }, 1600, dice(seed))
-    expect(frames[0]!.transform).toBe(frames.at(-1)!.transform)
-    expect(frames[0]!.transform).toBe('translate3d(0,0,0) rotate(0deg) scale(1)')
-    expect(ms + delay, kind).toBeLessThanOrEqual(2700)
-    const stops = frames.map((f) => f.offset).filter((n) => n !== undefined) as number[]
-    expect(stops).toEqual(stops.toSorted((a, b) => a - b))
-    expect(stops.at(-1)).toBeLessThan(1)
+test('of ten rounds four are plain, three have effects, two get the close-up and one fills the page', () => {
+  const count = { plain: 0, lit: 0, big: 0, page: 0 }
+  let rounds = 0
+  for (const [i, a] of ranked.entries()) for (const b of ranked.slice(i + 1)) {
+    const all = stage(data, [a, b]).rounds
+    const page = all.some((r) => r.big) ? ODDS : 0
+    rounds += all.length
+    count.page += page
+    count.big += all.filter((r) => r.big).length - page
+    for (const r of all) if (!r.big) count[lights(r.power).length ? 'lit' : 'plain']++
   }
-  const { frames } = tremble(box, 900, dice(5))
-  expect(frames[0]).toEqual(frames.at(-1))
+  for (const [kind, share] of Object.entries({ plain: 0.39, lit: 0.28, big: 0.22, page: 0.11 })) expect(Math.abs(count[kind as keyof typeof count] / rounds - share), kind).toBeLessThan(0.05)
+})
+
+test('a normal attack never glows and never grabs, so it cannot outshine a special move', () => {
+  const fancy = new Set(Object.values(KIN).flat())
+  for (let seed = 1; seed < 400; seed++) {
+    const { clips } = hit(0, null, 0.56, dice(seed))
+    expect([clips[0].fx ?? [], clips[0].take]).toEqual([[], undefined])
+    for (const c of clash(dice(seed)).clips) expect(flair(c)).toEqual([])
+  }
+  for (const script of PLAIN) for (const name of script.split(/[\s|+]+/)) expect(fancy.has(name), name).toBe(false)
+})
+
+test('the page only gives way a little: it never turns, and it ends where it began', () => {
+  for (const kind of ULTIMATES) for (const at of [{ x: 900, y: 500 }, { x: 260, y: 360 }, { x: 0, y: 0 }]) {
+    const { frames, ms, delay } = nudge(kind, box, at, 1600)
+    expect(frames[0]!.transform).toBe(frames.at(-1)!.transform)
+    expect(ms + delay, kind).toBeLessThanOrEqual(2700)
+    for (const { transform } of frames) {
+      const [, x, y] = /^translate\((.+)px,(.+)px\)$/.exec(transform as string)!
+      expect(Math.hypot(Number(x), Number(y))).toBeLessThanOrEqual(NUDGE + 0.1)
+    }
+  }
 })
 
 test('the thrower writes nothing into the page, and lets go at once', () => {
@@ -67,7 +92,7 @@ test('the thrower writes nothing into the page, and lets go at once', () => {
     return { addEventListener() {}, cancel: () => { ended.push('cancelled') } } as unknown as Animation
   }) as never
   const thrower = createThrower()
-  thrower.play(el, toss('quake', box, { x: 0, y: 0 }, 1000))
+  thrower.play(el, nudge('quake', box, { x: 0, y: 0 }, 1000))
   expect(thrower.busy()).toBe(1)
   expect(document.body.innerHTML).toBe(before)
   thrower.stop()
@@ -83,22 +108,28 @@ let app: VueApp | undefined
 beforeEach(() => { vi.useFakeTimers(); window.localStorage.clear() })
 afterEach(() => { app?.unmount(); app = undefined; vi.restoreAllMocks(); vi.useRealTimers() })
 
-test('an ultimate changes no result, and only big wins get one', async () => {
+test('an ultimate changes no result, and a fight has one at most', async () => {
   const fight = async (luck: number) => {
     vi.spyOn(Math, 'random').mockReturnValue(luck)
     const bout = useBout(data, reactive([...pair]) as [Fighter, Fighter])
     bout.fight()
     const drawn = [...bout.finales.value]
+    const power = bout.rounds.value.map((r) => r.power)
+    for (const [i, name] of drawn.entries()) if (name) expect(power[i]).toBe(Math.max(...power))
+    const cuts = new Set()
     let seen = 0
     for (let i = 0; i < 900 && bout.status.value === 'running'; i++) {
       await vi.advanceTimersByTimeAsync(100)
+      if (bout.cut.value) cuts.add(bout.cut.value)
       if (bout.struck.value) { seen++; expect(bout.finale.value).not.toBeNull() }
     }
     expect([bout.status.value, bout.finale.value, bout.struck.value]).toEqual(['done', null, false])
+    expect(cuts.size).toBe(bout.rounds.value.filter((r) => r.big).length)
     return { drawn, seen, outcome: bout.outcome.value, big: bout.rounds.value.map((r) => r.big && r.attacker !== null) }
   }
   const [lucky, not] = [await fight(0.01), await fight(0.9)]
-  expect(lucky.drawn.map(Boolean)).toEqual(lucky.big)
+  expect(lucky.drawn.filter(Boolean)).toHaveLength(1)
+  expect(lucky.drawn.every((name, i) => !name || lucky.big[i])).toBe(true)
   expect(lucky.seen).toBeGreaterThan(0)
   expect([not.drawn.some(Boolean), not.seen]).toEqual([false, 0])
   expect(lucky.outcome).toEqual(not.outcome)
