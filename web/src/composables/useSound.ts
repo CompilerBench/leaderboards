@@ -145,7 +145,7 @@ export function useSound(arena: Arena, stage: Ref<number>) {
   // The bell belongs to the word on the screen.
   watch(bout.splash, (word) => { if (word === t('splash.fight') || word === t('splash.spar')) ping('START') })
   watch(bout.cut, (now) => { if (now) ping('SPECIAL') })
-  watch(bout.finales, (all) => void live()?.warm(all.flatMap((name): [Sound, number][] => (name ? [['ult-omen', 0], [`ult-${name}`, 0]] : []))))
+  watch(bout.finales, (all) => void live()?.warm(all.flatMap((out): [Sound, number][] => (out ? [['ult-omen', 0], [`ult-${out.name}`, 0]] : []))))
   watch(bout.finale, (now) => { if (now) live()?.play([{ inst: 'ult-omen', vel: 0.8 }]) })
   watch(bout.struck, (now) => {
     const e = live()

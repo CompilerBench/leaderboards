@@ -21,35 +21,37 @@ export function jagged(a: Point, b: Point, rough: number, roll: Dice, splits = 6
   }
   return points
 }
-const branch = (from: Point[], n: number, reach: number, width: number, born: number, down: boolean, roll: Dice): Line[] => Array.from({ length: n }, () => {
+const branch = (from: Point[], n: number, reach: number, width: number, born: number, roll: Dice): Line[] => Array.from({ length: n }, () => {
   const i = Math.floor(from.length * (0.08 + roll() * 0.8))
   const [p, q] = [from[i]!, from[Math.min(i + 3, from.length - 1)]!]
   const a = Math.atan2(q.y - p.y, q.x - p.x) + (roll() < 0.5 ? -1 : 1) * (0.4 + roll() * 0.7)
   const long = reach * (0.3 + roll() * 0.7)
-  return { points: jagged(p, { x: p.x + Math.cos(a) * long, y: p.y + (down ? Math.abs(Math.sin(a)) : Math.sin(a)) * long }, long * 0.16, roll, 5), width, born }
+  return { points: jagged(p, { x: p.x + Math.cos(a) * long, y: p.y + Math.sin(a) * long }, long * 0.16, roll, 5), width, born }
 })
-/** The bolt: down from above the window into the ring, out of it again and down the page. It leaves a burn. */
-export function bolts(at: Point, wide: number, tall: number, roll: Dice = Math.random): { light: Line[]; marks: Line[] } {
+/** Lightning from where the blow landed to the panels around it, most of it the way the blow went. It leaves burns. */
+export function bolts(at: Point, reach: number, way: number, roll: Dice = Math.random): { light: Line[]; marks: Line[] } {
   const light: Line[] = []
   const marks: Line[] = []
-  for (const [x, born, size] of [[at.x + (roll() - 0.5) * wide * 0.3, 0, 1], [at.x + (roll() < 0.5 ? -1 : 1) * wide * 0.34, 0.36, 0.6]] as const) {
-    const end = size === 1 ? at : { x: x + (roll() - 0.5) * 160, y: tall * (0.7 + roll() * 0.3) }
-    const main = jagged({ x, y: -30 }, end, tall * 0.13, roll, 7)
-    light.push({ points: main, width: 46 * size, born }, ...branch(main, size === 1 ? 7 : 4, tall * 0.34, 15 * size, born, true, roll))
-    if (size < 1) continue
-    const down = jagged(at, { x: at.x + (roll() - 0.5) * wide * 0.34, y: tall + 40 }, tall * 0.09, roll, 7)
-    light.push({ points: down, width: 36, born: 0.05 }, ...branch(down, 6, wide * 0.24, 12, 0.07, false, roll))
-    marks.push({ points: down, width: 15, born: 0.05 }, ...branch(down, 12, wide * 0.13, 6, 0.1, false, roll))
+  for (let i = 0; i < 9; i++) {
+    const late = i > 5
+    // Six at once, and three more when the first are gone.
+    const a = ((i % 6) + roll()) / 6 * Math.PI * 1.5 - Math.PI * 0.75
+    const long = reach * (0.5 + roll() * 0.45) * (0.75 + 0.25 * Math.cos(a))
+    const end = { x: at.x + Math.cos(a) * long * way, y: at.y + Math.sin(a) * long }
+    const main = jagged(at, end, long * 0.16, roll, 7)
+    const born = late ? 0.36 : i * 0.012
+    light.push({ points: main, width: late ? 18 : 26, born }, ...branch(main, 4, long * 0.34, 9, born, roll))
+    if (!late) marks.push({ points: main, width: 6, born: born + 0.05 }, ...branch(main, 3, long * 0.14, 3.5, 0.12, roll))
   }
   return { light, marks }
 }
-/** Cracks from one point to every edge of the window. */
-export function cracks(at: Point, reach: number, roll: Dice = Math.random): Line[] {
-  return Array.from({ length: 11 }, (_, i) => {
-    const a = ((i + roll() * 0.7) / 11) * Math.PI * 2
-    const long = reach * (0.55 + roll() * 0.5)
+/** Cracks from one point into the page around it, longest the way the blow went. */
+export function cracks(at: Point, reach: number, way: number, roll: Dice = Math.random): Line[] {
+  return Array.from({ length: 10 }, (_, i) => {
+    const a = ((i + roll() * 0.7) / 10) * Math.PI * 2
+    const long = reach * (0.35 + roll() * 0.3 + 0.35 * Math.max(0, Math.cos(a) * way))
     const main = jagged(at, { x: at.x + Math.cos(a) * long, y: at.y + Math.sin(a) * long }, long * 0.09, roll, 6)
-    return [{ points: main, width: 15, born: roll() * 0.08 }, ...branch(main, 4, reach * 0.2, 6.5, 0.14 + roll() * 0.12, false, roll)]
+    return [{ points: main, width: 9, born: roll() * 0.08 }, ...branch(main, 3, reach * 0.2, 4.5, 0.14 + roll() * 0.12, roll)]
   }).flat()
 }
 
@@ -81,8 +83,12 @@ export interface Weather {
   /** The stage, and where in it the blow lands, in pixels of the window. */
   ring: { left: number; top: number; right: number; bottom: number }
   at: Point
+  /** Nothing happens further away than this. */
+  reach: number
+  /** 1 when the blow goes to the right, -1 when it goes to the left. */
+  way: number
+  /** The colour of the move. */
   mine: [number, number, number]
-  other: [number, number, number]
 }
 export type Storm = NonNullable<ReturnType<typeof createStorm>>
 
@@ -154,16 +160,16 @@ export function createStorm(canvas: HTMLCanvasElement) {
   }
 
   /** The blow lands here. Lightning and cracks are drawn from this point. */
-  function strike(kind: Ultimate, at: Point) {
+  function strike(kind: Ultimate, at: Point, way: number, reach: number) {
     drop()
     home = at
     if (!ready()) return
-    if (kind === 'thunder') {
-      const all = bolts(at, wide, tall)
+    if (kind === 'bolt') {
+      const all = bolts(at, reach, way)
       light = load(all.light)
       marks = load(all.marks)
     }
-    if (kind === 'quake') marks = load(cracks(at, Math.hypot(wide, tall)))
+    if (kind === 'crack') marks = load(cracks(at, reach, way))
   }
   function common({ p, at }: typeof sky, w: Weather) {
     gl!.useProgram(p)
@@ -174,7 +180,8 @@ export function createStorm(canvas: HTMLCanvasElement) {
     gl!.uniform1f(at('t'), w.t)
     gl!.uniform1f(at('now'), (performance.now() % 1e6) / 1000)
     gl!.uniform3fv(at('mine'), w.mine)
-    gl!.uniform3fv(at('other'), w.other)
+    gl!.uniform1f(at('way'), w.way)
+    gl!.uniform1f(at('reach'), w.reach)
     gl!.uniform1i(at('kind'), ULTIMATES.indexOf(w.kind))
   }
   function frame(w: Weather) {
@@ -204,7 +211,7 @@ export function createStorm(canvas: HTMLCanvasElement) {
     }
     common(dust, w)
     gl!.bindVertexArray(quads)
-    gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP, 0, 4, wide < 700 ? 420 : 1200)
+    gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP, 0, 4, wide < 700 ? 420 : 800)
   }
   return {
     ready, strike, frame, size, gl,

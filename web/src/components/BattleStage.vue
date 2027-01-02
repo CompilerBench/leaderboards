@@ -39,7 +39,7 @@ const special = computed(() => {
   if (c) return { fighter: picks[c.corner], corner: c.corner, move: c.move, deep: deep.value }
   const r = bout.cut.value
   if (!r || r.attacker === null) return null
-  return { fighter: picks[r.attacker], corner: r.attacker, move: r.special, deep: deep.value, ultimate: bout.finale.value?.name ?? null }
+  return { fighter: picks[r.attacker], corner: r.attacker, move: r.special, deep: deep.value, ultimate: !!bout.finale.value }
 })
 const playing = computed(() => play.status.value !== 'off')
 const drives = CORNERS.map(play.pose)

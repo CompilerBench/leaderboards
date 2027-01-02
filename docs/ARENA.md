@@ -249,15 +249,29 @@ would have been right.
 
 ## Ultimates
 
-The biggest win of a fight can be an ultimate: it fills the whole page. There is never more than one in a fight,
-and about one round in ten is one. There are four: falling stars, a lightning bolt, an earthquake and a black hole.
-Whether there is one, and which, is drawn when the fight starts. The draw knows nothing about the
-languages or the stats, and it changes no result.
+The biggest win of a fight can be an ultimate: the move breaks out of the ring and hits the page around it. There is never
+more than one in a fight, and about one round in ten is one. Whether there is one is drawn when the fight starts. It changes no result.
 
-The page itself stays in place and can still be read. It gives way by a few pixels at most, and never turns or shakes,
-because that makes people dizzy. Nothing in the page is rewritten for it, so the page is the same as before when it ends, or when
-somebody skips the fight or leaves. With reduced motion there is one still picture instead.
-Fights you play yourself have none. `web/src/motion/ultimate.ts` has the list and the odds.
+What the page feels is read off the move itself, from the last of its effects that can do something to a page:
+
+| On the page | Effects that say so |
+|---|---|
+| cracks | `quake` `press` `spikes` `crater` `roller` `drop` `pillar` `bounce` `crack` |
+| lightning | `zap` `static` `chain` |
+| cuts | `slash` `sweep` `boomerang` `whip` `snake` |
+| fire | `burn` `fireball` `embers` `laser` `stream` `steam` |
+| ice | `freeze` `snow` |
+| rings, like in a pond | `wave` `splash` `bubbles` `ripple` `tornado` |
+| a black hole | `implode` `dark` |
+| flying pieces | `shatter` `fountain` `fireworks` `volley` `throw` `swarm` `cage` `rain` `fork` |
+
+A move with none of these goes by its blow: a slam cracks the page, a swing cuts it, and anything else makes rings.
+The colour is that of the effect.
+
+It starts where the blow lands and only spills over the edge of the ring. The rest of the page stands still, and what
+does move gives way by a few pixels, because more than that makes people dizzy. Nothing in the page is rewritten for it, so the
+page is the same as before when it ends, or when somebody skips the fight or leaves. With reduced motion there is one still
+picture instead. Fights you play yourself have none. `web/src/motion/ultimate.ts` has the list and the odds.
 
 ## Playing it yourself
 

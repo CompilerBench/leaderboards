@@ -5,8 +5,8 @@ import { BARE, clash, hit, perform, POSES } from '../motion/moves'
 import type { Scene } from '../motion/moves'
 import { direct, flair } from '../motion/show'
 import type { Cue } from '../motion/show'
-import { lights, plan, STRIKE_MS } from '../motion/ultimate'
-import type { Ultimate } from '../motion/ultimate'
+import { breakout, lights, plan, STRIKE_MS } from '../motion/ultimate'
+import type { Breakout } from '../motion/ultimate'
 import { defeat, victory } from '../lib/showtime'
 import { calm } from '../lib/storage'
 import type { ArenaData, Corner, Fighter } from '../lib/types'
@@ -47,10 +47,10 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
   const scene = shallowRef<Scene | null>(null)
   /** The effects that go with it. */
   const cues = shallowRef<Cue[]>([])
-  /** Which big win fills the whole page, if any. Drawn before the bell, so that the page can get ready. */
-  const finales = shallowRef<(Ultimate | null)[]>([])
+  /** Which big win breaks out of the ring, if any, and how. Drawn before the bell, so that the page can get ready. */
+  const finales = shallowRef<(Breakout | null)[]>([])
   /** The ultimate that is on right now: which one, whom it hits, and how long until it lands. */
-  const finale = shallowRef<{ name: Ultimate; on: Corner; wait: number } | null>(null)
+  const finale = shallowRef<Breakout & { on: Corner; wait: number } | null>(null)
   /** It has landed. */
   const struck = ref(false)
   const styles = reactive({ win: 'flex', ko: 'flat' })
@@ -124,11 +124,11 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
     const next = bout.value?.rounds[played.value]
     splash.value = ''
     if (!next) return finish()
-    const name = next.attacker === null ? null : (finales.value[played.value] ?? null)
+    const out = next.attacker === null ? null : (finales.value[played.value] ?? null)
     if (next.big && cut.value !== next) {
       calmDown()
       cut.value = next
-      if (name) finale.value = { name, on: next.attacker ? 0 : 1, wait: CUT_MS + 450 }
+      if (out) finale.value = { ...out, on: next.attacker ? 0 : 1, wait: CUT_MS + 450 }
       const pose = perform(POSES[Math.floor(Math.random() * POSES.length)]!)
       cues.value = []
       scene.value = { clips: next.attacker ? [wait(0), pose] : [pose, wait(0)], lands: [], ms: CUT_MS }
@@ -136,7 +136,7 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
       return
     }
     cut.value = null
-    if (!name) calmDown()
+    if (!out) calmDown()
     const { scene: now, cues: lit } = swing(next, data.effects.combos)
     cues.value = lit
     scene.value = now
@@ -144,10 +144,10 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
     const last = now.lands.at(-1)?.ms ?? 300
     hurt = window.setTimeout(() => {
       landed.value = played.value
-      if (name) struck.value = true
+      if (out) struck.value = true
     }, last)
     // Nobody swings again before the page stands still.
-    timer = window.setTimeout(step, Math.max(now.ms + TALK_MS, name ? last + STRIKE_MS + 250 : 0))
+    timer = window.setTimeout(step, Math.max(now.ms + TALK_MS, out ? last + STRIKE_MS + 250 : 0))
   }
 
   /** Starts a bout, or jumps to the end of the one that is running. */
@@ -155,7 +155,8 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
     if (status.value === 'running') return finish()
     reset()
     bout.value = stage(data, picks)
-    finales.value = plan(bout.value.rounds.map((r) => (r.big ? r.power : 0)))
+    const out = plan(bout.value.rounds.map((r) => (r.big ? r.power : 0)))
+    finales.value = bout.value.rounds.map((r, i) => (i === out ? breakout(r.special?.move ?? BARE, data.effects.combos) : null))
     if (calm()) return finish()
     status.value = 'running'
     splash.value = t('splash.ready')

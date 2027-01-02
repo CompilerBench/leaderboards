@@ -4,8 +4,9 @@ import { mix } from '../lib/color'
 import { loadKit } from '../lib/ring'
 import { calm } from '../lib/storage'
 import type { Corner } from '../lib/types'
-import { nudge, STRIKE_MS } from '../motion/ultimate'
-import type { Ultimate } from '../motion/ultimate'
+import { COLORS } from '../motion/show'
+import { nudge, spill, STRIKE_MS } from '../motion/ultimate'
+import type { Breakout } from '../motion/ultimate'
 import { createThrower, pieces } from '../page/panels'
 import type { Storm, Weather } from '../page/storm'
 import type { Arena } from './useArena'
@@ -18,7 +19,7 @@ const light = (hex: string): [number, number, number] => {
 const STILL_MS = 1100
 
 /**
- * Takes an ultimate out of the ring and over the page: a storm on a canvas above everything. The page below it stays where it is, apart from one soft nudge.
+ * Lets the biggest blow of a fight break out of the ring. The page cracks, burns or freezes from the spot where it landed: a storm on a canvas above everything. The page below it stays where it is, apart from one soft nudge.
  * Both end by themselves. Leaving the page, skipping the fight, another pair or a switch to less motion ends them at once.
  */
 export function useUltimate({ bout, colors }: Arena, stage: Ref<HTMLElement | undefined>) {
@@ -49,9 +50,15 @@ export function useUltimate({ bout, colors }: Arena, stage: Ref<HTMLElement | un
     canvas?.remove()
     canvas = storm = paper = null
   }
-  function weather(kind: Ultimate, on: Corner, omen: number, t: number): Weather {
+  /** Where the one who takes the blow is hit, in pixels of the window. */
+  function spot(r: DOMRect, on: Corner) {
+    const f = stage.value?.querySelector(`.fighter.p${on + 1}`)?.getBoundingClientRect()
+    return f?.width ? { x: f.left + f.width / 2, y: f.top + f.height * 0.5 } : { x: r.left + r.width * (on ? 0.8 : 0.2), y: r.top + r.height * 0.66 }
+  }
+  function weather({ name, color }: Breakout, on: Corner, omen: number, t: number): Weather {
     const r = stage.value?.getBoundingClientRect() ?? new DOMRect(0, 0, window.innerWidth, window.innerHeight)
-    return { kind, omen, t, ring: r, at: { x: r.left + r.width * (on ? 0.8 : 0.2), y: r.top + r.height * 0.66 }, mine: light(colors.value[on ? 0 : 1]), other: light(colors.value[on]) }
+    const mine = color === 'own' ? colors.value[on ? 0 : 1] : color === 'rival' ? colors.value[on] : (COLORS[color]?.[1] ?? COLORS[color]?.[0] ?? color)
+    return { kind: name, omen, t, ring: r, at: spot(r, on), way: on ? 1 : -1, reach: spill(r.width), mine: light(mine) }
   }
 
   // Somewhere in this fight there is an ultimate. Getting ready for it takes a moment that nobody should notice.
@@ -83,15 +90,14 @@ export function useUltimate({ bout, colors }: Arena, stage: Ref<HTMLElement | un
       was = t
       if (bout.struck.value && !hit) {
         hit = t
-        const { at } = weather(name, on, 1, 0)
-        storm?.strike(name, at)
-        const reach = Math.hypot(window.innerWidth, window.innerHeight)
+        const { at, way, reach } = weather(now, on, 1, 0)
+        storm?.strike(name, at, way, reach)
         // Where the storm bends a picture of the page, the page below it stands still.
-        if (!storm?.holds()) for (const { el, box } of pieces()) thrower.play(el, nudge(name, box, at, reach))
+        if (!storm?.holds()) for (const { el, box } of pieces()) if (Math.hypot(box.x + box.width / 2 - at.x, box.y + box.height / 2 - at.y) < reach) thrower.play(el, nudge(name, box, at, reach))
       }
       const since = hit ? (t - hit) / 1000 : -1
       if (since * 1000 > STRIKE_MS) return stop()
-      storm?.frame(weather(name, on, Math.min(1, (t - born) / Math.max(1, now.wait)), since))
+      storm?.frame(weather(now, on, Math.min(1, (t - born) / Math.max(1, now.wait)), since))
     }
     frame = requestAnimationFrame(tick)
   })
@@ -107,7 +113,7 @@ export function useUltimate({ bout, colors }: Arena, stage: Ref<HTMLElement | un
       if (!storm.ready()) { frame = requestAnimationFrame(show); return }
       storm.size()
       const w = weather(bout.finales.value[i]!, on, 1, 0.7)
-      storm.strike(w.kind, w.at)
+      storm.strike(w.kind, w.at, w.way, w.reach)
       storm.frame(w)
       timer = window.setTimeout(stop, STILL_MS)
     }

@@ -27,7 +27,7 @@ in git. CI does the same in `.github/actions/site`, and `site.yml` publishes it.
 | Addresses | `src/lib/address.ts`, and a file for each from `engine/page.py` |
 | How one page turns into the next | `src/composables/useRoute.ts`, `src/styles/moves.css` |
 | Moves, poses, entrances and effects | `src/motion/` |
-| Ultimates over the whole page | `src/motion/ultimate.ts`, `src/page/`, `src/composables/useUltimate.ts` |
+| Ultimates, which break out of the ring | `src/motion/ultimate.ts`, `src/page/`, `src/composables/useUltimate.ts` |
 | The five places | `src/ring/sets/`, one file each, built from `craft.ts` |
 | Playing by hand: rules and the computer rival | `src/play/`, wired up in `src/composables/usePlay.ts` |
 | Music: notes, players and the recorder | `music/`, which writes `../docs/audio` |
@@ -52,17 +52,25 @@ language can be performed, that every effect ends, and that no two sound alike.
 
 ## Ultimates
 
-An ultimate has two layers. `src/page/storm.ts` draws on a canvas over the page, with its own small
-WebGL programs and no three.js. `src/page/panels.ts` gives the real panels one soft nudge with the Web Animations API.
+An ultimate is a special move that breaks out of the ring. `breakout()` in `src/motion/ultimate.ts` reads off the move what
+it does to the page. `src/page/storm.ts` draws that on a canvas over the page, with its own small WebGL programs and no
+three.js. `src/page/panels.ts` gives the real panels near the blow one soft nudge with the Web Animations API.
 It adds to what an element does and writes no style or class, so cancelling it puts everything back.
 
 Browsers with HTML in canvas get more: `src/page/paper.ts` draws a copy of the page into a texture, and the
-storm bends that a little. Keep it calm: a page that spins or shakes makes people dizzy, so nothing in it moves further than a few pixels. It is an experiment in Chrome, so it is only used when every part of it is there,
+storm cracks, cuts or freezes that. It is an experiment in Chrome, so it is only used when every part of it is there,
 and the panels do the work everywhere else. To see that version in Chrome, start it with
 `--disable-features=CanvasDrawElement`.
 
-A new ultimate is a name in `ULTIMATES`, a branch in `src/page/glsl.ts`, two sounds in
-`src/audio/spells.ts` and a token in every language.
+Keep it small: nothing happens further from the blow than `spill()` says, and nothing moves more than a few pixels.
+A page that spins or shakes makes people dizzy.
+
+A new kind is a line in `DOES`, a branch in `src/page/glsl.ts` and a sound in `src/audio/spells.ts`.
+
+## Looking at moves
+
+`pnpm dev` also serves `/review/`. It plays every move, effect and ultimate on the real stage, one at a time and as slowly as you
+like, and keeps your notes about them. It lives in `review/` and is never part of the site.
 
 ## The 3D parts
 

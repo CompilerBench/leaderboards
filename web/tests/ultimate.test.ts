@@ -7,7 +7,7 @@ import { stage } from '../src/lib/bout'
 import type { Fighter } from '../src/lib/types'
 import { GROUPS, KIN, PLAIN, WORDS, clash, hit, perform } from '../src/motion/moves'
 import { EFFECTS, flair } from '../src/motion/show'
-import { NUDGE, ODDS, ULTIMATES, lights, nudge, plan } from '../src/motion/ultimate'
+import { NUDGE, ODDS, ULTIMATES, breakout, lights, nudge, plan } from '../src/motion/ultimate'
 import { createThrower, pieces } from '../src/page/panels'
 import { canCopy } from '../src/page/paper'
 import { useBout } from '../src/composables/useBout'
@@ -36,13 +36,24 @@ test('every relative of a word is a move, and the new ones bring their own light
 test('a fight has one ultimate at most, and it is the biggest win', () => {
   const roll = dice(11)
   const all = Array.from({ length: 12_000 }, () => plan([0.85, 0, 0.9, 0.98, 0.81, 0.92], roll))
-  for (const finales of all) expect(finales.every((name, i) => !name || i === 3)).toBe(true)
-  const names = all.flatMap((finales) => finales.filter(Boolean))
-  expect(names.length / all.length).toBeCloseTo(ODDS, 1)
-  for (const kind of ULTIMATES) expect(names.filter((k) => k === kind).length / names.length).toBeCloseTo(1 / ULTIMATES.length, 1)
+  expect(new Set(all)).toEqual(new Set([3, -1]))
+  expect(all.filter((i) => i === 3).length / all.length).toBeCloseTo(ODDS, 1)
   // Two wins of the same size still give one.
-  expect(plan([0.9, 0.9], () => 0)).toEqual([ULTIMATES[0], null])
-  expect(plan([0, 0], () => 0)).toEqual([null, null])
+  expect([plan([0.9, 0.9], () => 0), plan([0, 0], () => 0)]).toEqual([0, -1])
+})
+
+test('the page is hit by what the move is made of', () => {
+  const { combos } = data.effects
+  const of = (script: string, ...fx: string[]) => breakout({ script, fx }, combos)
+  expect(of('dash jab', 'runes', 'fireball color=fire > burn color=toxic')).toEqual({ name: 'fire', color: 'toxic' })
+  expect(of('dash jab', '$judgement').name).toBe('crack')
+  expect(of('dash jab', 'zap color=sky > blast').name).toBe('bolt')
+  expect(of('leap hammer', 'blast + shockwave').name).toBe('crack')
+  expect(of('dash roundhouse', 'blast').name).toBe('cut')
+  expect(of('push', 'stamp').name).toBe('wave')
+  const count = new Map<string, number>()
+  for (const move of data.fighters.flatMap((f) => Object.values(f.moves))) { const { name } = breakout(move, combos); count.set(name, (count.get(name) ?? 0) + 1) }
+  expect([...count.keys()].toSorted()).toEqual(ULTIMATES.toSorted())
 })
 
 test('of ten rounds four are plain, three have effects, two get the close-up and one fills the page', () => {
@@ -92,7 +103,7 @@ test('the thrower writes nothing into the page, and lets go at once', () => {
     return { addEventListener() {}, cancel: () => { ended.push('cancelled') } } as unknown as Animation
   }) as never
   const thrower = createThrower()
-  thrower.play(el, nudge('quake', box, { x: 0, y: 0 }, 1000))
+  thrower.play(el, nudge('crack', box, { x: 0, y: 0 }, 1000))
   expect(thrower.busy()).toBe(1)
   expect(document.body.innerHTML).toBe(before)
   thrower.stop()

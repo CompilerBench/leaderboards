@@ -7,7 +7,7 @@ import type { Scene } from '../src/motion/moves'
 import { tempo } from '../src/motion/puppet'
 import type { Cue } from '../src/motion/show'
 import { STRIKE_MS } from '../src/motion/ultimate'
-import type { Ultimate } from '../src/motion/ultimate'
+import type { Breakout } from '../src/motion/ultimate'
 import { CUT_MS } from './acts'
 import type { Act } from './acts'
 
@@ -20,8 +20,8 @@ export function createStand(arena: Arena) {
   const cut = shallowRef<Round | null>(null)
   const scene = shallowRef<Scene | null>(null)
   const cues = shallowRef<Cue[]>([])
-  const finales = shallowRef<(Ultimate | null)[]>([])
-  const finale = shallowRef<{ name: Ultimate; on: Corner; wait: number } | null>(null)
+  const finales = shallowRef<(Breakout | null)[]>([])
+  const finale = shallowRef<Breakout & { on: Corner; wait: number } | null>(null)
   const ended = shallowRef<Outcome | null>(null)
   const styles = reactive({ win: 'flex', ko: 'flat' })
   const speed = ref(1)
@@ -53,11 +53,11 @@ export function createStand(arena: Arena) {
         status.value = 'done'
         return later(4200, then)
       }
-      const { round, pose, finale: name } = act
-      finales.value = name ? [name] : []
+      const { round, pose, finale: out } = act
+      finales.value = out ? [out] : []
       status.value = 'running'
       now.value = round
-      if (name) finale.value = { name, on: 1, wait: CUT_MS + 450 }
+      if (out) finale.value = { ...out, on: 1, wait: CUT_MS + 450 }
       if (pose) {
         cut.value = round
         scene.value = { clips: [pose, wait(0)], lands: [], ms: CUT_MS }
@@ -70,8 +70,8 @@ export function createStand(arena: Arena) {
         played.value += 1
         // The stage sets its own pace when a fight starts.
         tempo.speed = speed.value
-        later(last, () => { landed.value = played.value; struck.value = !!name })
-        later(Math.max(act.scene.ms + 500, name ? last + STRIKE_MS + 250 : 0), then)
+        later(last, () => { landed.value = played.value; struck.value = !!out })
+        later(Math.max(act.scene.ms + 500, out ? last + STRIKE_MS + 250 : 0), then)
       })
     })
   }
