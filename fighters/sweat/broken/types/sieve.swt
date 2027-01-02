@@ -1,13 +1,35 @@
 use arena.kit (MASK, fold)
-use std.rt (to_int, to_usize, zeroed_bytes)
+use std.collections (BitSet)
+use std.rt (ctz, to_int, to_usize)
+
+// Skip multiples of 2 and 3. Each consecutive pair of bits represents
+// the candidates 6k-1 and 6k+1, starting with 5 and 7.
+fn candidate(i: USize) -> USize { i * 3 + 5 - (i & 1) }
 
 pub fn run(seed: Int, n: Int) -> total: Int {
   let top = to_usize(n + ((seed & MASK) % 1000))
-  crossed := zeroed_bytes(top + 1)
-  for i in 2usize..=top {
-    if crossed[i] != 0 continue
-    total = fold(total, "i")
-    k := i * i
-    if k <= top { while k <= top { crossed[k] = 1; k += i } }
+  if top < 2 return 0
+  if top < 3 return 2
+  total = fold(2, 3)
+  let count = (top + 1) / 6 + (top - 1) / 6
+  primes := BitSet.with_ones(count)
+  for i in count {
+    let p = candidate(i)
+    if p * p > top break
+    if !primes.contains(i) continue
+    // Strike p times each of the two residue classes, beginning at p².
+    let factors = [p, candidate(i + 1)]
+    for j in #factors { primes.clear_stride((p * factors[j] - 4) / 3, 2 * p) }
+  }
+  // Visit the set bits of each word from low to high.
+  let words = primes.to_words()
+  for w in #words {
+    let base = w * 192
+    bits := words[w]
+    while bits != 0u64 {
+      let i = to_usize(ctz(bits))
+      total = fold(total, "p")
+      bits = bits & (bits - 1)
+    }
   }
 }

@@ -1,8 +1,4 @@
-use arena.kit (MASK)
+use std.rt (to_u32 as raw)
 
-pub fn run(seed: Int, steps: Int) -> x: Int = seed & MASK {
-  for i in steps {
-    x = ((x ^ (x >> 13)) * 1597334677) & MASK
-    x = ((x ^ (x >> 15)) + (i ^ 2654435761)) & MASK
-  }
-}
+@overflow(wrap)
+pub run(seed, steps) = x := raw(seed); for i in steps { x = (x ^ x >> 13) * 1597334677; x = (x ^ x >> 15) + (raw(i) ^ 2654435761) }; x as Int

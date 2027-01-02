@@ -4,4 +4,7 @@ test "trees" {
   assert(trees.run(1, 4, 2) == 0x1675ebf7)
   assert(trees.run(9, 4, 2) == 0x176ad8af)
   assert(trees.run(2026, 4, 2) == 0xa72148fc)
+  assert(trees.run(4294967295, 0, 0) == 0xffffffff)
+  assert(trees.run(4294967295, 0, 3) == 0x0000043f)
+  assert(trees.run(4294967295, 1, 5) == 0xfce0daca)
 }

@@ -1,15 +1,4 @@
-use arena.kit (dice, fold)
-use std.collections (LruCache)
-use std.rt (to_usize)
+use arena.kit (fold, raw, roll, u)
+use std.collections (DenseLru)
 
-pub fn run(seed: Int, room: Int, steps: Int) -> total: Int {
-  d := dice(seed)
-  var cache: LruCache[Int, Int] = LruCache.new(to_usize(room))
-  let mod_k = room * 2
-  for _ in steps {
-    let x = d.roll()
-    let key = (x >> 8) % mod_k
-    if cache.get(key) is .some(v) { total = fold(total, v) }
-    else { let _ = cache.put(key, x); total = fold(total, 1) }
-  }
-}
+pub run(seed, room, steps) -> total = x := raw(seed); let r = u(room); let keys = r * 2; let n = u(steps); c := DenseLru.with_ttl(keys, r, 0); ks := List.filled(256, 0usize); vs := List.filled(256, 0); i := 0usize; while i < n { let m = n - i < 256 ? n - i : 256; if m < 256 { ks.truncate(m); vs.truncate(m) }; for j in m { x = roll(x); ks[j] = (x >> 8) as USize % keys; vs[j] = x as Int }; c.access_batch_inplace(ks, inout vs, i, 1); for j in m total = fold(total, vs[j]); i += m }

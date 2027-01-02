@@ -4,4 +4,7 @@ test "sort" {
   assert(sort.run(1, 100) == 0x4469fb69)
   assert(sort.run(9, 100) == 0xf1ab87d8)
   assert(sort.run(2026, 100) == 0xd0eca2f6)
+  assert(sort.run(0, 0) == 0)
+  assert(sort.run(4294967295, 1) == 0x3c5)
+  assert(sort.run(4294967295, 65) == 0x414ec856)
 }

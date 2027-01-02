@@ -1,28 +1,23 @@
-use arena.kit (dice, fold)
-use std.collections (BinaryHeap)
-use std.rt (to_int, to_usize)
+use arena.kit (fold, raw, roll, u)
+use std.collections (BucketQueue)
 
-pub fn run(seed: Int, n: Int) -> total: Int {
-  d := dice(seed)
-  let un = to_usize(n)
-  to_e := List.with_capacity.[USize](un * 5)
-  cost := List.with_capacity.[Int](un * 5)
-  for i in un {
-    for _ in 4 { to_e.push(to_usize(d.roll() % n)); cost.push(1 + (d.roll() >> 24)) }
-    to_e.push((i + 1) % un); cost.push(200)
-  }
-  best := List.filled(un, 1 << 60)
-  best[0] = 0
-  var q: BinaryHeap[Int] = BinaryHeap.min_heap()
-  q.push(0)
-  while let e = q.pop() {
-    let far = e >> 24; let at = to_usize(e & 0xFFFFFF)
-    if far > best[at] continue
-    let base = at * 5
-    for k in 5usize {
-      let to = to_e[base + k]; let nd = far + cost[base + k]
-      if nd < best[to] { best[to] = nd; q.push((nd << 24) | to_int(to)) }
+@overflow(wrap)
+pub fn run(seed: Int, n: Int) -> Int {
+  if n <= 0 { return 0 }
+  let un = u(n); let m = 1664525u32; let c = 1013904223u32; x := raw(seed); z := 0u32; o := 1u32
+  for _ in 8 { z = roll(z); o = roll(o) }; let sc = o - z
+  st := List.filled(un, 0u32); for i in un { st[i] = x; x *= sc += z }
+  best := List.filled(un, 0xffffffffu32); best[0] = 0
+  q := BucketQueue.with_capacity(512, un * 2); q.push(0, 0); left := un
+  while left > 0 {
+    let p = q.pop_packed(); let d = raw(p >> 32); let at = u(raw(p))
+    if best[at] != d { continue }; left--; y := st[at]
+    for _ in 4 {
+      y *= m += c; let to = (y as USize) % un; y *= m += c; let nd = d + 1 + (y >> 24)
+      if nd < best[to] { best[to] = nd; q.push(nd, raw(to)) }
     }
+    let nx = at + 1 == un ? 0usize : at + 1; let nd = d + 200
+    if nd < best[nx] { best[nx] = nd; q.push(nd, raw(nx)) }
   }
-  for f in best total = fold(total, f)
+  total := 0; for d in best { total = fold(total, d as Int) }; total
 }

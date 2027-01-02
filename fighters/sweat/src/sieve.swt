@@ -1,13 +1,5 @@
-use arena.kit (MASK, fold)
-use std.rt (to_int, to_usize, zeroed_bytes)
+use arena.kit (MASK, fold, int, u)
+use std.math (PrimeSieve)
+use std.rt (ctz)
 
-pub fn run(seed: Int, n: Int) -> total: Int {
-  let top = to_usize(n + ((seed & MASK) % 1000))
-  crossed := zeroed_bytes(top + 1)
-  for i in 2usize..=top {
-    if crossed[i] != 0 continue
-    total = fold(total, to_int(i))
-    k := i * i
-    if k <= top { while k <= top { crossed[k] = 1; k += i } }
-  }
-}
+pub run(seed, n) -> total = let top = u(n + ((seed & MASK) % 1000)); if top < 2 return 0; if top < 3 return 2; total = fold(2, 3); let ws = PrimeSieve.up_to(top).words(); for w in #ws { b := ws[w]; let base = w << 6; while b != 0u64 { let i = base + u(ctz(b)); total = fold(total, int(i * 3 + 1 + (i & 1))); b = b & (b - 1) } }
