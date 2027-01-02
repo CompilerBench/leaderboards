@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --mode early && vite build --mode ring && vite build --mode sound",
+    "build": "vite build && vite build --mode early && vite build --mode ring && vite build --mode sound && vite build --mode colours",
     "typecheck": "vue-tsc --noEmit",
     "lint": "oxlint --deny-warnings src tests music",
     "test": "vitest run",
@@ -16,6 +16,7 @@
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test"
   },
   "dependencies": {
+    "gpu-lexer": "0.0.7",
     "three": "0.188.0",
     "vue": "^3.5.48"
   },

@@ -3,8 +3,8 @@ import { computed, nextTick, onMounted, ref, shallowRef, useId, watch } from 'vu
 import { useArena } from '../composables/useArena'
 import { ratio, shown } from '../lib/arena'
 import { morph } from '../lib/morph'
-import { paint, program } from '../lib/source'
-import type { Program } from '../lib/source'
+import { colour, paint, program } from '../lib/source'
+import type { Paint, Program } from '../lib/source'
 import { calm } from '../lib/storage'
 import type { Fighter, Unit } from '../lib/types'
 import { count, decimal, t } from '../lib/words'
@@ -57,20 +57,27 @@ function sort(by: (typeof READINGS)[number] | null) {
   named.value = !by
   if (by && timed.value) chosen.value = by
 }
-const painted = computed(() => (source.value ? paint(source.value.code) : []))
+const painted = shallowRef<[Paint, string][]>([])
 const lines = computed(() => source.value?.code.map(([, text]) => text).join('').trimEnd().split('\n').length ?? 0)
 const link = computed(() => (author.value.code && source.value ? `${author.value.code.replace('/tree/', '/blob/')}/${source.value.path}` : author.value.code))
 
 watch([author, () => props.job], async ([f, job]) => {
   const found = await program(f.lang, job)
-  if (author.value !== f || props.job !== job) return
+  const better = found && colour(found.code)
+  // The model answers at once, except the first time. Then the code is there first, and its colours follow.
+  const first = await Promise.race([better, new Promise<null>((done) => { setTimeout(() => done(null), 90) })])
+  const gone = () => author.value !== f || props.job !== job
+  if (gone()) return
   const change = () => {
     source.value = found
+    painted.value = first ?? (found ? paint(found.code) : [])
     ready.value = true
     return nextTick()
   }
   if (found && code.value && ghosts.value) await morph(code.value, ghosts.value, change)
   else await change()
+  const late = first ? null : await better
+  if (late && !gone()) painted.value = late
 }, { immediate: true })
 watch(() => props.fighter, (f) => { author.value = f })
 
@@ -461,6 +468,22 @@ watch([reading, named, () => props.job], async () => {
 
 .job .word {
   color: #c4a5ff;
+}
+
+.job .kind {
+  color: #7fd4f5;
+}
+
+.job .call {
+  color: #f7dc8c;
+}
+
+.job .fixed {
+  color: #ff9dbd;
+}
+
+.job .sign {
+  color: #a2a5c6;
 }
 
 @media (prefers-reduced-motion:no-preference) {

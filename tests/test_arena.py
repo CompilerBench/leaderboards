@@ -477,7 +477,7 @@ class PageTests(unittest.TestCase):
     @built
     def test_the_page_names_every_built_file_by_its_hash(self):
         html = page.build(MEASURED)
-        for name in ("app.css", "app.js", "ring.js", "sound.js", "words/*.js"):
+        for name in ("app.css", "app.js", "ring.js", "sound.js", "colours.js", "words/*.js"):
             self.assertIn(f'"{page.stamp(name)}"', html)
         self.assertIn((page.DOCS / "assets/early.js").read_text().strip(), html)
         built = {f.stem for f in (page.DOCS / "assets/words").glob("*.js")}

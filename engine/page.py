@@ -61,7 +61,7 @@ def build(measured):
 <style>{colors()}{BAR}</style>
 <link rel="preload" href="{css}" as="style">
 {fonts}
-<script defer src="{stamp('app.js')}" data-ring="{stamp('ring.js')}" data-sound="{stamp('sound.js')}" data-words="{stamp('words/*.js')}" data-code="{snippets.address()}"></script>
+<script defer src="{stamp('app.js')}" data-ring="{stamp('ring.js')}" data-sound="{stamp('sound.js')}" data-colours="{stamp('colours.js')}" data-words="{stamp('words/*.js')}" data-code="{snippets.address()}"></script>
 <script>{(DOCS / "assets/early.js").read_text().strip()}</script>
 </head>
 <body>

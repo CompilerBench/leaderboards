@@ -120,4 +120,4 @@ stats from `english.json`.
 - Fonts are bundled: Chakra Petch for text, Saira for headlines. Their licences
   ship in `docs/assets/FONT-LICENSES.txt`. Nothing loads from another host.
 - The build is classic scripts only, so `docs/index.html` also opens from disk. `app.js` starts the page.
-  `ring.js`, `sound.js` and the languages come when somebody needs them.
+  `ring.js`, `sound.js`, `colours.js` and the languages come when somebody needs them.

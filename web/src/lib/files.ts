@@ -15,4 +15,4 @@ export function run(file: string): Promise<boolean> {
   })
 }
 /** Where a file is, with its hash. A star in it stands for a name. */
-export const find = (what: 'sound' | 'words' | 'code', name = '') => (self?.dataset[what] ?? '').replace('*', name)
+export const find = (what: 'sound' | 'words' | 'code' | 'colours', name = '') => (self?.dataset[what] ?? '').replace('*', name)

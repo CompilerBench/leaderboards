@@ -45,9 +45,13 @@ function languages(): Plugin {
   }
 }
 
-/** The fonts and three.js are open licensed. The licences travel with them. */
+/** What is bundled is open licensed. The licences travel with it. */
+const LICENCES: Record<string, [file: string, names: string[]]> = {
+  ring: ['THREE-LICENSE.txt', ['three']],
+  colours: ['GPU-LEXER-LICENSE.txt', ['gpu-lexer']],
+}
 function licences(mode: string): Plugin {
-  const [fileName, names] = mode === 'ring' ? ['THREE-LICENSE.txt', ['three']] : ['FONT-LICENSES.txt', ['@fontsource/chakra-petch', '@fontsource-variable/saira']]
+  const [fileName, names] = LICENCES[mode] ?? ['FONT-LICENSES.txt', ['@fontsource/chakra-petch', '@fontsource-variable/saira']]
   return {
     name: 'licences',
     apply: 'build',
@@ -65,12 +69,13 @@ const PARTS: Record<string, string> = {
   early: 'src/early.ts', // engine/page.py writes this one into the page
   ring: 'src/ring/index.ts', // everything 3D
   sound: 'src/audio/index.ts', // for when somebody turns the sound on
+  colours: 'src/colours/index.ts', // for when somebody reads a program
 }
 
 export default defineConfig(({ mode }) => ({
   base: './',
   publicDir: at('../docs'), // so data/ links work in dev
-  plugins: [vue({ features: { optionsAPI: false } }), realPage(), (mode === 'ring' || !(mode in PARTS)) && licences(mode), !(mode in PARTS) && languages()],
+  plugins: [vue({ features: { optionsAPI: false } }), realPage(), (mode in LICENCES || !(mode in PARTS)) && licences(mode), !(mode in PARTS) && languages()],
   build: {
     outDir: at('../docs/assets'),
     emptyOutDir: !(mode in PARTS),
