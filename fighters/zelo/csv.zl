@@ -1,5 +1,5 @@
 use std.csv as cv
-use ./kit as kit
+use ./kit
 
 fn city_name(idx: i64) -> str {
     if idx == 0 { return "cairo" }
@@ -22,12 +22,14 @@ fn run(seed: u32, n_u: u32) -> u32 {
     var b = cv.builder()
     b.field_str("city"); b.field_str("note"); b.field_str("amount"); b.end_row()
     for _ in 0..n {
-        let city = city_name((kit.roll(mut d) >> (30 as u32)) as i64)
-        let quoted = (kit.roll(mut d) >> (31 as u32)) != (0 as u32)
+        let city = city_name((kit.roll(mut d) >> 30) as i64)
+        let quoted = (kit.roll(mut d) >> 31) != 0
         var note = kit.word(mut d)
         if quoted { note = note + ", \"" + kit.word(mut d) + "\"" }
-        let amount = (kit.roll(mut d) >> (20 as u32)) as i64
-        b.field_str(city); b.field_str(note); b.field_i64(amount); b.end_row()
+        let amount = (kit.roll(mut d) >> 20) as i64
+        b.field_str(city); b.field_str(note)
+        b.field_i64(amount)
+        b.end_row()
     }
     let doc = cv.parse(b.finish())
     var sums = Vec<u32>::zeroed(4)
@@ -39,9 +41,9 @@ fn run(seed: u32, n_u: u32) -> u32 {
             sums[ci] = sums[ci] + amt + (str_len(doc.get_str(r, 1)) as u32)
         }
     }
-    var total: u32 = 0 as u32
-    for i in 0..4 {
-        total = total * (31 as u32) + sums[i]
+    var total: u32 = 0
+    for i in 0..sums.len() {
+        total = total * 31 + sums[i]
     }
     total
 }
