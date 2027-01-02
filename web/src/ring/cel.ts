@@ -31,7 +31,7 @@ interface Paint extends MeshLambertMaterialParameters {
   /** A floor: it takes the light as it comes. */
   floor?: boolean
   rim?: number
-  /** Its own change to the shader, run first. */
+  /** Its own change to the shader, run first. Two different ones need two different names. */
   before?: MeshLambertMaterial['onBeforeCompile']
 }
 
@@ -72,7 +72,7 @@ export function cel({ shine = 1, grain, haze = 0, floor = false, rim: edge = 1, 
         outgoingLight=out_+totalEmissiveRadiance;
         #include <opaque_fragment>`)
   }
-  m.customProgramCacheKey = () => `cel:${shine}:${grain}:${haze}:${floor}:${edge}:${before ? 1 : 0}`
+  m.customProgramCacheKey = () => `cel:${shine}:${grain}:${haze}:${floor}:${edge}:${before ? 1 : 0}:${rest.name ?? ''}`
   return m
 }
 

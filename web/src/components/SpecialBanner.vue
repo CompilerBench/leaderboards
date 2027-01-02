@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import type { Special } from '../lib/bout'
 import type { Fighter } from '../lib/types'
+import type { Ultimate } from '../motion/ultimate'
 import { t } from '../lib/words'
 import FighterSprite from './FighterSprite.vue'
 import SpeedLines from './SpeedLines.vue'
 
 /** With the 3D stage the camera shows the fighter, so the banner is only the name. */
-defineProps<{ fighter: Fighter; move: Special | null; corner: number; deep: boolean }>()
+defineProps<{ fighter: Fighter; move: Special | null; corner: number; deep: boolean; ultimate?: Ultimate | null }>()
 </script>
 
 <template>
-  <div class="special" :class="[`p${corner + 1}`, { film: deep }]" aria-hidden="true">
+  <div class="special" :class="[`p${corner + 1}`, { film: deep, last: ultimate }]" aria-hidden="true">
     <SpeedLines kind="focus" />
     <div class="blade">
       <span v-if="!deep" class="who"><FighterSprite :fighter="fighter" /></span>
-      <p><small>{{ move?.feature ?? t('special.none') }}</small><b>{{ move?.name ?? t('special.bare') }}</b></p>
+      <p><em v-if="ultimate">{{ t('ultimate') }} <i>{{ t(`ultimate.${ultimate}`) }}</i></em><small>{{ move?.feature ?? t('special.none') }}</small><b>{{ move?.name ?? t('special.bare') }}</b></p>
     </div>
   </div>
 </template>
@@ -106,6 +107,22 @@ defineProps<{ fighter: Fighter; move: Special | null; corner: number; deep: bool
 
 .film small {
   color: color-mix(in srgb, var(--side) 60%, #fff);
+}
+
+/* One in five: this one will not stay in the ring. */
+.special em {
+  display: block;
+  margin-bottom: .35rem;
+  color: #ffe2a0;
+  font: italic 900 clamp(1rem, 2.6cqw, 1.9rem)/1 var(--shout);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-shadow: 0 0 1.1rem #ff9a3c, 0 .1rem .3rem rgb(0 0 0/.6);
+}
+
+.special em i {
+  color: #fff;
+  letter-spacing: 0;
 }
 
 /* Everything points at the fighter. */

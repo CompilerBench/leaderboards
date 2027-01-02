@@ -44,6 +44,8 @@ export interface Ring {
   board(up: boolean): void
   /** Sparks, words and flying objects, in page pixels. */
   show: Show
+  /** A shock that runs through the picture and bends it, from a spot in page pixels. */
+  ripple(at: { x: number; y: number }, power: number): void
   /** The fight is over. Null clears it all up again. */
   result(winner: Corner | null): void
   /** The pointer, from -0.5 to 0.5 across the stage. */

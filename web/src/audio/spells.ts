@@ -1,5 +1,6 @@
 import type { Cue, EffectName } from '../motion/show'
 import { body, draw, drive, filter, finish, mix, modes, noise, RATE, section, shape, silence, strike, string } from './dsp'
+import type { Ultimate } from '../motion/ultimate'
 import type { Dice, Wave } from './dsp'
 import type { Hit } from './effects'
 import { BAND, metal, MOUTH, whoosh } from './instruments'
@@ -42,7 +43,19 @@ const SOUNDS: Record<EffectName, Instrument> = {
   heartbeat: make(0.95, 0.15, () => many(0.8, 4, (i) => [0, 0.15, 0.4, 0.55][i]!, (i) => modes(i % 2 ? 61 : 49, 0.2, [[1, 1, 0.14], [2, 0.3, 0.06]], 0.6))),
   clones: make(0.42, 0.35, (r) => many(0.9, 5, (i) => i * 0.1, (i) => string(294 * 1.19 ** i, 0.4, r, { t60: 0.3 }), (i) => 1 - i * 0.12)),
   glitch: make(0.28, 0.1, (r) => { const steps = Array.from({ length: 24 }, () => 140 + r() ** 2 * 4200); return glide(0.48, (t) => steps[Math.floor(t * 48)] ?? 200, square, (t) => (Math.floor(t * 48) % 5 ? 1 : 0) * swell(0.48, 0.3)(t)) }),
+  orb: make(0.5, 0.35, (r) => mix(glide(0.62, (t) => 130 + 520 * t * t, (p) => sine(p) + 0.35 * sine(3.01 * p), (t) => (t / 0.62) * swell(0.62)(t) * (0.62 + 0.38 * sine((10 + 34 * t) * t))), shape(hiss(0.62, r, 'band', 3400, 1.2), (t) => (t / 0.62) ** 2 * swell(0.62)(t)), 0.4)),
+  sunball: make(0.5, 0.6, (r) => mix(glide(0.85, (t) => 65 * (1 + t), (p) => sine(p) + 0.4 * sine(3 * p), (t) => (t / 0.85) * swell(0.85)(t) * (0.7 + 0.3 * sine(7 * t))), shape(hiss(0.85, r, 'high', 6800), (t) => (t / 0.85) ** 3 * swell(0.85)(t)), 0.3)),
+  uplift: make(0.75, 0.25, (r) => mix(shape(hiss(0.62, r, 'low', 170), (t) => (t / 0.62) * swell(0.62)(t)), many(0.62, 15, (i) => 0.1 + i * 0.03, () => modes(700 + r() * 500, 0.04, [[1, 1, 0.02], [2.3, 0.4, 0.01]]), (i) => 0.05 + i * 0.012), 0.9)),
+  trace: make(0.45, 0.45, (r) => many(0.72, 2, (i) => i * 0.24, (i) => shape(whoosh(0.4, r, 700 + i * 700, 2600 + i * 900), (t) => swell(0.4)(t)))),
+  echoes: make(0.5, 0.5, (r) => many(0.6, 3, (i) => i * 0.13, (i) => mix(shape(hiss(0.1, r, 'high', 5600 - i * 900), fade(0.1, 0.05)), glide(0.1, (t) => 1500 - 9000 * t, sine, fade(0.1)), 0.5), (i) => 0.5 + i * 0.25)),
+  spiral: make(0.7, 0.3, (r) => mix(shape(whoosh(0.7, r, 240, 3400), (t) => 0.55 + 0.45 * sine(11 * t)), glide(0.7, (t) => 98 * 2 ** (t * 3.2), saw, (t) => 0.5 * swell(0.7)(t)), 0.55)),
+  gale: make(0.62, 0.25, (r) => many(0.8, 4, (i) => i * 0.16, () => shape(whoosh(0.22, r, 520, 1900), swell(0.22, 1.2)))),
+  barrage: make(0.62, 0.15, (r) => many(0.85, 13, (i) => i * 0.056, (i) => mix(modes(165 + (i % 3) * 32, 0.05, [[1, 1, 0.03]], 0.5), shape(hiss(0.035, r, 'band', 2300 + (i % 4) * 500, 0.9), strike(0.018)), 0.9), (i) => 0.55 + i * 0.035)),
+  crescent: make(0.55, 0.45, (r) => mix(glide(0.5, (t) => 560 + 2700 * Math.sin(t * 5), sine, fade(0.5, 0.03)), shape(whoosh(0.34, r, 2600, 8200), swell(0.34)), 0.8)),
+  driller: make(0.8, 0.25, (r) => mix(mix(shape(hiss(0.62, r, 'band', 700, 0.9), (t) => (0.5 + 0.5 * sine((9 + 26 * t) * t)) * (t / 0.62)), glide(0.62, (t) => 70 + 130 * t, saw, (t) => 0.3 * (t / 0.62))), modes(41, 0.6, [[1, 1, 0.45], [2.1, 0.5, 0.2]], 1), 1.6, 0.6)),
+  eclipse: make(0.6, 0.7, () => mix(glide(0.16, (t) => 3600 - 15000 * t, sine, fade(0.16)), mix(glide(1.1, () => 55, (p) => sine(p) + 0.3 * sine(2 * p), (t) => fade(1.1, 0.05)(t)), modes(2640, 0.9, [[1, 0.5, 0.7], [1.5, 0.3, 0.5]]), 0.4), 1, 0.1)),
 
+  surge: make(0.75, 0.4, (r) => mix(shape(whoosh(0.62, r, 420, 2400), (t) => 0.6 + 0.4 * sine(31 * t)), drive(glide(0.62, (t) => 300 - 300 * t, (p) => sine(p) + 0.5 * sine(2.02 * p), fade(0.62, 0.02)), 1.8), 0.8)),
   laser: make(0.42, 0.3, () => drive(glide(0.55, (t) => 230 + 1900 * Math.exp(-t * 9), saw, fade(0.55)), 2)),
   fireball: make(0.65, 0.3, (r) => shape(whoosh(0.55, r, 160, 950), (t) => 0.7 + 0.3 * sine(19 * t))),
   volley: make(0.4, 0.2, () => many(0.5, 7, (i) => i * 0.055, (i) => glide(0.07, (t) => 900 + i * 90 + t * 26000, sine, fade(0.07)))),
@@ -81,6 +94,8 @@ const SOUNDS: Record<EffectName, Instrument> = {
   press: make(0.75, 0.3, (r) => mix(shape(hiss(0.24, r, 'band', 4200, 0.7), swell(0.24)), mix(metal(0.5, r, 170, 16, 0.4), modes(92, 0.4, [[1, 1, 0.25]], 0.6)), 1.8, 0.17)),
   sweep: make(0.55, 0.2, (r) => many(0.75, 3, (i) => i * 0.2, () => shape(hiss(0.22, r, 'band', 2600, 0.5), swell(0.22, 1.4)))),
   bubbles: make(0.4, 0.25, (r) => many(0.95, 13, (i) => i * 0.062 + r() * 0.02, () => { const f = 210 + r() * 260; return glide(0.08, (t) => f * (1 + t * 15), sine, fade(0.08, 0.01)) })),
+  ripple: make(0.6, 0.7, () => glide(0.9, (t) => 150 + 210 * Math.exp(-t * 5) * (1 + 0.5 * sine(9 * t)), (p) => sine(p) + 0.2 * sine(4 * p), (t) => fade(0.9, 0.08)(t) * (0.6 + 0.4 * sine(9 * t)))),
+  crater: make(0.95, 0.35, (r) => mix(modes(38, 1.1, [[1, 1, 0.6], [1.7, 0.6, 0.3]], 1.1), many(1.1, 24, () => 0.05 + r() ** 1.5 * 0.9, () => modes(190 + r() * 420, 0.09, [[1, 1, 0.045], [2.4, 0.5, 0.02]]), () => 0.15 + r() * 0.35), 0.9)),
 
   dark: make(0.6, 0.5, () => filter(mix(glide(1.5, () => 44, saw), glide(1.5, () => 46.5, saw)), 'low', 210)),
   tint: make(0.32, 0.6, () => many(1.2, 3, () => 0, (i) => glide(1.2, () => [131, 156, 233][i]!, (p) => sine(p) + 0.25 * sine(3 * p), (t) => (t / 1.2) ** 2 * (1 - (t / 1.2) ** 12)))),
@@ -95,7 +110,16 @@ const SOUNDS: Record<EffectName, Instrument> = {
 
 type SpellName = `fx-${EffectName}`
 /** Every sound there is: the band, the ringside, and one for each effect. */
-export const BOX = { ...BAND, ...Object.fromEntries(Object.entries(SOUNDS).map(([name, it]) => [`fx-${name}`, it])) } as typeof BAND & Record<SpellName, Instrument>
+/** What fills the whole page is bigger and longer. `omen` is the page that feels it coming. */
+const ULTS: Record<`ult-${Ultimate | 'omen'}`, Instrument> = {
+  'ult-omen': make(0.7, 0.6, (r) => mix(glide(2.1, (t) => 34 + 46 * (t / 2.1) ** 2, (p) => sine(p) + 0.4 * saw(p), (t) => (t / 2.1) ** 1.6 * Math.min(1, (2.1 - t) * 14)), shape(hiss(2.1, r, 'band', 1500, 0.8), (t) => (t / 2.1) ** 3 * Math.min(1, (2.1 - t) * 14)), 0.9)),
+  'ult-starfall': make(0.8, 0.7, (r) => mix(many(2.4, 14, (i) => 0.1 + i * 0.1, (i) => mix(glide(0.34, (t) => 1900 - 4600 * t - (i % 4) * 110, sine, (t) => swell(0.34)(t) * 0.5), modes(58 + (i % 3) * 9, 0.5, [[1, 1, 0.24], [2.3, 0.4, 0.1]], 1), 1, 0.3), (i) => 0.55 + 0.45 * r() * (i % 2)), many(2.4, 5, (i) => i * 0.07, (i) => modes([523, 659, 784, 988, 1319][i]!, 1.6, [[1, 0.5, 0.9], [2.01, 0.2, 0.5]])), 0.5)),
+  'ult-thunder': make(1, 0.6, (r) => mix(many(2.6, 9, (i) => [0, 0.03, 0.05, 0.09, 0.16, 0.36, 0.39, 0.47, 0.6][i]!, () => shape(hiss(0.24, r, 'high', 1400), strike(0.05)), (i) => 1.1 - i * 0.09), shape(hiss(2.6, r, 'low', 150), (t) => fade(2.6, 0.03)(t) * (0.6 + 0.4 * sine(3.1 * t) * sine(1.3 * t))), 2.4)),
+  'ult-quake': make(1, 0.4, (r) => mix(shape(hiss(2.5, r, 'low', 90), (t) => fade(2.5, 0.02)(t) * (0.55 + 0.45 * sine(6.5 * t))), many(2.5, 34, (i) => 0.02 + (i / 34) ** 1.4 * 2, () => modes(90 + r() * 260, 0.16, [[1, 1, 0.07], [2.7, 0.5, 0.03]]), () => 0.2 + r() * 0.5), 0.9)),
+  'ult-void': make(0.85, 0.8, (r) => mix(mix(glide(1.34, (t) => 220 * 2 ** (-t * 2.4), (p) => sine(p) + 0.3 * saw(p), (t) => Math.min(1, t * 9) * Math.min(1, (1.34 - t) * 30)), shape(whoosh(1.34, r, 2600, 140), (t) => t / 1.34), 1.1), mix(modes(44, 1.2, [[1, 1, 0.6], [1.9, 0.5, 0.3]], 1.4), shape(hiss(1, r, 'band', 900, 0.5), strike(0.3)), 0.7), 1.1, 1.34)),
+}
+
+export const BOX = { ...BAND, ...Object.fromEntries(Object.entries(SOUNDS).map(([name, it]) => [`fx-${name}`, it])), ...ULTS } as typeof BAND & Record<SpellName, Instrument> & typeof ULTS
 export type Sound = keyof typeof BOX
 
 /** The sounds of a move, on the same clock as the picture. `side` is where the attacker stands, -1 or 1. */

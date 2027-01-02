@@ -3,8 +3,10 @@ import { billing, stage } from '../lib/bout'
 import type { Bout, Round } from '../lib/bout'
 import { BARE, clash, hit, perform, POSES } from '../motion/moves'
 import type { Scene } from '../motion/moves'
-import { direct } from '../motion/show'
+import { direct, flair } from '../motion/show'
 import type { Cue } from '../motion/show'
+import { draw, STRIKE_MS } from '../motion/ultimate'
+import type { Ultimate } from '../motion/ultimate'
 import { defeat, victory } from '../lib/showtime'
 import { calm } from '../lib/storage'
 import type { ArenaData, Corner, Fighter } from '../lib/types'
@@ -34,6 +36,12 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
   const scene = shallowRef<Scene | null>(null)
   /** The effects that go with it. */
   const cues = shallowRef<Cue[]>([])
+  /** Which rounds end in an ultimate. Drawn before the bell, so that the page can get ready. */
+  const finales = shallowRef<(Ultimate | null)[]>([])
+  /** The ultimate that is on right now: which one, whom it hits, and how long until it lands. */
+  const finale = shallowRef<{ name: Ultimate; on: Corner; wait: number } | null>(null)
+  /** It has landed. */
+  const struck = ref(false)
   const styles = reactive({ win: 'flex', ko: 'flat' })
   let timer = 0
   let wipe = 0
@@ -64,7 +72,13 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
     return winner === corner ? 'win' : 'ko'
   }
 
+  function calmDown() {
+    finale.value = null
+    struck.value = false
+  }
+
   function reset() {
+    calmDown()
     window.clearTimeout(timer)
     window.clearTimeout(wipe)
     window.clearTimeout(hurt)
@@ -79,6 +93,7 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
   }
 
   function finish() {
+    calmDown()
     window.clearTimeout(timer)
     window.clearTimeout(hurt)
     const winner = bout.value?.outcome.winner ?? null
@@ -98,8 +113,11 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
     const next = bout.value?.rounds[played.value]
     splash.value = ''
     if (!next) return finish()
+    const name = next.attacker === null ? null : (finales.value[played.value] ?? null)
     if (next.big && cut.value !== next) {
+      calmDown()
       cut.value = next
+      if (name) finale.value = { name, on: next.attacker ? 0 : 1, wait: CUT_MS + 450 }
       const pose = perform(POSES[Math.floor(Math.random() * POSES.length)]!)
       cues.value = []
       scene.value = { clips: next.attacker ? [wait(0), pose] : [pose, wait(0)], lands: [], ms: CUT_MS }
@@ -107,14 +125,20 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
       return
     }
     cut.value = null
+    if (!name) calmDown()
     // A small win only gets the name of the move. The close-up and the fireworks are for big ones, and for showing off in sparring.
     const move = next.scored && !next.big ? null : (next.special?.move ?? (next.big ? BARE : null))
     const now = next.attacker === null ? clash() : hit(next.attacker, move?.script ?? null, next.power)
-    cues.value = move ? direct(move.fx, data.effects.combos, now.lands.map((l) => l.ms), now.ms) : []
+    cues.value = [...(next.attacker === null ? [] : flair(now.clips[next.attacker])), ...(move ? direct(move.fx, data.effects.combos, now.lands.map((l) => l.ms), now.ms) : [])]
     scene.value = now
     played.value += 1
-    hurt = window.setTimeout(() => { landed.value = played.value }, now.lands.at(-1)?.ms ?? 300)
-    timer = window.setTimeout(step, now.ms + TALK_MS)
+    const last = now.lands.at(-1)?.ms ?? 300
+    hurt = window.setTimeout(() => {
+      landed.value = played.value
+      if (name) struck.value = true
+    }, last)
+    // Nobody swings again before the page stands still.
+    timer = window.setTimeout(step, Math.max(now.ms + TALK_MS, name ? last + STRIKE_MS + 250 : 0))
   }
 
   /** Starts a bout, or jumps to the end of the one that is running. */
@@ -122,6 +146,7 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
     if (status.value === 'running') return finish()
     reset()
     bout.value = stage(data, picks)
+    finales.value = bout.value.rounds.map((r) => (r.big && r.attacker !== null ? draw() : null))
     if (calm()) return finish()
     status.value = 'running'
     splash.value = t('splash.ready')
@@ -131,5 +156,5 @@ export function useBout(data: ArenaData, picks: [Fighter, Fighter]) {
     }, READY_MS)
   }
 
-  return { status, rounds, sparring, played, round, axis, outcome, call, log, wins, landed, life, splash, cut, scene, cues, styles, pose, reset, fight }
+  return { status, rounds, sparring, played, round, axis, outcome, call, log, wins, landed, life, splash, cut, scene, cues, finales, finale, struck, styles, pose, reset, fight }
 }

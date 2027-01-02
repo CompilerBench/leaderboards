@@ -43,7 +43,7 @@ export const LOOK: Look = {
   rim: { wide: 0.5, much: 1.5, white: 0.5 },
   shine: { much: 0.5, hard: false },
   line: { wide: 0, inner: 0.6, color: '#120a18', own: 0.4, rough: 0 },
-  back: { blur: 1.7, haze: 0.2, line: 0 },
+  back: { blur: 0.95, haze: 0.07, line: 0 },
   picture: { film: 0.7, glow: 0.9, color: 1.14, contrast: 1.08, grain: 0.008, edge: 0.3, touch: 0.8 },
   impact: { paper: '#ffffff', ink: '#14101f' },
 }

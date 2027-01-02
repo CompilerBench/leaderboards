@@ -4,6 +4,7 @@ import { useArena } from '../composables/useArena'
 import { useCamera } from '../composables/useCamera'
 import { useRing } from '../composables/useRing'
 import { useSpeech } from '../composables/useSpeech'
+import { useUltimate } from '../composables/useUltimate'
 import { other } from '../lib/arena'
 import type { Corner } from '../lib/types'
 import PlayCard from './PlayCard.vue'
@@ -23,6 +24,7 @@ const arena = useArena()
 const { picks, corner, picking, select, entrances, walks, enter, bout, play } = arena
 const CORNERS: Corner[] = [0, 1]
 const cam = ref<HTMLElement>()
+const root = ref<HTMLElement>()
 const canvas = ref<HTMLCanvasElement>()
 const solid = ref<HTMLCanvasElement>()
 const speech = useSpeech(arena)
@@ -30,13 +32,14 @@ const { lines, poke } = speech
 const ring = useRing(arena, speech, () => props.stage, cam, solid)
 const { deep, behind } = ring
 const { reach } = useCamera(arena, cam, canvas, ring)
+useUltimate(arena, root)
 const bodies = CORNERS.map(ring.pose)
 const special = computed(() => {
   const c = play.cut.value
   if (c) return { fighter: picks[c.corner], corner: c.corner, move: c.move, deep: deep.value }
   const r = bout.cut.value
   if (!r || r.attacker === null) return null
-  return { fighter: picks[r.attacker], corner: r.attacker, move: r.special, deep: deep.value }
+  return { fighter: picks[r.attacker], corner: r.attacker, move: r.special, deep: deep.value, ultimate: bout.finale.value?.name ?? null }
 })
 const playing = computed(() => play.status.value !== 'off')
 const drives = CORNERS.map(play.pose)
@@ -48,7 +51,7 @@ onMounted(() => CORNERS.forEach(enter))
 </script>
 
 <template>
-  <div class="stage" :class="{ dark: special, busy: bout.status.value === 'running', deep, playing, behind, picking }">
+  <div ref="root" class="stage" :class="{ dark: special, busy: bout.status.value === 'running', deep, playing, behind, picking }">
     <div ref="cam" class="cam">
       <Transition name="curtain"><SceneArt :key="stage" :stage="stage" /></Transition>
       <canvas ref="solid" class="solid" aria-hidden="true" />
@@ -105,6 +108,25 @@ onMounted(() => CORNERS.forEach(enter))
   height: 100%;
   z-index: -1;
   scale: 1.06;
+}
+
+/* An ultimate, over the whole window. It lets every click through. */
+.storm {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.storm.still {
+  animation: still 1.1s ease-in-out both;
+}
+
+@keyframes still {
+  0%, 100% { opacity: 0; }
+  30%, 70% { opacity: .85; }
 }
 
 /* The 3D stage. Until it is ready, or if it never is, the drawn one shows. */

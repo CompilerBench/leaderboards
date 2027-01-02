@@ -1,4 +1,4 @@
-import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Group, HalfFloatType, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PCFShadowMap, PMREMGenerator, PlaneGeometry, PointLight, Points, PointsMaterial, Quaternion, RingGeometry, Scene, ShaderMaterial, SpotLight, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer } from 'three'
+import { AdditiveBlending, BoxGeometry, Color, CylinderGeometry, DoubleSide, Group, HalfFloatType, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PCFShadowMap, PMREMGenerator, PlaneGeometry, PointLight, Points, Quaternion, RingGeometry, Scene, ShaderMaterial, SpotLight, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer } from 'three'
 import type { Material, Object3D } from 'three'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
 import type { Balloon, Corner, Fighter } from '../lib/types'
@@ -18,6 +18,7 @@ import { SETS } from './sets'
 import type { RingSet } from './sets'
 import { createPrint } from './print'
 import { breathe, createJobs } from './slices'
+import { createSparks, createTrails, createWeather } from './sky'
 import { createStudio } from './studio'
 import { releaseGrain } from './stuff'
 import { createTalk } from './talk'
@@ -117,45 +118,6 @@ function createDebris(scene: Scene) {
   }
 }
 
-/** Snow, petals, sparks or data, whatever the place has in the air. */
-function createWeather(scene: Scene, map: ReturnType<typeof puff>) {
-  let cloud: Points<BufferGeometry, PointsMaterial> | null = null
-  let now: RingSet['weather'] | null = null
-  const wide = 6.5
-  return {
-    make(w: RingSet['weather']) {
-      const g = new BufferGeometry()
-      g.setAttribute('position', new BufferAttribute(new Float32Array(Array.from({ length: w.n }, () => [rand(-wide, wide), rand(0, 5), rand(BACK, 2.4)]).flat()), 3))
-      const next = new Points(g, new PointsMaterial({ map, color: new Color(w.color).multiplyScalar(w.lit ? 1.7 : 1), size: w.size * 1.6, transparent: true, depthWrite: false, blending: w.lit ? AdditiveBlending : 1 }))
-      next.frustumCulled = false
-      return next
-    },
-    dress(w: RingSet['weather'], next: Points<BufferGeometry, PointsMaterial>) {
-      if (cloud) {
-        cloud.removeFromParent()
-        cloud.geometry.dispose()
-        cloud.material.dispose()
-      }
-      now = w
-      cloud = next
-      scene.add(cloud)
-    },
-    tick(time: number, dt: number) {
-      if (!cloud || !now) return
-      const p = cloud.geometry.attributes.position!
-      for (let i = 0; i < p.count; i++) {
-        let y = p.getY(i) - now.fall * dt * (0.7 + (i % 7) * 0.1)
-        if (y < 0) y += 5
-        if (y > 5) y -= 5
-        let x = p.getX(i) + Math.sin(time * 0.9 + i) * now.drift * dt
-        if (Math.abs(x) > wide) x = -x
-        p.setXYZ(i, x, y, p.getZ(i))
-      }
-      p.needsUpdate = true
-    },
-  }
-}
-
 export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   // Asking after each shader whether it worked makes the page wait for it.
@@ -216,13 +178,16 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
     textureWidth: 640, textureHeight: 360, multisample: 0, clipBias: 0.002,
     shader: {
       name: 'WetFloor',
-      uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, much: { value: 0.5 } },
+      uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, much: { value: 0.5 }, far: { value: null }, size: { value: new Vector2(1, 1) }, brim: { value: 0.3 }, dark: { value: 0.3 }, pool: { value: new Vector4(0.5, 0.5, 0.3, 0.4) } },
       vertexShader: 'uniform mat4 textureMatrix; varying vec4 u; varying vec3 at; void main(){ u=textureMatrix*vec4(position,1.); at=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `uniform sampler2D tDiffuse; uniform float much; varying vec4 u; varying vec3 at;
+      fragmentShader: `uniform sampler2D tDiffuse,far; uniform float much,brim,dark; uniform vec2 size; uniform vec4 pool; varying vec4 u; varying vec3 at;
         float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
         float n(vec2 p){ vec2 i=floor(p),k=fract(p); k=k*k*(3.-2.*k); return mix(mix(h(i),h(i+vec2(1,0)),k.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),k.x),k.y); }
         void main(){ vec2 p=u.xy/u.w; vec3 c=vec3(0.); for(int i=-3;i<=3;i++) c+=texture2D(tDiffuse,p+vec2(float(i)*.0011,float(i)*.0042)).rgb; // Wet in some spots, dry in others.
-          float wet=smoothstep(.35,.7,n(at.xz*.9)*.7+n(at.xz*3.1)*.3); gl_FragColor=vec4(c/7.*much*(.3+.9*wet),1.); }`,
+          float wet=smoothstep(.35,.7,n(at.xz*.9)*.7+n(at.xz*3.1)*.3); c=c/7.*(.3+.9*wet);
+          // The mirror only knows what stands on the stage. The place behind it is turned over at the back edge, and it runs the way light does on wet ground.
+          vec2 s=gl_FragCoord.xy/size; float deep=max(0.,brim-s.y); vec2 q=vec2(s.x+(n(at.xz*vec2(5.,14.))-.5)*.02,brim+deep*1.5); vec3 b=vec3(0.); for(int i=-4;i<=4;i++) b+=texture2D(far,q+vec2(float(i)*.0015,float(i)*.011)).rgb;
+          vec2 g=(q-pool.xy)/pool.zw; b=b/9.*mix(dark,1.,exp(-dot(g,g)))*exp(-deep*3.4)*(.45+.75*wet); gl_FragColor=vec4((c+b)*much,1.); }`,
     },
   })
   const wet = mirror.material as ShaderMaterial
@@ -297,7 +262,10 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
   scene.add(view.quad)
   const debris = createDebris(scene)
   const talk = createTalk(scene, dot)
-  const weather = createWeather(scene, dot)
+  const weather = createWeather(scene, BACK)
+  const sparks = createSparks(scene)
+  // Two hands and two feet each.
+  const trails = createTrails(scene, 8)
   const air = createAir(scene)
   // Behind somebody's big moment there is only speed, in their colour.
   const rush = new Mesh(new PlaneGeometry(40, 24), new ShaderMaterial({
@@ -362,6 +330,8 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
   /** Where the star stood when the camera turned. */
   let there = 0
   let side = 1
+  /** A blow pushes the camera aside, and it swings back. */
+  let kick = 0
   const v = new Vector3()
   const chests = [new Vector3(), new Vector3()]
 
@@ -369,6 +339,7 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
     renderer.setPixelRatio(sharp)
     renderer.setSize(size.w, size.h, false)
     print.size(size.w, size.h, sharp)
+    ;(wet.uniforms.size!.value as Vector2).set(size.w * sharp, size.h * sharp)
     view.size(size.w * 1.2, size.h * 1.2)
   }
 
@@ -390,7 +361,8 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
     eye += (want - eye) * (still ? 1 : Math.min(1, real * (swing > 0 ? 7 : 3.2)))
     close = still ? 0 : Math.max(0, Math.min(1, close + (star === null ? -real / 0.22 : real / 0.3)))
     const ease = close * close * (3 - 2 * close)
-    lens.aim(eye + ease * (face ? 1.6 : -1.6), 0.55 - Math.sin(swing * Math.PI) * 0.75 - ease * 0.5, 1 - ease * 0.5, ease * (there + (face ? -1 : 1) * lens.half.w * 0.16), ease * (1.12 - lens.middle))
+    kick *= Math.exp(-real * 9)
+    lens.aim(eye + kick + ease * (face ? 1.6 : -1.6), 0.55 - Math.sin(swing * Math.PI) * 0.75 - ease * 0.5, 1 - ease * 0.5, ease * (there + (face ? -1 : 1) * lens.half.w * 0.16), ease * (1.12 - lens.middle))
     rush.visible = close > 0
     if (rush.visible) {
       const u = rush.material.uniforms
@@ -405,13 +377,21 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
     set.tick(time, dt, rig)
     set.show.tick(time, dt, calm)
     crowd?.tick(time, dt, calm)
-    weather.tick(time, dt)
+    weather.tick(time)
+    sparks.tick(dt)
     mist.forEach((m, i) => { m.uniforms.t!.value = time * (i ? 1.4 : 1) })
     debris.tick(dt)
     tiles.tick(dt)
     // The balloons stay below the life bars.
     talk.tick(real, chests, camera.position.y - 0.55 + lens.half.h - roof / unit, lens.half.w, still)
-    for (const n of CORNERS) bodies[n]?.tick(time, dt)
+    for (const n of CORNERS) {
+      bodies[n]?.tick(time, dt)
+      bodies[n]?.limbs.forEach((l, i) => trails.move(n * 4 + i, v.setFromMatrixPosition(l.matrixWorld), dt, i < 2 ? 0.17 : 0.13))
+    }
+    const u = wet.uniforms
+    v.set(0, 0, BACK).project(camera)
+    u.brim!.value = v.y * 0.5 + 0.5
+    u.far!.value = view.target.texture
     beams.forEach(({ cone, m, s }, i) => {
       cone.rotation.z = s * (0.34 + Math.sin(time * 0.5 + i * 2) * 0.13) * -1
       cone.visible = set!.light.beams > 0
@@ -455,7 +435,7 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
     yield
     bang = Math.max(0, bang - real)
     // Two frames of ink and paper: first one way round, then the other.
-    print.draw(scene, distance, camera, talk.root, time, bang > 0.045 ? 2 : bang > 0 ? 1 : 0, where)
+    print.draw(scene, distance, camera, talk.root, time, bang > 0.045 ? 2 : bang > 0 ? 1 : 0, where, real, rich)
   }
   function draw(dt: number, real = dt) {
     const all = passes(dt, real)
@@ -511,7 +491,7 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
 
   function clear(root: Object3D) {
     root.traverse((o) => {
-      if (!(o instanceof Mesh)) return
+      if (!(o instanceof Mesh || o instanceof Points)) return
       if (o instanceof InstancedMesh) o.dispose()
       o.geometry.dispose()
       for (const m of [o.material].flat() as (Material & { map?: { dispose(): void } | null })[]) {
@@ -644,11 +624,13 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
       m.uniforms.tint!.value.set(pool.color)
       m.uniforms.much!.value = light.mist * (i ? 0.22 : 0.42)
     })
+    Object.assign(wet.uniforms, { dark: { value: pool.dark }, pool: view.material.uniforms.pool })
+    print.dress(light)
     room.uGain.value = (Math.PI * new Vector3(...light.key.at).lengthSq()) / key.intensity
     room.uHaze.value.copy(next.fog.color)
     for (const n of CORNERS) if (worn[n]) rim(n)
     for (const s of steam) (s.material as MeshBasicMaterial).color.set(next.edge).lerp(new Color('#fff'), 0.5)
-    weather.dress(next.weather, sky)
+    weather.dress(sky)
   }
 
   async function change(n: Corner, fighter: Fighter, color: string) {
@@ -674,6 +656,7 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
     worn[n] = fighter
     rim(n)
     beams[n]!.m.uniforms.tint!.value.copy(b.color)
+    b.limbs.forEach((_, i) => trails.color(n * 4 + i, b.color))
     crowd?.dress(n, b.color)
     if (picked === n) (spot.material as MeshBasicMaterial).color.copy(b.color).multiplyScalar(1.6)
   }
@@ -772,6 +755,9 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
       tiles.wave(v.x, 0, 0.12 + power * 0.8)
       crowd?.cheer(from, 0.4 + power * 0.9)
       if (power > 0.3) set?.react?.(power, colors[from]!)
+      kick = way * (0.15 + power * 0.75)
+      if (power > 0.55) print.ripple(0.5 + v.x / lens.half.w / 2, (v.y - camera.position.y + 0.55 + lens.half.h) / lens.half.h / 2, power * 0.7)
+      sparks.burst(v.clone().setX(v.x - way * 0.45), colors[from]!, power, way)
       debris.burst(v.clone().setX(v.x - way * 0.4), colors[on]!, Math.round(4 + power * 26), power, way)
       const w = waves.find((q) => q.age >= 1) ?? waves[0]!
       w.age = 0
@@ -796,6 +782,7 @@ export const createRing: CreateRing = (canvas, { speed, still, tell }) => {
     chart(picture) { chart.show(picture); redraw() },
     board(up) { chart.raise(up); redraw() },
     show: air.show,
+    ripple(p, power) { if (!still && size.w) print.ripple(p.x / size.w, 1 - p.y / size.h, power) },
     look(x) { look = x },
     async ready() {
       await queue.idle()

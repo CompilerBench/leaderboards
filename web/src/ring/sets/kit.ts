@@ -21,7 +21,13 @@ export interface Light {
   lamps: [Lamp, Lamp]
   /** Roof lamps in the fighters' colours, 0 for none. */
   beams: number
+  /** Shafts of light that run from the bright middle past everybody in front of it. 0 for none. */
+  rays: number
+  /** The last touch of colour: what goes into the shadows, and into the light. */
+  grade: { low: string; high: string }
 }
+/** What is in the air. Each falls, floats or turns in its own way. */
+export type Weather = 'ember' | 'petal' | 'bit' | 'snow' | 'firefly'
 /** What `tick` may move. */
 export interface Rig { lamps: PointLight[]; key: SpotLight }
 
@@ -38,7 +44,7 @@ export interface RingSet {
   show: Show
   /** Who comes to watch here. */
   fans: FanKind
-  weather: { color: string; n: number; size: number; fall: number; drift: number; lit: boolean }
+  weather: { kind: Weather; color: string; n: number; size: number; fall: number; drift: number; lit: boolean }
   tick: (time: number, dt: number, rig: Rig) => void
   /** What the place does when somebody gets hit. */
   react?: (power: number, color: Color) => void

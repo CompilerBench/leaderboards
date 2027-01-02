@@ -211,10 +211,13 @@ export function iceStatues(): Show {
     hold.position.set(s * 3.6, 2.7, -11.6)
     hold.rotation.y = -s * 0.32
     hold.add(logo)
-    // The heap it stands in.
-    for (const [x, y, r] of [[0, -1.75, 1.5], [-1.1, -1.9, 0.9], [1.2, -1.95, 1]] as const) {
+    // A block of ice carries it, with last night's snow on top.
+    const block = new Mesh(new CylinderGeometry(1.35, 1.6, 1.5, 7).translate(0, -2.5, 0), cel({ color: '#7fc4e4', flatShading: true, haze: 0.06 }))
+    block.scale.z = 0.7
+    hold.add(block)
+    for (const [x, y, r] of [[0, -1.76, 1.12], [-0.72, -1.8, 0.62], [0.8, -1.8, 0.58]] as const) {
       const heap = new Mesh(new SphereGeometry(r, 20, 12), snow)
-      heap.scale.set(1.2, 0.5, 0.8)
+      heap.scale.set(1.2, 0.28, 0.8)
       heap.position.set(x, y, 0)
       hold.add(heap)
     }
