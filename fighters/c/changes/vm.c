@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include "kit.h"
 
 static const char prog[] =
@@ -15,12 +14,12 @@ num vm(num seed, num loops, num) {
     static const str names[] = {"halt", "push", "get", "set", "load", "jump", "store", "add", "mul", "xor", "and", "shr", "rot"};
     static void *const tab[] = {&&H, &&P, &&G, &&S, &&L, &&J, &&ST, &&A, &&M, &&X, &&AN, &&SH, &&R};
     Step code[64], *out = code;
-    char tok[16], *end;
-    int u, n = sizeof names / sizeof *names;
-    for (str t = prog; sscanf(t, "%15s%n", tok, &u) == 1; t = end) {
+    char *end;
+    int n = sizeof names / sizeof *names;
+    for (str t = prog; *t == ' ' ? *++t : *t; t = end) {
         int op = n - 1;
-        while (op && strcmp(names[op], tok) != 0) op--;
-        *out++ = (Step){tab[op], strtoul(t + u, &end, 10)};
+        while (op && strncmp(names[op], t, strlen(names[op])) != 0) op--;
+        *out++ = (Step){tab[op], strtoul(t + strlen(names[op]), &end, 10)};
     }
     num slots[4] = {seed, 0, 0, loops}, mem[256] = {0}, stk[64] = {0}, *sp = stk, tos = 0;
     const Step *at = code;

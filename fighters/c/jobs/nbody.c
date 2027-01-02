@@ -17,12 +17,12 @@ num nbody(num d, num steps, num) {
             for (int j = i + 1; j < 5; j++) {
                 Body *c = b + j;
                 double dx = a->x - c->x, dy = a->y - c->y, dz = a->z - c->z;
-                double r2 = fma(dx, dx, fma(dy, dy, dz * dz)), f = -0.01 / (r2 * sqrt(r2)), p = c->m * f, q = -a->m * f;
-                vx = fma(dx, p, vx), vy = fma(dy, p, vy), vz = fma(dz, p, vz);
-                c->vx = fma(dx, q, c->vx), c->vy = fma(dy, q, c->vy), c->vz = fma(dz, q, c->vz);
+                double r2 = dx * dx + dy * dy + dz * dz, f = -0.01 / (r2 * sqrt(r2)), p = c->m * f, q = -a->m * f;
+                vx += dx * p, vy += dy * p, vz += dz * p;
+                c->vx += dx * q, c->vy += dy * q, c->vz += dz * q;
             }
             a->vx = vx, a->vy = vy, a->vz = vz;
-            a->x = fma(vx, 0.01, a->x), a->y = fma(vy, 0.01, a->y), a->z = fma(vz, 0.01, a->z);
+            a->x += vx * 0.01, a->y += vy * 0.01, a->z += vz * 0.01;
         }
     double e = 0;
     for (int i = 0; i < 5; i++) {

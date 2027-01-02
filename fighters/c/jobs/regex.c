@@ -19,13 +19,13 @@ static ulong grp(Spot *sp, int *ns, str *p, ulong bef) {
 
 num regex(num d, num n, num) {
     static const str tld[] = {"com", "org", "net"};
-    Buf out = make(n * 21 + 16), *o = &out;
+    char *buf = need((ulong)n * 24 + 32), *o = buf;
     for (num i = 0; i < n; i++) {
-        if (i) push(o, ' ');
+        if (i) *o++ = ' ';
         num k = roll(&d) >> 30;
-        say(o, &d);
-        if (!(k & 1)) dec(o, roll(&d) >> 20 & 255);
-        if (k < 3) push(o, '@'), say(o, &d), push(o, '.'), put(o, k == 2 ? "xyz" : tld[roll(&d) % 3], 3);
+        o = say(o, &d);
+        if (!(k & 1)) o = dec(o, roll(&d) >> 20 & 255);
+        if (k < 3) *o++ = '@', o = say(o, &d), *o++ = '.', o = put(o, k == 2 ? "xyz" : tld[roll(&d) % 3], 3);
     }
     Spot sp[32] = {0};
     int ns = 1, m = 1;
@@ -44,10 +44,10 @@ num regex(num d, num n, num) {
             to[i][c] = k;
         }
     }
-    num total = 0;
-    for (num i = 0; i < out.len; i++) {
-        s = to[s][(byte)out.at[i]];
+    num total = 0, len = o - buf;
+    for (num i = 0; i < len; i++) {
+        s = to[s][(byte)buf[i]];
         if (st[s] & ends) total = fold(total, i + 1);
     }
-    return drop(out.at), total;
+    return drop(buf), total;
 }

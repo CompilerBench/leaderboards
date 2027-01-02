@@ -22,17 +22,12 @@ static inline num next(num x) { return x * 1664525u + 1013904223u; }
 static inline num roll(num *d) { return *d = next(*d); }
 static inline num fold(num t, num v) { return t * 31 + v; }
 
-num word(num *d, char *o), hash(const void *p, num n), take(ulong *w, num n, ulong *out);
-void *need(size_t n), *zeros(size_t c, size_t s), *grow(void *p, size_t n), drop(void *p);
+char *say(char *o, num *d), *dec(char *o, num v);
+static inline char *put(char *o, str s, size_t n) { return memcpy(o, s, n), o + n; }
+static inline char *cat(char *o, str s) { return put(o, s, strlen(s)); }
+#define lit(o, s) put(o, s, sizeof(s) - 1)
 
-typedef struct { char *at; num len, room; } Buf;
-Buf make(num c);
-__attribute__((noinline)) void more(Buf *b, num a);
-void dec(Buf *b, num v);
-static inline char *spot(Buf *b, num a) { if (b->len + a >= b->room) more(b, a); return b->at + b->len; }
-static inline void push(Buf *b, char c) { *spot(b, 1) = c, b->len++; }
-static inline void put(Buf *b, str s, num n) { memcpy(spot(b, n), s, n), b->len += n; }
-static inline void cat(Buf *b, str s) { put(b, s, strlen(s)); }
-static inline void say(Buf *b, num *d) { b->len += word(d, spot(b, 8)); }
-#define lit(b, s) put(b, s, sizeof(s) - 1)
+void bytes(num d, byte *p, num n);
+num hash(const void *p, num n), take(ulong *w, num n, ulong *out);
+void *need(size_t n), *zeros(size_t c, size_t s), *grow(void *p, size_t n), drop(void *p);
 #endif
