@@ -401,11 +401,10 @@ Then write your workflow file, the one that measures you in CI:
 It is the same for everybody, so never edit it. Want to watch yourself fight first? You can skip this: your
 pull request gets a `site-preview` to download. Here it needs [Node.js](https://nodejs.org) 22 or later and pnpm:
 
-    (cd web && pnpm install && pnpm build)
-    python3 arena.py render
+    cd web && pnpm install && pnpm dev
 
-Open `docs/index.html` in your browser. You're on the list, with 0 bouts, and you can spar. Git ignores all of it,
-so there is nothing to clean up.
+Open http://127.0.0.1:8765/ in your browser. You're on the list, with 0 bouts, and you can spar. Change your `look.json`
+and the page follows. Git ignores everything this writes, so there is nothing to clean up.
 
 ## 9. Open the pull request
 

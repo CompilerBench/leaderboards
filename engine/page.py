@@ -10,6 +10,8 @@ from urllib.parse import urlsplit
 from engine import bench, report, roster, share, snippets
 
 DOCS = bench.ROOT / "docs"
+SITE = bench.ROOT / "site"  # exactly what is published, and nothing in it is in git. Vite writes assets/, this file the rest.
+SHARED = ("audio", "images/preview.jpg", "images/card.jpg", "images/icon.svg", "images/icon.png")  # from docs/
 NUMBERS = "numbers.js"  # in assets/. A script, because a page from disk can't fetch a file.
 TITLE = f"CompilerBench | {roster.WORDS['title.arena']}"
 FONTS = ("chakra-petch-latin-500-normal", "saira-latin-wght-italic")
@@ -31,9 +33,9 @@ def colors():
 
 def stamp(name):
     """The file's own hash in its address, so nobody keeps an old copy. A star stands for all files like it, and they share one."""
-    files = sorted((DOCS / "assets").glob(name))
+    files = sorted((SITE / "assets").glob(name))
     if not files:
-        raise ValueError(f"docs/assets/{name} is missing, because the site is not built yet. In web/, run pnpm install and then pnpm build.")
+        raise ValueError(f"site/assets/{name} is missing, because the site is not built yet. In web/, run pnpm install and then pnpm build.")
     return f"assets/{name}?v={sha256(b''.join(f.read_bytes() for f in files)).hexdigest()[:10]}"
 
 
@@ -112,13 +114,18 @@ def shell(path, title, about, text, scripts, up=None, **tags):
 """
 
 
+def script(data):
+    """The numbers every page shares."""
+    return "window.CompilerBenchData=" + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n"
+
+
 def game(measured):
     """{path: what is in it} for every address web/src/lib/address.ts knows, and the numbers they share."""
     data, words = roster.data(measured), roster.WORDS
-    numbers = "window.CompilerBenchData=" + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n"
+    numbers = script(data)
     # These addresses start at the site, not at the page: web/src/lib/files.ts.
     app = f"""{stamp('app.js')}" data-ring="{stamp('ring.js')}" data-sound="{stamp('sound.js')}" data-colours="{stamp('colours.js')}" data-words="{stamp('words/*.js')}" data-code="{snippets.address()}">"""
-    scripts = stamp("app.css"), app, (DOCS / "assets/early.js").read_text().strip(), f"assets/{NUMBERS}?v={sha256(numbers.encode()).hexdigest()[:10]}"
+    scripts = stamp("app.css"), app, (SITE / "assets/early.js").read_text().strip(), f"assets/{NUMBERS}?v={sha256(numbers.encode()).hexdigest()[:10]}"
     ladder, count = plain(data), len(data["ladder"])
     names = {s["id"]: f["name"] for f in data["fighters"] for s in f["skins"]}
     first = f"{names[data['ladder'][0]['skin']]} leads with {data['ladder'][0]['score']}." if count else words["rank.empty"]
@@ -175,13 +182,36 @@ def readme(measured):
     return path, f"{text[:at]}{board}\n{text[to:]}"
 
 
+def share_files(to, measured):
+    """Songs, pictures, programs and the raw numbers: what a page loads or links to and Vite doesn't build."""
+    for name in SHARED:
+        (to / name).parent.mkdir(parents=True, exist_ok=True)
+        if (DOCS / name).is_dir():
+            shutil.copytree(DOCS / name, to / name, dirs_exist_ok=True)
+        else:
+            shutil.copy2(DOCS / name, to / name)
+    snippets.write(to)
+    (to / "data").mkdir(exist_ok=True)
+    (to / "data/numbers.json").write_text(json.dumps(measured, separators=(",", ":")) + "\n")
+
+
+def live(path=None, to=bench.ROOT / ".work" / "dev"):
+    """What pnpm dev needs from here. Vite has the rest, so this works without a build."""
+    measured = json.loads(path.read_text()) if path else roster.published()
+    numbers, results = script(roster.data(measured)), report.build(measured)
+    share_files(to, measured)
+    for name, text in ((f"assets/{NUMBERS}", numbers), ("results/index.html", results)):
+        (to / name).parent.mkdir(parents=True, exist_ok=True)
+        (to / name).write_text(text)
+    return 0
+
+
 def preview(path, to=bench.ROOT / ".work" / "local"):
-    """The whole site with the numbers from one file, in a folder git ignores. Nothing in docs/ changes."""
+    """The whole site with the numbers from one file, in a folder of its own. Nothing in site/ changes."""
     measured = json.loads(path.read_text())
     pages = site(measured)
-    for folder in ("assets", "audio", "images"):
-        shutil.copytree(DOCS / folder, to / folder, dirs_exist_ok=True)
-    snippets.write(to)
+    shutil.copytree(SITE / "assets", to / "assets", dirs_exist_ok=True)
+    share_files(to, measured)
     for name, text in pages.items():
         (to / name).parent.mkdir(parents=True, exist_ok=True)
         (to / name).write_text(text)
@@ -191,9 +221,9 @@ def preview(path, to=bench.ROOT / ".work" / "local"):
 
 def render(check=False):
     measured = roster.published()
-    files = {DOCS / name: text for name, text in site(measured).items()}
+    files = {SITE / name: text for name, text in site(measured).items()}
     stale = [(path, text) for path, text in (*files.items(), readme(measured)) if not path.exists() or path.read_text() != text]
-    gone = [path for folder in ("category", "fight", "fighter", "rankings", "rules") for path in (DOCS / folder).rglob("index.html") if path not in files]
+    gone = [path for folder in ("category", "fight", "fighter", "rankings", "rules") for path in (SITE / folder).rglob("index.html") if path not in files]
     names = [str(path.relative_to(bench.ROOT)) for path, _ in stale] + [f"{path.relative_to(bench.ROOT)} (nobody needs it any more)" for path in gone]
     some = ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
     if not check:
@@ -203,6 +233,6 @@ def render(check=False):
         for path in gone:  # its language left
             path.unlink()
             path.parent.rmdir()
-        snippets.write(DOCS)
+        share_files(SITE, measured)
     print("The pages and the README are up to date." if not names else f"Out of date: {some}. Run python3 arena.py render." if check else f"Brought up to date: {some}.")
     return int(check and bool(names))

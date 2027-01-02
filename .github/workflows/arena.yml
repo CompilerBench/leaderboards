@@ -39,15 +39,8 @@ jobs:
         with:
           name: site-preview
           path: |
-            docs/index.html
-            docs/rankings
-            docs/rules
-            docs/fighter
-            docs/fight
-            docs/404.html
-            docs/results/index.html
-            docs/assets
-            docs/images/fighters
+            site
+            !site/audio
           retention-days: 3
   rules:
     runs-on: ubuntu-24.04

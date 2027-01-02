@@ -24,10 +24,12 @@ def main():
     run.add_argument("--out", help="write the numbers here")
     run.add_argument("--all-must-show", action="store_true", help="fail when a toolchain is missing or an answer is wrong")
     sub.add_parser("verify", help="check the numbers in docs/data")
-    page = sub.add_parser("render", help="write the game page, the results page and the README ladder from the numbers")
+    page = sub.add_parser("render", help="write every page into site/, and the ladder in the README, from the numbers. pnpm build in web/ does it too")
     page.add_argument("--check", action="store_true", help="only say whether the page is up to date")
     look = sub.add_parser("preview", help="see the site with numbers from your own machine, without publishing them")
     look.add_argument("numbers", type=Path, help="the file that fight --out wrote")
+    dev = sub.add_parser("dev", help="what pnpm dev in web/ asks for: the numbers, the programs and the results page")
+    dev.add_argument("numbers", nargs="?", type=Path, help="other numbers than those in docs/data")
     sheet = sub.add_parser("review", help="one page about one language, for whoever reviews it")
     sheet.add_argument("lang", help="the name of its folder in fighters/")
     sheet.add_argument("--base", help="also list what changed outside the folder since this commit")
@@ -74,6 +76,8 @@ def main():
     from engine import page as site
     if args.do == "preview":
         return site.preview(args.numbers)
+    if args.do == "dev":
+        return site.live(args.numbers)
     return site.render(args.check)
 
 

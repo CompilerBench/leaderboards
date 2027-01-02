@@ -143,12 +143,13 @@ test('a page from disk keeps its address behind a #', () => {
   expect(here()).toEqual({ page: 'fighter', id: 'rust' })
 })
 
-test('every address has a file of its own, with the title the page gives itself', async () => {
+// Only CI always has a built site.
+test.skipIf(!existsSync('../site/index.html'))('every address has a file of its own, with the title the page gives itself', async () => {
   const all = [link('arena'), link('rules'), link('rankings'), ...data.axes.map((a) => link('rankings', a.id)), ...data.fighters.flatMap((f) => [link('fighter', f.lang), link('fighter', f.id), link('arena', f.lang)]), link('arena', `${one}-vs-${two}`)]
-  for (const path of all) expect(existsSync(`../docs${path}index.html`), path).toBe(true)
+  for (const path of all) expect(existsSync(`../site${path}index.html`), path).toBe(true)
   for (const path of ['/', '/rules/', '/rankings/', '/rankings/peak/', `/fighter/${one}/`, `/fight/${one}-vs-${two}/`]) {
     await open(path)
-    const title = /<title>(.*)<\/title>/.exec(readFileSync(`../docs${path}index.html`, 'utf8'))![1]
+    const title = /<title>(.*)<\/title>/.exec(readFileSync(`../site${path}index.html`, 'utf8'))![1]
     expect(document.title, path).toBe(title)
   }
 })
