@@ -41,6 +41,12 @@ function pilot(): HTMLElement | null {
   const card = props.from?.()
   return card && sheet.value && !calm() && flies(card, sheet.value) ? card : null
 }
+/** Nothing of a flight stays behind, however it ended. */
+function ground() {
+  air?.end()
+  air = null
+  leaving = false
+}
 async function sync() {
   if (!open.value) return sheet.value?.close()
   await nextTick()
@@ -50,14 +56,12 @@ async function sync() {
     sheet.value.showModal()
     const mine = air = fly(card, sheet.value)
     await mine.landed
-    if (leaving || air !== mine) return
-    mine.end()
-    air = null
+    if (!leaving && air === mine) ground()
     return
   }
   await turn(props.from?.(), async () => { if (open.value && !sheet.value?.open) sheet.value?.showModal() }, () => sheet.value)
 }
-/** Closes it while there is still something in it to see. */
+/** Closes it while there is still something in it to see. Browsers only ask once on Esc and then close it themselves, so the key is caught first. */
 async function leave() {
   if (leaving) return
   const card = pilot()
@@ -67,9 +71,7 @@ async function leave() {
     else air = fly(card, sheet.value!, true)
     await air.landed
     sheet.value?.close()
-    air.end()
-    air = null
-    leaving = false
+    ground()
     open.value = false
     return
   }
@@ -84,6 +86,7 @@ async function leave() {
 function closed() {
   // The browser says so a moment later. By then it may be open again.
   if (sheet.value?.open) return
+  ground()
   open.value = false
   emit('close')
 }
@@ -93,7 +96,7 @@ onMounted(sync)
 
 <template>
   <!-- Tapping beside it lands on the dialog itself. -->
-  <dialog ref="sheet" class="popup" :class="{ grows: from }" :aria-label="label" @close="closed" @cancel.prevent="leave" @click.self="leave">
+  <dialog ref="sheet" class="popup" :class="{ grows: from }" :aria-label="label" @close="closed" @keydown.esc.prevent="leave" @cancel.prevent="leave" @click.self="leave">
     <div v-if="open">
       <header><slot name="before" /><h2><slot name="title" /></h2><slot name="tools" /><button type="button" class="shut" data-late autofocus :aria-label="t('nav.close')" @click="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" /></svg></button></header>
       <slot />

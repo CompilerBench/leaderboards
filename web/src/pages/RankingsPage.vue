@@ -112,6 +112,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
 .podium a {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   color: var(--ink);
   text-decoration: none;

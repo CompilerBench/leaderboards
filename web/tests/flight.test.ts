@@ -48,3 +48,25 @@ test('a card with nothing in common with the window does not fly', () => {
   for (const el of card.querySelectorAll(':scope > [data-share]')) el.remove()
   expect(flies(card, sheet)).toBe(false)
 })
+
+test('when the browser closes the window by itself, nothing of the flight stays', async () => {
+  const { createApp, h, nextTick, ref } = await import('vue')
+  const { default: SheetDialog } = await import('../src/components/SheetDialog.vue')
+  const [card] = setup()
+  card.querySelector('dialog')!.remove()
+  Element.prototype.animate = function () {
+    return { playbackRate: 1, play() {}, cancel() {}, finished: new Promise(() => {}) } as never
+  }
+  const open = ref(false)
+  const app = createApp(() => h(SheetDialog, { label: 'x', from: () => card, open: open.value, 'onUpdate:open': (now: boolean) => { open.value = now } }, { default: () => h('p', { 'data-share': 'title' }, 'A') }))
+  app.mount(card.appendChild(document.createElement('div')))
+  const sheet = card.querySelector('dialog')!
+  open.value = true
+  for (let i = 0; i < 4; i++) await nextTick()
+  expect([sheet.open, !!sheet.querySelector('.flight-plate')]).toEqual([true, true])
+  sheet.close()
+  sheet.dispatchEvent(new Event('close'))
+  await nextTick()
+  expect([open.value, sheet.classList.contains('flying'), sheet.querySelector('.flight-plate')]).toEqual([false, false, null])
+  app.unmount()
+})
