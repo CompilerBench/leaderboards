@@ -11,36 +11,36 @@
       "name": "Proof Seal",
       "feature": "Static SMT contract proofs",
       "icon": "shield",
-      "script": "levitate smite",
+      "script": "kata smite bowout",
       "fx": ["runes text=verified color=sky", "pillar color=sky > stamp text=PROVED"]
     },
     "effect-rift": {
       "name": "Effect Rift",
       "feature": "Zero-cost algebraic effects",
       "icon": "star",
-      "script": "charge blink uppercut blinkback",
-      "fx": ["aura color=sky", "wave color=sky > $boom"]
+      "script": "cup blink uppercut crescentkick flickerback",
+      "fx": ["eclipse", "surge color=sky > warp + shockwave"]
     },
     "perceus-snap": {
       "name": "Perceus Snap",
       "feature": "Perceus reference counting",
       "icon": "count",
-      "script": "flourish dash roundhouse hopback",
+      "script": "beckon dash roundhouse hook cartwheel",
       "fx": ["orbit shape=spark color=sky", "implode > shatter"]
     },
     "total-match": {
       "name": "Total Match",
       "feature": "Exhaustive pattern matching",
       "icon": "checks",
-      "script": "crouch leap axekick backflip",
-      "fx": ["spotlight at=them color=sky", "slash color=sky + shockwave"]
+      "script": "crouch leap axekick kick sweepkick backflip",
+      "fx": ["spotlight at=them color=sky", "slash n=6 color=sky + shockwave"]
     },
     "sideral-spark": {
       "name": "Sideral Spark",
       "feature": "Self-hosted native compiler",
       "icon": "bolt",
-      "script": "charge push",
-      "fx": ["gather color=sky", "laser color=sky > $judgement"]
+      "script": "charge wavefist pirouette",
+      "fx": ["aurora color=sky", "laser color=sky > $judgement"]
     }
   },
   "lines": {

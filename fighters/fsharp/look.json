@@ -13,7 +13,7 @@
       "name": "Forward Pipe",
       "feature": "Values flow through the pipe operator",
       "icon": "vector",
-      "script": "flourish dash uppercut hopback",
+      "script": "flourish dash telescope uppercut glide",
       "fx": [
         "scroll text=|>",
         "volley shape=arrow n=7 color=own > $boom"
@@ -23,7 +23,7 @@
       "name": "Type Provider",
       "feature": "Types made from sample data",
       "icon": "modules",
-      "script": "ponder levitate smite glide",
+      "script": "ponder sunfall",
       "fx": [
         "coderain color=own",
         "drop shape=crate size=1.8 > quake + stamp text=typed!"
@@ -33,17 +33,17 @@
       "name": "Active Pattern",
       "feature": "Active patterns",
       "icon": "split",
-      "script": "crouch blink flurry blinkback",
+      "script": "kata flicker hook sweepkick uppercut blinkback",
       "fx": [
         "runes text=(|_|) color=own",
-        "fork n=4 color=own > shatter"
+        "fork n=4 color=own > freeze"
       ]
     },
     "units-of-measure": {
       "name": "Beyond Measure",
       "feature": "Units of measure",
       "icon": "target",
-      "script": "inhale leap hammer backflip",
+      "script": "squats leap hammer bunnyhops",
       "fx": [
         "grid",
         "pillar color=gold > stamp text=<kg>"
@@ -53,7 +53,7 @@
       "name": "Let It Bang",
       "feature": "Computation expressions",
       "icon": "loop",
-      "script": "charge drill headbutt cartwheel",
+      "script": "rattle drill headbutt headbutt cartwheel",
       "fx": [
         "orbit shape=bang n=4",
         "boomerang shape=braces size=1.5 > blast + stamp text=let!"
@@ -63,7 +63,7 @@
       "name": "Right of Way",
       "feature": "Errors ride along in a Result",
       "icon": "link",
-      "script": "whistle slide bash hopback",
+      "script": "whistle slide bash bash pirouette",
       "fx": [
         "steam",
         "roller shape=gear size=1.8 > $crush"

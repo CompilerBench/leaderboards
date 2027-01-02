@@ -5,12 +5,12 @@
   "tags": {"runs": ["bytecode", "jit"], "built": ["jvm"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
   "entrance": "elevator",
   "moves": {
-    "stream-line": {"name": "Stream Line", "feature": "Streams", "icon": "lines", "script": "flourish push", "fx": ["scroll text=.map()", "stream text=.filter() > splash"]},
-    "hot-swap": {"name": "Hot Swap", "feature": "Swap code in a running program", "icon": "turn", "script": "blink hook blinkback", "fx": ["glitch", "boomerang shape=cup size=1.4 > splash color=fire"]},
-    "shared-archive": {"name": "Shared Archive", "feature": "Class data sharing", "icon": "book", "script": "crouch leap slamdown hopback", "fx": ["clones n=4", "drop shape=book size=1.8 > shockwave"]},
-    "hotspot": {"name": "HotSpot", "feature": "Code that heats up gets compiled", "icon": "flame", "script": "charge leap hammer|slamdown backflip", "fx": ["heartbeat color=fire", "pillar color=fire > $boom + burn"]},
-    "garbage-day": {"name": "Garbage Day", "feature": "Pick your own collector", "icon": "broom", "script": "whistle hurl", "fx": ["dark", "roller shape=trash size=1.8 > sweep + fountain shape=star"]},
-    "trim-fit": {"name": "Trim Fit", "feature": "jlink cuts the runtime down", "icon": "scissors", "script": "crack slide axekick hopback", "fx": ["grid", "slash n=7 color=white > shatter"]}
+    "stream-line": {"name": "Stream Line", "feature": "Streams", "icon": "lines", "script": "armroll breathe bowout", "fx": ["scroll text=.map()", "stream text=.filter() > splash"]},
+    "hot-swap": {"name": "Hot Swap", "feature": "Swap code in a running program", "icon": "turn", "script": "vanish blink hook uppercut blinkback", "fx": ["glitch", "boomerang shape=cup size=1.4 > splash color=fire"]},
+    "shared-archive": {"name": "Shared Archive", "feature": "Class data sharing", "icon": "book", "script": "squats leap slamdown swaggerback", "fx": ["clones n=4", "drop shape=book size=1.8 > petals color=white + shockwave"]},
+    "hotspot": {"name": "HotSpot", "feature": "Code that heats up gets compiled", "icon": "flame", "script": "powerup leap hammer|slamdown rocketback", "fx": ["heartbeat color=fire", "pillar color=fire > $boom + burn"]},
+    "garbage-day": {"name": "Garbage Day", "feature": "Pick your own collector", "icon": "broom", "script": "whistle bowl dustoff", "fx": ["steam", "roller shape=trash size=1.8 > sweep + fountain shape=star"]},
+    "trim-fit": {"name": "Trim Fit", "feature": "jlink cuts the runtime down", "icon": "scissors", "script": "crack slide axekick kick bunnyhops", "fx": ["grid", "slash n=7 color=white > press"]}
   },
   "lines": {
     "enter": ["Three billion devices. You're next."],

@@ -10,12 +10,12 @@
   },
   "victory": "flex",
   "moves": {
-    "hash-define": {"name": "Hash Define", "feature": "The preprocessor", "icon": "expand", "script": "ponder smite", "fx": ["runes text=#", "rain shape=hash n=14 > stamp text=#undef"]},
-    "object-lesson": {"name": "Object Lesson", "feature": "Build only what changed", "icon": "box", "script": "crouch hurl", "fx": ["countdown", "throw shape=gear size=1.6 > blast + fountain shape=gear"]},
-    "straight-to-main": {"name": "Straight to Main", "feature": "Almost nothing runs before main", "icon": "rocket", "script": "dash dropkick backflip", "fx": ["speedlines color=white", "laser color=white size=.7 > shockwave"]},
-    "vector-burst": {"name": "Vector Burst", "feature": "A vectorizing optimizer", "icon": "vector", "script": "charge push", "fx": ["grid", "fork color=sky > laser size=1.8 > $boom"]},
-    "raw-pointer": {"name": "Raw Pointer", "feature": "Memory by hand", "icon": "bolt", "script": "levitate smite", "fx": ["static", "dark + zap x3/140 > stamp text=segfault"]},
-    "link-slam": {"name": "Link Slam", "feature": "Link-time optimization", "icon": "link", "script": "charge leap slamdown hopback", "fx": ["chain at=me", "crack > spikes > quake"]}
+    "hash-define": {"name": "Hash Define", "feature": "The preprocessor", "icon": "expand", "script": "knuckles conduct smite", "fx": ["runes text=#", "rain shape=hash n=14 > stamp text=#undef"]},
+    "object-lesson": {"name": "Object Lesson", "feature": "Build only what changed", "icon": "box", "script": "crouch bowl dustoff", "fx": ["countdown", "roller shape=gear size=1.6 > blast + fountain shape=gear"]},
+    "straight-to-main": {"name": "Straight to Main", "feature": "Almost nothing runs before main", "icon": "rocket", "script": "dash dropkick rocketback", "fx": ["speedlines color=white", "laser color=white size=.7 > crater"]},
+    "vector-burst": {"name": "Vector Burst", "feature": "A vectorizing optimizer", "icon": "vector", "script": "crack dash hundredfists springback", "fx": ["grid", "fork color=sky > laser size=1.8 > $boom"]},
+    "raw-pointer": {"name": "Raw Pointer", "feature": "Memory by hand", "icon": "bolt", "script": "yawn flick", "fx": ["static", "dark + zap > stamp text=segfault"]},
+    "link-slam": {"name": "Link Slam", "feature": "Link-time optimization", "icon": "link", "script": "charge leap corkscrew bunnyhops", "fx": ["chain at=me", "crack > spikes > quake"]}
   },
   "lines": {
     "enter": ["I've been building kernels since the dialup days.", "I'm not old. I'm stable."],

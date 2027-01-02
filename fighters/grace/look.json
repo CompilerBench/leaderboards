@@ -11,43 +11,43 @@
       "name": "Arena Sweep",
       "feature": "Scoped bump arenas freed all at once",
       "icon": "broom",
-      "script": "crouch dash sweepkick backflip",
-      "fx": ["aura color=own", "sweep color=own > shockwave + embers"]
+      "script": "kickdust slide sweepkick sweepkick cartwheel",
+      "fx": ["aura color=own", "sweep color=own > splash + embers"]
     },
     "effect-handler": {
       "name": "Effect Handler",
       "feature": "Algebraic effects and typed capabilities",
       "icon": "shield",
-      "script": "levitate push",
-      "fx": ["runes color=own", "wave color=own > cage + stamp text=with"]
+      "script": "levitate kata wavefist",
+      "fx": ["runes color=own", "stream text=effect color=own > cage + stamp text=with"]
     },
     "bounds-proof": {
       "name": "Bounds Proof",
       "feature": "Static octagon verifier elides checks",
       "icon": "checks",
-      "script": "flourish dash uppercut hopback",
-      "fx": ["grid color=white", "slash n=3 color=own > $boom"]
+      "script": "ponder duck dash uppercut springback",
+      "fx": ["grid color=white", "fork n=3 color=own > freeze"]
     },
     "direct-elf": {
       "name": "Direct ELF",
       "feature": "Self-hosted codegen with zero C linker",
       "icon": "rocket",
-      "script": "charge leap slamdown backflip",
+      "script": "knuckles handspring cannonball hopback",
       "fx": ["speedlines color=fire", "fireball color=fire > pillar color=fire + quake"]
     },
     "split-borrow": {
       "name": "Split Borrow",
       "feature": "Modular field borrows without lifetimes",
       "icon": "split",
-      "script": "blink flurry blinkback",
-      "fx": ["clones n=4", "fork color=own > shatter + zap"]
+      "script": "flicker hook hook flickerback",
+      "fx": ["clones n=4", "whip color=own > glitch at=them + zap"]
     },
     "tail-become": {
       "name": "Tail Become",
       "feature": "Explicit stack-reusing tail calls",
       "icon": "turn",
-      "script": "bounce roll roundhouse glide",
-      "fx": ["orbit n=4 color=own", "boomerang color=own > blast"]
+      "script": "bounce roll roundhouse rollback",
+      "fx": ["orbit n=4 color=own", "snake color=own > ripple"]
     }
   },
   "lines": {

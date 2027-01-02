@@ -5,6 +5,8 @@ on:
     paths:
       # Only what decides how a program is built, run and judged. The site has its own tests.
       - 'fighters/typescript/**'
+      - '!fighters/typescript/look.json'
+      - '!fighters/typescript/*.svg'
       - 'engine/Dockerfile'
       - 'engine/bench.py'
       - 'engine/clock.c'

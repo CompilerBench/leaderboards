@@ -6,11 +6,11 @@
   "entrance": "portal",
   "victory": "levitate",
   "moves": {
-    "macro-expansion": {"name": "Macro Expansion", "feature": "Macros write code at compile time", "icon": "expand", "script": "inhale charge leap hammer", "fx": ["runes text={%_%}", "clones n=5 > $boom"]},
-    "nil-check": {"name": "Nil Check", "feature": "Nil is caught by the compiler", "icon": "shield", "script": "crouch slide uppercut hopback", "fx": ["shell shape=shield", "cage > stamp text=nil?"]},
-    "union-type": {"name": "Union Type", "feature": "A variable can have a union of types", "icon": "link", "script": "bounce hook highkick backflip", "fx": ["orbit shape=gem n=2", "fork n=2 > implode + shockwave"]},
-    "fiber-optics": {"name": "Fiber Optics", "feature": "Fibers and channels", "icon": "fork", "script": "levitate push", "fx": ["dark", "laser color=ice size=1.3 > fireworks color=ice"]},
-    "facets": {"name": "Every Facet", "feature": "Types inferred, not written", "icon": "gem", "script": "flourish hurl", "fx": ["spotlight", "throw shape=gem size=1.6 > shatter + fountain shape=gem"]}
+    "macro-expansion": {"name": "Macro Expansion", "feature": "Macros write code at compile time", "icon": "expand", "script": "inhale swell leap cannonball rollback", "fx": ["runes text={%_%}", "clones n=5 > $boom"]},
+    "nil-check": {"name": "Nil Check", "feature": "Nil is caught by the compiler", "icon": "shield", "script": "crouch duck slide risingknee glide", "fx": ["shell shape=shield", "cage > stamp text=nil?"]},
+    "union-type": {"name": "Union Type", "feature": "A variable can have a union of types", "icon": "link", "script": "bounce kick highkick whirlkick backflip", "fx": ["orbit shape=gem n=2", "fork n=2 > implode + shockwave"]},
+    "fiber-optics": {"name": "Fiber Optics", "feature": "Fibers and channels", "icon": "fork", "script": "levitate conduct", "fx": ["aurora", "laser color=ice size=1.3 > fireworks color=ice"]},
+    "facets": {"name": "Every Facet", "feature": "Types inferred, not written", "icon": "gem", "script": "pirouette hurl bowout", "fx": ["spotlight", "throw shape=gem size=1.6 > shatter + fountain shape=gem"]}
   },
   "lines": {
     "enter": ["I look like a script. I hit like a binary.", "Hold me to the light. Then duck."],

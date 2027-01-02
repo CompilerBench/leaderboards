@@ -11,29 +11,29 @@
       "name": "Octagon Proof",
       "feature": "Static bounds verifier elides checks",
       "icon": "shield",
-      "script": "flourish dash uppercut hopback",
-      "fx": ["grid color=white", "slash n=3 color=own > $boom"]
+      "script": "knuckles dash whirlkick backflip",
+      "fx": ["grid color=white", "slash n=8 color=own > freeze"]
     },
     "capability-gate": {
       "name": "Capability Gate",
       "feature": "Explicit typed effect capabilities",
       "icon": "checks",
-      "script": "levitate push",
-      "fx": ["runes color=own", "wave color=own > cage + stamp text=with"]
+      "script": "crouch parry telescope",
+      "fx": ["orbit shape=key n=4 color=own", "wave color=own > cage + stamp text=with"]
     },
     "fixed-point": {
       "name": "Fixed Point",
       "feature": "Self-hosted bootstrap fixed point",
       "icon": "rocket",
-      "script": "charge leap slamdown backflip",
-      "fx": ["speedlines color=own", "fireball color=own > pillar color=own + quake"]
+      "script": "rattle roll risingknee slamdown rollback",
+      "fx": ["warp color=own", "fireball color=own > pillar color=own + quake"]
     },
     "lazy-dfa": {
       "name": "Lazy Automaton",
       "feature": "Linear regex matcher with SIMD anchors",
       "icon": "split",
-      "script": "blink flurry blinkback",
-      "fx": ["clones n=4", "fork color=own > shatter + zap"]
+      "script": "yawn blink flurry sweepkick flickerback",
+      "fx": ["coderain text=a*b|c color=own", "fork color=own > glitch at=them + zap"]
     }
   },
   "lines": {

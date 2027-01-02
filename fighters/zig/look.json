@@ -5,12 +5,12 @@
   "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["manual"], "style": ["imperative"]},
   "entrance": "beam",
   "moves": {
-    "comptime-charge": {"name": "Comptime Charge", "feature": "Code that runs at compile time", "icon": "clock", "script": "charge leap hammer backflip", "fx": ["runes text=comptime", "shell > drop shape=hourglass size=1.8 > slowmo + blast"]},
-    "build-script": {"name": "Build Script", "feature": "The build script is Zig too", "icon": "prompt", "script": "ponder dash uppercut hopback", "fx": ["scroll text=build.zig", "crack > blast + fountain shape=bolt"]},
-    "no-hidden-flow": {"name": "No Hidden Flow", "feature": "No hidden control flow", "icon": "eye", "script": "levitate aim", "fx": ["dark", "laser color=gold size=.6 > slash n=2 color=gold"]},
-    "release-fast": {"name": "Release Fast", "feature": "Vectors built into the language", "icon": "vector", "script": "crouch drill flurry backflip", "fx": ["speedlines color=gold", "tornado > volley n=9 > $boom"]},
-    "pick-an-allocator": {"name": "Pick an Allocator", "feature": "Every allocation names its allocator", "icon": "shapes", "script": "whistle pull", "fx": ["orbit shape=box n=4", "cage > implode"]},
-    "cross-punch": {"name": "Cross Punch", "feature": "Builds for other systems out of the box", "icon": "target", "script": "blink hook blinkback", "fx": ["clones n=3", "fork n=5 color=gold > shatter"]}
+    "comptime-charge": {"name": "Comptime Charge", "feature": "Code that runs at compile time", "icon": "clock", "script": "charge leap hammer swaggerback", "fx": ["runes text=comptime", "shell > drop shape=hourglass size=1.8 > slowmo + blast"]},
+    "build-script": {"name": "Build Script", "feature": "The build script is Zig too", "icon": "prompt", "script": "dustoff stomp uppercut bash cartwheel", "fx": ["scroll text=build.zig", "crack > blast + fountain shape=bolt"]},
+    "no-hidden-flow": {"name": "No Hidden Flow", "feature": "No hidden control flow", "icon": "eye", "script": "wave levitate flick", "fx": ["dark", "laser color=gold size=.6 > slash n=2 color=gold"]},
+    "release-fast": {"name": "Release Fast", "feature": "Vectors built into the language", "icon": "vector", "script": "crouch drill hundredfists backflip", "fx": ["speedlines color=gold", "tornado > volley n=9 > $boom"]},
+    "pick-an-allocator": {"name": "Pick an Allocator", "feature": "Every allocation names its allocator", "icon": "shapes", "script": "beckon whistle pull", "fx": ["orbit shape=box n=4", "cage > implode"]},
+    "cross-punch": {"name": "Cross Punch", "feature": "Builds for other systems out of the box", "icon": "target", "script": "sidestep blink hook skyuppercut flickerback", "fx": ["clones n=3", "fork n=5 color=gold > shatter"]}
   },
   "lines": {
     "enter": ["No hidden control flow. You'll see this coming.", "I settled this at comptime."],

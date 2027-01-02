@@ -6,12 +6,12 @@
   "entrance": "elevator",
   "victory": "bow",
   "moves": {
-    "macro-magic": {"name": "Macro Magic", "feature": "Macros that rewrite the syntax tree", "icon": "tree", "script": "levitate smite glide", "fx": ["runes text=quote color=gold", "drop shape=tree size=1.8 > $judgement"]},
-    "see-in-c": {"name": "See in C", "feature": "Compiles to C, C++ and JavaScript", "icon": "letter-c", "script": "crouch drill uppercut backflip", "fx": ["scroll text=main.c", "fork n=3 color=gold > blast + shockwave"]},
-    "dot-your-eyes": {"name": "Dot Your Eyes", "feature": "Any call can be written with a dot", "icon": "target", "script": "ponder aim", "fx": ["spotlight at=them color=gold", "volley shape=coin n=9 > dizzy + stamp text=x.f"]},
-    "orc-smash": {"name": "Orc Smash", "feature": "ORC counts references, cycles too", "icon": "count", "script": "charge stomp hammer hopback", "fx": ["aura color=toxic", "countdown", "press > quake + $boom"]},
-    "off-side": {"name": "Off-Side Rule", "feature": "Indentation instead of braces", "icon": "lines", "script": "flourish slide sweepkick cartwheel", "fx": ["throw shape=braces size=1.6 > shatter", "sweep color=gold"]},
-    "no-side-effects": {"name": "No Side Effects", "feature": "func promises to have no side effects", "icon": "shield", "script": "whistle blink flurry blinkback", "fx": ["shell shape=shield", "slash n=4 color=gold > stamp text=func"]}
+    "macro-magic": {"name": "Macro Magic", "feature": "Macros that rewrite the syntax tree", "icon": "tree", "script": "kata conduct smite", "fx": ["runes text=quote color=gold", "drop shape=tree size=1.8 > $judgement"]},
+    "see-in-c": {"name": "See in C", "feature": "Compiles to C, C++ and JavaScript", "icon": "letter-c", "script": "lookback drill skyuppercut cartwheel", "fx": ["scroll text=main.c", "fork n=3 color=gold > crater"]},
+    "dot-your-eyes": {"name": "Dot Your Eyes", "feature": "Any call can be written with a dot", "icon": "target", "script": "ponder flick wave", "fx": ["spotlight at=them color=gold", "volley shape=coin n=9 > dizzy + stamp text=x.f"]},
+    "orc-smash": {"name": "Orc Smash", "feature": "ORC counts references, cycles too", "icon": "count", "script": "roar stomp bash hammer hopback", "fx": ["aura color=toxic", "countdown", "press > quake + $boom"]},
+    "off-side": {"name": "Off-Side Rule", "feature": "Indentation instead of braces", "icon": "lines", "script": "crouch slide sweepkick hook pirouette", "fx": ["throw shape=braces size=1.6 > shatter", "sweep color=gold"]},
+    "no-side-effects": {"name": "No Side Effects", "feature": "func promises to have no side effects", "icon": "shield", "script": "dustoff duck blink flurry blinkback", "fx": ["shell shape=shield", "snow", "slash n=4 color=gold > stamp text=func"]}
   },
   "lines": {
     "enter": ["Kneel. The crown is not for decoration.", "I read like a script and hit like a compiler."],

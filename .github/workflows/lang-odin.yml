@@ -5,6 +5,8 @@ on:
     paths:
       # Only what decides how a program is built, run and judged. The site has its own tests.
       - 'fighters/odin/**'
+      - '!fighters/odin/look.json'
+      - '!fighters/odin/*.svg'
       - 'engine/Dockerfile'
       - 'engine/bench.py'
       - 'engine/clock.c'

@@ -2,6 +2,7 @@
   "color": "#00d4a1",
   "tile": "#0a0a0c",
   "paint": "tile",
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
   "entrance": "assemble",
   "victory": "point",
   "defeat": "dizzy",
@@ -10,43 +11,43 @@
       "name": "Dual Plane",
       "feature": "Forked Broker and locked Target split",
       "icon": "shield",
-      "script": "blink hook blinkback",
+      "script": "sidestep blink hook hammer blinkback",
       "fx": ["clones color=own", "wave color=own > cage + shockwave"]
     },
     "taint-lattice": {
       "name": "Taint Lattice",
       "feature": "Static provenance origin checking",
       "icon": "checks",
-      "script": "levitate push",
-      "fx": ["grid color=own", "laser color=own > stamp text=trusted"]
+      "script": "ponder wavefist glide",
+      "fx": ["grid color=own", "laser color=own > bubbles color=toxic + stamp text=trusted"]
     },
     "intent-scope": {
       "name": "Intent Scope",
       "feature": "Scoped with_intent capabilities",
       "icon": "box",
-      "script": "crouch leap slamdown hopback",
-      "fx": ["runes text=with_intent color=own", "drop shape=box size=1.8 > quake + blast"]
+      "script": "beckon leap corkscrew hopback",
+      "fx": ["runes text=with_intent color=own", "drop shape=box size=1.8 > quake + ripple"]
     },
     "causal-ledger": {
       "name": "Causal Ledger",
       "feature": "Signed Broker audit trail",
       "icon": "book",
-      "script": "inhale smite",
-      "fx": ["scroll color=own", "pillar color=own > $boom + embers"]
+      "script": "inhale conduct ground",
+      "fx": ["scroll color=own", "pillar color=own > burn + embers"]
     },
     "meta-warden": {
       "name": "Meta Warden",
       "feature": "Loop-free Broker policy handlers",
       "icon": "bolt",
-      "script": "charge dash uppercut backflip",
-      "fx": ["shell shape=shield color=own", "slash n=5 color=own > shatter"]
+      "script": "knuckles parry dash skyuppercut rollback",
+      "fx": ["shell shape=shield color=own", "whip n=5 color=own > shatter"]
     },
     "seccomp-lock": {
       "name": "Seccomp Lock",
       "feature": "Default-deny syscall lockdown",
       "icon": "target",
-      "script": "bounce drill hammer glide",
-      "fx": ["orbit n=4 color=own", "fork n=4 color=own > freeze + stamp text=deny"]
+      "script": "crouch kneeblock stomp hammer springback",
+      "fx": ["orbit shape=lock n=4 color=own", "cage color=own > freeze + stamp text=deny"]
     }
   },
   "lines": {

@@ -5,12 +5,12 @@
   "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["tracing-gc"], "style": ["object-oriented", "imperative"]},
   "entrance": "elevator",
   "moves": {
-    "mixin-mash": {"name": "Mixin Mash", "feature": "Text that turns into code", "icon": "patch", "script": "swell leap slamdown hopback", "fx": ["scroll text=mixin", "drop shape=braces size=1.7 > blast + stamp text=mixin!"]},
-    "scope-exit": {"name": "Scope Exit", "feature": "Cleanup runs however you leave", "icon": "turn", "script": "ponder dash uppercut backflip", "fx": ["spotlight at=them", "sweep > implode"]},
-    "static-if": {"name": "Static If", "feature": "Code picked while it compiles", "icon": "split", "script": "whistle blink flurry blinkback", "fx": ["runes text=static", "fork n=5 color=fire > shatter"]},
-    "range-chain": {"name": "Range Chain", "feature": "Lazy ranges, one after another", "icon": "link", "script": "charge drill uppercut|hammer hopback", "fx": ["aura color=blood", "chain > slash n=3 > $boom"]},
-    "dot-call": {"name": "Dot Call", "feature": "Any function reads like a method", "icon": "target", "script": "levitate aim", "fx": ["dark", "volley n=7 > shockwave"]},
-    "in-and-out": {"name": "In and Out", "feature": "Contracts on the way in and out", "icon": "checks", "script": "crouch stomp bash hopback", "fx": ["shell shape=shield", "cage + stamp text=assert color=blood"]}
+    "mixin-mash": {"name": "Mixin Mash", "feature": "Text that turns into code", "icon": "patch", "script": "wobble leap slamdown hopback", "fx": ["scroll text=mixin", "drop shape=braces size=1.7 > press + stamp text=mixin!"]},
+    "scope-exit": {"name": "Scope Exit", "feature": "Cleanup runs however you leave", "icon": "turn", "script": "lookback dash uppercut bowout", "fx": ["spotlight at=them", "sweep > implode"]},
+    "static-if": {"name": "Static If", "feature": "Code picked while it compiles", "icon": "split", "script": "ponder blink kick|hook flurry flickerback", "fx": ["runes text=static", "fork n=5 color=fire > shatter"]},
+    "range-chain": {"name": "Range Chain", "feature": "Lazy ranges, one after another", "icon": "link", "script": "armroll drill bicycle rollback", "fx": ["aura color=blood", "chain > slash n=3 > burn color=blood"]},
+    "dot-call": {"name": "Dot Call", "feature": "Any function reads like a method", "icon": "target", "script": "beckon flick flick", "fx": ["dark", "volley n=7 > ripple"]},
+    "in-and-out": {"name": "In and Out", "feature": "Contracts on the way in and out", "icon": "checks", "script": "crouch parry stomp bash springback", "fx": ["shell shape=shield", "cage + stamp text=assert color=blood"]}
   },
   "lines": {
     "enter": ["I read the C manual. I had notes.", "One letter past C. Look at the view."],

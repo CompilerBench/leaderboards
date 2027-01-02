@@ -17,40 +17,40 @@
       "name": "Stay",
       "feature": "Bounds checks on vector access",
       "icon": "shield",
-      "script": "crouch slide bash hopback",
+      "script": "squats parry bash springback",
       "fx": [
         "shell color=own",
-        "wave color=own > cage + shockwave"
+        "wave color=own > cage + ripple"
       ]
     },
     "drop-it": {
       "name": "Drop It",
       "feature": "Request-scoped arena reset",
       "icon": "broom",
-      "script": "whistle dash sweepkick backflip",
+      "script": "whistle dash sweepkick axekick bowout",
       "fx": [
         "orbit shape=gear color=steel",
-        "sweep color=own > shatter"
+        "bounce color=own > crater"
       ]
     },
     "fetch": {
       "name": "Fetch",
       "feature": "Automatic stream job dispatch",
       "icon": "lines",
-      "script": "charge dash flurry blinkback",
+      "script": "toetap hurl bunnyhops",
       "fx": [
         "speedlines color=own",
-        "laser color=own > zap"
+        "boomerang color=own > zap"
       ]
     },
     "zoomies": {
       "name": "Zoomies",
       "feature": "Typed loops with a fixed trip count",
       "icon": "turn",
-      "script": "bounce roll roundhouse glide",
+      "script": "bounce roll lariat cartwheel",
       "fx": [
         "orbit shape=logo color=own",
-        "boomerang color=own > blast + quake"
+        "tornado color=own > dizzy + quake"
       ]
     }
   },

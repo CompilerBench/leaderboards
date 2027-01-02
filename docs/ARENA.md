@@ -213,6 +213,7 @@ Some common words have relatives: `uppercut` sometimes comes out as the rising, 
 `skyuppercut`, `push` as the two-handed `wavefist`, `charge` as `powerup`. One is drawn for
 each fight, so old scripts get new moves without a change. Write the relative itself to always get that one.
 Big moves such as these bring their own light and sound. What `fx` says is added to that.
+Nobody fights the same way twice, so pick words few others use. The longest a move can take is 4.2 seconds.
 
 | Group | The newest words |
 |---|---|

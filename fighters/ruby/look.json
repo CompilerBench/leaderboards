@@ -9,12 +9,12 @@
   },
   "entrance": "beam",
   "moves": {
-    "block-party": {"name": "Block Party", "feature": "Blocks and yield", "icon": "blocks", "script": "moonwalk kick|hook flipkick backflip", "fx": ["spotlight", "fireworks n=5 color=rainbow > stamp text=yield"]},
-    "monkey-patch": {"name": "Monkey Patch", "feature": "Classes stay open", "icon": "patch", "script": "wobble roll headbutt cartwheel", "fx": ["glitch", "boomerang shape=hammer size=1.4 > glitch at=them"]},
-    "frozen-string": {"name": "Frozen String", "feature": "Frozen string literals", "icon": "frost", "script": "inhale breathe", "fx": ["snow", "wave color=ice > freeze"]},
-    "yjit-heat": {"name": "YJIT Heat", "feature": "A JIT compiler in the box", "icon": "flame", "script": "charge drill hammer backflip", "fx": ["aura color=fire", "$inferno > blast"]},
-    "compact": {"name": "Compact", "feature": "The collector closes the gaps", "icon": "press", "script": "whistle pull", "fx": ["dark", "press n=3 > shockwave"]},
-    "gem-toss": {"name": "Gem Toss", "feature": "RubyGems", "icon": "gem", "script": "flourish hurl", "fx": ["orbit shape=gem n=5", "rain shape=gem n=16 > shatter + fountain shape=gem"]}
+    "block-party": {"name": "Block Party", "feature": "Blocks and yield", "icon": "blocks", "script": "airguitar moonwalk kick|hook flipkick backflip", "fx": ["disco", "fireworks n=5 color=rainbow > stamp text=yield"]},
+    "monkey-patch": {"name": "Monkey Patch", "feature": "Classes stay open", "icon": "patch", "script": "wobble roll headbutt bash cartwheel", "fx": ["glitch", "boomerang shape=hammer size=1.4 > glitch at=them"]},
+    "frozen-string": {"name": "Frozen String", "feature": "Frozen string literals", "icon": "frost", "script": "inhale breathe roar", "fx": ["snow", "wave color=ice > freeze"]},
+    "yjit-heat": {"name": "YJIT Heat", "feature": "A JIT compiler in the box", "icon": "flame", "script": "powerup drill cannonball rocketback", "fx": ["aura color=fire", "$inferno > blast"]},
+    "compact": {"name": "Compact", "feature": "The collector closes the gaps", "icon": "press", "script": "whistle pull clap", "fx": ["fog", "press n=3 > shockwave"]},
+    "gem-toss": {"name": "Gem Toss", "feature": "RubyGems", "icon": "gem", "script": "toetap bowl pirouette", "fx": ["orbit shape=gem n=5", "rain shape=gem n=16 > shatter + fountain shape=gem"]}
   },
   "lines": {
     "enter": ["I'm optimized for happiness. Mine."],

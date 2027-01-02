@@ -11,17 +11,17 @@
       "name": "Checked as It Runs",
       "feature": "Overflow and bounds checks stay on",
       "icon": "checks",
-      "script": "flourish dash uppercut hopback",
+      "script": "toetap dash uppercut hook hopback",
       "fx": [
         "grid color=white",
-        "slash n=3 color=own > $boom"
+        "stream text=i<n color=own > spikes"
       ]
     },
     "word-with-llvm": {
       "name": "A Word with LLVM",
       "feature": "Contracts that LLVM can use",
       "icon": "lines",
-      "script": "levitate push",
+      "script": "roar wavefist",
       "fx": [
         "runes color=own",
         "laser color=own size=1.4 > implode"
@@ -31,8 +31,9 @@
       "name": "Message Send",
       "feature": "Objective-C syntax without its runtime",
       "icon": "target",
-      "script": "whistle blink flurry blinkback",
+      "script": "whistle flicker bicycle pirouette",
       "fx": [
+        "scroll text=[obj_msg] color=own",
         "volley n=7 shape=arrow > blast size=.8"
       ]
     },
@@ -40,20 +41,20 @@
       "name": "Hatched from Itself",
       "feature": "The compiler is written in Wyve",
       "icon": "turn",
-      "script": "charge leap slamdown backflip",
+      "script": "wobble handspring cannonball springback",
       "fx": [
-        "speedlines color=own",
-        "fireball color=own > pillar color=own + quake"
+        "shell color=own",
+        "drop shape=logo size=1.8 > shatter + quake"
       ]
     },
     "pool-drain": {
       "name": "Pool Drain",
       "feature": "Pools give memory back at once",
       "icon": "broom",
-      "script": "crouch dash sweepkick backflip",
+      "script": "inhale slide sweepkick roundhouse glide",
       "fx": [
-        "aura color=own",
-        "sweep color=own > shockwave + embers"
+        "bubbles at=me color=own",
+        "sweep color=own > splash + ripple"
       ]
     }
   },
