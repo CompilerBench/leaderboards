@@ -182,6 +182,8 @@
 "rank.maps": "Que coûte la vitesse ?",
 "rank.maps.about": "À droite, c'est plus rapide ; en haut, c'est meilleur sur l'autre critère. La ligne claire relie ceux que personne ne bat sur les deux.",
 "rank.maps.alt": "{axis} face à Vitesse pour chaque langage",
+"rank.maps.open": "Ouvrir le grand graphique : {axis}",
+"rank.maps.edge": "Personne ne les bat sur les deux",
 "rank.score": "Score",
 "rank.best": "Meilleur",
 "rank.behind": "{times} derrière",

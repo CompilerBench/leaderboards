@@ -182,6 +182,8 @@
 "rank.maps": "What does speed cost?",
 "rank.maps.about": "Right is faster, up is better at the other thing. The bright line joins everybody you can't beat at both.",
 "rank.maps.alt": "{axis} against Peak for every language",
+"rank.maps.open": "Open the big chart: {axis}",
+"rank.maps.edge": "Nobody beats these at both",
 "rank.score": "Score",
 "rank.best": "Best",
 "rank.behind": "{times} behind",

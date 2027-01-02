@@ -182,6 +182,8 @@
 "rank.maps": "速度的代价是什么？",
 "rank.maps.about": "越靠右越快，越靠上另一项越好。亮线连起的，是没人能两项都赢过的语言。",
 "rank.maps.alt": "每门语言的{axis}与峰值对比",
+"rank.maps.open": "打开大图：{axis}",
+"rank.maps.edge": "没人能两项都赢过它们",
 "rank.score": "分数",
 "rank.best": "最佳",
 "rank.behind": "落后 {times}",

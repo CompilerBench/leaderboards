@@ -182,6 +182,8 @@
 "rank.maps": "Quanto custa a velocidade?",
 "rank.maps.about": "À direita é mais rápido, acima é melhor no outro quesito. A linha clara une quem ninguém vence nos dois.",
 "rank.maps.alt": "{axis} contra Velocidade em todas as linguagens",
+"rank.maps.open": "Abrir o gráfico grande: {axis}",
+"rank.maps.edge": "Ninguém vence estas nos dois",
 "rank.score": "Pontos",
 "rank.best": "Melhor",
 "rank.behind": "{times} atrás",

@@ -182,6 +182,8 @@
 "rank.maps": "속도의 대가는?",
 "rank.maps.about": "오른쪽일수록 빠르고, 위쪽일수록 다른 쪽이 좋다. 밝은 선은 둘 다 이길 수는 없는 언어들을 잇는다.",
 "rank.maps.alt": "모든 언어의 {axis} 대 최고 속도",
+"rank.maps.open": "큰 차트 열기: {axis}",
+"rank.maps.edge": "둘 다 이기는 상대가 없는 언어",
 "rank.score": "점수",
 "rank.best": "최고",
 "rank.behind": "{times} 뒤처짐",

@@ -182,6 +182,8 @@
 "rank.maps": "¿Qué cuesta la velocidad?",
 "rank.maps.about": "A la derecha, más rápido; arriba, mejor en lo otro. La línea brillante une a los que nadie supera en ambas cosas.",
 "rank.maps.alt": "{axis} contra Velocidad en todos los lenguajes",
+"rank.maps.open": "Abrir el gráfico grande: {axis}",
+"rank.maps.edge": "Nadie los supera en ambas cosas",
 "rank.score": "Puntos",
 "rank.best": "El mejor",
 "rank.behind": "{times} por detrás",

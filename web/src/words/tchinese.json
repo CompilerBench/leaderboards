@@ -182,6 +182,8 @@
 "rank.maps": "速度的代價是什麼？",
 "rank.maps.about": "越靠右越快，越靠上另一項越好。亮線連起的，是沒人能兩項都贏過的語言。",
 "rank.maps.alt": "每門語言的{axis}與峰值對比",
+"rank.maps.open": "打開大圖：{axis}",
+"rank.maps.edge": "沒人能兩項都贏過它們",
 "rank.score": "分數",
 "rank.best": "最佳",
 "rank.behind": "落後 {times}",

@@ -182,6 +182,8 @@
 "rank.maps": "Was kostet Tempo?",
 "rank.maps.about": "Weiter rechts ist schneller, weiter oben ist beim anderen Wert besser. Die helle Linie verbindet alle, die niemand in beidem schlägt.",
 "rank.maps.alt": "{axis} gegen Tempo für jede Sprache",
+"rank.maps.open": "Großes Diagramm öffnen: {axis}",
+"rank.maps.edge": "Die schlägt niemand in beidem",
 "rank.score": "Punkte",
 "rank.best": "Bester",
 "rank.behind": "{times} zurück",

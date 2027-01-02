@@ -182,6 +182,8 @@
 "rank.maps": "速さの代償は？",
 "rank.maps.about": "右ほど速く、上ほどもう一方が優秀。明るい線は、両方では誰にも負けない言語を結んでいる。",
 "rank.maps.alt": "全言語の{axis}とピークの比較",
+"rank.maps.open": "大きな図を開く：{axis}",
+"rank.maps.edge": "両方で勝てる相手がいない言語",
 "rank.score": "得点",
 "rank.best": "最高",
 "rank.behind": "{times}の遅れ",
