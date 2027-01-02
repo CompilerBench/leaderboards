@@ -1,54 +1,19 @@
-const std = @import("std");
-const kit = @import("kit.zig");
+const k = @import("kit.zig");
+const S = struct { v: u32, t: u32 };
 
-const Shape = struct {
-    hit: *const fn (*Shape, u32) u32,
-    state: u32,
+inline fn hit(s: *S, x: u32) u32 {
+    const v = s.v; const t = s.t;
+    if (t == 4) { s.v = (v +% x) ^ (v >> 7); return s.v >> 1; }
+    const a = v +% x; const vx = v ^ x;
+    const b = (vx << 5) -% vx; const c = ((v << 5) | (v >> 27)) +% x; const d = v +% 1;
+    s.v = if (t & 2 != 0) (if (t & 1 != 0) d else c) else (if (t & 1 != 0) b else a);
+    return if (t & 2 != 0) (if (t & 1 != 0) d *% x else c) else (if (t & 1 != 0) b >> 5 else a >> 3);
+}
 
-    fn add(s: *Shape, x: u32) u32 {
-        s.state +%= x;
-        return s.state >> 3;
-    }
-
-    fn scale(s: *Shape, x: u32) u32 {
-        s.state = (s.state ^ x) *% 31;
-        return s.state >> 5;
-    }
-
-    fn turn(s: *Shape, x: u32) u32 {
-        s.state = std.math.rotl(u32, s.state, 5) +% x;
-        return s.state;
-    }
-
-    fn count(s: *Shape, x: u32) u32 {
-        s.state +%= 1;
-        return s.state *% x;
-    }
-
-    fn mix(s: *Shape, x: u32) u32 {
-        s.state = (s.state +% x) ^ (s.state >> 7);
-        return s.state >> 1;
-    }
-};
-
-const kinds = [_]*const fn (*Shape, u32) u32{ Shape.add, Shape.scale, Shape.turn, Shape.count, Shape.mix };
-
-pub fn run(gpa: std.mem.Allocator, seed: u32, steps: u32) !u32 {
-    var dice = kit.Dice{ .x = seed };
-    var all: [1024]*Shape = undefined;
-    for (&all) |*slot| {
-        const x = dice.roll();
-        slot.* = try gpa.create(Shape);
-        slot.*.* = .{ .hit = kinds[x % 5], .state = x };
-    }
-    var x = dice.x;
-    for (0..steps) |_| {
-        const shape = all[x >> 12 & 1023];
-        x = kit.next(x) ^ shape.hit(shape, x);
-    }
-    for (all) |shape| {
-        x = x *% 33 +% shape.hit(shape, 1);
-        gpa.destroy(shape);
-    }
+pub fn run(seed: u32, steps: u32) u32 {
+    var x = seed; var all: [1024]S = undefined;
+    for (&all) |*s| { x = k.next(x); s.* = .{ .v = x, .t = x % 5 }; }
+    for (0..steps) |_| x = k.next(x) ^ hit(&all[x >> 12 & 1023], x);
+    for (&all) |*s| x = x *% 33 +% hit(s, 1);
     return x;
 }

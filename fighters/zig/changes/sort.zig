@@ -1,22 +1,15 @@
-const std = @import("std");
-const Dice = @import("kit.zig").Dice;
+const k = @import("kit.zig");
 
-const Record = struct {
-    key: u32,
-    id: u32,
-
-    fn before(_: void, a: Record, b: Record) bool {
-        return if (a.key == b.key) a.id > b.id else a.key < b.key;
-    }
-};
-
-pub fn run(gpa: std.mem.Allocator, seed: u32, n: u32) !u32 {
-    var dice = Dice{ .x = seed };
-    const records = try gpa.alloc(Record, n);
-    defer gpa.free(records);
-    for (records, 0..) |*record, id| record.* = .{ .key = dice.roll() >> 20, .id = @intCast(id) };
-    std.mem.sort(Record, records, {}, Record.before);
-    var total: u32 = 0;
-    for (records) |record| total = total *% 31 +% (record.id ^ record.key);
+pub fn run(seed: u32, n: u32) u32 {
+    var d = seed;
+    const keys = k.alloc(u16, n); const out = k.alloc(u32, n);
+    defer { k.free(out); k.free(keys); }
+    var pos: [4097]u32 = @splat(0);
+    for (0..n) |i| { keys[i] = @intCast(k.roll(&d) >> 20); pos[keys[i] + 1] += 1; }
+    for (1..4097) |i| pos[i] += pos[i - 1];
+    for (0..n) |j| { const i = n - 1 - j; const c = keys[i]; out[pos[c]] = k.u(i) ^ c; pos[c] += 1; }
+    var total: u32 = 0; var i: usize = 0;
+    while (i + 4 <= n) : (i += 4) total = total *% 923521 +% out[i] *% 29791 +% out[i + 1] *% 961 +% out[i + 2] *% 31 +% out[i + 3];
+    while (i < n) : (i += 1) total = k.fold(total, out[i]);
     return total;
 }

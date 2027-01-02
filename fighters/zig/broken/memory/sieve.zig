@@ -1,9 +1,8 @@
-const std = @import("std");
+const kit = @import("kit.zig");
 
-pub fn run(gpa: std.mem.Allocator, seed: u32, n: u32) !u32 {
-    const crossed = try gpa.alloc(bool, n + seed % 1000 + 1);
-    defer gpa.free(crossed);
-    @memset(crossed, false);
+pub fn run(seed: u32, n: u32) u32 {
+    const crossed = kit.alloc(bool, n + seed % 1000 + 1);
+    defer kit.free(crossed);
     var total: u32 = 0;
     for (2..crossed.len) |i| {
         if (crossed[i]) continue;
