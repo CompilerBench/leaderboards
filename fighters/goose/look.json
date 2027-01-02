@@ -1,0 +1,74 @@
+{
+  "color": "#f5b83d",
+  "tile": "#22313f",
+  "paint": "tile",
+  "entrance": "cannon",
+  "victory": "swagger",
+  "defeat": "tantrum",
+  "moves": {
+    "stack-drop": {
+      "name": "Stack Drop",
+      "feature": "All data on stacks, freed in one step",
+      "icon": "blocks",
+      "script": "leap hammer|slamdown backflip",
+      "fx": [
+        "drop shape=crate size=1.5 x3/140 > quake + shockwave"
+      ]
+    },
+    "honk": {
+      "name": "Honk",
+      "feature": "References never outlive their data",
+      "icon": "speech",
+      "script": "charge push",
+      "fx": [
+        "gather color=own",
+        "stamp text=HONK! size=1.5 > shatter + dizzy"
+      ]
+    },
+    "bounds-proof": {
+      "name": "Bounds Proof",
+      "feature": "Index checks proved away when compiling",
+      "icon": "checks",
+      "script": "flourish blink uppercut",
+      "fx": [
+        "runes color=gold",
+        "slash color=gold > $boom"
+      ]
+    },
+    "flying-v": {
+      "name": "Flying V",
+      "feature": "Loops marked par run on every core",
+      "icon": "split",
+      "script": "crouch dash roundhouse",
+      "fx": [
+        "clones n=4",
+        "swarm color=white > blast + speedlines"
+      ]
+    }
+  },
+  "lines": {
+    "enter": [
+      "Honk.",
+      "Peace was never an option.",
+      "I brought my own stack. Several, in fact."
+    ],
+    "taunt": [
+      "That bread looks allocated. May I?"
+    ],
+    "hit": [
+      "Honk!",
+      "Popped you right off the stack."
+    ],
+    "hurt": [
+      "My feathers!",
+      "That one was out of bounds!"
+    ],
+    "win": [
+      "Nothing to collect. I left no garbage.",
+      "The pond is mine."
+    ],
+    "lose": [
+      "I am only migrating. I will be back."
+    ]
+  }
+}
