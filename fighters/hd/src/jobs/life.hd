@@ -2,39 +2,25 @@ use pkg.jobs.kit.{Dice, fold}
 
 fn step(grid: &List[List[u32]]) -> List[List[u32]]:
     size := grid.len()
-    let mut out: List[List[u32]] = List::with_capacity(size)
-    for y in 0..size:
-        above := &grid[(y + size - 1) % size]
-        row := &grid[y]
-        below := &grid[(y + 1) % size]
-        let mut cells: List[u32] = List::with_capacity(size)
-        for x in 0..size:
-            left := if x > 0: x - 1 else: size - 1
-            right := if x + 1 < size: x + 1 else: 0
-            near := (
-                above[left]
-                + above[x]
-                + above[right]
-                + row[left]
-                + row[right]
-                + below[left]
-                + below[x]
-                + below[right]
-            )
-            cells.push(if near == 3 || near == 2 && row[x] == 1: 1 else: 0)
-        out.push(cells)
-    out
+    [for y in 0..size => turn(&grid[(y + size - 1) % size], &grid[y], &grid[(y + 1) % size])]
+
+fn turn(above: &List[u32], row: &List[u32], below: &List[u32]) -> List[u32]:
+    size := row.len()
+    let mut cells: List[u32] = List::with_capacity(size)
+    for x in 0..size:
+        left := if x == 0: size - 1 else: x - 1
+        right := if x + 1 == size: 0 else: x + 1
+        three := fn(cells: &List[u32]): cells[left] + cells[x] + cells[right]
+        all := three(above) + three(row) + three(below)
+        cells.push(if all == 3 || all == 4 && row[x] == 1: 1 else: 0)
+    cells
+
+fn born(roll: u32) -> u32:
+    (if roll >> 30 == 0: 1 else: 0)
 
 pub fn run(seed: u32, size: u32, rounds: u32) -> u32:
-    let mut dice = Dice { x: seed }
-    let grid: List[List[u32]] = [for _ in 0..size => [for _ in 0..size => if dice.roll() >> 30 == 0:
-        1
-    else:
-        0]]
+    let mut dice = Dice(seed)
+    let grid = [for _ in 0..size => [for _ in 0..size => born(dice.roll())]]
     for _ in 0..rounds:
         grid = step(&grid)
-    let total: u32 = 0
-    for row in &grid:
-        for cell in row:
-            total = fold(total, *cell)
-    total
+    fold(grid.flat_map(fn(row): row.clone()))

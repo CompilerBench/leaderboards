@@ -1,15 +1,17 @@
-use pkg.jobs.kit.next
+use pkg.jobs.kit.after
 
 struct Node:
     children: (*Node, *Node)?
     value: u32
 
-fn make(depth: u32, x: u32) -> *Node:
-    let children: (*Node, *Node)? = if depth > 0:
-        .Some((make(depth - 1, next(x)), make(depth - 1, next(x).wrapping_add(1))))
-    else:
-        .None
-    box(Node { children, value: x })
+fn make(depth: u32, value: u32) -> *Node:
+    x := after(value)
+    box(
+        Node {
+            children: if depth == 0: .None else: .Some((make(depth - 1, x), make(depth - 1, x.wrapping_add(1)))),
+            value,
+        }
+    )
 
 fn sum(node: &Node) -> u32:
     match &node.children:

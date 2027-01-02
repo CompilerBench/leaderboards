@@ -11,16 +11,20 @@ struct Person:
     tags: List[string]
 
 fn person(dice: &mut Dice, id: u32) -> Person:
-    name := dice.word()
-    score := dice.roll() >> 12
-    good := dice.roll() >> 31 == 1
-    tags := [for _ in 0..dice.roll() >> 30 => dice.word()]
-    Person { id, name, score, good, tags }
+    Person {
+        id,
+        name: dice.word(),
+        score: dice.roll() >> 12,
+        good: dice.roll() >> 31 == 1,
+        tags: [for _ in 0..dice.roll() >> 30 => dice.word()],
+    }
 
 pub fn run(seed: u32, n: u32) -> u32:
-    let mut dice = Dice { x: seed }
+    let mut dice = Dice(seed)
     text := encode([for id in 0..n => person(&mut dice, id)]).expect("people as JSON")
-    let total: u32 = 0
-    for p in decode::[List[Person]](text).expect("the same people"):
-        total = fold(total, p.id + u32(p.name.len() + p.tags.len()) + (if p.good: p.score else: 0))
-    total
+    people := decode::[List[Person]](text).expect("the same people")
+    fold(
+        people.map(fn(p):
+            p.id + u32(p.name.len() + p.tags.len()) + (if p.good: p.score else: 0)
+        )
+    )

@@ -30,6 +30,8 @@ EOF
 RUN hd build && hd test
 
 FROM toolchain AS hd-dev
+# hd fetches packages with git, over HTTPS.
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git && rm -rf /var/lib/apt/lists/*
 COPY --from=hello /root/.cache/hd /root/.cache/hd
 
 FROM debian:trixie-slim AS hd-app

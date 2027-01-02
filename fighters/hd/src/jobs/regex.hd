@@ -6,18 +6,15 @@ ENDINGS := ["com", "org", "net"]
 fn piece(dice: &mut Dice) -> string:
     kind := dice.roll() >> 30
     let name = dice.word()
-    if kind == 0 || kind == 2:
-        name = "$name${dice.roll() >> 20 & 255}"
+    if kind % 2 == 0:
+        name += "${dice.roll() >> 20 & 255}"
     if kind == 3:
         return name
     host := dice.word()
     "$name@$host.${(if kind == 2: "xyz" else: ENDINGS[usize(dice.roll() % 3)])}"
 
 pub fn run(seed: u32, n: u32) -> u32:
-    let mut dice = Dice { x: seed }
+    let mut dice = Dice(seed)
     text := [for _ in 0..n => piece(&mut dice)].join(" ")
     address := Regex::new("[a-z]+[0-9]+@[a-z]+\\.(com|org|net)").expect("a good pattern")
-    let total: u32 = 0
-    for found in address.find_all(text):
-        total = fold(total, u32(found.end))
-    total
+    fold([for found in address.find_all(text) => u32(found.end)])

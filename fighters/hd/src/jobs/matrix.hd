@@ -4,15 +4,12 @@ fn square(dice: &mut Dice, n: u32) -> List[List[f64]]:
     [for _ in 0..n => [for _ in 0..n => f64((dice.roll() >> 8) % 1000)]]
 
 pub fn run(seed: u32, n: u32) -> u32:
-    let mut dice = Dice { x: seed }
+    let mut dice = Dice(seed)
     a := square(&mut dice, n)
     b := square(&mut dice, n)
     turned := [for j in 0..usize(n) => [for row in &b => row[j]]]
-    let total: u32 = 0
-    for row in &a:
-        for column in &turned:
-            let cell = 0.0
-            for (p, q) in row.iter().zip(column):
-                cell += *p * *q
-            total = fold(total, u32(cell))
-    total
+    fold(
+        [for row in &a for column in &turned => u32(
+            row.iter().zip(column).map(fn(pair): *pair._0 * *pair._1).sum::[f64]()
+        )]
+    )

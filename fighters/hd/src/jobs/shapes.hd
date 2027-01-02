@@ -1,4 +1,4 @@
-use pkg.jobs.kit.{Dice, next}
+use pkg.jobs.kit.{Dice, after}
 
 trait Shape:
     fn hit(&mut self, x: u32) -> u32
@@ -35,19 +35,17 @@ impl Shape for Counter:
         self.state = self.state.wrapping_add(1)
         self.state.wrapping_mul(x)
 
-fn shape(x: u32) -> *mut dyn Shape:
-    match x >> 30:
-        0 => box(Adder { state: x })
-        1 => box(Scaler { state: x })
-        2 => box(Turner { state: x })
-        _ => box(Counter { state: x })
+fn shape(state: u32) -> *mut dyn Shape:
+    match state >> 30:
+        0 => box(Adder { state })
+        1 => box(Scaler { state })
+        2 => box(Turner { state })
+        _ => box(Counter { state })
 
 pub fn run(seed: u32, steps: u32) -> u32:
-    let mut dice = Dice { x: seed }
+    let mut dice = Dice(seed)
     all := [for _ in 0..1024 => shape(dice.roll())]
-    let x = dice.x
+    let x = u32(dice)
     for _ in 0..steps:
-        x = next(x) ^ all[usize(x >> 12 & 1023)].hit(x)
-    for shape in all:
-        x = x.wrapping_mul(33).wrapping_add(shape.hit(1))
-    x
+        x = after(x) ^ all[usize(x >> 12 & 1023)].hit(x)
+    all.iter().fold(x, fn(x, shape): x.wrapping_mul(33).wrapping_add(shape.hit(1)))

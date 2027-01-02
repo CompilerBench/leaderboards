@@ -1,18 +1,13 @@
-use std.time.{ParseTimeError, Timestamp}
+use std.time.Timestamp
 use pkg.jobs.kit.{Dice, fnv, fold}
 
-DAY := i64(86400000)
-
-fn read(text: string) -> Result[i64, ParseTimeError]:
-    .Ok("${text}T00:00:00Z".parse::[Timestamp]()?.unix_milliseconds() / DAY)
+fn check(days: i64) -> u32:
+    day := Timestamp::from_unix_milliseconds(days * 86400000)
+    text := day.date().to_iso8601()
+    if "${text}T00:00:00Z".parse::[Timestamp]() != .Ok(day):
+        return 0
+    fnv("$text ${(days + 3) % 7 + 1}".bytes())
 
 pub fn run(seed: u32, n: u32) -> u32:
-    let mut dice = Dice { x: seed }
-    let total: u32 = 0
-    for _ in 0..n:
-        days := i64(dice.roll() % 40000)
-        text := Timestamp::from_unix_milliseconds(days * DAY).date().to_iso8601()
-        if read(text).expect("a good date") != days:
-            return 0
-        total = fold(total, fnv("$text ${(days + 3) % 7 + 1}"))
-    total
+    let mut dice = Dice(seed)
+    fold([for _ in 0..n => check(i64(dice.roll() % 40000))])

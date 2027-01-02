@@ -1,12 +1,12 @@
+use std.iter.Iterator
 use std.text.StringBuilder
 
-pub struct Dice:
-    pub x: u32
+pub type Dice(u32)
 
 impl Dice:
     pub fn roll(&mut self) -> u32:
-        self.x = next(self.x)
-        self.x
+        *self = Dice(after(u32(*self)))
+        u32(*self)
 
     pub fn word(&mut self) -> string:
         out := StringBuilder::new()
@@ -14,15 +14,12 @@ impl Dice:
             out.push_ascii(u8(97 + (self.roll() >> 24 & 15)))
         out.build()
 
-pub fn next(x: u32) -> u32:
+pub fn after(x: u32) -> u32:
     x.wrapping_mul(1664525).wrapping_add(1013904223)
 
-# One step of the running total every job answers with.
-pub fn fold(total: u32, n: u32) -> u32:
-    total.wrapping_mul(31).wrapping_add(n)
+pub fn fnv[I < Iterator[u8]](bytes: I) -> u32:
+    bytes.fold(2166136261, fn(hash, byte): (hash ^ u32(byte)).wrapping_mul(16777619))
 
-pub fn fnv(text: string) -> u32:
-    let h: u32 = 2166136261
-    for byte in text.bytes():
-        h = (h ^ u32(byte)).wrapping_mul(16777619)
-    h
+# Folds many numbers into one answer.
+pub fn fold(numbers: List[u32]) -> u32:
+    numbers.iter().fold(0, fn(total, n): total.wrapping_mul(31).wrapping_add(*n))
