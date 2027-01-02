@@ -156,8 +156,8 @@ export const EFFECTS = {
     // Between two hands at the hip, a little bigger every moment.
     const p = { x: q.x - 62 * k * b.way, y: q.y + 26 * k, z: 90 }
     const size = (10 + 30 * t * t) * k
-    s.add('glow', p, color(1), { z: 88, size: size * 2.4, grow: size, life: 130 })
-    s.add('dot', p, color(0), { size: size * (0.9 + 0.2 * Math.sin(i * 2.1)), life: 70 })
+    if (i % 3 === 0) s.add('glow', p, color(2), { z: 88, size: size * 2.1, grow: size, life: 130 })
+    s.add('dot', p, color(1), { size: size * (0.9 + 0.2 * Math.sin(i * 2.1)), life: 45 })
     for (let j = 0; j < 2; j++) {
       const a = rand(0, TAU)
       const d = rand(90, 170) * k
@@ -168,8 +168,8 @@ export const EFFECTS = {
   sunball: windup(640, 34, (s, b, { k, ms, n, color }) => follow(s, b, n, ms, (q, i, t) => {
     const p = { x: q.x, y: q.y - (118 + 46 * t) * k, z: 60 }
     const size = (16 + 62 * t) * k
-    s.add('glow', p, color(2), { z: 50, size: size * 2.2, grow: size * 0.4, life: 150 })
-    s.add('dot', p, color(0), { size: size * 1.1, life: 80 })
+    if (i % 3 === 0) s.add('glow', p, color(2), { z: 50, size: size * 2, grow: size * 0.4, life: 150 })
+    s.add('dot', p, color(0), { size: size * 1.1, life: 45 })
     s.add('ring', p, color(1), { size: size * 1.15, grow: 10 * k, life: 120, turn: 0.62 + 0.3 * Math.sin(i * 0.8) })
     const a = rand(0, TAU)
     s.add('dot', { x: p.x + Math.cos(a) * 260 * k, y: p.y + Math.sin(a) * 200 * k, z: rand(-60, 120) }, color(i), { vx: -Math.cos(a) * 780 * k, vy: -Math.sin(a) * 600 * k, life: 310, size: rand(4, 8) * k })
@@ -214,8 +214,8 @@ export const EFFECTS = {
   })),
   barrage: windup(760, 46, (s, b, { k, ms, n, color }) => follow(s, b, n, ms * 0.9, (q, i) => {
     const end = { x: q.x + rand(104, 168) * k * b.way, y: q.y + rand(-64, 52) * k, z: rand(50, 120) }
-    s.ray({ x: q.x + 40 * k * b.way, y: q.y + rand(-34, 34) * k, z: 80 }, end, color(i), rand(5, 10) * k, 90)
-    s.add('ring', end, i % 3 ? color(1) : '#ffffff', { size: 8 * k, grow: rand(34, 62) * k, life: 190 })
+    s.ray({ x: q.x + 40 * k * b.way, y: q.y + rand(-34, 34) * k, z: 80 }, end, color(i % 4 ? 0 : 1), rand(4, 8) * k, 80)
+    s.add('ring', end, i % 4 ? color(0) : color(1), { size: 8 * k, grow: rand(34, 62) * k, life: 190 })
     if (i % 3 === 0) s.burst(end, color(0), 3, 420 * k, b.way)
   })),
   crescent: windup(450, 20, (s, b, { k, ms, n, color }) => follow(s, b, n, ms * 0.7, (q, i, t) => {
@@ -255,16 +255,16 @@ export const EFFECTS = {
     const a = hand(b, k)
     const go = aim(a, { ...p, x: p.x - 30 * k * b.way }, ms)
     s.add('glow', a, color(2), { ...go, z: 60, size: 130 * k })
-    s.add('dot', a, color(1), { ...go, z: 90, size: 62 * k })
-    s.add('dot', a, '#ffffff', { ...go, z: 96, size: 34 * k })
+    s.add('dot', a, color(1), { ...go, z: 90, size: 74 * k })
+    s.add('dot', a, color(0), { ...go, z: 96, size: 34 * k })
     s.burst(a, color(0), 16, 640 * k, b.way)
     spread(s, n, ms, (i, t) => {
       const q = { x: a.x + (p.x - a.x) * t, y: a.y + (p.y - a.y) * t, z: 70 }
       // Shells around it, and a tail that stays behind.
-      if (i % 3 === 0) s.add('ring', q, color(i), { size: 40 * k, grow: 44 * k, life: 260, turn: 1.9 })
-      s.add('dot', { ...q, y: q.y + rand(-26, 26) * k }, color(i), { vx: -240 * b.way * k, life: rand(220, 420), size: rand(8, 20) * k, grow: -8 })
+      if (i % 5 === 0) s.add('ring', q, color(2), { size: 40 * k, grow: 44 * k, life: 260, turn: 1.9 })
+      s.add('dot', { ...q, y: q.y + rand(-26, 26) * k }, color(i % 3 ? 2 : 1), { vx: -240 * b.way * k, life: rand(220, 420), size: rand(6, 15) * k, grow: -8 })
       const y = Math.sin(i * 1.1) * 44 * k
-      s.add('spark', { x: q.x, y: q.y + y, z: Math.cos(i * 1.1) * 60 }, color(0), { vx: 500 * b.way * k, life: 190, size: 5 * k })
+      s.add('spark', { x: q.x, y: q.y + y, z: Math.cos(i * 1.1) * 60 }, color(1), { vx: 500 * b.way * k, life: 190, size: 5 * k })
     })
     s.after(ms, () => { s.ripple?.(p, 0.7); each(3, (i) => s.ring(p, i % 2 ? '#fff' : color(1), (200 + i * 110) * k, 420)) })
   }, { color: 'sky' }),

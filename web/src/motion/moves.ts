@@ -156,7 +156,7 @@ export const GROUPS = {
     /** Everybody lends a little light. It gets big, and then it comes down. */
     sunfall: seq(
       lit('sunball', seq(to({ y: 3.2, uf: -104, lf: 60, ub: 104, lb: -62, tf: 10, tb: -14, sb: 30, lean: -5 }, 240, 'both'), wait(400))),
-      to({ uf: -30, lf: 80, ub: -150, lb: 80, lean: 20 }, 90, 'in'), land(wait(230)), to({ ...REST, y: 0 }, 220, 'both'),
+      to({ uf: -30, lf: 80, ub: -150, lb: 80, lean: 20 }, 90, 'in'), lit('surge color=gold size=1.6', land(wait(230))), to({ ...REST, y: 0 }, 220, 'both'),
     ),
     hurl: seq(both(seq(to({ rot: 360 }, 260, 'in'), snap({ rot: 0 })), to({ uf: -40, lf: 97 }, 200)), land(to({ uf: -30, lf: 90, lean: 20 }, 60)), wait(200), to(REST, 130)),
   },

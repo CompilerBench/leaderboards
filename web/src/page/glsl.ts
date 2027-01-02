@@ -133,7 +133,9 @@ void main() {
     vec2 uv = (from + slid) / size, k = d / max(r, 1.) * (wave * 4. + .25 * live) / size;
     vec3 seen = vec3(texture(paper, uv + k).r, texture(paper, uv).g, texture(paper, uv - k).b) * shade;
     seen = mix(seen, vec3(1, .42, .1) * (.4 + .6 * noise(p * .05)), gap) * (1. - dark * (kind == 2 ? .55 : .8)) * (kind == 3 ? 1. - smoothstep(1.02, .98, r / (min(size.x, size.y) * .15 * max(0., min(1., t < 1.34 ? 1. : 0.)) + .001)) : 1.);
-    o = vec4(mix(c, min(vec3(1), seen + c), away), mix(max(dark, max(c.r, max(c.g, c.b))), 1., away)); o.a = max(o.a, max(o.r, max(o.g, o.b))); return;
+    // All or nothing: a place where both could be seen would show every letter twice.
+    float over = smoothstep(.01, .05, away);
+    o = vec4(mix(c, min(vec3(1), seen + c), over), mix(max(dark, max(c.r, max(c.g, c.b))), 1., over)); o.a = max(o.a, max(o.r, max(o.g, o.b))); return;
   }
   c = c / (1. + max(0., max(c.r, max(c.g, c.b)) - 1.) * .7); c = min(c, 1.);
   o = vec4(c, max(dark, max(c.r, max(c.g, c.b))));

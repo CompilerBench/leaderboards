@@ -37,7 +37,7 @@ export function createPrint(renderer: WebGLRenderer) {
     depthTest: false, depthWrite: false, uniforms: { s: { value: shot.texture as Texture }, step_: { value: new Vector2() }, first: { value: 1 } },
     vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
     fragmentShader: `varying vec2 v; uniform sampler2D s; uniform vec2 step_; uniform float first;
-      void main(){ vec3 c=vec3(0.); float n=0.; for(int i=-7;i<=7;i++){ float a=float(i); float k=exp(-a*a/20.); vec3 t=texture2D(s,v+step_*a).rgb; if(first>.5) t=min(max(t-.85,0.),vec3(1.5)); c+=t*k; n+=k; } gl_FragColor=vec4(c/n,1.); }`,
+      void main(){ vec3 c=vec3(0.); float n=0.; for(int i=-7;i<=7;i++){ float a=float(i); float k=exp(-a*a/20.); vec3 t=texture2D(s,v+step_*a).rgb; if(first>.5){ t=max(t-.85,0.); t*=min(1.,1.3/max(.001,max(t.r,max(t.g,t.b)))); } c+=t*k; n+=k; } gl_FragColor=vec4(c/n,1.); }`,
   })
   // The same light again, much wider and much fainter. That is what makes a lamp look bright.
   const halo = [0, 1].map(() => new WebGLRenderTarget(8, 8, { type: HalfFloatType, depthBuffer: false }))
@@ -59,7 +59,8 @@ export function createPrint(renderer: WebGLRenderer) {
     vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
     fragmentShader: `varying vec2 v; uniform sampler2D c,w,s,far,beam; uniform vec2 px,at; uniform float dpr,t,wide,bang,rays; uniform vec3 low,high; uniform vec4 shock[2];
       ${NOISE}
-      vec3 tex(vec2 p){ vec3 k=min(texture2D(c,p).rgb,vec3(6.)); vec3 film=(k*(2.51*k+.03))/(k*(2.43*k+.59)+.14); return pow(clamp(mix(k,film,${f(picture.film)}),0.,1.),vec3(1./2.2)); }
+      // Very bright things keep their colour. Only the brightest heart of them turns white.
+      vec3 tex(vec2 p){ vec3 k=min(texture2D(c,p).rgb,vec3(12.)); float m=max(k.r,max(k.g,k.b)); if(m>1.) k=mix(k/m,vec3(1.),smoothstep(1.5,11.,m)*.9)*(1.+.55*log(m)); vec3 film=(k*(2.51*k+.03))/(k*(2.43*k+.59)+.14); return pow(clamp(mix(k,film,${f(picture.film)}),0.,1.),vec3(1./2.2)); }
       float lum(vec3 k){ return dot(k,vec3(.3,.59,.11)); }
       void main(){
         vec2 fp=gl_FragCoord.xy/dpr,u=v; float bent=0.;

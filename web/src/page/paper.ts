@@ -51,6 +51,7 @@ export function createPaper(storm: Storm, canvas: HTMLCanvasElement): { stop(): 
     } catch { /* an older or newer shape of the API: the storm does without */ }
   }
   canvas.addEventListener('paint', paint)
+  storm.pose()
   stand.requestPaint?.()
   return {
     stop() {

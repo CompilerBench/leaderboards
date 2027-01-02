@@ -79,7 +79,7 @@ export function useUltimate({ bout, colors }: Arena, stage: Ref<HTMLElement | un
       frame = requestAnimationFrame(tick)
       if (calm()) return stop()
       // Three slow frames in a row: fewer pixels.
-      late = t - was > 30 ? late + 1 : 0
+      late = storm?.ready() && t - was > 30 ? late + 1 : 0
       if (late > 2) { storm?.coarser(); late = 0 }
       was = t
       if (bout.struck.value && !hit) {

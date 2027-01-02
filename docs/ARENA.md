@@ -204,15 +204,28 @@ and nobody repeats one until they have used them all. A move says nothing about 
 `script` moves the body. A space means then, `+` at the same time, `|` one of these.
 The words are in `web/src/motion/moves.ts`.
 
+Some common words have relatives: `uppercut` sometimes comes out as the rising, spinning
+`skyuppercut`, `push` as the two-handed `wavefist`, `charge` as `powerup`. One is drawn for
+each fight, so old scripts get new moves without a change. Write the relative itself to always get that one.
+Big moves such as these bring their own light and sound. What `fx` says is added to that.
+
+| Group | The newest words |
+|---|---|
+| windup | cup, powerup, kata |
+| approach | flicker, handspring |
+| strike | skyuppercut, whirlkick, hundredfists, crescentkick, corkscrew, shadowdrop, standstill, lariat, bicycle, risingknee |
+| cast | wavefist, sunfall |
+| exit | flickerback |
+
 `fx` is everything else. Each line starts together. In a line, `>` means then and `+` means
 at the same time. Whatever flies or lands is timed to hit with the last blow. Start a line
 with `@start`, `@first`, `@land` or `@end`, plus or minus milliseconds, to set the time yourself.
 
 | Kind | Effects |
 |---|---|
-| Before the hit | gather, aura, runes, orbit, shell, static, countdown, scroll, steam, spotlight, heartbeat, clones, glitch |
-| On its way | laser, fireball, volley, wave, swarm, boomerang, throw, drop, rain, roller, snake, chain, whip, crack, stream, tornado, bounce, fork |
-| The hit | blast, shockwave, slash, shatter, pillar, spikes, implode, freeze, burn, zap, stamp, fireworks, splash, fountain, dizzy, cage, press, sweep, bubbles |
+| Before the hit | gather, aura, runes, orbit, shell, static, countdown, scroll, steam, spotlight, heartbeat, clones, glitch, orb, sunball, uplift, trace, echoes, spiral, gale, barrage, crescent, driller, eclipse |
+| On its way | surge, laser, fireball, volley, wave, swarm, boomerang, throw, drop, rain, roller, snake, chain, whip, crack, stream, tornado, bounce, fork |
+| The hit | blast, shockwave, slash, shatter, pillar, spikes, implode, freeze, burn, zap, stamp, fireworks, splash, fountain, dizzy, cage, press, sweep, bubbles, ripple, crater |
 | The mood | dark, tint, embers, snow, coderain, grid, quake, slowmo, speedlines |
 
 After an effect you can write:
@@ -228,6 +241,17 @@ After an effect you can write:
 `$boom` is a combo, a ready-made mix from `engine/assets/effects.json`. Every effect has its
 own sound, so there is nothing to choose there. A wrong word fails the tests and says what
 would have been right.
+
+## Ultimates
+
+About one big win in five is an ultimate: the blow leaves the ring and hits the whole page.
+There are four: falling stars, a lightning bolt, an earthquake and a black hole. Which round gets
+one, and which one it is, is drawn when the fight starts. The draw knows nothing about the
+languages or the stats, and it changes no result.
+
+Nothing in the page is rewritten for it, so the page is the same as before when it ends, or when
+somebody skips the fight or leaves. With reduced motion there is one still picture instead.
+Fights you play yourself have none. `web/src/motion/ultimate.ts` has the list and the odds.
 
 ## Playing it yourself
 

@@ -141,12 +141,14 @@ export function createStorm(canvas: HTMLCanvasElement) {
   let marks: ReturnType<typeof load> | null = null
   let home: Point = { x: 0, y: 0 }
   let paper: WebGLTexture | null = null
+  /** While the page is being copied. The copy is as sharp as the canvas is. */
+  let posing = false
   let taken: Point = { x: 0, y: 0 }
 
   const drop = () => { for (const it of [light, marks]) if (it) { gl.deleteVertexArray(it.vao); gl.deleteBuffer(it.buffer) } light = marks = null }
   function size() {
     [wide, tall] = [window.innerWidth, window.innerHeight]
-    dpr = Math.min(window.devicePixelRatio, wide < 700 ? 1.5 : 1.25) * fine
+    dpr = Math.min(window.devicePixelRatio, wide < 700 ? 1.5 : 1.25) * (posing ? 1 : fine)
     const [w, h] = [Math.round(wide * dpr), Math.round(tall * dpr)]
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
   }
@@ -209,11 +211,14 @@ export function createStorm(canvas: HTMLCanvasElement) {
     /** A picture of the page itself, which the blow can bend. See paper.ts. */
     hold(texture: WebGLTexture | null) {
       paper = texture
+      posing = false
       taken = { x: window.scrollX, y: window.scrollY }
     },
     holds: () => paper !== null,
+    /** Somebody wants to copy the page, so no corners are cut until they have. */
+    pose() { posing = true; size() },
     /** Too slow here: fewer pixels from now on. */
-    coarser() { fine = Math.max(0.4, fine * 0.7) },
+    coarser() { fine = Math.max(0.5, fine * 0.8) },
     stop() {
       drop()
       paper = null
