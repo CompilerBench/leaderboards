@@ -1,6 +1,7 @@
 {
   "color": "#ee8a3c",
   "tile": "#ec6813",
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["functional"]},
   "entrance": "strut",
   "victory": "bow",
   "defeat": "sit",

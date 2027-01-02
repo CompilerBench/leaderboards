@@ -2,11 +2,12 @@
   "color": "#649ad2",
   "tile": "#00599c",
   "paint": "tile",
+  "tags": {"runs": ["native"], "memory": ["ownership", "manual"], "style": ["object-oriented", "imperative"]},
   "entrance": "assemble",
   "victory": "swagger",
   "skins": {
-    "gcc": {"gear": "horns", "color": "#e8c9a0", "tile": "#a42e2b"},
-    "clang": {"gear": "wings", "color": "#6fb3ff", "tile": "#26508f"}
+    "gcc": {"tags": {"built": ["gcc"]}, "gear": "horns", "color": "#e8c9a0", "tile": "#a42e2b"},
+    "clang": {"tags": {"built": ["llvm"]}, "gear": "wings", "color": "#6fb3ff", "tile": "#26508f"}
   },
   "moves": {
     "template-storm": {"name": "Template Storm", "feature": "Templates write code for every type", "icon": "generic", "script": "swell leap slamdown hopback", "fx": ["runes text=<>", "rain shape=braces n=14 > shockwave + stamp text=<T>"]},

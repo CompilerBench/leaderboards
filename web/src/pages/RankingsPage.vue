@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import BeltCard from '../components/BeltCard.vue'
 import LadderRow from '../components/LadderRow.vue'
@@ -10,9 +10,10 @@ import SkinTag from '../components/SkinTag.vue'
 import TradeMap from '../components/TradeMap.vue'
 import { useArena } from '../composables/useArena'
 import { link } from '../lib/address'
-import { find, shown, slug, standings } from '../lib/arena'
+import { categories, find, league, shown, slug, standings } from '../lib/arena'
 import { victory } from '../lib/showtime'
 import { decimal, t } from '../lib/words'
+import type { Token } from '../lib/words'
 import { VICTORIES } from '../motion/moves'
 
 const props = defineProps<{ belt: string }>()
@@ -21,14 +22,20 @@ const at = computed(() => { const i = data.axes.findIndex((a) => a.id === props.
 const axis = computed(() => (at.value === null ? null : data.axes[at.value]!))
 const waiting = computed(() => data.fighters.filter((f) => !f.loads))
 
-const real = computed(() => standings(data, at.value))
+/** One tag for each question, or none. */
+const questions = categories(data)
+const asked = reactive<Record<string, string>>(Object.fromEntries(questions.map((q) => [q.question, ''])))
+const wanted = computed(() => Object.values(asked).filter(Boolean))
+function clear() { for (const q of questions) asked[q.question] = '' }
+
+const real = computed(() => (wanted.value.length ? league(data, wanted.value, at.value) : standings(data, at.value)))
 const cheapest = computed(() => find(data, data.bonus.holder ?? ''))
 const MAPS = ['expressiveness', 'dev-loop', 'memory', 'disk'] as const
 const maps = computed(() => MAPS.filter((id) => data.best[data.axes.findIndex((a) => a.id === id)] !== null))
 
 /** The ladder scrolls by itself, so the maps are never far down. Another ladder starts at its top. */
 const ladder = ref<ComponentPublicInstance>()
-watch(at, () => { (ladder.value?.$el as HTMLElement | undefined)?.scrollTo(0, 0) })
+watch([at, wanted], () => { (ladder.value?.$el as HTMLElement | undefined)?.scrollTo(0, 0) })
 
 /** Second, first, third: the way a podium stands. */
 const podium = computed(() => [1, 0, 2].filter((n) => data.ladder[n]).map((n) => ({ n, rank: data.ladder[n]!, fighter: find(data, data.ladder[n]!.skin)! })))
@@ -70,10 +77,17 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
     <h2 class="shelf-title">{{ axis ? t(`axis.${axis.id}`) : t('rank.ladder') }}<a v-if="axis" class="chip" :href="link('rankings')">{{ t('rank.back') }}</a></h2>
     <p class="about" :key="belt">{{ axis ? t(`axis.${axis.id}.about`) : t('rank.about') }}</p>
+    <div v-if="data.ladder.length" class="sieve" role="group" :aria-label="t('rank.filter')">
+      <label v-for="{ question, tags } in questions" :key="question" :class="{ on: asked[question] }"><span>{{ t(`cat.${question}.short` as Token) }}</span>
+        <select v-model="asked[question]"><option value="">{{ t('cat.any') }}</option><option v-for="tag in tags" :key="tag" :value="tag">{{ t(`tag.${tag}` as Token) }}</option></select>
+      </label>
+      <button v-if="wanted.length" type="button" class="chip" @click="clear()">{{ t('rank.clear') }}</button>
+      <a class="all" :href="link('category')">{{ t('cat.back') }}</a>
+    </div>
     <TransitionGroup ref="ladder" tag="ol" name="rungs" class="rungs">
       <LadderRow v-for="r in real.list" :key="r.fighter.lang" v-bind="r" :axis="at" :best="real.best" />
     </TransitionGroup>
-    <p v-if="!real.list.length" class="about">{{ t('rank.empty') }}</p>
+    <p v-if="!real.list.length" class="about">{{ t(wanted.length ? 'rank.nobody' : 'rank.empty') }}</p>
 
     <!-- It is worth no points, so it doesn't stand between the belts and the ladder they sort. -->
     <a v-if="cheapest" class="belt-card extra-belt" :href="link('fighter', slug(data, cheapest))" :style="{ '--c': cheapest.color }"><span class="lit" aria-hidden="true"><LogoMark :fighter="cheapest" :data-face="null" /></span><BeltPlate :holder="cheapest" /><span><small>{{ t('bonus.belt') }}</small><b>{{ cheapest.name }}</b> <SkinTag :fighter="cheapest" /> <em>{{ shown(data.bonus.values[cheapest.id]!, 'MiB') }}</em><i>{{ t('bonus.about') }}</i></span></a>
@@ -244,6 +258,61 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   margin-bottom: .6rem;
 }
 
+/* Four questions above the ladder. What you leave open doesn't matter. */
+.sieve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .6rem;
+  margin: 0 0 .5rem;
+}
+
+.sieve label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-left: .7rem;
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  background: var(--card);
+  color: var(--muted);
+  font: 600 .82rem/1 var(--body);
+}
+
+.sieve span {
+  white-space: nowrap;
+}
+
+.sieve label.on {
+  border-color: var(--teal);
+  box-shadow: 0 0 .9rem color-mix(in srgb, var(--glow) 45%, transparent);
+}
+
+.sieve select {
+  min-height: 2.3rem;
+  padding: 0 .5rem;
+  border: 0;
+  border-radius: .45rem;
+  background: none;
+  color: var(--ink);
+  font: 700 .95rem/1 var(--shout);
+}
+
+.sieve option {
+  background: var(--card);
+}
+
+.sieve .chip {
+  min-height: 2.3rem;
+  background: none;
+  color: var(--ink);
+}
+
+.sieve .all {
+  margin-left: auto;
+  font-size: .88rem;
+}
+
 .bench {
   list-style: none;
   margin: 0;
@@ -282,6 +351,17 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 .bench small {
   color: var(--muted);
   font: 500 .78rem/1 var(--body);
+}
+
+@media (max-width:42rem) {
+  .sieve label {
+    flex: 1 1 calc(50% - .6rem);
+  }
+
+  .sieve select {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 @media (max-width:60rem) {

@@ -2,9 +2,10 @@
   "color": "#e0445a",
   "tile": "#4d0a17",
   "paint": "tile",
+  "tags": {"built": ["homegrown"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
   "skins": {
-    "cruby": {"gear": "headband", "color": "#ffffff"},
-    "yjit": {"gear": "visor", "color": "#5ce1ff"}
+    "cruby": {"tags": {"runs": ["interpreted"]}, "gear": "headband", "color": "#ffffff"},
+    "yjit": {"tags": {"runs": ["interpreted", "jit"]}, "gear": "visor", "color": "#5ce1ff"}
   },
   "entrance": "beam",
   "moves": {

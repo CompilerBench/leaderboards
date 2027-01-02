@@ -8,7 +8,7 @@ import { published } from './page'
 
 const data = load(published())
 const real = data.real.map((id) => find(data, id)!)
-const blank: Fighter = { ...real[0]!, id: 'blank-only', lang: 'blank', name: 'Blank', loads: null, skin: { id: 'blank-only', name: 'only', how: '' } }
+const blank: Fighter = { ...real[0]!, id: 'blank-only', lang: 'blank', name: 'Blank', loads: null, skin: { id: 'blank-only', name: 'only', how: '', tags: [] } }
 const swap = (f: Fighter, moves: Fighter['moves']): Fighter => ({ ...f, moves })
 const mean = (list: number[]) => list.reduce((sum, n) => sum + n, 0) / list.length
 const NONE = [0, 0, 0, 0, 0, 0]

@@ -2,17 +2,17 @@
 import { computed } from 'vue'
 import { useArena } from '../composables/useArena'
 import { link } from '../lib/address'
-import { beltsOf, headline, howOf, margin, reach, slug } from '../lib/arena'
+import { beltsOf, headline, howOf, margin, reach, slug, standing } from '../lib/arena'
 import type { Fighter, Rank } from '../lib/types'
 import { decimal, t } from '../lib/words'
 import LogoMark from './LogoMark.vue'
 import SkinTag from './SkinTag.vue'
 
-/** One line of a ladder: by overall score, or by one round when `axis` is set. */
-const props = defineProps<{ fighter: Fighter; rank: Rank; place: string; axis: number | null; best: Fighter | null }>()
+/** One line of a ladder: by overall score, or by one round when `axis` is set. Without a `rank` it says where they stand overall. */
+const props = defineProps<{ fighter: Fighter; rank: Rank | null; place: string; axis: number | null; best: Fighter | null }>()
 const { data } = useArena()
 const belts = computed(() => beltsOf(data, props.fighter))
-const bar = computed(() => (props.axis === null ? props.rank.score / 100 : reach(data, props.fighter.loads![props.axis], props.axis)))
+const bar = computed(() => (props.axis === null ? (props.fighter.skin.score ?? 0) / 100 : reach(data, props.fighter.loads![props.axis], props.axis)))
 const gap = computed(() => (props.axis === null || !props.best || props.best === props.fighter ? t('rank.best') : t('rank.behind', { times: margin(props.fighter, props.best, props.axis) })))
 </script>
 
@@ -23,9 +23,9 @@ const gap = computed(() => (props.axis === null || !props.best || props.best ===
       <LogoMark :fighter="fighter" />
       <span class="id"><b>{{ fighter.name }}</b><small><SkinTag :fighter="fighter" /> {{ howOf(fighter) }}</small></span>
       <span class="worn"><em v-for="{ axis: a, i } in belts" :key="i" :class="{ hot: i === axis }" :title="t('belt.holds', { belt: t(`axis.${a.id}.belt`) })">{{ t(`axis.${a.id}.belt`) }}</em></span>
-      <span class="record"><b>{{ rank.wins }}-{{ rank.losses }}-{{ rank.draws }}</b><small>{{ t('rank.record') }}</small></span>
+      <span class="record"><b>{{ rank ? `${rank.wins}-${rank.losses}-${rank.draws}` : standing(data, fighter) }}</b><small>{{ t(rank ? 'rank.record' : 'rank.overall') }}</small></span>
       <span class="meter"><s :style="{ transform: `scaleX(${bar})` }" /></span>
-      <span class="total"><b :class="{ long: axis !== null && headline(data, fighter, axis).length > 10 }">{{ axis === null ? decimal(rank.score, 1) : headline(data, fighter, axis) }}</b><small>{{ axis === null ? t('rank.score') : gap }}</small></span>
+      <span class="total"><b :class="{ long: axis !== null && headline(data, fighter, axis).length > 10 }">{{ axis === null ? decimal(fighter.skin.score ?? 0, 1) : headline(data, fighter, axis) }}</b><small>{{ axis === null ? t('rank.score') : gap }}</small></span>
     </a>
   </li>
 </template>

@@ -57,6 +57,16 @@ test('the group chat is in there too, and opens beside the game', () => {
   expect(['href', 'target', 'rel'].map((name) => chat.getAttribute(name))).toEqual([published().chat, '_blank', 'noopener'])
 })
 
+test('so is the way to the results page, which the browser loads by itself', async () => {
+  const plain = $('#menu .hr')
+  expect([plain.textContent, plain.getAttribute('href'), plain.title]).toEqual([english['nav.plain'], '/results/', english['nav.plain.about']])
+  let ours = true
+  const stop = (e: Event) => { ours = e.defaultPrevented; e.preventDefault() }
+  window.addEventListener('click', stop, { once: true })
+  plain.click()
+  expect(ours).toBe(false)
+})
+
 test('Esc, the cross and a tap beside it close the menu, and the button gets the focus back', async () => {
   for (const close of [() => press('Escape'), () => $('.bar .shut').click(), () => $('.menu').click()]) {
     await open()

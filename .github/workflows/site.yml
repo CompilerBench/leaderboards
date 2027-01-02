@@ -23,6 +23,9 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
     outputs:
       sha: ${{ steps.code.outputs.sha }}
     steps:
@@ -32,6 +35,15 @@ jobs:
           persist-credentials: false
       - id: code
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: The newest numbers, because the pictures show grades
+        # Publishing picks them again. What this job makes of them is only for the pictures.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          .github/numbers.sh "$RUNNER_TEMP/old"
+          python3 arena.py show "$RUNNER_TEMP"/old/*.json --page "$RUNNER_TEMP/old/page.json" --out docs/data/numbers.json
       - uses: ./.github/actions/site
       - name: A picture of every language, for links that are shared
         # Without them, links show the picture of the whole game. That is no reason to hold back the numbers.
@@ -86,9 +98,9 @@ jobs:
           git clone -q --depth 1 --branch gh-pages "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO.git" "$site" || { git init -q -b gh-pages "$site"; git -C "$site" remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO.git"; }
           git -C "$site" rm -rqf --ignore-unmatch .
           mkdir -p "$site/data" "$site/results" "$site/images"
-          cp -R docs/assets docs/audio docs/index.html docs/404.html docs/rankings docs/rules docs/fighter docs/fight "$site/"
+          cp -R docs/assets docs/audio docs/index.html docs/404.html docs/rankings docs/category docs/rules docs/fighter docs/fight "$site/"
           cp docs/results/index.html "$site/results/"
-          cp docs/images/preview.jpg docs/images/card.jpg "$site/images/"
+          cp docs/images/preview.jpg docs/images/card.jpg docs/images/icon.svg docs/images/icon.png "$site/images/"
           if [ -d docs/images/fighters ]; then cp -R docs/images/fighters "$site/images/"; fi
           cp docs/data/numbers.json "$site/data/"
           touch "$site/.nojekyll"

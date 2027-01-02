@@ -133,7 +133,7 @@ def data(measured):
         its = looks[lang]
         skins = []
         for ident in sorted(langs[lang], key=lambda k: (-found["scores"].get(k, -1), k)):
-            skin = {"id": ident, "name": cards[ident]["skin"], "how": cards[ident]["how"], **its["skins"].get(cards[ident]["kit"], {})}
+            skin = {"id": ident, "name": cards[ident]["skin"], "how": cards[ident]["how"], **its["skins"].get(cards[ident]["kit"], {}), **its["tags"].get(cards[ident]["kit"], {"tags": []})}
             if ident in found["parts"]:
                 skin |= {"version": measured["fighters"][ident]["version"], "score": found["scores"].get(ident, score.EVEN), "loads": found["loads"][ident],
                          "parts": found["parts"][ident], "more": details(measured, ident)}
@@ -151,7 +151,7 @@ def data(measured):
     rivals = {pair: sides for its in looks.values() for pair, sides in its["rivals"].items() if set(sides) <= {f["id"] for f in fighters}}
     real = [skin["id"] for f in fighters for skin in f["skins"] if "loads" in skin]
     return {"fighters": fighters, "axes": [{"id": k, "parts": [{"id": name, "unit": unit} for name, unit in parts]} for k, parts in AXES.items()],
-            "groups": {group.lower().replace(" ", "-"): jobs for group, jobs in bench.GROUPS.items()}, "chores": bench.CHORES,
+            "tags": look.TAGS, "groups": {group.lower().replace(" ", "-"): jobs for group, jobs in bench.GROUPS.items()}, "chores": bench.CHORES,
             "effects": {key: look.EFFECTS[key] for key in ("combos", "shapes")}, "big": found["big"], "knockout": found["knockout"], "usual": found["usual"],
             "show": {key: look.SHOWTIME[key] for key in (*look.STYLES.values(), "anyone")} | {"balloons": look.BALLOONS, "rivals": rivals},
             "real": real, "verdicts": "".join(found["call"](a, b) for a, b in combinations(real, 2)), "holders": found["holders"],

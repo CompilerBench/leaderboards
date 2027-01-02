@@ -1,8 +1,8 @@
 import { ROOT } from './files'
 import { tongue } from './words'
 
-/** `pair` is who fights: rust-vs-go, or only one of them. */
-export type Route = { page: 'arena'; pair?: string } | { page: 'rankings'; belt: string } | { page: 'fighter'; id: string } | { page: 'rules' }
+/** `pair` is who fights: rust-vs-go, or only one of them. A category without an id is the list of all of them. */
+export type Route = { page: 'arena'; pair?: string } | { page: 'rankings'; belt: string } | { page: 'fighter'; id: string } | { page: 'category'; id: string } | { page: 'rules' }
 
 const BASE = new URL(ROOT).pathname
 /** A page opened from disk may not change its path, so there the address stays behind a #. */
@@ -15,6 +15,7 @@ export function parse(path: string): Route | null {
   if (!page) return { page: 'arena' }
   if (page === 'fight' && id) return { page: 'arena', pair: id }
   if (page === 'rankings') return { page, belt: id }
+  if (page === 'category') return { page, id }
   if (page === 'fighter' && id) return { page, id }
   return page === 'rules' && !id ? { page } : null
 }
@@ -31,6 +32,8 @@ export function link(page: Route['page'], id = ''): string {
   const asked = new URLSearchParams(window.location.search).has('l') ? `?l=${tongue.value}` : ''
   return BASE + (path && `${path}/`) + asked
 }
+/** The same numbers on a page without the game. engine/report.py writes it, and the browser loads it like any other site. */
+export const plain = () => `${BASE}results/${onDisk() ? 'index.html' : ''}`
 export const linkTo = (to: Route) => link(to.page, 'id' in to ? to.id : 'belt' in to ? to.belt : 'pair' in to ? to.pair : '')
 /** Whoever fights, it is the same arena. */
 export const same = (a: Route, b: Route) => a.page === b.page && (a.page === 'arena' || linkTo(a) === linkTo(b))

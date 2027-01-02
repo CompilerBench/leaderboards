@@ -23,9 +23,11 @@ export function moveBetween(data: ArenaData, from: Route, to: Route): Move {
     if (at(to.id) === at(from.id)) return 'sort' // the same fighter in another skin
     return at(to.id) > at(from.id) ? 'next' : 'prev'
   }
+  // From one category to the next only the ladder changes. The list of all of them is another page.
+  if (from.page === 'category' && to.page === 'category' && !from.id !== !to.id) return to.id ? 'climb' : 'flip'
   if (from.page === to.page) return 'sort'
-  if (from.page === 'fighter' && to.page === 'rankings') return 'leave'
-  return ({ rankings: 'climb', arena: 'ring', rules: 'flip' } as const)[to.page]
+  if (from.page === 'fighter' && (to.page === 'rankings' || to.page === 'category')) return 'leave'
+  return ({ rankings: 'climb', category: 'climb', arena: 'ring', rules: 'flip' } as const)[to.page]
 }
 
 const NAME = 'champ'

@@ -2,6 +2,7 @@
   "color": "#ffaff3",
   "tile": "#292d3e",
   "paint": "ink",
+  "tags": {"runs": ["bytecode", "jit"], "built": ["beam"], "memory": ["tracing-gc"], "style": ["functional", "actors"]},
   "entrance": "beam",
   "victory": "joy",
   "moves": {

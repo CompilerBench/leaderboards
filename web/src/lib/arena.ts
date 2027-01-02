@@ -40,14 +40,38 @@ export const called = (f: Fighter, rival: Fighter) => (f.lang === rival.lang ? f
 /** 1 for the top of the ladder, 0 when not ranked. */
 export const place = (data: ArenaData, f: Fighter) => data.ladder.findIndex((r) => r.id === f.lang) + 1
 export const beltsOf = (data: ArenaData, f: Fighter) => data.axes.map((axis, i) => ({ axis, i })).filter(({ i }) => find(data, data.holders[i] ?? '')?.lang === f.lang)
-export interface Row { fighter: Fighter; rank: Rank; place: string }
+/** Without a `rank` it is a place among some of them, so there is no record to show. */
+export interface Row { fighter: Fighter; rank: Rank | null; place: string }
 /** The ladder, overall or for one round. Only equal numbers share a place. */
-export function standings(data: ArenaData, at: number | null): { list: Row[]; best: Fighter | null } {
+export function standings(data: ArenaData, at: number | null): { list: (Row & { rank: Rank })[]; best: Fighter | null } {
   if (at === null) return { list: data.ladder.map((rank, n) => ({ rank, fighter: find(data, rank.skin)!, place: String(n + 1) })), best: null }
   const { holder, rows } = field(data, at, data.ladder.map((r) => find(data, r.skin)!))
   const list = rows.map((fighter, n) => ({ fighter, rank: data.ladder.find((r) => r.id === fighter.lang)!, place: !holder && rows.length > 1 && verdict(data, rows[0]!, fighter, at) === '=' ? '=' : String(n + 1) }))
   return { list, best: rows[0] ?? null }
 }
+
+/** What decides, lower is better: the overall score, or one round. */
+const weigh = (f: Fighter, at: number | null) => (at === null ? -(f.skin.score ?? 0) : f.loads?.[at] ?? null)
+/** Everybody with all of these tags, best first. A language comes in its best skin that has them, which may not be the one it wears on the ladder. */
+export function league(data: ArenaData, tags: string[], at: number | null = null): { list: Row[]; best: Fighter | null } {
+  const rows = data.fighters.flatMap((f) => {
+    const mine = team(data, f).flatMap((skin) => {
+      const load = skin.loads && tags.every((tag) => skin.skin.tags.includes(tag)) ? weigh(skin, at) : null
+      return load === null ? [] : [{ fighter: skin, load }]
+    })
+    return mine.toSorted((a, b) => a.load - b.load).slice(0, 1)
+  }).toSorted((a, b) => a.load - b.load)
+  return { list: rows.map(({ fighter, load }) => ({ fighter, rank: null, place: String(rows.findIndex((r) => r.load === load) + 1) })), best: rows[0]?.fighter ?? null }
+}
+/** Where this very skin stands in a category, against everybody else's best. */
+export function seed(data: ArenaData, f: Fighter, tag: string): { n: number; total: number } | null {
+  const rivals = league(data, [tag]).list.filter((r) => r.fighter.lang !== f.lang)
+  return f.loads && { n: rivals.filter((r) => weigh(r.fighter, null)! < weigh(f, null)!).length + 1, total: rivals.length + 1 }
+}
+/** Everybody with this tag, measured or not. */
+export const members = (data: ArenaData, tag: string) => data.fighters.filter((f) => team(data, f).some((g) => g.skin.tags.includes(tag)))
+/** The tags somebody has, by question. */
+export const categories = (data: ArenaData) => Object.entries(data.tags).map(([question, tags]) => ({ question, tags: tags.filter((tag) => members(data, tag).length) })).filter((c) => c.tags.length)
 
 export const standing = (data: ArenaData, f: Fighter) => (place(data, f) ? `#${place(data, f)}` : t('roster.unranked'))
 

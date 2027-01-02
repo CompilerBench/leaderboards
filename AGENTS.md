@@ -16,7 +16,7 @@ CI resolves the versions and records them with the numbers. Never run unreviewed
 per-language shortcuts to a job.
 
 After changing web/, run pnpm check and pnpm build there, then python3 arena.py
-render. docs/assets, docs/index.html, docs/404.html, docs/fight, docs/fighter, docs/rankings, docs/rules and docs/results are built and stay out of git: CI builds them
+render. docs/assets, docs/index.html, docs/404.html, docs/fight, docs/fighter, docs/rankings, docs/category, docs/rules and docs/results are built and stay out of git: CI builds them
 with .github/actions/site before it publishes. Sound stays off until the visitor turns it on. Songs in docs/audio
 come from pnpm music. Never commit a GarageBand sample, and build sound effects in code.
 Python writes the numbers into the page; web/ only shows them. The page must work
@@ -41,6 +41,8 @@ by hand: change engine/ci.py or measure.yml, the same for everybody. Keep it rev
 no drawing, sound or move code, and every mistake named by engine/look.py.
 Real languages wear their own marks from logo.svg in their folder, with the
 source noted. Nobody measured them yet? List them with 0 bouts.
+Tags in look.json come from the fixed list in engine/assets/tags.json, and every language answers all four
+questions there. They are facts about how it runs, never praise. Categories rank by the same score as the ladder.
 Special moves in fighters/<lang>/look.json name real language features. A big win draws one
 at random: never tie a move to a stat. They never touch a result. Fighters without numbers only spar. Reports and
 receipts stay off the game. They live on docs/results/index.html, written by engine/report.py:

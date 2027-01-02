@@ -2,6 +2,11 @@
   "color": "#8a63f0",
   "tile": "#512bd4",
   "paint": "tile",
+  "tags": {"built": ["dotnet"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
+  "skins": {
+    "coreclr": {"tags": {"runs": ["bytecode", "jit"]}},
+    "aot": {"tags": {"runs": ["native"]}}
+  },
   "entrance": "beam",
   "moves": {
     "linq-chain": {"name": "LINQ Chain", "feature": "Queries in the language", "icon": "link", "script": "flourish dash flurry backflip", "fx": ["scroll text=.Where()", "chain color=void > stamp text=.Select()"]},

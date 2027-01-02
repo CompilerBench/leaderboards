@@ -1,6 +1,7 @@
 {
   "color": "#5d87bf",
   "tile": "#ffffff",
+  "tags": {"runs": ["native"], "built": ["c", "gcc", "tcc dev"], "memory": ["tracing-gc"], "style": ["imperative"]},
   "entrance": "elevator",
   "victory": "point",
   "moves": {

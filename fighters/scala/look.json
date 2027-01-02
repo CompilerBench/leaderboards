@@ -1,6 +1,7 @@
 {
   "color": "#dc322f",
   "tile": "#ffffff",
+  "tags": {"runs": ["bytecode", "jit"], "built": ["jvm"], "memory": ["tracing-gc"], "style": ["functional", "object-oriented"]},
   "entrance": "elevator",
   "victory": "bow",
   "moves": {

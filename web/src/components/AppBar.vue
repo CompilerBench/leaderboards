@@ -2,16 +2,18 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useArena } from '../composables/useArena'
 import type { Route } from '../lib/address'
-import { link, parse, same } from '../lib/address'
+import { link, parse, plain, same } from '../lib/address'
 import { TONGUES, speak, t, tongue } from '../lib/words'
 
 const props = defineProps<{ route: Route }>()
 const { data } = useArena()
 /** On a phone the pages and the language live in a panel at the side. On a wide screen they are simply in the bar. */
 const open = defineModel<boolean>('open', { default: false })
-const TABS = ['arena', 'rankings', 'rules'] as const
+const TABS = ['arena', 'rankings', 'category', 'rules'] as const
 /** The logo of X, where the group chat is. */
 const X = 'M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z'
+/** Dressed for the office. */
+const TIE = 'M8.500 2h7l-1.800 4.300L16.500 17 12 22l-4.500-5 2.800-10.700z'
 const burger = ref<HTMLElement>()
 const drawer = ref<HTMLElement>()
 
@@ -72,6 +74,7 @@ onBeforeUnmount(() => {
           <a v-for="page in TABS" :key="page" :href="link(page)" :aria-current="route.page === page ? 'page' : undefined" @click="tap(page)">{{ t(`nav.${page}`) }}</a>
         </nav>
         <a class="chat" :href="data.chat" target="_blank" rel="noopener" :title="t('nav.chat')"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="X" /></svg>{{ t('nav.chat') }}</a>
+        <a class="chat hr" :href="plain()" :title="t('nav.plain.about')"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="TIE" /></svg>{{ t('nav.plain') }}</a>
         <label v-if="TONGUES.length > 1" class="tongue">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18" /></svg><span class="sr">{{ t('nav.language') }}</span>
           <select :value="tongue" @change="speak(($event.target as HTMLSelectElement).value)"><option v-for="l in TONGUES" :key="l.code" :value="l.code" :lang="l.web">{{ l.name }}</option></select>
@@ -259,7 +262,7 @@ onBeforeUnmount(() => {
 }
 
 /* Just wider than a phone there is only room for its icon. */
-@media (min-width:42.01rem) and (max-width:64rem) {
+@media (min-width:42.01rem) and (max-width:75rem) {
   .bar {
     gap: .7rem;
     padding: 0 .8rem;
@@ -279,7 +282,7 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (min-width:42.01rem) and (max-width:50rem) {
+@media (min-width:42.01rem) and (max-width:60rem) {
   .bar {
     gap: .4rem;
   }
@@ -287,6 +290,40 @@ onBeforeUnmount(() => {
   .bar nav a {
     padding: 0 .4rem;
     font-size: .86rem;
+  }
+
+  /* The globe is the whole menu here. */
+  .tongue {
+    position: relative;
+    padding: .5rem .2rem;
+  }
+
+  .tongue select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-height: 0;
+    opacity: 0;
+  }
+
+  .tongue:focus-within {
+    outline: 2px solid var(--teal);
+    border-radius: .35rem;
+  }
+}
+
+@media (min-width:42.01rem) and (max-width:46rem) {
+  .bar {
+    gap: .3rem;
+  }
+
+  .bar nav a {
+    padding: 0 .28rem;
+    font-size: .8rem;
+  }
+
+  .brand {
+    font-size: 1.3rem;
   }
 }
 
@@ -505,12 +542,20 @@ onBeforeUnmount(() => {
     animation-delay: .13s;
   }
 
-  .open .drawer .chat {
+  .open .drawer nav a:nth-child(4) {
     animation-delay: .17s;
   }
 
-  .open .drawer .tongue {
+  .open .drawer .chat {
     animation-delay: .21s;
+  }
+
+  .open .drawer .hr {
+    animation-delay: .25s;
+  }
+
+  .open .drawer .tongue {
+    animation-delay: .29s;
   }
 
   @keyframes menu-tab {

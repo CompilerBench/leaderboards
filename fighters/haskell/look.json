@@ -1,6 +1,7 @@
 {
   "color": "#5e5086",
   "tile": "#ffffff",
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["functional"]},
   "entrance": "portal",
   "victory": "levitate",
   "moves": {

@@ -14,7 +14,7 @@ import SpeedLines from '../components/SpeedLines.vue'
 import { useArena } from '../composables/useArena'
 import { useTween } from '../composables/useTween'
 import { link, visit } from '../lib/address'
-import { aboutOf, beltsOf, called, counts, field, find, headline, kitOf, margin, place, reach, shown, slug, team } from '../lib/arena'
+import { aboutOf, beltsOf, called, counts, field, find, headline, kitOf, margin, place, reach, seed, shown, slug, team } from '../lib/arena'
 import { deliver, poster, record, tally } from '../lib/poster'
 import { parcel } from '../lib/packages'
 import { match } from '../lib/score'
@@ -42,6 +42,8 @@ const skins = team(data, props.fighter)
 const rank = data.ladder.find((r) => r.id === lang) ?? null
 const spot = place(data, props.fighter)
 const belts = beltsOf(data, props.fighter)
+/** What it is, and how it does against others of its kind. */
+const kinds = computed(() => me.value.skin.tags.map((tag) => ({ tag, dev: me.value.skin.dev?.includes(tag), at: seed(data, me.value, tag) })))
 const order = data.fighters.findIndex((f) => f.lang === lang)
 const [prev, next] = [-1, 1].map((d) => data.fighters[(order + d + data.fighters.length) % data.fighters.length]!)
 const total = useTween(() => [me.value.skin.score ?? 0], 1100, true)
@@ -243,6 +245,9 @@ onBeforeUnmount(() => {
           </div>
           <h1 tabindex="-1" :style="{ '--long': me.name.length }">{{ me.name }}</h1>
           <p class="how" :title="me.skin.version">{{ aboutOf(me) }}</p>
+          <ul v-if="kinds.length" class="kinds" :aria-label="t('cat.title')">
+            <li v-for="{ tag, dev, at } in kinds" :key="tag"><a :href="link('category', tag)" :title="at ? t('cat.seed', at) : undefined">{{ dev ? t('cat.dev', { tag: t(`tag.${tag}` as Token) }) : t(`tag.${tag}` as Token) }}<b v-if="at">#{{ at.n }}</b></a></li>
+          </ul>
           <div v-if="rank && me.loads" class="figures">
             <p class="score"><b>{{ decimal(total[0]!, 1) }}</b>{{ t('rank.score') }}</p>
             <div v-if="rank.skin === me.id" class="record">

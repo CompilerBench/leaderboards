@@ -2,9 +2,10 @@
   "color": "#3178c6",
   "tile": "#3178c6",
   "paint": "tile",
+  "tags": {"runs": ["jit"], "memory": ["tracing-gc"], "style": ["object-oriented", "functional"]},
   "skins": {
-    "node": {"gear": "cape", "color": "#5fa04e"},
-    "bun": {"gear": "bun", "color": "#fbf0df"}
+    "node": {"tags": {"built": ["v8"]}, "gear": "cape", "color": "#5fa04e"},
+    "bun": {"tags": {"built": ["jsc"]}, "gear": "bun", "color": "#fbf0df"}
   },
   "entrance": "assemble",
   "moves": {

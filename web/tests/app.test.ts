@@ -15,7 +15,7 @@ const all = (q: string) => [...document.querySelectorAll<HTMLElement>(q)]
 const text = (q: string) => $(q).textContent?.replace(/\s+/g, ' ').trim()
 const raw = published()
 const [one, two] = raw.ladder.map((r) => r.id) as [string, string]
-const rookie = (id: string, name: string): RawFighter => ({ id, name, color: '#445566', moves: {}, skins: [{ id: `${id}-only`, name: 'only', how: 'Native code' }] })
+const rookie = (id: string, name: string): RawFighter => ({ id, name, color: '#445566', moves: {}, skins: [{ id: `${id}-only`, name: 'only', how: 'Native code', tags: [] }] })
 const nobody = rookie('nobody', 'Nobody')
 /** A language with more than one measured skin. */
 const twins = raw.fighters.find((f) => f.skins.filter((k) => k.loads).length > 1)!
@@ -302,7 +302,7 @@ const hit = async (q: string, key: string) => {
 
 test('the search finds a language by name first, then by skin, then by any part of its name', async () => {
   const data = published()
-  data.fighters.push(rookie('quokka', 'Quokka'), rookie('mini-quo', 'Mini Quo'), { ...rookie('host', 'Host'), skins: [{ id: 'host-zap', name: 'Zapper', how: 'Native code' }] })
+  data.fighters.push(rookie('quokka', 'Quokka'), rookie('mini-quo', 'Mini Quo'), { ...rookie('host', 'Host'), skins: [{ id: 'host-zap', name: 'Zapper', how: 'Native code', tags: [] }] })
   open(data)
   await click('.controls .pick')
   const found = async (what: string) => { await seek(what); return all('.tile b').map((b) => b.textContent) }

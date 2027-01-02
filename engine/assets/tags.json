@@ -1,0 +1,6 @@
+{
+  "runs": ["native", "jit", "bytecode", "interpreted"],
+  "built": ["llvm", "gcc", "c", "tcc", "qbe", "homegrown", "jvm", "dotnet", "beam", "v8", "jsc", "wasm"],
+  "memory": ["tracing-gc", "rc", "ownership", "arenas", "manual"],
+  "style": ["functional", "object-oriented", "imperative", "actors"]
+}

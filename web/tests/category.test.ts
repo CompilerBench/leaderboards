@@ -1,0 +1,123 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { createApp } from 'vue'
+import type { App as VueApp } from 'vue'
+import App from '../src/App.vue'
+import { moveBetween } from '../src/composables/useRoute'
+import { categories, find, league, load, members, seed } from '../src/lib/arena'
+import english from '../src/words/english.json'
+import { published } from './page'
+
+const data = load(published())
+const $ = (q: string) => document.querySelector<HTMLElement>(q)
+const all = (q: string) => [...document.querySelectorAll<HTMLElement>(q)]
+/** Long enough for rows that leave the ladder: they go after two frames. */
+const settle = () => vi.advanceTimersByTimeAsync(100)
+let app: VueApp | null = null
+async function open(address: string) {
+  app?.unmount()
+  window.history.replaceState(null, '', address)
+  document.body.innerHTML = '<div id="app"></div>'
+  app = createApp(App, { raw: published() })
+  app.mount('#app')
+  await settle()
+}
+beforeEach(() => { vi.useFakeTimers() })
+afterEach(() => {
+  app?.unmount()
+  app = null
+  vi.useRealTimers()
+})
+/** The biggest category that has somebody with numbers. */
+const tag = categories(data).flatMap((c) => c.tags).toSorted((a, b) => league(data, [b]).list.length - league(data, [a]).list.length)[0]!
+
+test('every skin answers all four questions, in words everybody can read', () => {
+  for (const f of data.skins) {
+    for (const [question, tags] of Object.entries(data.tags)) expect(f.skin.tags.some((t) => tags.includes(t)), `${f.id} ${question}`).toBe(true)
+    for (const dev of f.skin.dev ?? []) expect(f.skin.tags, f.id).toContain(dev)
+  }
+  for (const t of Object.values(data.tags).flat()) expect(Object.keys(english)).toEqual(expect.arrayContaining([`tag.${t}`, `tag.${t}.about`]))
+})
+
+test('a league has each language once, in its best skin that belongs there, best first', () => {
+  for (const t of categories(data).flatMap((c) => c.tags)) {
+    const { list, best } = league(data, [t])
+    const scores = list.map((r) => r.fighter.skin.score!)
+    expect(scores, t).toEqual(scores.toSorted((a, b) => b - a))
+    expect(new Set(list.map((r) => r.fighter.lang)).size).toBe(list.length)
+    expect(best).toBe(list[0]?.fighter ?? null)
+    for (const { fighter, place } of list) {
+      expect(fighter.skin.tags).toContain(t)
+      for (const other of data.skins.filter((f) => f.lang === fighter.lang && f.loads && f.skin.tags.includes(t))) expect(other.skin.score!).toBeLessThanOrEqual(fighter.skin.score!)
+      // The number on its own page is the one on the ladder.
+      expect(String(seed(data, fighter, t)!.n)).toBe(place)
+      expect(seed(data, fighter, t)!.total).toBe(list.length)
+    }
+  }
+})
+
+test('the overall ladder and a league agree on the scores', () => {
+  for (const rank of data.ladder) expect(find(data, rank.skin)!.skin.score).toBe(rank.score)
+})
+
+test('two tags ask for a skin that has both', () => {
+  const both = league(data, ['native', 'tracing-gc']).list
+  for (const { fighter } of both) expect(fighter.skin.tags).toEqual(expect.arrayContaining(['native', 'tracing-gc']))
+  expect(league(data, ['interpreted', 'llvm', 'actors']).list).toEqual([])
+})
+
+test('the page lists every category, and a category ranks its languages', async () => {
+  await open('/category/')
+  expect(all('.corners a').map((a) => a.getAttribute('href'))).toEqual(categories(data).flatMap((c) => c.tags.map((t) => `/category/${t}/`)))
+  await open(`/category/${tag}/`)
+  expect($('h1')!.textContent).toBe(english[`tag.${tag}` as keyof typeof english])
+  expect(document.title).toContain($('h1')!.textContent!)
+  const before = all('.rung .id b').map((b) => b.textContent)
+  expect(before.length + all('.category .bench li').length).toBe(members(data, tag).length)
+  all('.rounds button')[1]!.click()
+  await settle()
+  expect(all('.rung').length).toBe(league(data, [tag], 0).list.length)
+  // A tag nobody has shows all of them, like the empty address.
+  await open('/category/nonsense/')
+  expect(all('.corners a').length).toBeGreaterThan(5)
+})
+
+test('the ladder can be narrowed down, and comes back whole', async () => {
+  await open('/rankings/')
+  const whole = all('.rung').length
+  const [runs] = all('.sieve select') as HTMLSelectElement[]
+  runs!.value = 'native'
+  runs!.dispatchEvent(new Event('change'))
+  await settle()
+  expect(all('.rung').length).toBe(league(data, ['native']).list.length)
+  $('.sieve button')!.click()
+  await settle()
+  expect([all('.rung').length, runs!.value]).toEqual([whole, ''])
+})
+
+test('a language says what it is, and each tag leads to its category', async () => {
+  const f = find(data, data.ladder[0]!.skin)!
+  await open(`/fighter/${f.lang}/`)
+  expect(all('.kinds a').map((a) => a.getAttribute('href'))).toEqual(f.skin.tags.map((t) => `/category/${t}/`))
+})
+
+test('a random fight takes two different languages from the category, in the skins it lists', async () => {
+  const names = new Set(league(data, [tag]).list.map((r) => r.fighter.name))
+  for (let n = 0; n < 3; n++) {
+    await open(`/category/${tag}/`)
+    $('.lot')!.click()
+    await settle()
+    expect(window.location.pathname).toMatch(/^\/fight\/|^\/$/)
+    const [one, two] = document.title.split(' | ')[0]!.split(' vs ')
+    expect(one).not.toBe(two)
+    expect([...names]).toEqual(expect.arrayContaining([one, two]))
+  }
+  // Nobody fights alone.
+  const lonely = categories(data).flatMap((c) => c.tags).find((t) => league(data, [t]).list.length === 1)!
+  await open(`/category/${lonely}/`)
+  expect($('.lot')).toBeNull()
+})
+
+test('from category to category only the ladder changes', () => {
+  const [list, one, two] = ['', 'llvm', 'jvm'].map((id) => ({ page: 'category' as const, id }))
+  expect([moveBetween(data, one!, two!), moveBetween(data, list!, one!), moveBetween(data, one!, list!)]).toEqual(['sort', 'climb', 'flip'])
+})

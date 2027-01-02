@@ -38,6 +38,8 @@ test('addresses mean what they say, and nobody else gets caught', () => {
   expect(parse('rankings/dev-loop')).toEqual({ page: 'rankings', belt: 'dev-loop' })
   expect(parse('fight/rust-vs-go/')).toEqual({ page: 'arena', pair: 'rust-vs-go' })
   expect(parse('fighter/rust/index.html')).toEqual({ page: 'fighter', id: 'rust' })
+  expect(parse('category/')).toEqual({ page: 'category', id: '' })
+  expect(parse('category/object-oriented/')).toEqual({ page: 'category', id: 'object-oriented' })
   for (const odd of ['results/', 'fighter', 'nope/x', 'rules/x', 'rankings/a/b', 'fighter/<b>', 'data/numbers.json']) expect(parse(odd), odd).toBeNull()
 })
 

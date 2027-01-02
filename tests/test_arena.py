@@ -485,6 +485,23 @@ class PageTests(unittest.TestCase):
                 self.assertEqual(html.count("</script>"), 3, path)  # the numbers, the app, and what runs before it
 
     @built
+    def test_every_page_has_the_icon(self):
+        for path, html in page.site(MEASURED).items():
+            if path.endswith(".html"):
+                up = "/leaderboards/" if path == "404.html" else "../" * path.count("/")
+                for name in re.findall(r'<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"', html) or self.fail(path):
+                    self.assertTrue(name.startswith(f"{up}images/"), (path, name))
+                    self.assertTrue((page.DOCS / name.removeprefix(up)).exists(), name)
+
+    def test_a_category_ranks_the_best_skin_that_belongs_there(self):
+        def skin(ident, tags, **more):
+            return {"id": ident, "tags": tags, **more}
+        data = {"fighters": [{"id": "a", "skins": [skin("a-fast", ["jit"], score=70), skin("a-slow", ["jit", "gc"], score=30)]},
+                             {"id": "b", "skins": [skin("b-one", ["gc"], score=50)]}, {"id": "new", "skins": [skin("new-one", ["gc"])]}]}
+        self.assertEqual([(f["id"], score) for f, score in page.league(data, "gc")], [("b", 50), ("a", 30), ("new", -1)])
+        self.assertEqual([(f["id"], score) for f, score in page.league(data, "jit")], [("a", 70)])
+
+    @built
     def test_every_page_finds_its_files_from_its_own_folder(self):
         for path, html in game().items():
             if not path.endswith(".html"):
@@ -548,7 +565,7 @@ class PageTests(unittest.TestCase):
             tags = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', html))
             if path == "404.html":
                 continue
-            game = not path or path.startswith(("fighter/", "fight/"))
+            game = not path or path.startswith("fight/")  # a language's own page shows the language
             self.assertEqual(site + path, tags["og:url"])
             # Every skin is the same page as its language, so search engines only list that one.
             self.assertIn(f'<link rel="canonical" href="{site}{homes.get(path, path)}">', html)
@@ -561,7 +578,7 @@ class PageTests(unittest.TestCase):
             said.setdefault(tags["og:title"], set()).add(homes.get(path, path))
         self.assertEqual({len(paths) for paths in said.values()}, {1}, "two pages have the same title")
         self.assertIn(f'<meta name="twitter:player" content="{site}?card">', pages[""])
-        self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust/?card">', pages["fighter/rust/"])
+        self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust/?card">', pages["fight/rust/"])
         self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust-vs-go/?card">', pages["fight/rust-vs-go/"])
 
     def test_a_language_is_shared_with_its_own_picture(self):
@@ -576,6 +593,9 @@ class PageTests(unittest.TestCase):
             wide, square, said = share.pictures("rust", "Rust")
             self.assertEqual(("images/fighters/rust-wide.jpg", "images/fighters/rust-square.jpg"), (wide, square))
             self.assertIn("Rust", said)
+            self.assertNotIn("grades", said)
+            self.assertIn("grades", share.pictures("rust", "Rust", True)[2])
+            self.assertIn(f'name="twitter:image" content="{share.address()}{wide}"', share.tags("Rust", "", star=("rust", "Rust", True)))
             self.assertIn(f'content="{share.address()}{square}"', share.tags("Rust", "", kind="player", star=("rust", "Rust")))
 
     def test_the_preview_pictures_have_the_size_the_tags_promise(self):
@@ -630,6 +650,9 @@ class ReportTests(unittest.TestCase):
 
     def test_the_page_loads_nothing(self):
         html = re.sub(r'<link rel="canonical"[^>]*>', "", report.build(MEASURED))  # an address, which no browser loads
+        icon = share.ICON.format("../")  # our own file, next to the page
+        self.assertEqual(html.count(icon), 1)
+        html = html.replace(icon, "")
         self.assertNotRegex(html, r'<(?:script|img|iframe|link)[^>]*(?:src|href)=|@import|url\(')
 
     def test_axes_have_a_few_round_ticks(self):
@@ -660,7 +683,7 @@ class LookTests(unittest.TestCase):
     def test_everybody_in_the_repo_looks_fine(self):
         looks = look.load()
         for lang, its in looks.items():
-            self.assertTrue(its["logo"] and its["color"] and its["moves"]["moves"] and its["show"], lang)
+            self.assertTrue(its["logo"] and its["color"] and its["moves"]["moves"] and its["show"] and its["tags"], f"{lang} needs a logo, a colour, a move, a line and tags: docs/FIGHTER.md")
 
     def test_both_files_are_optional(self):
         its = self.read("{}", svg=None)
@@ -687,6 +710,21 @@ class LookTests(unittest.TestCase):
         for gear, words in (("cap", "not in engine/assets/gear.json"), ([{"part": "laser"}], "unknown part"), ([{"part": "cone", "at": [1, 2]}], "needs tall, wide"),
                             ([{**part, "sparkle": 1}], "has no sparkle"), ([{**part, "move": "dance"}], "move must be one of")):
             self.refuse(words, dressed(gear=gear))
+
+    def test_tags_are_checked(self):
+        every = {"runs": ["native"], "built": ["c", "gcc", "tcc dev"], "memory": ["rc"], "style": ["functional"]}
+        self.assertEqual(self.read({"tags": every})["tags"], {"one": {"tags": ["native", "c", "gcc", "tcc", "rc", "functional"], "dev": ["tcc"]}})
+        its = self.read({"tags": every, "skins": {"one": {"tags": {"runs": ["jit"]}}}})
+        self.assertEqual((its["tags"]["one"]["tags"][0], its["skins"]), ("jit", {}))
+        self.assertEqual(self.read()["tags"], {})
+        for tags, words in (({**every, "speed": ["fast"]}, "and nothing else"), ({**every, "built": ["LLVM"]}, "there is no tag 'LLVM' for built"), ({**every, "style": []}, "1 to 3 tags"),
+                            ({**every, "built": ["tcc", "tcc dev"]}, "same tag twice"), ({"runs": ["native"]}, "don't answer built, memory, style")):
+            self.refuse(words, {"tags": tags})
+
+    def test_every_tag_has_its_words(self):
+        for question, tags in look.TAGS.items():
+            for key in (f"cat.{question}", f"cat.{question}.short", *(f"tag.{tag}" for tag in tags), *(f"tag.{tag}.about" for tag in tags)):
+                self.assertIn(key, roster.WORDS)
 
     def test_moves_are_checked(self):
         self.assertEqual(self.read({"moves": {"jab": self.MOVE}})["moves"]["moves"]["jab"]["icon"], look.EFFECTS["icons"]["bolt"])

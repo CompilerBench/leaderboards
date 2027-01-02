@@ -5,6 +5,7 @@ import { SHOUT, paintRadar } from './chart'
 import { mix } from './color'
 import { markPaint, markParts, monogram } from './mark'
 import { broken } from './radar'
+import type { RadarPicture } from './radar'
 import { loadBooth } from './ring'
 import { place as scenery } from './stills'
 import { decimal, t, tongue } from './words'
@@ -100,6 +101,15 @@ export function logo(c: CanvasRenderingContext2D, f: Fighter, x: number, y: numb
 export function address({ protocol, hostname, host, pathname }: Pick<Location, 'protocol' | 'hostname' | 'host' | 'pathname'>): string {
   if (!protocol.startsWith('http') || /^(localhost|127\.|\[)/.test(hostname)) return ''
   return (host + pathname).replace(/(index\.html)?$/, '').replace(/\/$/, '')
+}
+
+/** Its six stats the way a picture shows them: the shape, whose belt it is, and the grades. */
+export function shape(data: ArenaData, me: Fighter): [RadarPicture, { grades: string[] }] {
+  const reaches = data.axes.map((_, i) => reach(data, me.loads?.[i], i))
+  return [{
+    shapes: [reaches], colors: [me.color], leads: data.axes.map((_, i) => (find(data, data.holders[i] ?? '')?.id === me.id ? 'p1' : '')),
+    now: null, turn: 0, glow: 0, axes: data.axes.map(({ id }) => ({ id, label: t(`axis.${id}`) })),
+  }, { grades: data.axes.map((_, i) => (typeof me.loads?.[i] === 'number' ? grade(reaches[i]!) : '')) }]
 }
 
 export async function poster(data: ArenaData, me: Fighter, stage: number): Promise<HTMLCanvasElement> {
@@ -246,8 +256,8 @@ export async function poster(data: ArenaData, me: Fighter, stage: number): Promi
   c.textAlign = 'left'
 
   // Its shape, as big as the names around it allow, halfway up as well.
-  const reaches = data.axes.map((_, i) => reach(data, me.loads?.[i], i))
-  const labels = data.axes.map(({ id }) => t(`axis.${id}`))
+  const stats = shape(data, me)
+  const labels = stats[0].axes.map(({ label }) => label)
   c.font = `800 19px ${SHOUT}`
   const [left, right] = [[4, 5], [1, 2]].map((side) => 190 + Math.max(...side.flatMap((i) => broken(labels[i]!, true).map((line) => c.measureText(line).width)))) as [number, number]
   const [from, to] = [x + room4 + 12, W - 20]
@@ -255,10 +265,7 @@ export async function poster(data: ArenaData, me: Fighter, stage: number): Promi
   c.save()
   c.translate((from + to + (left - right) * zoom) / 2, SHELF / 2)
   c.scale(zoom, zoom)
-  paintRadar(c, {
-    shapes: [reaches], colors: [me.color], leads: data.axes.map((_, i) => (find(data, data.holders[i] ?? '')?.id === me.id ? 'p1' : '')),
-    now: null, turn: 0, glow: 0, axes: data.axes.map(({ id }, i) => ({ id, label: labels[i]! })),
-  }, { grades: data.axes.map((_, i) => (typeof me.loads?.[i] === 'number' ? grade(reaches[i]!) : '')) })
+  paintRadar(c, ...stats)
   c.restore()
 
   // What it throws.

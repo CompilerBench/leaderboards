@@ -355,6 +355,7 @@ def frame(title, about, body, measured):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)}</title>
 {share.tags(title, about, 'results/', type='article')}
+{share.ICON.format('../')}
 <style>
 {css}</style>
 </head>

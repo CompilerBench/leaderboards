@@ -2,6 +2,7 @@
   "color": "#ffb545",
   "tile": "#ffffff",
   "paint": "ink",
+  "tags": {"runs": ["native"], "built": ["c", "gcc", "tcc dev"], "memory": ["arenas"], "style": ["imperative"]},
   "skins": {
     "native": {
       "color": "#ffb545",
