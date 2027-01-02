@@ -345,6 +345,7 @@ function show() {
   }
 
   .map .grow,
+  .map .grow svg,
   .map figcaption > b,
   .map .plot .edge {
     transition: color .18s, transform .26s cubic-bezier(.3, 1.8, .5, 1), stroke-width .2s;
@@ -360,8 +361,9 @@ function show() {
       transition: background-position .6s ease-out;
     }
 
-    .map:not(.away):hover .grow {
-      transform: scale(1.3);
+    /* Not the button itself: a transform would pull its edges in from the card to the icon. */
+    .map:not(.away):hover .grow svg {
+      transform: scale(1.35);
     }
 
     .map:not(.away):hover figcaption > b {

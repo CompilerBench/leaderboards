@@ -301,13 +301,10 @@ onBeforeUnmount(() => {
           </tr></tbody>
         </table>
       </div>
-      <SheetDialog :open="!!job" :label="job ?? ''" :from="home" @update:open="job = null" @keydown="steer">
-        <template #title><span :key="job ?? ''">{{ job }} <small>{{ t(`job.${job}` as Token) }}</small></span></template>
-        <template #tools>
-          <nav v-if="job" class="turn"><small>{{ programs.indexOf(job) + 1 }} / {{ programs.length }}</small>
-            <button v-for="[way, name] in ([[-1, 'page.job.prev'], [1, 'page.job.next']] as const)" :key="way" type="button" :aria-label="t(name, { name: beside(way) })" :title="t(name, { name: beside(way) })" @click="job = beside(way)"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="way < 0 ? 'M15 5L8 12L15 19' : 'M9 5L16 12L9 19'" /></svg></button>
-          </nav>
-        </template>
+      <SheetDialog class="one-job" :open="!!job" :label="job ?? ''" :from="home" @update:open="job = null" @keydown="steer">
+        <template #title><span :key="job ?? ''">{{ job }} <small>{{ t(`job.${job}` as Token) }}</small></span><i>{{ programs.indexOf(job ?? '') + 1 }} / {{ programs.length }}</i></template>
+        <template #before><button v-if="job" type="button" class="go quiet turn prev" :aria-label="t('page.job.prev', { name: beside(-1) })" @click="job = beside(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L3 12L13 21V15.500L21 21V3L13 8.500Z" /></svg><span>{{ beside(-1) }}</span></button></template>
+        <template #tools><button v-if="job" type="button" class="go quiet turn next" :aria-label="t('page.job.next', { name: beside(1) })" @click="job = beside(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3L21 12L11 21V15.500L3 21V3L11 8.500Z" /></svg><span>{{ beside(1) }}</span></button></template>
         <JobDetail v-if="job" ref="detail" :fighter="me" :job="job" class="roomy" />
       </SheetDialog>
     </template>
@@ -1064,58 +1061,97 @@ onBeforeUnmount(() => {
   text-transform: none;
 }
 
-.turn {
-  display: flex;
-  align-items: center;
-  gap: .35rem;
+/* The program stands in the middle. Beside it are the two it can turn into. */
+.one-job header {
+  gap: 1rem;
+  margin-bottom: .2rem;
 }
 
-.turn small {
-  margin-right: .3rem;
+.one-job h2 {
+  text-align: center;
+}
+
+.one-job h2 i {
+  display: block;
+  margin-top: .2rem;
   color: var(--muted);
-  font: 600 .82rem/1 var(--body);
+  font: 700 .74rem/1 var(--body);
+  letter-spacing: .08em;
   font-variant-numeric: tabular-nums;
 }
 
-.turn button,
-.job .step button {
-  display: grid;
-  place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  min-height: 0;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--teal) 35%, var(--border));
-  border-radius: .35rem;
-  background: linear-gradient(180deg, rgb(255 255 255/.1), rgb(0 0 0/.25)), var(--card);
-  color: var(--ink);
-  transform: skewX(-8deg);
-  cursor: pointer;
+.turn.go {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  width: 10.4rem;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: .3rem .9rem;
+  font-size: .95rem;
 }
 
-:is(.turn, .step) button:hover {
-  border-color: var(--teal);
-  color: var(--teal);
-  box-shadow: 0 0 .8rem color-mix(in srgb, var(--glow) 60%, transparent);
+.turn span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
 }
 
-:is(.turn, .step) button:active {
-  transform: skewX(-8deg) scale(.92);
+.turn.next svg {
+  order: 1;
 }
 
-:is(.turn, .step) svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.turn svg,
+.job .step svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: var(--teal);
+  filter: drop-shadow(0 0 4px var(--glow));
 }
 
-@media (max-width:30rem) {
-  .turn small {
-    display: none;
+@media (prefers-reduced-motion:no-preference) {
+  @media (hover:hover) {
+    :is(.turn, .step):hover svg {
+      animation: nudge .5s ease-in-out infinite alternate;
+    }
+  }
+
+  .prev { --to: -.3rem 0; }
+  .next { --to: .3rem 0; }
+  .step.up { --to: 0 -.2rem; }
+  .step.down { --to: 0 .2rem; }
+
+  @keyframes nudge {
+    to { translate: var(--to); }
+  }
+}
+
+/* On a phone the title has the first line, and the buttons the second. */
+@media (max-width:45rem) {
+  .one-job header {
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: .6rem;
+  }
+
+  .one-job h2 {
+    order: -2;
+    flex: 1 0 calc(100% - 4rem);
+    text-align: left;
+  }
+
+  .one-job .shut {
+    order: -1;
+  }
+
+  .turn.go {
+    flex: 1;
+    width: auto;
+    min-width: 0;
   }
 }
 

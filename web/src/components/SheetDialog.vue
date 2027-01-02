@@ -62,7 +62,7 @@ onMounted(sync)
   <!-- Tapping beside it lands on the dialog itself. -->
   <dialog ref="sheet" class="popup" :class="{ grows: from }" :aria-label="label" @close="closed" @cancel.prevent="leave" @click.self="leave">
     <div v-if="open">
-      <header><h2><slot name="title" /></h2><slot name="tools" /><button type="button" class="shut" autofocus :aria-label="t('nav.close')" @click="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" /></svg></button></header>
+      <header><slot name="before" /><h2><slot name="title" /></h2><slot name="tools" /><button type="button" class="shut" autofocus :aria-label="t('nav.close')" @click="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" /></svg></button></header>
       <slot />
     </div>
   </dialog>

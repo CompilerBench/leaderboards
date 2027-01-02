@@ -80,10 +80,10 @@ function home() {
   if (mine) list.value!.scrollTop = mine.offsetTop - list.value!.clientHeight / 2 + mine.offsetHeight / 2
 }
 onMounted(home)
-/** The code of whoever is above or below in the list. */
+/** Whoever is above or below in the list. It goes round. */
+const near = (way: number) => rows.value[(rows.value.findIndex((r) => r.f === author.value) + way + rows.value.length) % rows.value.length]!.f
 async function step(way: number) {
-  const all = rows.value
-  author.value = all[(all.findIndex((r) => r.f === author.value) + way + all.length) % all.length]!.f
+  author.value = near(way)
   await nextTick()
   const [box, mine] = [list.value!, list.value!.querySelector('[aria-pressed=true]')!.parentElement!]
   // No further than it has to go.
@@ -116,15 +116,16 @@ watch([reading, named, () => props.job], async () => {
         <button v-for="r in readings" :key="r.at" type="button" :aria-pressed="reading === r.r && !named" :class="{ shown: reading === r.r }" @click="sort(r.r)"><small>{{ t(r.name) }}</small><b>{{ r.value }}</b><small v-if="r.known"><span>#{{ r.nth }} ·</span> <span>{{ r.note }}</span></small></button>
         <button type="button" class="name" :aria-pressed="named" @click="sort(null)"><small>{{ t('page.job.name') }}</small><b>A–Z</b></button>
       </div>
+      <button type="button" class="step up" :title="t('page.job.up')" :aria-label="`${t('page.job.up')}: ${near(-1).name}`" @click="step(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15L12 4L21 15H15.500L21 21H3L8.500 15Z" /></svg>{{ near(-1).name }}</button>
       <ol ref="list" :aria-label="t('page.job.field')">
         <li v-for="r in rows" :key="r.f.id" :class="{ me: r.f === fighter }" :style="{ '--c': r.f.color }">
           <button type="button" :aria-pressed="author === r.f" :data-place="r.n === Infinity ? null : r.nth" :title="t('page.job.read', { name: r.f.name })" @click="author = r.f"><i>{{ r.n === Infinity ? '' : r.nth }}</i><LogoMark :fighter="r.f" :data-face="null" /><b>{{ r.f.name }}</b><span class="meter"><s :style="{ transform: `scaleX(${r.fill})` }" /></span><em>{{ r.value }}</em></button>
         </li>
       </ol>
+      <button type="button" class="step down" :title="t('page.job.down')" :aria-label="`${t('page.job.down')}: ${near(1).name}`" @click="step(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9L12 20L21 9H15.500L21 3H3L8.500 9Z" /></svg>{{ near(1).name }}</button>
     </div>
     <div class="source" :style="{ '--c': author.color }">
       <p><LogoMark :key="author.id" :fighter="author" :data-face="null" /><b :key="author.id">{{ author.name }}</b><span v-if="source" :key="source.path" class="file">{{ source.path }} · {{ t('page.job.lines', { n: lines }) }}</span>
-        <span class="step"><button v-for="[way, name] in ([[-1, 'page.job.up'], [1, 'page.job.down']] as const)" :key="way" type="button" :aria-label="t(name)" :title="t(name)" @click="step(way)"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="way < 0 ? 'M5 15L12 8L19 15' : 'M5 9L12 16L19 9'" /></svg></button></span>
         <a v-if="link" class="hub" :href="link" target="_blank" rel="noopener" :aria-label="t('page.job.github', { name: author.name })" :title="t('page.job.github', { name: author.name })"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="OCTOCAT" /></svg></a></p>
       <pre v-if="source" ref="code" tabindex="0" :aria-label="t('page.job.read', { name: author.name })"><code><template v-for="([as, text], n) in painted" :key="n"><template v-if="!text.trim()">{{ text }}</template><span v-else :class="as || undefined">{{ text }}</span></template></code></pre>
       <p v-else-if="ready" class="none">{{ t('page.job.shared', { name: author.name }) }}</p>
@@ -342,18 +343,36 @@ watch([reading, named, () => props.job], async () => {
   height: 1.6rem;
 }
 
+/* A bar over the list and one under it: they move the choice up and down in there. */
 .job .step {
+  flex: none;
   display: flex;
-  gap: .3rem;
-  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 1.9rem;
+  margin-top: .25rem;
+  padding: 0 .8rem;
+  border-color: color-mix(in srgb, var(--teal) 30%, var(--border));
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--teal) 20%, transparent), transparent), rgb(0 0 0/.2);
+  clip-path: polygon(1rem 0, calc(100% - 1rem) 0, 100% 100%, 0 100%);
+  border-radius: 0;
+  color: color-mix(in srgb, var(--teal) 30%, #fff);
+  font: 800 .88rem/1 var(--shout);
+  text-transform: uppercase;
 }
 
-.job .step button {
-  width: 2rem;
-  height: 2rem;
+.job .step.down {
+  margin-top: 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1rem) 100%, 1rem 100%);
+}
+
+.job .step:active {
+  background: color-mix(in srgb, var(--teal) 45%, transparent);
 }
 
 .job .hub {
+  margin-left: auto;
   flex: none;
   display: grid;
   place-items: center;
