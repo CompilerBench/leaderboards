@@ -1,0 +1,47 @@
+import jobs.kit
+import std.collections.hashmap { HashMap }
+
+import std.collections.slice
+import std.mem.ops { Ordering }
+
+struct Entry<'a> { key: str<'a>, count: u32 }
+
+fn order(a: &Entry, b: &Entry) -> Ordering {
+  if (a.count != b.count) return slice.compare<u32>(&b.count, &a.count)
+  return slice.compare<str>(&a.key, &b.key)
+}
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  var x = seed
+  var words = kit.buffer()
+  for (var i: usize = 0; i < n; i++) {
+    kit.word(&mut x, &mut words)
+    _ = words.push(' ')
+  }
+  const data = words.asStr()
+  var counts = HashMap<str, u32>.new(kit.alloc())
+  var pos: usize = 0
+  while (pos < data.len) {
+    const key = kit.field(data, &mut pos, ' ')
+    match counts.getMut(&key) {
+      .Some(count) => { *count += 1 },
+      .None => { _ = kit.must(counts.insert(key, 1)) },
+    }
+  }
+  var storage = kit.zeros<Entry>(counts.len())
+  const rows = storage.asMutSlice()
+  var len: usize = 0
+  for (var i: usize = 0; i < counts.slotCount(); i++) {
+    if (!counts.slotOccupied(i)) continue
+    const key = match counts.slotKey(i) { .Some(k) => *k, .None => { continue } }
+    const count = match counts.slotVal(i) { .Some(v) => *v, .None => { continue } }
+    rows[len] = Entry { .key = key, .count = count }
+    len++
+  }
+  slice.sortBy<Entry>(rows, order)
+  var total: u32 = 0
+  for (var i: usize = 0; i < len && i < 10; i++) {
+    total = total * 31 + kit.fnv(rows[i].key) + rows[i].count
+  }
+  return total
+}

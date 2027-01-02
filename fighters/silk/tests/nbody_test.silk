@@ -1,0 +1,8 @@
+import jobs.nbody as job
+test import std.testing { expectEqual }
+
+test "nbody" {
+  expectEqual(job.run(1, 10), 0x00347cb1u32)
+  expectEqual(job.run(9, 10), 0x0034cda5u32)
+  expectEqual(job.run(2026, 10), 0x0037d10cu32)
+}

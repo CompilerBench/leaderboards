@@ -1,0 +1,19 @@
+import jobs.kit
+import std.time.civil as civil { Date }
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  var x = seed
+  var total: u32 = 0
+  var buf: [12]u8 = {}
+  for (var i: usize = 0; i < n; i++) {
+    const days = @cast<i64>(kit.roll(&mut x) % 40000)
+    const date = kit.must(Date.fromEpochDay(days))
+    const len = kit.must(civil.formatDate(date, buf[..]))
+    const parsed = kit.must(civil.parseDate(buf[..len]))
+    if (parsed.epochDay() != days) return 0
+    buf[len] = ' '
+    buf[len + 1] = @cast<u8>(48 + date.weekday())
+    total = total * 31 + kit.fnv(buf[..])
+  }
+  return total
+}

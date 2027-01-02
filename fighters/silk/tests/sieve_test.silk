@@ -1,0 +1,8 @@
+import jobs.sieve as job
+test import std.testing { expectEqual }
+
+test "sieve" {
+  expectEqual(job.run(1, 1000), 0x0e64703du32)
+  expectEqual(job.run(9, 1000), 0xbe299b54u32)
+  expectEqual(job.run(2026, 1000), 0x6be20e43u32)
+}

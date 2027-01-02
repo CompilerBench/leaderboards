@@ -21,6 +21,7 @@ SYNTAX = {
     ".cs": (SLASHES, rf'""".*?"""|@"[^"]*"|{QUOTED}|{LETTER}'),
     **{end: (SLASHES, rf"{QUOTED}|{TEXTS}|`[^`]*`") for end in (".n", ".x")},
     ".zig": (SLASHES, rf"{QUOTED}|{LETTER}|\\\\[^\n]*"),
+    ".silk": (SLASHES, rf"{QUOTED}|{LETTER}"),
     ".blood": (r"//[^\n]*", rf'"""(?:\\.|[^\\])*?"""|r#".*?"#|r"[^"]*"|{QUOTED}|{LETTER}'),
     ".swt": (SLASHES, rf'"""(?:\\.|[^\\])*?"""|r"[^"]*"|#"[^"]*"#|{QUOTED}|{LETTER}'),
     ".ts": (SLASHES, rf"{QUOTED}|{TEXTS}|`(?:\\.|[^`\\])*`|{PATTERN}"),

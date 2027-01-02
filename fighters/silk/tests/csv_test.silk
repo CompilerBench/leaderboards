@@ -1,0 +1,8 @@
+import jobs.csv as job
+test import std.testing { expectEqual }
+
+test "csv" {
+  expectEqual(job.run(1, 20), 0x1ab336bbu32)
+  expectEqual(job.run(9, 20), 0x0bbafe57u32)
+  expectEqual(job.run(2026, 20), 0x17b9509du32)
+}

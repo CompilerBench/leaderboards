@@ -1,0 +1,45 @@
+import jobs.kit
+
+// Keys are dense. The extra slot is the sentinel in the recency list.
+struct Entry { prev: usize, next: usize, value: u32, live: bool }
+
+fn unlink(entries: &mut [Entry], key: usize) {
+  const prev = entries[key].prev
+  const next = entries[key].next
+  entries[prev].next = next
+  entries[next].prev = prev
+}
+
+pub fn run(seed: u32, room: usize, steps: usize) -> u32 {
+  const end = room * 2
+  var storage = kit.zeros<Entry>(end + 1)
+  const entries = storage.asMutSlice()
+  entries[end].next = end
+  entries[end].prev = end
+  var used: usize = 0
+  var total: u32 = 0
+  var x = seed
+  for (var i: usize = 0; i < steps; i++) {
+    const key = @cast<usize>(kit.roll(&mut x) >> 8) % end
+    var value: u32 = 1
+    if (entries[key].live) {
+      value = entries[key].value
+      unlink(entries, key)
+    } else {
+      if (used == room) {
+        const oldest = entries[end].next
+        unlink(entries, oldest)
+        entries[oldest].live = false
+      } else { used++ }
+      entries[key].live = true
+      entries[key].value = x
+    }
+    const tail = entries[end].prev
+    entries[key].prev = tail
+    entries[key].next = end
+    entries[tail].next = key
+    entries[end].prev = key
+    total = total * 31 + value
+  }
+  return total
+}

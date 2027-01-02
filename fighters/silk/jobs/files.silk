@@ -1,0 +1,21 @@
+import jobs.kit
+import std.fs
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  var x = seed
+  var data = kit.buffer()
+  for (var i: usize = 0; i < n; i++) {
+    kit.word(&mut x, &mut data)
+    _ = data.push('\n')
+  }
+  const path = "chore.txt"
+  _ = kit.must(fs.writeFile(kit.alloc(), path, data.asBytes()))
+  const contents = kit.must(fs.readFile(kit.alloc(), path))
+  _ = kit.must(fs.removeFile(kit.alloc(), path))
+  var pos: usize = 0
+  var total: u32 = 0
+  while (pos < contents.len()) {
+    total = total * 31 + kit.fnv(kit.field(contents.asStr(), &mut pos, '\n'))
+  }
+  return total
+}

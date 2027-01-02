@@ -1,0 +1,15 @@
+{
+  "color": "#eabf81",
+  "tile": "#15130f",
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["ownership"], "style": ["imperative"]},
+  "moves": {
+    "borrow-check": {
+      "name": "Borrow Check",
+      "feature": "Checked borrows",
+      "icon": "shield",
+      "script": "charge uppercut",
+      "fx": ["blast"]
+    }
+  },
+  "lines": {"enter": ["Mind if I borrow that?"]}
+}

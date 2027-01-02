@@ -1,0 +1,8 @@
+import jobs.markdown as job
+test import std.testing { expectEqual }
+
+test "markdown" {
+  expectEqual(job.run(1, 40), 0xadd0e289u32)
+  expectEqual(job.run(9, 40), 0xcea4829bu32)
+  expectEqual(job.run(2026, 40), 0x2030048cu32)
+}

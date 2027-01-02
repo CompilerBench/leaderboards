@@ -1,0 +1,8 @@
+import jobs.bigint as job
+test import std.testing { expectEqual }
+
+test "bigint" {
+  expectEqual(job.run(1, 5, 2), 0xb8b10f3du32)
+  expectEqual(job.run(9, 5, 2), 0x0821646cu32)
+  expectEqual(job.run(2026, 5, 2), 0x9079bbb2u32)
+}

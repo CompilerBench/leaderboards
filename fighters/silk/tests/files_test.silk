@@ -1,0 +1,8 @@
+import jobs.files as job
+test import std.testing { expectEqual }
+
+test "files" {
+  expectEqual(job.run(1, 20), 0x8540c784u32)
+  expectEqual(job.run(9, 20), 0x49280aa7u32)
+  expectEqual(job.run(2026, 20), 0xf8275eeeu32)
+}

@@ -1,0 +1,8 @@
+import jobs.words as job
+test import std.testing { expectEqual }
+
+test "words" {
+  expectEqual(job.run(1, 100), 0x2cf3dbbau32)
+  expectEqual(job.run(9, 100), 0xb3284208u32)
+  expectEqual(job.run(2026, 100), 0xd96834a6u32)
+}

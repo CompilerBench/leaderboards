@@ -1,0 +1,8 @@
+import jobs.life as job
+test import std.testing { expectEqual }
+
+test "life" {
+  expectEqual(job.run(1, 16, 4), 0x63ecb126u32)
+  expectEqual(job.run(9, 16, 4), 0x0d6b5febu32)
+  expectEqual(job.run(2026, 16, 4), 0xcf00c721u32)
+}

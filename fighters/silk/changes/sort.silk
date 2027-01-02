@@ -1,0 +1,25 @@
+import jobs.kit
+import std.collections.slice
+import std.mem.ops { Ordering }
+
+struct Record { key: u32, id: u32 }
+
+fn order(a: &Record, b: &Record) -> Ordering {
+  if (a.key != b.key) return slice.compare<u32>(&a.key, &b.key)
+  return slice.compare<u32>(&b.id, &a.id)
+}
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  var x = seed
+  var items = kit.zeros<Record>(n)
+  const rows = items.asMutSlice()
+  for (var i: usize = 0; i < n; i++) {
+    rows[i] = Record { .key = kit.roll(&mut x) >> 20, .id = @cast<u32>(i) }
+  }
+  slice.sortBy<Record>(rows, order)
+  var total: u32 = 0
+  for (var i: usize = 0; i < n; i++) {
+    total = total * 31 + (rows[i].id ^ rows[i].key)
+  }
+  return total
+}

@@ -1,0 +1,8 @@
+import jobs.shapes as job
+test import std.testing { expectEqual }
+
+test "shapes" {
+  expectEqual(job.run(1, 2000), 0xe1c9c808u32)
+  expectEqual(job.run(9, 2000), 0xf7de4a34u32)
+  expectEqual(job.run(2026, 2000), 0x76c67dffu32)
+}

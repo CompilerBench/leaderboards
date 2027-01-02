@@ -1,0 +1,13 @@
+import jobs.kit
+import std.encoding.base64 as codec
+import std.text
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  const data = kit.data(seed, n)
+  var encoded = kit.zeros<u8>(kit.must(codec.encodedLength(n, .Standard)))
+  var decoded = kit.zeros<u8>(n)
+  _ = kit.must(codec.encode(data.asBytes(), encoded.asMutSlice(), .Standard))
+  _ = kit.must(codec.decode(encoded.asSlice(), decoded.asMutSlice(), .Standard))
+  if (!text.eq(decoded.asSlice(), data.asStr())) return 0
+  return kit.fnv(encoded.asSlice())
+}

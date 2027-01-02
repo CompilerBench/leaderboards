@@ -1,0 +1,83 @@
+import jobs.kit
+
+struct Parser<'a> { source: str<'a>, pos: usize, x: u32 }
+
+impl Parser {
+  fn peek(self: &mut Self) -> u8 {
+    while (self.pos < self.source.len && self.source[self.pos] == ' ') self.pos++
+    return self.pos < self.source.len ? self.source[self.pos] : 0
+  }
+
+  fn factor(self: &mut Self) -> u32 {
+    const ch = self.peek()
+    if (ch == 'x') {
+      self.pos++
+      return self.x
+    }
+    if (ch == '(') {
+      self.pos++
+      const value = self.expression()
+      _ = self.peek()
+      self.pos++
+      return value
+    }
+    var number: u32 = 0
+    while (self.pos < self.source.len) {
+      const digit = self.source[self.pos]
+      if (digit < '0' || digit > '9') break
+      number = number * 10 + @cast<u32>(digit - '0')
+      self.pos++
+    }
+    return number
+  }
+
+  fn term(self: &mut Self) -> u32 {
+    var value = self.factor()
+    while (self.peek() == '*') {
+      self.pos++
+      value *= self.factor()
+    }
+    return value
+  }
+
+  fn expression(self: &mut Self) -> u32 {
+    var value = self.term()
+    while (true) {
+      const op = self.peek()
+      if (op != '+' && op != '-') break
+      self.pos++
+      const rhs = self.term()
+      value = op == '+' ? value + rhs : value - rhs
+    }
+    return value
+  }
+}
+
+pub fn run(seed: u32, terms: usize, rounds: usize) -> u32 {
+  const signs: [4]str = { " + ", " - ", " * ", " + " }
+  var x = seed
+  var sheet = kit.buffer()
+  var depth: usize = 0
+  for (var i: usize = 0; i < terms; i++) {
+    if (i > 0) { _ = sheet.pushStr(signs[(kit.roll(&mut x) >> 28) & 3]) }
+    if (kit.roll(&mut x) >> 30 == 0 && depth < 8) {
+      _ = sheet.push('(')
+      depth++
+    }
+    const value = kit.roll(&mut x)
+    if (value >> 28 == 0) { _ = sheet.push('x') }
+    else { _ = sheet.pushU64((value >> 8) & 65535) }
+    if (kit.roll(&mut x) >> 30 == 0 && depth > 0) {
+      _ = sheet.push(')')
+      depth--
+    }
+  }
+  _ = sheet.pushRepeated(')', depth)
+  var total: u32 = 0
+  for (var r: usize = 0; r < rounds; r++) {
+    var parser = Parser { .source = sheet.asStr(), .pos = 0, .x = seed + @cast<u32>(r) }
+    const value = parser.expression()
+    total = total * 33 + value
+  }
+  return total
+}

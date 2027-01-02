@@ -1,0 +1,77 @@
+import std.io
+import std.text
+import std.panic
+import jobs.kit
+import jobs.mix as job_mix
+import jobs.nbody as job_nbody
+import jobs.matrix as job_matrix
+import jobs.sieve as job_sieve
+import jobs.sort as job_sort
+import jobs.words as job_words
+import jobs.route as job_route
+import jobs.life as job_life
+import jobs.trees as job_trees
+import jobs.shapes as job_shapes
+import jobs.lru as job_lru
+import jobs.snapshots as job_snapshots
+import jobs.parse as job_parse
+import jobs.vm as job_vm
+import jobs.markdown as job_markdown
+import jobs.squeeze as job_squeeze
+import jobs.regex as job_regex
+import jobs.bigint as job_bigint
+import jobs.json as job_json
+import jobs.digest as job_digest
+import jobs.csv as job_csv
+import jobs.base64 as job_base64
+import jobs.dates as job_dates
+import jobs.files as job_files
+
+fn answer(line: str) -> u32 {
+  var at: usize = 0
+  const name = kit.field(line, &mut at, ' ')
+  const seed = @cast<u32>(kit.some(text.parseU64(kit.field(line, &mut at, ' '))))
+  const n = kit.some(text.parseUsize(kit.field(line, &mut at, ' ')))
+  const rounds = at < line.len ? kit.some(text.parseUsize(line[at..])) : 0usize
+  if (text.eq(name, "mix")) return job_mix.run(seed, n)
+  if (text.eq(name, "nbody")) return job_nbody.run(seed, n)
+  if (text.eq(name, "matrix")) return job_matrix.run(seed, n)
+  if (text.eq(name, "sieve")) return job_sieve.run(seed, n)
+  if (text.eq(name, "sort")) return job_sort.run(seed, n)
+  if (text.eq(name, "words")) return job_words.run(seed, n)
+  if (text.eq(name, "route")) return job_route.run(seed, n)
+  if (text.eq(name, "life")) return job_life.run(seed, n, rounds)
+  if (text.eq(name, "trees")) return job_trees.run(seed, n, rounds)
+  if (text.eq(name, "shapes")) return job_shapes.run(seed, n)
+  if (text.eq(name, "lru")) return job_lru.run(seed, n, rounds)
+  if (text.eq(name, "snapshots")) return job_snapshots.run(seed, n)
+  if (text.eq(name, "parse")) return job_parse.run(seed, n, rounds)
+  if (text.eq(name, "vm")) return job_vm.run(seed, n)
+  if (text.eq(name, "markdown")) return job_markdown.run(seed, n)
+  if (text.eq(name, "squeeze")) return job_squeeze.run(seed, n)
+  if (text.eq(name, "regex")) return job_regex.run(seed, n)
+  if (text.eq(name, "bigint")) return job_bigint.run(seed, n, rounds)
+  if (text.eq(name, "json")) return job_json.run(seed, n)
+  if (text.eq(name, "digest")) return job_digest.run(seed, n, rounds)
+  if (text.eq(name, "csv")) return job_csv.run(seed, n)
+  if (text.eq(name, "base64")) return job_base64.run(seed, n)
+  if (text.eq(name, "dates")) return job_dates.run(seed, n)
+  if (text.eq(name, "files")) return job_files.run(seed, n)
+  panic.die("unknown job")
+}
+
+fn main() -> i32 {
+  var input = kit.must(io.BufferedReader.new(kit.alloc(), 0))
+  var line = kit.buffer()
+  const hex = "0123456789abcdef"
+  while (kit.must(input.readLine(&mut line))) {
+    const value = answer(line.asStr())
+    var out: [9]u8 = {}
+    for (var i = 0; i < 8; i++) {
+      out[7 - i] = hex[(value >> (i * 4)) & 15]
+    }
+    out[8] = '\n'
+    io.writeStdout(out[..])
+  }
+  return 0
+}

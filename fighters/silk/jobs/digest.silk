@@ -1,0 +1,12 @@
+import jobs.kit
+import std.crypto.sha2 { Sha256 }
+import std.encoding.endian_be { readU32Be }
+
+pub fn run(seed: u32, n: usize, rounds: usize) -> u32 {
+  const data = kit.data(seed, n)
+  var hash = Sha256.hash(data.asBytes())
+  for (var i: usize = 0; i < rounds; i++) {
+    hash = Sha256.hash(hash.bytes[..])
+  }
+  return readU32Be(hash.bytes[..], 0)
+}
