@@ -1,6 +1,6 @@
 /** First the window and everything in it go to their places. */
 const WAY = 440
-/** Then the dots turn into logos, one after the other from left to right, */
+/** Then the dots turn into logos, one after the other, from the frontier at the top right to the origin, */
 const WAVE = 340
 /** and each one takes this long. */
 const POP = 300
@@ -24,6 +24,19 @@ export interface Flight {
 const shared = (root: Element, not?: Element) => [...root.querySelectorAll<HTMLElement | SVGGraphicsElement>('[data-share]')].filter((el) => !not?.contains(el))
 /** Can this card fly? It has to have something in common with the window. */
 export const flies = (card: HTMLElement, sheet: HTMLElement) => 'animate' in sheet && shared(card, sheet).length > 0
+
+/** When it is whose turn, from 0 to 1. The best at both come first, and whoever is closest to the origin comes last. */
+function wave(dots: Element[]): (el: Element) => number {
+  const boxes = new Map(dots.map((el) => [el, el.getBoundingClientRect()]))
+  const range = (of: (r: DOMRect) => number) => {
+    const all = [...boxes.values()].map(of)
+    const [low, high] = [Math.min(...all), Math.max(...all)]
+    return (r: DOMRect) => (of(r) - low) / (high - low || 1)
+  }
+  const [left, down] = [range((r) => -r.left), range((r) => r.top)]
+  const last = range((r) => left(r) + down(r))
+  return (el) => last(boxes.get(el)!)
+}
 
 /**
  * A card turns into a window, one part at a time. Parts with the same data-share travel from their place on the card to their place in the window.
@@ -53,6 +66,7 @@ export function fly(card: HTMLElement, sheet: HTMLElement, back = false): Flight
   // The last one with a name wins: on a card that is the logo, not the dot below it.
   const before = new Map(shared(card, sheet).map((el) => [el.dataset.share!, el]))
   const late: Element[] = [...sheet.querySelectorAll('[data-late]')]
+  const queue = wave(shared(sheet).filter((el) => el.dataset.point))
   for (const el of shared(sheet)) {
     const old = before.get(el.dataset.share!)
     if (!old) {
@@ -78,8 +92,7 @@ export function fly(card: HTMLElement, sheet: HTMLElement, back = false): Flight
       continue
     }
     // A dot travels as a dot, to the exact point it stands for. When the wave gets there, it becomes a logo and finds itself some room.
-    const field = svg.getBoundingClientRect()
-    const turnAt = WAY + WAVE * Math.max(0, Math.min(1, (to.left - field.left) / (field.width || 1)))
+    const turnAt = WAY + WAVE * queue(el)
     const [dx, dy] = el.dataset.point!.split(' ')
     const dot = `translate(${dx}px, ${dy}px) scale(${scale})`
     const at = (ms: number) => ms / LENGTH

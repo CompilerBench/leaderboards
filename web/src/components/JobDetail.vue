@@ -437,7 +437,7 @@ watch([reading, named, () => props.job], async () => {
   inset: var(--bar) 0 var(--foot);
   overflow: hidden;
   pointer-events: none;
-  color: #d9d5e6;
+  color: var(--code-ink);
   font: 500 .8rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
