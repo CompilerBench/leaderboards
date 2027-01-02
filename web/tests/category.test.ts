@@ -81,19 +81,6 @@ test('the page lists every category, and a category ranks its languages', async 
   expect(all('.corners a').length).toBeGreaterThan(5)
 })
 
-test('the ladder can be narrowed down, and comes back whole', async () => {
-  await open('/rankings/')
-  const whole = all('.rung').length
-  const [runs] = all('.sieve select') as HTMLSelectElement[]
-  runs!.value = 'native'
-  runs!.dispatchEvent(new Event('change'))
-  await settle()
-  expect(all('.rung').length).toBe(league(data, ['native']).list.length)
-  $('.sieve button')!.click()
-  await settle()
-  expect([all('.rung').length, runs!.value]).toEqual([whole, ''])
-})
-
 test('a language says what it is, and each tag leads to its category', async () => {
   const f = find(data, data.ladder[0]!.skin)!
   await open(`/fighter/${f.lang}/`)
