@@ -1,0 +1,76 @@
+function run_squeeze(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let data=String();
+    let count:long long[]=vector(272);
+    let parent:long long[]=vector(272);
+    let left:long long[]=vector(272);
+    let right:long long[]=vector(272);
+    for i in range(0,272){push(count,0);push(parent,-1);push(left,-1);push(right,-1);}
+    for i in range(0,n){
+        let x=rng.next();
+        let symbol=(x&rng.next())>>28;
+        data.append_byte((unsigned char)symbol);
+        count[symbol]=count[symbol]+1;
+    }
+    let heap=MinHeap<long long>();
+    for i in range(0,16){if count[i]>0 {heap.push(count[i]*512+i);}}
+    let root=255;
+    while heap.length()>1 {
+        let first=heap.pop();
+        let second=heap.pop();
+        let a=first.unwrap()%512;
+        let b=second.unwrap()%512;
+        root=root+1;
+        left[root]=a;
+        right[root]=b;
+        parent[a]=root;
+        parent[b]=root;
+        count[root]=count[a]+count[b];
+        heap.push(count[root]*512+root);
+    }
+    let code:long long[]=vector(16);
+    let width:long long[]=vector(16);
+    for i in range(0,16){
+        let at=i;
+        let v=0;
+        let size=0;
+        while parent[at]>=0 {
+            if right[parent[at]]==at {v=v|(1<<size);}
+            size=size+1;
+            at=parent[at];
+        }
+        push(code,v);
+        push(width,size);
+    }
+    let packedData=String();
+    let used=0;
+    let buffer=0;
+    let total=0;
+    for i in range(0,n){
+        let s=(long long)data.byte_at(i);
+        buffer=(buffer<<width[s])|code[s];
+        used=used+width[s];
+        total=total+width[s];
+        while used>=8 {
+            used=used-8;
+            packedData.append_byte((unsigned char)(buffer>>used));
+            buffer=buffer&((1<<used)-1);
+        }
+    }
+    if used>0 {packedData.append_byte((unsigned char)(buffer<<(8-used)));}
+    let node=root;
+    let seen=0;
+    for i in range(0,total){
+        let v=(long long)packedData.byte_at(i/8);
+        if ((v>>(7-i%8))&1)==0 {node=left[node];}else{node=right[node];}
+        if node<256 {
+            if node!=(long long)data.byte_at(seen){sys_exit(1);}
+            seen=seen+1;
+            node=root;
+        }
+    }
+    if seen!=n {sys_exit(1);}
+    let h=2166136261;
+    for i in range(0,packedData.length()){h=low((h^(long long)packedData.byte_at(i))*16777619);}
+    return h^total;
+}

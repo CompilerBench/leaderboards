@@ -1,0 +1,5 @@
+function test_matrix():void {
+    if run_matrix(1,8,0)!=0x1937b450 {sys_exit(1);}
+    if run_matrix(9,8,0)!=0x3716b440 {sys_exit(1);}
+    if run_matrix(2026,8,0)!=0x26c7cb53 {sys_exit(1);}
+}

@@ -1,0 +1,36 @@
+function run_json(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);let text=String();text.append("[");
+    for i in range(0,n){
+        if i>0{text.append(",");}
+        text.append("{\"id\":");text.append_i64(i);
+        text.append(",\"name\":\"");text.append(rng.word());
+        text.append("\",\"score\":");text.append_i64(rng.next()>>12);
+        text.append(",\"good\":");
+        if (rng.next()>>31)==1{text.append("true");}else{text.append("false");}
+        text.append(",\"tags\":[");
+        let count=rng.next()>>30;
+        for j in range(0,count){
+            if j>0{text.append(",");}
+            text.append_byte(34);
+            text.append(rng.word());
+            text.append_byte(34);
+        }
+        text.append("]}");
+    }
+    text.append("]");
+    let parsed=json_loads_owned(move text);
+    let rows=parsed.take();
+    let h=0;
+    for i in range(0,rows.length()){
+        let entry=rows.at(i);
+        let row=entry.take();
+        let id=row.get("id");let idv=id.take();let num=idv.as_int();
+        let name=row.get("name");let nv=name.take();let nameText=nv.as_string();let label=nameText.take();
+        let good=row.get("good");let gv=good.take();let ok=gv.as_bool();
+        let tags=row.get("tags");let tv=tags.take();
+        let value=num.unwrap()+label.length()+tv.length();
+        if ok.unwrap(){let score=row.get("score");let sv=score.take();let points=sv.as_int();value=value+points.unwrap();}
+        h=fold(h,value);
+    }
+    return h;
+}

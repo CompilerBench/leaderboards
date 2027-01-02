@@ -1,0 +1,33 @@
+function run_csv(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);let text=String();text.append("city,note,amount\n");
+    let cities=Vector<string>();cities.push("cairo");cities.push("lima");cities.push("oslo");cities.push("tokyo");
+    for i in range(0,n){
+        let row=Vector<String>();
+        row.push(String.from(cities.at(rng.next()>>30)));
+        let quoted=rng.next()>>31;
+        let note=String.from(rng.word());
+        if quoted==1 {note.append(", ");note.append_byte(34);note.append(rng.word());note.append_byte(34);}
+        row.push(move note);
+        let amount=String();
+        amount.append_i64(rng.next()>>20);
+        row.push(move amount);
+        let line=csv_format_row(move row);
+        text.append_owned(move line);
+    }
+    let parsed=csv_parse(move text);
+    let rows=parsed.take();
+    let sums=HashMap<string,long long>();
+    let bad=Vector<long long>();
+    while rows.length()>1 {
+        let index=rows.length()-1;
+        let row=rows.pop();
+        let amount=part(row.pop());
+        let note=row.pop();
+        let city=part(row.pop());
+        let value=sums.get_or(city,0)+note.length()+decimal(amount);
+        sums.put(city,value);
+    }
+    let h=0;for i in range(0,4){h=fold(h,sums.get_or(cities.at(i),0));}
+    while bad.length()>0 {h=fold(h,bad.pop());}
+    return h;
+}

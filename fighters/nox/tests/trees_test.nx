@@ -1,0 +1,5 @@
+function test_trees():void {
+    if run_trees(1,4,2)!=0x1675ebf7 {sys_exit(1);}
+    if run_trees(9,4,2)!=0x176ad8af {sys_exit(1);}
+    if run_trees(2026,4,2)!=0xa72148fc {sys_exit(1);}
+}

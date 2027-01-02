@@ -1,0 +1,41 @@
+struct SnapNode {key:long long;left:long long;right:long long;}
+class History {
+    private let nodes:Vector<SnapNode>;
+    public constructor(){self.nodes=Vector<SnapNode>();}
+    public function insert(at:long long,key:long long):long long {
+        let node=SnapNode(key,-1,-1);
+        if at>=0 {
+            node=self.nodes.at(at);
+            if node.key==key{return at;}
+            if key<node.key {node.left=self.insert(node.left,key);}
+            else {node.right=self.insert(node.right,key);}
+        }
+        self.nodes.push(node);
+        return self.nodes.length()-1;
+    }
+    public const function lookup(root:long long,key:long long):long long {
+        let at=root;
+        let last=0;
+        while at>=0 {
+            let node=self.nodes.at(at);
+            last=node.key;
+            if last==key {break;}
+            at=node.right;if key<last {at=node.left;}
+        }
+        return last;
+    }
+}
+function run_snapshots(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let tree=History();
+    let root=-1;
+    let versions:long long[]=vector(n);
+    for i in range(0,n){root=tree.insert(root,rng.next()>>12);push(versions,root);}
+    let h=0;
+    for i in range(0,n){
+        let at=versions[rng.next()%n];
+        let key=rng.next()>>12;
+        h=fold(h,tree.lookup(at,key));
+    }
+    return h;
+}

@@ -1,0 +1,8 @@
+{
+  "color": "#6756dd",
+  "tile": "#ffffff",
+  "moves": {
+    "ownership-transfer": {"name": "Ownership Transfer", "feature": "Move semantics", "icon": "shield", "script": "@windup uppercut", "fx": ["blast"]}
+  },
+  "lines": {"enter": ["Your move."]}
+}

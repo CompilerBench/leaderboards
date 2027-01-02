@@ -1,0 +1,14 @@
+function run_matrix(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let a:double[]=vector(n*n);
+    let b:double[]=vector(n*n);
+    for i in range(0,n*n){push(a,(double)((rng.next()>>8)%1000));}
+    for i in range(0,n*n){push(b,(double)((rng.next()>>8)%1000));}
+    let h=0;
+    for i in range(0,n){for j in range(0,n){
+        let s=0.0;
+        for k in range(0,n){s=s+a[i*n+k]*b[k*n+j];}
+        h=fold(h,(long long)s);
+    }}
+    return h;
+}

@@ -1,0 +1,5 @@
+function test_bigint():void {
+    if run_bigint(1,5,2)!=0xb8b10f3d {sys_exit(1);}
+    if run_bigint(9,5,2)!=0x0821646c {sys_exit(1);}
+    if run_bigint(2026,5,2)!=0x9079bbb2 {sys_exit(1);}
+}

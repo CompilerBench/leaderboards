@@ -1,0 +1,5 @@
+function test_words():void {
+    if run_words(1,100,0)!=0x2cf3dbba {sys_exit(1);}
+    if run_words(9,100,0)!=0xb3284208 {sys_exit(1);}
+    if run_words(2026,100,0)!=0xd96834a6 {sys_exit(1);}
+}

@@ -1,0 +1,5 @@
+function test_squeeze():void {
+    if run_squeeze(1,200,0)!=0x49bb9b88 {sys_exit(1);}
+    if run_squeeze(9,200,0)!=0x5bc7375a {sys_exit(1);}
+    if run_squeeze(2026,200,0)!=0x42df79ba {sys_exit(1);}
+}

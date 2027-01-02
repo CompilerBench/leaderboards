@@ -1,0 +1,5 @@
+function test_lru():void {
+    if run_lru(1,10,200)!=0xf352ff62 {sys_exit(1);}
+    if run_lru(9,10,200)!=0x8b90ff8e {sys_exit(1);}
+    if run_lru(2026,10,200)!=0x72c6d165 {sys_exit(1);}
+}

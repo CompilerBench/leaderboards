@@ -1,0 +1,15 @@
+function run_words(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let counts=HashMap<string,long long>();
+    for i in range(0,n){
+        let s=rng.word();
+        let c=counts.get_or(s,0);
+        counts.put(s,c+1);
+    }
+    let h=0;
+    for i in range(0,counts.length()){
+        let c=counts.value_at(i);
+        h=low(h+low(hashText(counts.key_at(i))*c)*c);
+    }
+    return h^counts.length();
+}

@@ -1,0 +1,5 @@
+function test_sieve():void {
+    if run_sieve(1,1000,0)!=0x0e64703d {sys_exit(1);}
+    if run_sieve(9,1000,0)!=0xbe299b54 {sys_exit(1);}
+    if run_sieve(2026,1000,0)!=0x6be20e43 {sys_exit(1);}
+}

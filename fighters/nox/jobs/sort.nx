@@ -1,0 +1,18 @@
+struct Entry {
+    key:long long;
+    idx:long long;
+    const operator <(rhs:Entry):bool {return self.key<rhs.key;}
+    const operator >(rhs:Entry):bool {return self.key>rhs.key;}
+}
+function run_sort(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let records=Vector<Entry>();
+    for i in range(0,n){records.push(Entry(rng.next()>>20,i));}
+    let ordered=sort_stable<Entry>(move records);
+    let h=0;
+    for i in range(0,n){
+        let v=ordered.at(i);
+        h=fold(h,v.key^v.idx);
+    }
+    return h;
+}

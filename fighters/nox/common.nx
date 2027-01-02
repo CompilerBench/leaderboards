@@ -1,0 +1,49 @@
+import "std/nx/sys.nx";
+import "std/nx/math.nx";
+import "std/nx/json.nx";
+import "std/nx/base64.nx";
+import "std/nx/datetime.nx";
+import "std/nx/hashlib.nx";
+import "std/nx/pathlib.nx";
+import "std/nx/csv.nx";
+import "std/bigmath.nx";
+import "std/regex_linear.nx";
+import "std/heap.nx";
+import "std/sort.nx";
+function low(x:long long):long long {return x&4294967295;}
+function roll(x:long long):long long {return low(x*1664525+1013904223);}
+function fold(h:long long,v:long long):long long {return low(h*31+v);}
+function hashText(s:string):long long {
+    let h=2166136261;
+    for i in range(0,len(s)) {h=low((h^(long long)s[i])*16777619);}
+    return h;
+}
+class Dice {
+    public let x:long long;
+    public constructor(seed:long long){self.x=seed;}
+    public function next():long long {self.x=roll(self.x);return self.x;}
+    public function word():string {
+        let s=String();
+        let size=3+(self.next()>>30);
+        for i in range(0,size){s.append_byte((unsigned char)(97+((self.next()>>24)&15)));}
+        return s.to_string();
+    }
+}
+function part(s:String):string {return s.to_string();}
+function decimal(s:string):long long {
+    let x=0;
+    for i in range(0,len(s)){x=x*10+(long long)s[i]-48;}
+    return x;
+}
+function hexAnswer(x:long long):string {
+    let s=String();let digits="0123456789abcdef";
+    for i in range(0,8){s.append_byte(digits[(x>>(28-i*4))&15]);}
+    return s.to_string();
+}
+function hashBytes(s:String):long long {
+    let h=2166136261;
+    for i in range(0,s.length()) {
+        h=low((h^(long long)s.byte_at(i))*16777619);
+    }
+    return h;
+}

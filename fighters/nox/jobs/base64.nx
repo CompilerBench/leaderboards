@@ -1,0 +1,11 @@
+function run_base64(seed:long long,n:long long,rounds:long long):long long {
+    let rng=Dice(seed);
+    let data=String();
+    for i in range(0,n){data.append_byte((unsigned char)(rng.next()>>24));}
+    let encoded=base64_b64encode(data.clone());
+    let result=base64_b64decode(encoded.to_string());
+    let decoded=result.take();
+    if decoded.length()!=n {sys_exit(1);}
+    for i in range(0,n){if data.byte_at(i)!=decoded.byte_at(i){sys_exit(1);}}
+    return hashBytes(move encoded);
+}

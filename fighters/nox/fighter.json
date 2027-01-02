@@ -1,0 +1,34 @@
+{
+  "name": "Nox",
+  "url": "https://github.com/QWERTZISM/Nox",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Ownership checks and checked vector indexing"
+  },
+  "skins": {
+    "llvm": {
+      "name": "LLVM",
+      "how": "Self-hosted compiler targeting native code through LLVM 19",
+      "tools": [
+        "nxc-self"
+      ],
+      "version": "nxc-self --version",
+      "says": "Nox driver",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "( mkdir -p build/dev && $(command -v nxc-self) build main.nx --libc system -O0 -o build/dev/new && mv build/dev/new build/dev/arena )",
+        "run": "build/dev/arena",
+        "test": "mkdir -p build/dev && $(command -v nxc-self) build verify.nx --libc system -O0 -o build/dev/checks && mv build/dev/checks build/dev/tests && build/dev/tests"
+      },
+      "release": {
+        "build": "( mkdir -p build/release && $(command -v nxc-self) build main.nx --libc system -O2 -o build/release/new && mv build/release/new build/release/arena )",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

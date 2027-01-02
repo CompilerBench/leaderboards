@@ -1,0 +1,35 @@
+function run_lru(seed:long long,n:long long,rounds:long long):long long {
+    let size=n*2;
+    let prev:long long[]=vector(size);
+    let next:long long[]=vector(size);
+    let values:long long[]=vector(size);
+    let born:long long[]=vector(size);
+    for i in range(0,size){push(prev,-1);push(next,-1);push(values,-1);push(born,0);}
+    let head=-1;
+    let tail=-1;
+    let used=0;
+    let x=seed;
+    let h=0;
+    for t in range(0,rounds){
+        x=roll(x);
+        let key=(x>>8)%size;
+        let old=-1;
+        if values[key]>=0 {old=key;}else{if used==n {old=head;}}
+        if old>=0 {
+            let a=prev[old];
+            let b=next[old];
+            if a<0 {head=b;}else{next[a]=b;}
+            if b<0 {tail=a;}else{prev[b]=a;}
+            if old!=key  {values[old]=-1;}
+            used=used-1;
+        }
+        if values[key]<0 {values[key]=x;born[key]=t;h=fold(h,1);}
+        else {h=fold(h,values[key]);}
+        if tail>=0 {next[tail]=key;}else{head=key;}
+        prev[key]=tail;
+        next[key]=-1;
+        tail=key;
+        used=used+1;
+    }
+    return h;
+}

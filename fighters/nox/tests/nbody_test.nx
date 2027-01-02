@@ -1,0 +1,5 @@
+function test_nbody():void {
+    if run_nbody(1,10,0)!=0x00347cb1 {sys_exit(1);}
+    if run_nbody(9,10,0)!=0x0034cda5 {sys_exit(1);}
+    if run_nbody(2026,10,0)!=0x0037d10c {sys_exit(1);}
+}
