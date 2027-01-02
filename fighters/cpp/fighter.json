@@ -10,20 +10,21 @@
       "name": "GCC",
       "how": "Compiled to machine code by GCC",
       "tools": [
+        "xmake",
         "g++"
       ],
       "version": "g++ --version",
       "says": "g++",
       "fetch": null,
-      "packages": "dpkg-query -W libgmp-dev libgtest-dev libssl-dev nlohmann-json3-dev mold",
+      "packages": "dpkg-query -W libgmp-dev libgtest-dev libssl-dev libpcre2-dev libmimalloc-dev mold xmake && echo glaze v9.1.0",
       "dev": {
         "check": null,
-        "build": "make -sj4 dev CXX=g++",
+        "build": "xmake build",
         "run": "build/dev/arena",
-        "test": "make -sj4 test CXX=g++"
+        "test": "xmake build && build/dev/check --gtest_brief=1"
       },
       "release": {
-        "build": "make -sj4 release CXX=g++",
+        "build": "xmake build released",
         "run": "build/release/arena"
       },
       "ships": [
@@ -34,20 +35,21 @@
       "name": "Clang",
       "how": "Compiled to machine code by Clang and LLVM",
       "tools": [
+        "xmake",
         "clang++"
       ],
       "version": "clang++ --version",
       "says": "clang",
       "fetch": null,
-      "packages": "dpkg-query -W libgmp-dev libgtest-dev libssl-dev nlohmann-json3-dev mold",
+      "packages": "dpkg-query -W libgmp-dev libgtest-dev libssl-dev libpcre2-dev libmimalloc-dev mold xmake && echo glaze v9.1.0",
       "dev": {
         "check": null,
-        "build": "make -sj4 dev CXX=clang++",
+        "build": "CB_CLANG=1 xmake build",
         "run": "build/dev/arena",
-        "test": "make -sj4 test CXX=clang++"
+        "test": "CB_CLANG=1 xmake build && build/dev/check --gtest_brief=1"
       },
       "release": {
-        "build": "make -sj4 release CXX=clang++",
+        "build": "CB_CLANG=1 xmake build released",
         "run": "build/release/arena"
       },
       "ships": [
