@@ -14,11 +14,12 @@ import SpeedLines from '../components/SpeedLines.vue'
 import { useArena } from '../composables/useArena'
 import { useTween } from '../composables/useTween'
 import { link, visit } from '../lib/address'
-import { aboutOf, beltsOf, called, counts, field, find, headline, kitOf, margin, place, reach, seed, shown, slug, team } from '../lib/arena'
+import { aboutOf, beltsOf, beside, called, counts, field, find, headline, kitOf, margin, place, programs, reach, seed, shown, slug, team } from '../lib/arena'
 import { deliver, poster, record, tally } from '../lib/poster'
 import { parcel } from '../lib/packages'
 import { match } from '../lib/score'
 import { quip } from '../lib/showtime'
+import { steer } from '../lib/steer'
 import { calm } from '../lib/storage'
 import type { Fighter } from '../lib/types'
 import type { Token } from '../lib/words'
@@ -88,22 +89,14 @@ const jobs = computed(() => {
 /** The job somebody opened. */
 const job = ref<string | null>(null)
 const detail = ref<InstanceType<typeof JobDetail>>()
-const programs = [...Object.values(data.groups).flat(), ...data.chores]
+const all = programs(data)
 /** The card the open program is on. */
 const cards = ref<HTMLElement>()
 const home = () => cards.value?.querySelector<HTMLElement>('tr.on')?.closest('table') ?? lastCard
 let lastCard: HTMLElement | null = null
 watch(job, () => { lastCard = home() }, { flush: 'post' })
-const beside = (way: number) => programs[(programs.indexOf(job.value ?? '') + way + programs.length) % programs.length]!
-/** Left and right for the program, up and down for the language. In the code the arrows scroll. */
-function steer(e: KeyboardEvent) {
-  const way = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]
-  if (!way || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.target as Element).closest('pre')) return
-  e.preventDefault()
-  e.stopPropagation()
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') job.value = beside(way)
-  else detail.value?.step(way)
-}
+const turn = (way: number) => { job.value = beside(data, job.value!, way) }
+const keys = (e: KeyboardEvent) => steer(e, turn, (way) => detail.value?.step(way))
 const extras = computed(() => {
   const { more } = me.value.skin
   const { source } = me.value
@@ -327,10 +320,10 @@ onBeforeUnmount(() => {
           </tr></tbody>
         </table>
       </div>
-      <SheetDialog class="one-job" :open="!!job" :label="job ?? ''" :from="home" @update:open="job = null" @keydown="steer">
-        <template #title><span :key="job ?? ''">{{ job }} <small>{{ t(`job.${job}` as Token) }}</small></span><i>{{ programs.indexOf(job ?? '') + 1 }} / {{ programs.length }}</i></template>
-        <template #before><button v-if="job" type="button" class="go quiet turn prev" :aria-label="t('page.job.prev', { name: beside(-1) })" @click="job = beside(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L3 12L13 21V15.500L21 21V3L13 8.500Z" /></svg><span>{{ beside(-1) }}</span></button></template>
-        <template #tools><button v-if="job" type="button" class="go quiet turn next" :aria-label="t('page.job.next', { name: beside(1) })" @click="job = beside(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3L21 12L11 21V15.500L3 21V3L11 8.500Z" /></svg><span>{{ beside(1) }}</span></button></template>
+      <SheetDialog class="one-job" :open="!!job" :label="job ?? ''" :from="home" @update:open="job = null" @keydown="keys">
+        <template #title><span :key="job ?? ''">{{ job }} <small>{{ t(`job.${job}` as Token) }}</small></span><i>{{ all.indexOf(job ?? '') + 1 }} / {{ all.length }}</i></template>
+        <template #before><button v-if="job" type="button" class="go quiet turn prev" :aria-label="t('page.job.prev', { name: beside(data, job, -1) })" @click="turn(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L3 12L13 21V15.500L21 21V3L13 8.500Z" /></svg><span>{{ beside(data, job, -1) }}</span></button></template>
+        <template #tools><button v-if="job" type="button" class="go quiet turn next" :aria-label="t('page.job.next', { name: beside(data, job, 1) })" @click="turn(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3L21 12L11 21V15.500L3 21V3L11 8.500Z" /></svg><span>{{ beside(data, job, 1) }}</span></button></template>
         <JobDetail v-if="job" ref="detail" :fighter="me" :job="job" class="roomy" />
       </SheetDialog>
     </template>

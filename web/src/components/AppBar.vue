@@ -9,7 +9,7 @@ const props = defineProps<{ route: Route }>()
 const { data } = useArena()
 /** On a phone the pages and the language live in a panel at the side. On a wide screen they are simply in the bar. */
 const open = defineModel<boolean>('open', { default: false })
-const TABS = ['arena', 'rankings', 'category', 'rules'] as const
+const TABS = ['arena', 'rankings', 'category', 'program', 'rules'] as const
 /** The logo of X, where the group chat is. */
 const X = 'M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z'
 /** Dressed for the office. */
@@ -205,6 +205,8 @@ onBeforeUnmount(() => {
 
 .tongue {
   display: flex;
+  flex: 0 1 auto;
+  min-width: 6.5rem;
   align-items: center;
   gap: .3rem;
   margin-left: auto;
@@ -261,11 +263,9 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-/* Just wider than a phone there is only room for its icon. */
-@media (min-width:42.01rem) and (max-width:75rem) {
+@media (min-width:42.01rem) and (max-width:94rem) {
   .bar {
-    gap: .7rem;
-    padding: 0 .8rem;
+    gap: .95rem;
   }
 
   .bar nav {
@@ -273,7 +273,19 @@ onBeforeUnmount(() => {
   }
 
   .bar nav a {
-    padding: 0 .65rem;
+    padding: 0 .72rem;
+  }
+}
+
+/* Just wider than a phone there is only room for its icon. */
+@media (min-width:42.01rem) and (max-width:79.9rem) {
+  .bar {
+    gap: .7rem;
+    padding: 0 .8rem;
+  }
+
+  .bar nav a {
+    padding: 0 .55rem;
   }
 
   .bar .chat {
@@ -282,7 +294,7 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (min-width:42.01rem) and (max-width:60rem) {
+@media (min-width:42.01rem) and (max-width:72rem) {
   .bar {
     gap: .4rem;
   }
@@ -295,6 +307,7 @@ onBeforeUnmount(() => {
   /* The globe is the whole menu here. */
   .tongue {
     position: relative;
+    min-width: 0;
     padding: .5rem .2rem;
   }
 
@@ -312,14 +325,14 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (min-width:42.01rem) and (max-width:46rem) {
+@media (min-width:42.01rem) and (max-width:50rem) {
   .bar {
     gap: .3rem;
   }
 
   .bar nav a {
-    padding: 0 .28rem;
-    font-size: .8rem;
+    padding: 0 .16rem;
+    font-size: .74rem;
   }
 
   .brand {

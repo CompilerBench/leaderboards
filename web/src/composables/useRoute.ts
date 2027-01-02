@@ -9,7 +9,7 @@ import type { ArenaData } from '../lib/types'
  * How one page becomes the next. The move always says where you are going:
  * enter    into a fighter: its logo grows into the hero while a blade in its colour cuts the page
  * leave    back out: the hero shrinks into its row
- * open     into a category: its row in the list grows into the page, and its name into the headline
+ * open     into a category or a program: its row in the list grows into the page, and its name into the headline
  * shut     back to the list: the same, backwards
  * next/prev  along the ladder: the pages pass each other sideways
  * climb    up to the podium
@@ -25,11 +25,11 @@ export function moveBetween(data: ArenaData, from: Route, to: Route): Move {
     if (at(to.id) === at(from.id)) return 'sort' // the same fighter in another skin
     return at(to.id) > at(from.id) ? 'next' : 'prev'
   }
-  // From one category to the next only the ladder changes. The list of all of them is another page.
-  if (from.page === 'category' && to.page === 'category' && !from.id !== !to.id) return to.id ? 'open' : 'shut'
+  // From one category or program to the next only what is in it changes. The list of all of them is another page.
+  if ((from.page === 'category' || from.page === 'program') && to.page === from.page && !from.id !== !to.id) return to.id ? 'open' : 'shut'
   if (from.page === to.page) return 'sort'
   if (from.page === 'fighter' && (to.page === 'rankings' || to.page === 'category')) return 'leave'
-  return ({ rankings: 'climb', category: 'climb', arena: 'ring', rules: 'flip' } as const)[to.page]
+  return ({ rankings: 'climb', category: 'climb', program: 'climb', arena: 'ring', rules: 'flip' } as const)[to.page]
 }
 
 const NAME = 'champ'
@@ -65,13 +65,14 @@ export function createRoute(data: ArenaData) {
   async function go(to: Route) {
     const from = route.value
     const move = moveBetween(data, from, to)
-    /** The category that opens or shuts. */
-    const tag = move === 'open' && to.page === 'category' ? to.id : move === 'shut' && from.page === 'category' ? from.id : null
+    /** The category or program that opens or shuts. */
+    const inner = move === 'open' ? to : move === 'shut' ? from : null
+    const tag = inner && 'id' in inner ? inner.id : null
     const swap = async () => {
       route.value = to
       await nextTick()
       if (move !== 'sort') window.scrollTo(0, 0)
-      // Back in the list you are where you left: at the row of that category.
+      // Back in the list you are where you left: at its row.
       const row = tag && move === 'shut' ? rowOf(tag) : null
       if (row && row.getBoundingClientRect().bottom > window.innerHeight) row.scrollIntoView({ block: 'center' })
     }
@@ -80,7 +81,7 @@ export function createRoute(data: ArenaData) {
       if (move !== 'sort') document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
       return
     }
-    // The fighter both pages share, or the name of the category. It travels, everything else makes way.
+    // The fighter both pages share, or the name of what opens. It travels, everything else makes way.
     const star = find(data, to.page === 'fighter' ? to.id : from.page === 'fighter' ? from.id : '')?.lang ?? null
     const root = document.documentElement
     root.dataset.move = move

@@ -86,6 +86,15 @@ def corner(data, tag):
     return f"<h1>{escape(roster.WORDS[f'tag.{tag}'])}</h1><p>{escape(roster.WORDS[f'tag.{tag}.about'])}</p><table><tr><th>#</th><th>Language</th><th>Score</th></tr>{rows}</table>"
 
 
+def workout(data, job):
+    """One program for anyone without JavaScript: everybody in their best skin, best first. Nobody times a chore, so there the code counts."""
+    timed = job not in data["chores"]
+    done = [(f, (skin["more"]["jobs"][job][0] if timed else f["source"]["programs"].get(job)) if (skin := f["skins"][0]).get("more") else None) for f in data["fighters"]]
+    rows = "".join(f'<tr><td>{n}</td><td><a href="../../fighter/{f["id"]}/">{escape(f["name"])}</a></td><td>{best:.2f} ms</td></tr>' if timed else f'<tr><td>{n}</td><td><a href="../../fighter/{f["id"]}/">{escape(f["name"])}</a></td><td>{best}</td></tr>'
+                   for n, (f, best) in enumerate(sorted((r for r in done if r[1] is not None), key=lambda r: r[1]), 1))
+    return f"<h1>{job}</h1><p>{escape(roster.WORDS[f'job.{job}'])}</p><table><tr><th>#</th><th>Language</th><th>{roster.WORDS['page.job.warm' if timed else 'page.job.tokens']}</th></tr>{rows}</table>"
+
+
 def shell(path, title, about, text, scripts, up=None, **tags):
     """One page of the game. They differ in what other sites read and in what is there without JavaScript. The script draws the rest."""
     up = "../" * path.count("/") if up is None else up
@@ -145,6 +154,10 @@ def game(measured):
         top, score = rows[0]
         who = f"{top['name']} leads {len(rows)} languages." if score >= 0 and len(rows) > 1 else f"{top['name']} has this one to itself." if len(rows) == 1 else f"{len(rows)} languages, no numbers yet."
         add(f"category/{tag}/", words[f"tag.{tag}"], f"{words[f'tag.{tag}.about']} {who}", corner(data, tag))
+    jobs = [*(job for group in data["groups"].values() for job in group), *data["chores"]]
+    add("program/", words["page.jobs"], words["prog.pitch"], f"<h1>{escape(words['page.jobs'])}</h1><ul>" + "".join(f'<li><a href="{job}/">{job}</a>: {escape(words[f"job.{job}"])}</li>' for job in jobs) + "</ul>")
+    for job in jobs:
+        add(f"program/{job}/", job, f"{words[f'job.{job}'].capitalize()}. Who did it best, and how did they write it?", workout(data, job))
     add("rules/", words["rules.title"], words["rules.pitch"])
     for f in data["fighters"]:
         home = f"fighter/{f['id']}/"
@@ -223,7 +236,7 @@ def render(check=False):
     measured = roster.published()
     files = {SITE / name: text for name, text in site(measured).items()}
     stale = [(path, text) for path, text in (*files.items(), readme(measured)) if not path.exists() or path.read_text() != text]
-    gone = [path for folder in ("category", "fight", "fighter", "rankings", "rules") for path in (SITE / folder).rglob("index.html") if path not in files]
+    gone = [path for folder in ("category", "fight", "fighter", "program", "rankings", "rules") for path in (SITE / folder).rglob("index.html") if path not in files]
     names = [str(path.relative_to(bench.ROOT)) for path, _ in stale] + [f"{path.relative_to(bench.ROOT)} (nobody needs it any more)" for path in gone]
     some = ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
     if not check:
