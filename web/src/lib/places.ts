@@ -1,7 +1,7 @@
 import { recall } from './storage'
 
 /** Their names are the stage.N tokens in src/words. */
-export const STAGES = [0, 1, 2, 3] as const
+export const STAGES = [0, 1, 2, 3, 4] as const
 
 /** Any stage but this one. */
 export const elsewhere = (stage: number) => (stage + 1 + Math.floor(Math.random() * (STAGES.length - 1))) % STAGES.length

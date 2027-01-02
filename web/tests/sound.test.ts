@@ -17,11 +17,13 @@ import type { Defense } from '../src/motion/moves'
 import { theme } from '../src/audio/theme'
 import { babble, syllables, voice } from '../src/audio/voice'
 import { TRACKS } from '../src/audio/tracks'
+import { STAGES } from '../src/lib/places'
 import { published } from './page'
 
 describe('songs', () => {
   test('there is one per stage, and every note fits its bar and has a player', () => {
-    expect(SONGS).toHaveLength(4)
+    expect(SONGS.map((s) => s.file)).toEqual(TRACKS.map((s) => s.file))
+    expect(SONGS).toHaveLength(STAGES.length)
     for (const song of SONGS) {
       expect(song.climax).toBeLessThan(song.bars)
       for (let n = 0; n < song.bars; n++) {

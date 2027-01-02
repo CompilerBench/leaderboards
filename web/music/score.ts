@@ -17,6 +17,10 @@ export interface Song extends Track {
   /** 0 is straight. 0.2 pushes every second step late by a fifth of a step. */
   swing: number
   room: { secs: number; bright: number }
+  /** Turns the whole song up, for one that comes out quieter than the others. */
+  loud?: number
+  /** How far everything but the drums ducks under the kick in this bar, from 0 to 1. */
+  pump?: (n: number) => number
   bar: (n: number) => Note[]
 }
 

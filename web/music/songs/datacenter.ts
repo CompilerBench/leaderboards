@@ -3,61 +3,62 @@ import type { Note, Song } from '../score'
 import { TRACKS } from '../../src/audio/tracks'
 
 /**
- * Seven beats to the bar, and the tune is a hex dump: D E A D B E E F.
- * The bass spells the same word eight times slower, one letter a bar.
- * CAFE gives the chords of the second half, FACADE sits on top, and C0FFEE is the break (0 is a rest).
+ * Big room EDM in E major: verse, build-up, drop, breakdown, drop.
+ * 0xDEADBEEF is the rhythm of the plucks: in binary it is 32 steps, two bars, and every one is a note.
+ * It is not the tune. The letters D E F A B are most of a Japanese scale, and that song already lives in the dojo.
  */
-const WORD = ['D', 'E', 'A', 'D', 'B', 'E', 'E', 'F']
-const DUMP = 'D4:2 E4:2 A4:2 D5:2 B4:2 E4:1 E4:1 F4:2'
-const COFFEE = 'C5:3 .:1 F5:2 F5:2 E5:3 E5:3'
-const CAFE: [root: string, notes: string][] = [['C2', 'C4 E4 G4'], ['A1', 'C4 E4 A4'], ['F1', 'C4 F4 A4'], ['E2', 'B3 E4 G4']]
-const FACADE = ['C5:8 A4:6', 'F5:8 E5:6', 'F4:4 A4:4 C5:6', 'A4:4 D5:4 E5:6', 'C5:4 A5:4 F5:6', 'E5:14', 'B4:4 E5:4 D5:6', 'E5:8 B4:6']
-
-/** 0xDEADBEEF in binary runs across the bar lines. Ones tick a relay, zeros kick. */
 const BITS = (0xdeadbeef).toString(2)
-const bits = (n: number, want: string, mark: string) => Array.from({ length: 14 }, (_, i) => (BITS[(n * 14 + i) % 32] === want ? mark : '.')).join('')
+const on = (root: string, notes: string) => ({ root: midi(root), notes: notes.split(' ').map(midi) })
+const LOOP = [on('C#2', 'G#3 C#4 E4'), on('A1', 'A3 C#4 E4'), on('E2', 'G#3 B3 E4'), on('B1', 'F#3 B3 D#4')]
+/** Three, three, two: the hook everybody jumps to. */
+const HOOK = [
+  'G#5:3 G#5:3 F#5:2 E5:2 F#5:3 G#5:3', 'B5:3 B5:3 G#5:2 E5:8', 'E5:3 E5:3 F#5:2 G#5:2 F#5:3 E5:3', 'C#5:3 E5:3 G#5:2 F#5:8',
+  'B5:3 B5:3 G#5:2 F#5:2 G#5:3 B5:3', 'C#6:3 B5:3 G#5:2 B5:8', 'F#5:3 F#5:3 G#5:2 F#5:2 E5:3 F#5:3', 'B5:3 C#6:3 B5:2 F#5:8',
+]
+const VERSE = ['G#4:6 B4:6 C#5:4', 'B4:12 G#4:4', 'E5:6 C#5:6 B4:4', 'C#5:12 .:4', 'B4:6 E5:6 G#5:4', 'F#5:8 E5:8', 'F#5:6 E5:6 D#5:4', 'F#5:16']
 
-function rack(n: number): Note[] {
+/** Ones play, and climb through the chord as they go. */
+function plucks({ notes }: (typeof LOOP)[number], n: number, vel: number): Note[] {
+  const ladder = [...notes, notes[0]! + 12, notes[1]! + 12]
+  let step = 0
+  return Array.from(BITS.slice((n % 2) * 16, (n % 2) * 16 + 16)).flatMap((bit, at): Note[] => (bit === '1' ? [{ at, inst: 'pluck', midi: ladder[step++ % 5]! + 12, len: 1, vel: vel * (at % 4 ? 0.75 : 1) }] : []))
+}
+const four = (n: number): Note[] => [...hits('kick', n % 8 === 7 ? 'X...X...X...X.X.' : 'X...X...X...X...'), ...hits('clap', '....X.......X...', 0.9), ...hits('ohat', '..X...X...X...X.', 0.9)]
+/** The bass stays out of the way of the kick, and answers it. */
+const bass = (root: number, vel: number): Note[] => [2, 3, 6, 7, 10, 11, 14, 15].map((at) => ({ at, inst: 'bass', midi: root, len: 0.9, vel: vel * (at % 2 ? 0.75 : 1) }))
+
+function drop(n: number): Note[] {
+  const i = n % 8
+  const c = LOOP[i >> 1]!
   return [
-    ...hits('relay', bits(n, '1', 'x')), ...hits('kick', bits(n, '0', 'x'), 0.85), ...hits('kick', 'X'),
-    ...hits('snare', n % 4 === 3 ? '........X.xoxX' : '........X.....', 0.95), ...hits('disk', n % 2 ? '..........x...' : '....x.........'),
-    ...hot(hits('hat', 'XoxoXoxoXoxoxo')), ...hot(hits('clap', '....x.......x.', 0.7)), ...(n % 8 === 0 ? hits('crash', 'x') : []),
+    ...four(n), ...hits('hat', 'xoxoxoxoxoxoxoxo', 0.8), ...(i % 4 === 0 ? hits('crash', 'X') : []), ...bass(c.root, 1),
+    ...line('saw', HOOK[i]!, 1), ...up(line('saw', HOOK[i]!, 0.55), -12), ...chord('saw', c.notes, 'X..X..X.X..X..X.', 2.4, 0.5), ...chord('pad', c.notes.map((x) => x + 12), 'x', 15.8, 0.6),
+    ...(n >= 24 ? plucks(c, n, 0.6) : []),
+    ...hot(up(line('saw', HOOK[i]!, 0.5), 12)), ...hot(hits('ride', 'x.x.x.x.x.x.x.x.')), ...hot(hits('snare', i === 7 ? 'x.x.x.x.xxxxXXXX' : '....x..o....x.oo', 0.7)), ...hot(plucks(c, n + 1, 0.5)),
   ]
 }
-const growl = (root: number, vel = 0.9): Note[] => [
-  { at: 0, inst: 'growl', midi: root, len: 3, vel }, { at: 4, inst: 'growl', midi: root, len: 1, vel }, { at: 5.5, inst: 'growl', midi: root + 12, len: 1, vel: vel * 0.8 },
-  { at: 8, inst: 'growl', midi: root, len: 3.5, vel }, { at: 12, inst: 'growl', midi: root + 7, len: 1.6, vel: vel * 0.8 },
-]
 
 export const datacenter: Song = {
-  ...TRACKS[2], swing: 0,
-  room: { secs: 1.7, bright: 0.85 },
+  ...TRACKS[2], swing: 0, loud: 1.35,
+  room: { secs: 1.8, bright: 0.85 },
+  // Nothing to duck under while the kick is out.
+  pump: (n) => (n === 7 ? 0.35 : n >= 16 && n < 20 ? 0 : n === 23 ? 0.35 : 0.82),
   bar(n) {
     const i = n % 8
-    const drone = n % 2 ? [] : hits('fan', 'x', 0.8, 38).map((x) => ({ ...x, len: 28 }))
-    // The last eight bars repeat the first, with the choir reading the word aloud.
-    if (n < 8 || n >= 24) {
-      const root = midi(`${WORD[i]!}${'AB'.includes(WORD[i]!) ? 1 : 2}`)
-      return [
-        ...rack(n), ...drone, ...growl(root), ...line('piano', DUMP, 0.9),
-        ...(n >= 24 ? [...up(line('celesta', DUMP, 0.6), 12), ...chord('choir', [root + 24, root + 36], 'x', 13.5, 0.75)] : []),
-        ...(i % 2 ? line('modem', '.:10 D5:1 A5:1 E5:1 B5:1', 0.7) : []), ...hot(chord('chug', [root + 12], 'X.xxX.xxX.xxXx', 0.8, 0.9)),
-      ]
-    }
-    if (n < 16) {
-      const [root, notes] = CAFE[i >> 1]!
-      const above = notes.split(' ').map(midi)
-      return [
-        ...rack(n), ...growl(midi(root)), ...line('brass', FACADE[i]!, 1), ...up(line('strings', FACADE[i]!, 0.7), 12),
-        ...chord('choir', above, 'x', 13.8, 0.65), ...line('piano', DUMP, 0.5), ...chord('chug', [midi(root) + 12], 'x..xx..xx..xx.', 0.8, 0.75),
-        ...hot(line('guitar', `${root}:8 ${root}:6`, 0.8)), ...(i % 4 === 0 ? hits('gong', 'o') : []),
-      ]
-    }
+    if ((n >= 8 && n < 16) || n >= 24) return drop(n)
+    const c = LOOP[i >> 1]!
+    // Both ways into a drop: the snare gets twice as fast, the same note climbs, and then a beat of nothing.
+    const build: Note[] = i < 6 ? [] : [
+      ...hits('snare', i === 6 ? 'x.x.x.x.x.x.x.x.' : 'xxxxxxxxXXXX....', 0.8), ...line('saw', i === 6 ? 'F#4:2 F#4:2 F#4:2 F#4:2 B4:2 B4:2 B4:2 B4:2' : 'F#5:1 F#5:1 F#5:1 F#5:1 F#5:1 F#5:1 F#5:1 F#5:1 B5:1 B5:1 B5:1 B5:1 .:4', 0.5),
+      ...(i === 7 ? hits('rise', '....X') : []),
+    ]
+    if (n < 8) return [
+      ...(i < 7 ? four(n) : []), ...(i < 7 ? bass(c.root, 0.75) : []), ...plucks(c, n, 1), ...chord('pad', c.notes, 'x', i === 7 ? 11.5 : 15.8, 0.75), ...line('saw', VERSE[i]!.replace('F#5:16', 'F#5:12 .:4'), 0.5),
+      ...(n === 0 ? hits('crash', 'X') : []), ...hot(hits('hat', i === 7 ? '' : 'xoxxxoxxxoxxxoxx')), ...hot(hits('ride', i === 7 ? '' : '..x...x...x...x.')), ...build,
+    ]
     return [
-      ...drone, ...line('celesta', COFFEE, 0.85), ...(i > 1 ? up(line('piano', COFFEE, 0.6), -12) : []), ...hits('relay', bits(n, '1', 'o')),
-      ...(i % 2 ? hits('disk', 'x...x..x..x...') : line('modem', 'C5:1 F5:1 F5:1 E5:1 E5:1 .:9', 0.8)),
-      ...(i > 3 ? [...hits('kick', 'X.....x.X.....'), ...chord('hum', [midi(CAFE[i - 4]![0]) + 24], 'x', 13.8, 0.9)] : []),
-      ...(i === 7 ? [...hits('snare', 'oooooxxxxxXXXX', 0.8), ...hits('rise', '......X')] : []),
+      ...chord('pad', [...c.notes, c.notes[0]! + 12], 'x', i === 7 ? 11.5 : 15.8, 0.9), ...hits('sub', i === 7 ? '' : 'x', 0.7, c.root + 12).map((x) => ({ ...x, len: 15 })), ...line('vibes', VERSE[i]!, 0.9),
+      ...(i > 1 ? plucks(c, n, 0.35 + i * 0.08) : []), ...(i > 3 && i < 7 ? hits('kick', 'X...X...X...X...', 0.8) : []), ...(i > 3 && i < 7 ? hits('clap', '....x.......x...', 0.7) : []), ...build,
     ]
   },
 }

@@ -105,13 +105,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', press))
   }
 
   .controls > button {
-    padding-inline: .8rem;
-    font-size: .82rem;
+    padding-inline: .7rem;
+    font-size: .8rem;
   }
 
   .controls .fight {
-    min-width: 7.5rem;
-    padding-inline: 1rem;
+    min-width: 6.4rem;
+    padding-inline: .8rem;
     font-size: 1rem;
   }
 
@@ -130,11 +130,22 @@ onBeforeUnmount(() => document.removeEventListener('keydown', press))
   }
 
   .controls .stages button {
-    width: 3.5rem;
+    width: 3.05rem;
   }
 
   .controls .stages span {
     font-size: .5rem;
+  }
+}
+
+@media (min-width:76.01rem) and (max-width:80rem) {
+  :root .controls > button {
+    padding-inline: .5rem;
+    font-size: .74rem;
+  }
+
+  .controls .fight {
+    min-width: 0;
   }
 }
 

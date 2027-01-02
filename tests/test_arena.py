@@ -528,11 +528,13 @@ class PageTests(unittest.TestCase):
         self.assertEqual(re.findall(r"url\((.*?)\)", page.BAR), [f"assets/{page.FONTS[1]}.woff2"])
         # It wears the colours of whichever stage was drawn, so the real bar takes over without a flash.
         css, early = (bench.ROOT / "web/src/styles/arena.css").read_text(), page.colors()
-        for n in range(4):
+        stages = re.findall(r':root\[data-stage="(\d)"\]', css)
+        self.assertEqual(len(stages), 5)
+        for n in stages:
             stage, mine = css.split(f':root[data-stage="{n}"] {{')[1].split("}")[0], early.split(f'[data-stage="{n}"]{{')[1].split("}")[0]
             for color in set(re.findall(r"var\(--(\w+)\)", page.BAR)):
                 self.assertIn(re.search(rf"--{color}: #\w+", stage)[0], mine.split(";"))
-        self.assertLess(len(early), 512)
+        self.assertLess(len(early), 128 * len(stages))  # every page carries it, so a stage may not take more
 
     @built
     def test_a_shared_link_has_a_preview(self):

@@ -88,7 +88,7 @@ Sound is off until a visitor turns it on. Before that the page creates no audio
 and loads no recording. The code that makes the noise is a file of its own, `docs/assets/sound.js`. Each stage has one song in two files that run in step:
 the song, and the extra players who join during a fight.
 
-    pnpm music                  # record all four songs
+    pnpm music                  # record all five songs
     pnpm music dojo --levels    # one song, with each player's level printed
 
 Recording needs a Mac with GarageBand's sound library, Swift and ffmpeg. Nobody

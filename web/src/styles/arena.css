@@ -169,6 +169,30 @@
   --code-sign: #8fb0b6;
 }
 
+:root[data-stage="4"] {
+  --bg: #08170f;
+  --card: #10261a;
+  --ink: #dff0e0;
+  --muted: #9dbba3;
+  --border: #264933;
+  --teal: #7fe05c;
+  --mouse: #7fe05c;
+  --hot: #ffb45f;
+  --btn: #1d7a3c;
+  --glow: #1d8a46;
+  --btn-ink: #f2fff0;
+  --code-bg: #050f0a;
+  --code-ink: #d9ecdb;
+  --code-note: #719780;
+  --code-text: #ffc07f;
+  --code-number: #cdb2ff;
+  --code-word: #7fe05c;
+  --code-kind: #74d9e8;
+  --code-call: #f3e57c;
+  --code-fixed: #ff9a8a;
+  --code-sign: #90b39a;
+}
+
 .sr {
   position: absolute;
   width: 1px;
