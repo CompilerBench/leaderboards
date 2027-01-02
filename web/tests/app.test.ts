@@ -479,7 +479,7 @@ test('a pop-up shares its class with nothing else, so its frame stays its own', 
   expect(users).toEqual(['SheetDialog.vue'])
 })
 
-test('all 24 programs open, with the code, and only the timed ones with numbers', async () => {
+test('all 24 programs open, with the code, and only the timed ones with times', async () => {
   const [timed, chore] = [Object.values(raw.groups).flat()[0]!, raw.chores[0]!]
   const shelf = window as { CompilerBenchCode?: unknown }
   shelf.CompilerBenchCode = { [one]: Object.fromEntries([timed, chore].map((job) => [job, { path: `jobs/${job}.x`, code: [[1, '// note'], [0, `\nreturn ${job} 42`]] }])) }
@@ -487,14 +487,46 @@ test('all 24 programs open, with the code, and only the timed ones with numbers'
   await visit(`#/fighter/${one}`)
   const rows = all('.workout tbody button')
   expect(rows.map((b) => b.textContent)).toEqual([...Object.values(raw.groups).flat(), ...raw.chores])
-  for (const [job, readings] of [[timed, 3], [chore, 0]] as const) {
+  for (const [job, readings] of [[timed, 5], [chore, 2]] as const) {
     rows.find((b) => b.textContent === job)!.click()
     await vi.advanceTimersByTimeAsync(20)
     expect($('dialog[open] pre').textContent).toBe(`// note\nreturn ${job} 42`)
     expect($('dialog[open] pre .note').textContent).toBe('// note')
     expect(all('dialog[open] .readings button')).toHaveLength(readings)
     expect(all('dialog[open] li')).toHaveLength(raw.fighters.filter((f) => f.skins.some((k) => k.more)).length)
+    const names = () => all('dialog[open] li b').map((b) => b.textContent!)
+    const before = names()
+    await click('dialog[open] .readings .name')
+    expect(names()).toEqual(before.toSorted((a, b) => a.localeCompare(b, 'en')))
+    await click('dialog[open] .readings button')
+    expect(names()).toEqual(before)
     await click('dialog[open] .shut')
   }
   delete shelf.CompilerBenchCode
+})
+
+test('in an open program the arrows go to the next program and the next language', async () => {
+  const programs = [...Object.values(raw.groups).flat(), ...raw.chores]
+  const press = async (key: string, on = 'dialog[open]') => {
+    $(on).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    await vi.advanceTimersByTimeAsync(20)
+  }
+  const [title, author] = [() => text('dialog[open] h2')!.split(' ')[0], () => text('dialog[open] .source b')]
+  open()
+  await visit(`#/fighter/${one}`)
+  await click('.workout tbody button')
+  await vi.advanceTimersByTimeAsync(20)
+  const names = all('dialog[open] li b').map((b) => b.textContent)
+  const at = names.indexOf(author()!)
+  await press('ArrowDown')
+  expect(author()).toBe(names[(at + 1) % names.length])
+  await click('dialog[open] .step button')
+  expect(author()).toBe(names[at])
+  await press('ArrowDown')
+  const who = author()
+  await press('ArrowLeft')
+  expect([title(), author()]).toEqual([programs.at(-1), who])
+  await press('ArrowRight')
+  await click('dialog[open] .turn button:last-of-type')
+  expect([title(), author()]).toEqual([programs[1], who])
 })

@@ -402,6 +402,14 @@ class PageTests(unittest.TestCase):
                     self.assertEqual("".join(words for _, words in job["code"]).strip("\n"), (bench.HOME / lang / job["path"]).read_text().strip("\n"))
         self.assertIn("base64", snippets.scripts()["java.js"])
 
+    def test_a_program_is_counted_the_way_the_language_is(self):
+        files = code.sources(bench.HOME / "go")
+        counts = snippets.counts("go")
+        self.assertEqual(set(counts), {*bench.JOBS, *bench.CHORES})
+        self.assertEqual(counts["mix"], len(code.tokens(code.bare(snippets.program("go", "mix")))))
+        self.assertLess(sum(counts.values()), code.measure(bench.HOME / "go")["tokens"])
+        self.assertGreater(len(files), len(counts))
+
     def test_every_measured_stat_has_all_its_parts(self):
         for ident, six in roster.results(MEASURED)["parts"].items():
             for row, (axis, parts) in zip(six, roster.AXES.items(), strict=True):

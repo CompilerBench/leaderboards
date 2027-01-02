@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 import statistics
 
-from engine import bench, code, look, numbers, score
+from engine import bench, code, look, numbers, score, snippets
 
 REPO = "https://github.com/CompilerBench/leaderboards"
 JOIN = f"{REPO}/blob/main/CONTRIBUTING.md"
@@ -145,7 +145,7 @@ def data(measured):
         if its["logo"]:
             fighter["logo"] = its["logo"]
         if lang in measured["code"]:
-            fighter["source"] = {key: measured["code"][lang][key] for key in ("tokens", "lines", "bytes", "gzip", "changes")}
+            fighter["source"] = {key: measured["code"][lang][key] for key in ("tokens", "lines", "bytes", "gzip", "changes")} | {"programs": snippets.counts(lang)}
         fighters.append(fighter)
     # A rival may be on its way still. Those lines wait.
     rivals = {pair: sides for its in looks.values() for pair, sides in its["rivals"].items() if set(sides) <= {f["id"] for f in fighters}}

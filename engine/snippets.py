@@ -4,6 +4,7 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 import re
+import sys
 
 from engine import bench, code
 from engine.filetypes import SYNTAX
@@ -31,6 +32,17 @@ def pieces(path):
         out += [[PLAIN, source[at:m.start()]], [TEXT if m["keep"] else COMMENT, m[0]]]
         at = m.end()
     return [p for p in [*out, [PLAIN, source[at:]]] if p[1]]
+
+
+@lru_cache
+def counts(lang):
+    """{program: tokens}, counted the way Expressiveness counts them. What programs share, such as the main file, is in none of them."""
+    files = {job: program(lang, job) for job in PROGRAMS}
+    try:
+        return {job: len(code.tokens(code.bare(path))) for job, path in files.items() if path}
+    except OSError as error:  # the token table comes from the network once
+        print(f"{lang}: no tokens per program on its page, because the token table could not be had: {error}", file=sys.stderr)
+        return {}
 
 
 @lru_cache

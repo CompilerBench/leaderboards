@@ -70,7 +70,7 @@ export interface RawSkin {
   parts?: (number[] | null)[]
   more?: More
 }
-export interface Source { tokens: number; lines: number; bytes: number; gzip: number; changes: Record<string, number> }
+export interface Source { tokens: number; lines: number; bytes: number; gzip: number; changes: Record<string, number>; /** Tokens of each program that has a file of its own. */ programs: Record<string, number> }
 
 interface Language {
   id: string

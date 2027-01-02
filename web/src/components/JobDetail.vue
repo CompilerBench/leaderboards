@@ -1,89 +1,134 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import { useArena } from '../composables/useArena'
 import { ratio, shown } from '../lib/arena'
+import { morph } from '../lib/morph'
 import { paint, program } from '../lib/source'
 import type { Program } from '../lib/source'
-import { copy } from '../lib/storage'
-import type { Fighter } from '../lib/types'
-import { t } from '../lib/words'
+import { calm } from '../lib/storage'
+import type { Fighter, Unit } from '../lib/types'
+import { count, decimal, t } from '../lib/words'
 import LogoMark from './LogoMark.vue'
 
 /** One job: how everybody did at it, and how they wrote it. */
 const props = defineProps<{ fighter: Fighter; job: string }>()
 const { data } = useArena()
-const READINGS = [{ at: 0, unit: 'ms', name: 'page.job.warm' }, { at: 2, unit: 'ms', name: 'page.job.first' }, { at: 1, unit: 'MiB', name: 'page.job.memory' }] as const
-const reading = shallowRef<(typeof READINGS)[number]>(READINGS[0])
+/** GitHub's own mark. */
+const OCTOCAT = 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'
+const TOKENS = { at: -1, unit: 'tokens', name: 'page.job.tokens' } as const
+const READINGS = [{ at: 0, unit: 'ms', name: 'page.job.warm' }, { at: 2, unit: 'ms', name: 'page.job.first' }, { at: 1, unit: 'MiB', name: 'page.job.memory' }, TOKENS] as const
+const chosen = shallowRef<(typeof READINGS)[number]>(READINGS[0])
 /** Whose code is on the right. */
 const author = shallowRef(props.fighter)
 const list = ref<HTMLElement>()
 const source = shallowRef<Program | null>(null)
 const ready = ref(false)
-const copied = ref(false)
+const code = ref<HTMLElement>()
+const ghosts = ref<HTMLElement>()
+const id = useId()
 
-/** Four programs only have to be right. They have code, and no numbers. */
+/** Four programs only have to be right. Only their code is counted. */
 const timed = computed(() => !data.chores.includes(props.job))
+const reading = computed(() => (timed.value ? chosen.value : TOKENS))
 /** Everybody's best skin, and this page's own. */
 const field = computed(() => data.fighters.map((f) => (f.lang === props.fighter.lang ? props.fighter : f)).filter((f) => f.skin.more))
-const value = (f: Fighter, at: number) => f.skin.more!.jobs[props.job]![at]!
-const order = (at: number) => field.value.toSorted((a, b) => value(a, at) - value(b, at))
+/** Infinity when its code for this job can't be told from the rest. */
+const value = (f: Fighter, at: number) => (at < 0 ? f.source?.programs[props.job] ?? Infinity : f.skin.more!.jobs[props.job]![at]!)
+/** Half the field can be within a tenth of a millisecond, so short times get one more digit here. */
+const said = (n: number, unit: Unit) => (n === Infinity ? '–' : unit === 'tokens' ? count(n) : unit === 'ms' && n < 10 ? `${decimal(n, 2)} ms` : shown(n, unit))
+/** By name, instead of by the number. */
+const named = ref(false)
+/** Equal numbers share a place. */
+const ranks = (at: number) => {
+  const all = field.value.map((f) => ({ f, n: value(f, at) })).toSorted((a, b) => a.n - b.n)
+  return all.map((r) => ({ ...r, nth: all.findIndex((o) => o.n === r.n) + 1, times: r.n / all[0]!.n }))
+}
 const rows = computed(() => {
-  if (!timed.value) return field.value.map((f) => ({ f, value: '', fill: 0 }))
-  const all = order(reading.value.at)
-  const best = value(all[0]!, reading.value.at)
+  const all = ranks(reading.value.at)
+  if (named.value) all.sort((a, b) => a.f.name.localeCompare(b.f.name, 'en'))
   // The same scale as on the page: a tenth of the best is half a bar.
-  return all.map((f) => ({ f, value: shown(value(f, reading.value.at), reading.value.unit), fill: Math.max(0.02, 1 - Math.log10(value(f, reading.value.at) / best) / 2) }))
+  return all.map((r) => ({ ...r, value: said(r.n, reading.value.unit), fill: r.n === Infinity ? 0 : Math.max(0.02, 1 - Math.log10(r.times) / 2) }))
 })
-const readings = computed(() => (timed.value ? READINGS : []).map((r) => {
-  const all = order(r.at)
-  const times = value(props.fighter, r.at) / value(all[0]!, r.at)
-  return { ...r, r, value: shown(value(props.fighter, r.at), r.unit), nth: all.indexOf(props.fighter) + 1, note: times === 1 ? t('rank.best') : t('rank.behind', { times: ratio(times) }) }
+const readings = computed(() => (timed.value ? READINGS : [TOKENS]).map((r) => {
+  const { n, nth, times } = ranks(r.at).find((o) => o.f === props.fighter)!
+  return { ...r, r, value: said(n, r.unit), nth, known: n !== Infinity, note: times === 1 ? t('rank.best') : t('rank.behind', { times: ratio(times) }) }
 }))
+function sort(by: (typeof READINGS)[number] | null) {
+  named.value = !by
+  if (by && timed.value) chosen.value = by
+}
 const painted = computed(() => (source.value ? paint(source.value.code) : []))
 const lines = computed(() => source.value?.code.map(([, text]) => text).join('').trimEnd().split('\n').length ?? 0)
 const link = computed(() => (author.value.code && source.value ? `${author.value.code.replace('/tree/', '/blob/')}/${source.value.path}` : author.value.code))
 
 watch([author, () => props.job], async ([f, job]) => {
-  ready.value = copied.value = false
   const found = await program(f.lang, job)
   if (author.value !== f || props.job !== job) return
-  source.value = found
-  ready.value = true
+  const change = () => {
+    source.value = found
+    ready.value = true
+    return nextTick()
+  }
+  if (found && code.value && ghosts.value) await morph(code.value, ghosts.value, change)
+  else await change()
 }, { immediate: true })
 watch(() => props.fighter, (f) => { author.value = f })
 
-/** The list opens where this language stands. */
-async function home() {
-  await nextTick()
-  const mine = list.value?.querySelector<HTMLElement>('.me')
+/** The list shows where the language stands whose code is open. */
+function home() {
+  const mine = list.value?.querySelector<HTMLElement>('[aria-pressed=true]')?.parentElement
   if (mine) list.value!.scrollTop = mine.offsetTop - list.value!.clientHeight / 2 + mine.offsetHeight / 2
 }
 onMounted(home)
-watch([reading, () => props.job], home)
-
-async function take() {
-  copied.value = await copy(source.value!.code.map(([, text]) => text).join(''))
+/** The code of whoever is above or below in the list. */
+async function step(way: number) {
+  const all = rows.value
+  author.value = all[(all.findIndex((r) => r.f === author.value) + way + all.length) % all.length]!.f
+  await nextTick()
+  const [box, mine] = [list.value!, list.value!.querySelector('[aria-pressed=true]')!.parentElement!]
+  // No further than it has to go.
+  box.scrollTop = Math.max(mine.offsetTop + mine.offsetHeight - box.clientHeight, Math.min(box.scrollTop, mine.offsetTop))
 }
+defineExpose({ step })
+/** Everybody slides from where they were to where they are now. Whoever was out of sight comes in from the edge. */
+watch([reading, named, () => props.job], async () => {
+  const box = list.value
+  if (!box) return
+  const place = () => new Map([...box.children].map((li) => [li, li.getBoundingClientRect().top]))
+  const before = place()
+  await nextTick()
+  home()
+  if (calm()) return
+  const room = box.clientHeight
+  for (const [li, now] of place()) {
+    const way = Math.max(-room, Math.min(room, (before.get(li) ?? now) - now))
+    if (way) li.animate?.([{ transform: `translateY(${way}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+  }
+})
 </script>
 
 <template>
   <div class="job" :style="{ '--c': fighter.color }">
     <div class="field">
-      <div v-if="timed" class="readings" role="group" :aria-label="t('page.job.field')">
-        <button v-for="r in readings" :key="r.at" type="button" :aria-pressed="reading === r.r" @click="reading = r.r"><small>{{ t(r.name) }}</small><b>{{ r.value }}</b><small><span>#{{ r.nth }} ·</span> <span>{{ r.note }}</span></small></button>
+      <p v-if="!timed" class="untimed">{{ t('page.job.untimed') }}</p>
+      <p :id="`${id}sort`" class="by">{{ t('page.job.sort') }}</p>
+      <div class="readings" :class="{ one: !timed }" role="group" :aria-labelledby="`${id}sort`">
+        <button v-for="r in readings" :key="r.at" type="button" :aria-pressed="reading === r.r && !named" :class="{ shown: reading === r.r }" @click="sort(r.r)"><small>{{ t(r.name) }}</small><b>{{ r.value }}</b><small v-if="r.known"><span>#{{ r.nth }} ·</span> <span>{{ r.note }}</span></small></button>
+        <button type="button" class="name" :aria-pressed="named" @click="sort(null)"><small>{{ t('page.job.name') }}</small><b>A–Z</b></button>
       </div>
-      <p v-else class="untimed">{{ t('page.job.untimed') }}</p>
-      <ol ref="list" :class="{ plain: !timed }" :aria-label="t('page.job.field')">
-        <li v-for="(r, n) in rows" :key="r.f.id" :class="{ me: r.f === fighter }" :style="{ '--c': r.f.color }">
-          <button type="button" :aria-pressed="author === r.f" :title="t('page.job.read', { name: r.f.name })" @click="author = r.f"><i v-if="timed">{{ n + 1 }}</i><LogoMark :fighter="r.f" :data-face="null" /><b>{{ r.f.name }}</b><template v-if="timed"><span class="meter"><s :style="{ transform: `scaleX(${r.fill})` }" /></span><em>{{ r.value }}</em></template></button>
+      <ol ref="list" :aria-label="t('page.job.field')">
+        <li v-for="r in rows" :key="r.f.id" :class="{ me: r.f === fighter }" :style="{ '--c': r.f.color }">
+          <button type="button" :aria-pressed="author === r.f" :title="t('page.job.read', { name: r.f.name })" @click="author = r.f"><i>{{ r.n === Infinity ? '' : r.nth }}</i><LogoMark :fighter="r.f" :data-face="null" /><b>{{ r.f.name }}</b><span class="meter"><s :style="{ transform: `scaleX(${r.fill})` }" /></span><em>{{ r.value }}</em></button>
         </li>
       </ol>
     </div>
     <div class="source" :style="{ '--c': author.color }">
-      <p><LogoMark :fighter="author" :data-face="null" /><b>{{ author.name }}</b><span v-if="source">{{ source.path }} · {{ t('page.job.lines', { n: lines }) }}</span>
-        <button v-if="source" type="button" @click="take">{{ t(copied ? 'page.job.copied' : 'page.job.copy') }}</button><a v-if="link" :href="link" target="_blank" rel="noopener">GitHub ↗</a></p>
-      <pre v-if="source" :key="`${author.id} ${job}`" tabindex="0" :aria-label="t('page.job.read', { name: author.name })"><code><span v-for="([as, text], n) in painted" :key="n" :class="as || undefined">{{ text }}</span></code></pre>
+      <p><LogoMark :key="author.id" :fighter="author" :data-face="null" /><b :key="author.id">{{ author.name }}</b><span v-if="source" :key="source.path" class="file">{{ source.path }} · {{ t('page.job.lines', { n: lines }) }}</span>
+        <span class="step"><button v-for="[way, name] in ([[-1, 'page.job.up'], [1, 'page.job.down']] as const)" :key="way" type="button" :aria-label="t(name)" :title="t(name)" @click="step(way)"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="way < 0 ? 'M5 15L12 8L19 15' : 'M5 9L12 16L19 9'" /></svg></button></span>
+        <a v-if="link" class="hub" :href="link" target="_blank" rel="noopener" :aria-label="t('page.job.github', { name: author.name })" :title="t('page.job.github', { name: author.name })"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="OCTOCAT" /></svg></a></p>
+      <pre v-if="source" ref="code" tabindex="0" :aria-label="t('page.job.read', { name: author.name })"><code><template v-for="([as, text], n) in painted" :key="n"><template v-if="!text.trim()">{{ text }}</template><span v-else :class="as || undefined">{{ text }}</span></template></code></pre>
       <p v-else-if="ready" class="none">{{ t('page.job.shared', { name: author.name }) }}</p>
+      <div ref="ghosts" class="ghosts" aria-hidden="true" />
     </div>
   </div>
 </template>
@@ -92,7 +137,7 @@ async function take() {
 .job {
   --tall: min(34rem, 62dvh);
   display: grid;
-  grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 29rem) minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -106,7 +151,7 @@ async function take() {
 
 .job .readings {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
   gap: .4rem;
   margin-bottom: .5rem;
 }
@@ -209,13 +254,20 @@ async function take() {
 }
 
 .job .source {
+  --bar: 2.9rem;
+  position: relative;
   border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border));
   border-radius: .6rem;
   background: #0c0a13;
   overflow: hidden;
 }
 
+.job .source p:first-child {
+  height: var(--bar);
+}
+
 .job .source p {
+  flex: none;
   display: flex;
   align-items: center;
   gap: .6rem;
@@ -229,7 +281,7 @@ async function take() {
   font: 800 1rem/1 var(--shout);
 }
 
-.job .source p span {
+.job .source .file {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -243,14 +295,31 @@ async function take() {
   height: 1.6rem;
 }
 
-.job .source p button {
-  min-height: 0;
-  padding: .25rem .6rem;
+.job .step {
+  display: flex;
+  gap: .3rem;
+  margin-left: auto;
 }
 
-.job .source p a {
-  margin-left: auto;
-  white-space: nowrap;
+.job .step button {
+  width: 2rem;
+  height: 2rem;
+}
+
+.job .hub {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.job .hub svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: currentcolor;
 }
 
 .job .source .none {
@@ -267,6 +336,27 @@ async function take() {
   color: #d9d5e6;
   font: 500 .8rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   tab-size: 4;
+}
+
+.job pre.moving span {
+  display: inline-block;
+}
+
+/* Words on their way out. They lie over the code, which starts below the bar. */
+.job .ghosts {
+  position: absolute;
+  inset: var(--bar) 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: #d9d5e6;
+  font: 500 .8rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.job .ghosts span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: pre;
 }
 
 .job pre:focus-visible {
@@ -291,7 +381,39 @@ async function take() {
   color: #c4a5ff;
 }
 
+@media (prefers-reduced-motion:no-preference) {
+  .job .meter s {
+    transition: transform .42s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .job .hub,
+  .job button {
+    transition: color .18s, background .18s, border-color .18s;
+  }
+
+  .job .source,
+  .job .source p {
+    transition: background .4s, border-color .4s;
+  }
+
+  .job .source .logo,
+  .job .source p b,
+  .job .source .file,
+  .popup h2 > span {
+    animation: job-turn .32s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  @keyframes job-turn {
+    from { opacity: 0; transform: translateY(.5rem); }
+  }
+}
+
 @media (hover:hover) {
+  .job .hub:hover {
+    color: #fff;
+    background: rgb(255 255 255/.12);
+  }
+
   .job button:hover {
     border-color: color-mix(in srgb, var(--c) 60%, #fff);
   }
@@ -303,7 +425,7 @@ async function take() {
   }
 
   .job .field {
-    height: min(22rem, 54dvh);
+    height: 29rem;
   }
 
   .job .readings button {
@@ -321,6 +443,21 @@ async function take() {
   }
 }
 
+.job .readings.one {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.job .by {
+  margin: 0 0 .3rem;
+  color: var(--muted);
+  font: 600 .78rem/1.3 var(--body);
+}
+
+/* Sorted by name, the list still shows this number. */
+.job .readings .shown {
+  border-color: color-mix(in srgb, var(--c) 55%, var(--border));
+}
+
 .job .untimed {
   margin: 0 0 .5rem;
   color: var(--muted);
@@ -328,6 +465,17 @@ async function take() {
 
 /* The name matters more than a long bar. */
 @media (max-width:30rem) {
+  .job .readings:not(.one) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .job .readings:not(.one) .name {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+  }
+
   .job li button {
     grid-template-columns: 1.3rem 1.5rem minmax(0, 1fr) 3rem auto;
     gap: .4rem;
@@ -336,10 +484,5 @@ async function take() {
   .job li .meter {
     min-width: 0;
   }
-}
-
-.job .plain li button {
-  grid-template-columns: 1.5rem minmax(0, 1fr);
-  padding-left: .5rem;
 }
 </style>

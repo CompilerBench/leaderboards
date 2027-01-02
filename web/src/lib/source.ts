@@ -25,20 +25,10 @@ const KEYWORDS = new Set(('abstract alias and as assert async await begin bool b
   + 'unsafe unsigned until use using val var virtual void when where while with yield').split(' '))
 
 export type Paint = '' | 'note' | 'text' | 'number' | 'word'
-/** What to show in which colour. */
+/** The code word by word, each with its colour. The space between words is a piece of its own, and no word goes over a line's end. */
 export function paint(code: readonly Piece[]): [Paint, string][] {
   return code.flatMap(([kind, text]): [Paint, string][] => {
-    if (kind) return [[kind === 1 ? 'note' : 'text', text]]
-    const out: [Paint, string][] = []
-    let plain = ''
-    for (const part of text.split(/(\b\w+\b)/)) {
-      const as = /^\d/.test(part) ? 'number' : KEYWORDS.has(part) ? 'word' : ''
-      if (!as) { plain += part; continue }
-      if (plain) out.push(['', plain])
-      plain = ''
-      out.push([as, part])
-    }
-    if (plain) out.push(['', plain])
-    return out
+    if (kind) return text.split(/(\s*\n\s*)/).filter(Boolean).map((part) => [part.trim() ? (kind === 1 ? 'note' : 'text') : '', part])
+    return text.split(/(\s+|\b\w+\b)/).filter(Boolean).map((part) => [/^\d/.test(part) ? 'number' : KEYWORDS.has(part) ? 'word' : '', part])
   })
 }
