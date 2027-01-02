@@ -1,39 +1,23 @@
-#include <assert.h>
-#include <stdlib.h>
-#include <string.h>
-#include <uthash.h>
-
 #include "kit.h"
 
-typedef struct {
-    char word[8];
-    uint32_t count;
-    UT_hash_handle hh;
-} Entry;
-
-uint32_t words(uint32_t dice, uint32_t n, uint32_t unused) {
-    (void)unused;
-    Entry *counts = NULL, *entry, *after;
-    while (n--) {
-        char text[8];
-        size_t len = word(&dice, text);
-        assert(len < sizeof text);
-        HASH_FIND(hh, counts, text, len, entry);
-        if (!entry) {
-            entry = need(sizeof *entry);
-            memcpy(entry->word, text, len + 1);
-            entry->count = 0;
-            HASH_ADD(hh, counts, word, len, entry);
-        }
-        entry->count++;
+num words(num d, num n, num) {
+    num sz = 16, total = 0, used = 0;
+    while (sz <= n) sz <<= 1;
+    ulong *tab = zeros(sz, 8);
+    num *hs = zeros(sz, 4);
+    for (num i = 0; i < n; i++) {
+        num len = 3 + (roll(&d) >> 30), h = 2166136261u;
+        ulong w = 0;
+        for (num j = 0; j < len; j++) { num c = 'a' + (roll(&d) >> 24 & 15); w = w << 8 | c, h = (h ^ c) * 16777619; }
+        w <<= (6 - len) * 8;
+        num at = h & (sz - 1);
+        while (tab[at] && (tab[at] ^ w) << 16) at = (at + 1) & (sz - 1);
+        tab[at] = (tab[at] | w) - (1ULL << 48), hs[at] = h;
     }
-    uint32_t total = 0, used = HASH_COUNT(counts);
-    entry = counts;
-    HASH_CLEAR(hh, counts);
-    for (; entry; entry = after) {
-        total += fnv(entry->word, strlen(entry->word)) * entry->count * entry->count;
-        after = entry->hh.next;
-        free(entry);
+    for (num k = 0; k < sz; k++) {
+        ulong e = tab[k];
+        num c = (ushort)-(e >> 48);
+        used += !!e, total += hs[k] * c * c;
     }
-    return total ^ used;
+    return drop(hs), drop(tab), total ^ used;
 }

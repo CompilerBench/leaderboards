@@ -1,13 +1,16 @@
-#include <openssl/sha.h>
-#include <stdlib.h>
-
+#include <sha256.h>
 #include "kit.h"
 
-uint32_t digest(uint32_t dice, uint32_t n, uint32_t rounds) {
-    uint8_t *data = need(n + 1), hash[SHA256_DIGEST_LENGTH];
-    for (uint32_t i = 0; i < n; i++) data[i] = (uint8_t)(roll(&dice) >> 24);
-    SHA256(data, n, hash);
-    while (rounds--) SHA256(hash, sizeof hash, hash);
-    free(data);
-    return (uint32_t)hash[0] << 24 | hash[1] << 16 | hash[2] << 8 | hash[3];
+static void sha(const void *p, num n, byte h[32]) {
+    SHA2_CTX c;
+    SHA256Init(&c), SHA256Update(&c, p, n), SHA256Final(h, &c);
+}
+
+num digest(num d, num n, num rounds) {
+    byte *data = need(n + 1), h[32];
+    for (num i = 0; i < n; i++) data[i] = roll(&d) >> 24;
+    sha(data, n, h);
+    while (rounds--) sha(h, 32, h);
+    drop(data);
+    return (num)h[0] << 24 | h[1] << 16 | h[2] << 8 | h[3];
 }

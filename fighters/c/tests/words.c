@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_words(void) {
     assert(words(1, 100, 0) == 0x2cf3dbbau);

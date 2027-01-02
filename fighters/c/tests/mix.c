@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_mix(void) {
     assert(mix(1, 50, 0) == 0x18d7f22cu);

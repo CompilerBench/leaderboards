@@ -1,48 +1,38 @@
 #include <math.h>
-
 #include "kit.h"
 
-typedef struct {
-    double x, y, z, vx, vy, vz, mass;
-} Body;
+typedef struct { double x, y, z, m, vx, vy, vz; } Body;
 
-uint32_t nbody(uint32_t dice, uint32_t steps, uint32_t unused) {
-    (void)unused;
-    const double pi = 3.141592653589793, sun = 4 * pi * pi;
-    Body bodies[5] = {{.mass = sun}};
+num nbody(num d, num steps, num) {
+    const double sun = 39.47841760435743;
+    Body b[5] = {{.m = sun}};
     for (int i = 1; i < 5; i++) {
-        double far = 3 * i + (roll(&dice) >> 24) / 256.0;
-        bodies[i] = (Body){.x = far, .z = far / 16, .vy = sqrt(sun / far), .mass = sun / (1000 * i)};
+        double r = 3 * i + (roll(&d) >> 24) / 256.0;
+        b[i] = (Body){.x = r, .z = r / 16, .m = sun / (1000 * i), .vy = sqrt(sun / r)};
     }
-    for (uint32_t step = 0; step < steps; step++) {
+    while (steps--)
         for (int i = 0; i < 5; i++) {
-            Body *a = &bodies[i];
+            Body *a = b + i;
+            double vx = a->vx, vy = a->vy, vz = a->vz;
             for (int j = i + 1; j < 5; j++) {
-                Body *b = &bodies[j];
-                double x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
-                double near = x * x + y * y + z * z;
-                double pull = 0.01 / (near * sqrt(near)), p = b->mass * pull, q = a->mass * pull;
-                a->vx -= x * p;
-                a->vy -= y * p;
-                a->vz -= z * p;
-                b->vx += x * q;
-                b->vy += y * q;
-                b->vz += z * q;
+                Body *c = b + j;
+                double dx = a->x - c->x, dy = a->y - c->y, dz = a->z - c->z;
+                double r2 = fma(dx, dx, fma(dy, dy, dz * dz)), f = -0.01 / (r2 * sqrt(r2)), p = c->m * f, q = -a->m * f;
+                vx = fma(dx, p, vx), vy = fma(dy, p, vy), vz = fma(dz, p, vz);
+                c->vx = fma(dx, q, c->vx), c->vy = fma(dy, q, c->vy), c->vz = fma(dz, q, c->vz);
             }
+            a->vx = vx, a->vy = vy, a->vz = vz;
+            a->x = fma(vx, 0.01, a->x), a->y = fma(vy, 0.01, a->y), a->z = fma(vz, 0.01, a->z);
         }
-        for (Body *b = bodies; b < bodies + 5; b++) {
-            b->x += b->vx * 0.01;
-            b->y += b->vy * 0.01;
-            b->z += b->vz * 0.01;
-        }
-    }
-    double energy = 0;
-    for (Body *a = bodies; a < bodies + 5; a++) {
-        energy += a->mass * (a->vx * a->vx + a->vy * a->vy + a->vz * a->vz) / 2;
-        for (Body *b = a + 1; b < bodies + 5; b++) {
-            double x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
-            energy -= a->mass * b->mass / sqrt(x * x + y * y + z * z);
+    double e = 0;
+    for (int i = 0; i < 5; i++) {
+        Body a = b[i];
+        e += a.m * (a.vx * a.vx + a.vy * a.vy + a.vz * a.vz) * 0.5;
+        for (int j = i + 1; j < 5; j++) {
+            Body c = b[j];
+            double dx = a.x - c.x, dy = a.y - c.y, dz = a.z - c.z;
+            e -= a.m * c.m / sqrt(dx * dx + dy * dy + dz * dz);
         }
     }
-    return (uint32_t)(fabs(energy) * 1e7 + 0.5);
+    return (num)(fabs(e) * 1e7 + 0.5);
 }

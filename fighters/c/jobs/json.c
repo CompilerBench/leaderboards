@@ -1,45 +1,63 @@
-#include <cjson/cJSON.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "kit.h"
 
-static cJSON *person(uint32_t *dice, uint32_t id) {
-    char text[8];
-    cJSON *out = cJSON_CreateObject();
-    cJSON_AddNumberToObject(out, "id", id);
-    word(dice, text);
-    cJSON_AddStringToObject(out, "name", text);
-    cJSON_AddNumberToObject(out, "score", roll(dice) >> 12);
-    cJSON_AddBoolToObject(out, "good", roll(dice) >> 31 != 0);
-    cJSON *tags = cJSON_AddArrayToObject(out, "tags");
-    for (uint32_t n = roll(dice) >> 30; n; n--) {
-        word(dice, text);
-        cJSON_AddItemToArray(tags, cJSON_CreateString(text));
-    }
-    return out;
+static char ws(str *p) { while (**p && (byte)**p <= ' ') (*p)++; return **p; }
+
+static num numval(str *p) {
+    ws(p);
+    num v = 0;
+    while (**p >= '0' && **p <= '9') v = v * 10 + *(*p)++ - '0';
+    return v;
 }
 
-static uint32_t number(const cJSON *object, const char *key) {
-    return (uint32_t)cJSON_GetNumberValue(cJSON_GetObjectItem(object, key));
+static num text(str *p) {
+    ws(p);
+    num n = 0;
+    for (++*p; **p && **p != '"'; (*p)++, n++) if (**p == '\\') (*p)++;
+    if (**p == '"') (*p)++;
+    return n;
 }
 
-uint32_t json(uint32_t dice, uint32_t n, uint32_t unused) {
-    (void)unused;
-    cJSON *people = cJSON_CreateArray();
-    for (uint32_t id = 0; id < n; id++) cJSON_AddItemToArray(people, person(&dice, id));
-    char *text = cJSON_PrintUnformatted(people);
-    cJSON_Delete(people);
-    people = cJSON_Parse(text);
-    free(text);
-    uint32_t total = 0;
-    const cJSON *p;
-    cJSON_ArrayForEach(p, people) {
-        const char *name = cJSON_GetStringValue(cJSON_GetObjectItem(p, "name"));
-        total = total * 31 + number(p, "id") + (uint32_t)strlen(name);
-        total += (uint32_t)cJSON_GetArraySize(cJSON_GetObjectItem(p, "tags"));
-        if (cJSON_IsTrue(cJSON_GetObjectItem(p, "good"))) total += number(p, "score");
+num json(num d, num n, num) {
+    Buf out = make(n * 96 + 16);
+    push(&out, '[');
+    for (num id = 0; id < n; id++) {
+        if (id) push(&out, ',');
+        lit(&out, "{\"id\":"), dec(&out, id), lit(&out, ",\"name\":\""), say(&out, &d);
+        lit(&out, "\",\"score\":"), dec(&out, roll(&d) >> 12);
+        num g = roll(&d) >> 31;
+        put(&out, g ? ",\"good\":true,\"tags\":[" : ",\"good\":false,\"tags\":[", 22 - g);
+        for (num k = 0, t = roll(&d) >> 30; k < t; k++) {
+            if (k) push(&out, ',');
+            push(&out, '"'), say(&out, &d), push(&out, '"');
+        }
+        lit(&out, "]}");
     }
-    cJSON_Delete(people);
-    return total;
+    put(&out, "]", 2);
+    str p = out.at;
+    num total = 0;
+    if (ws(&p) == '[') p++;
+    while (ws(&p) && *p != ']') {
+        if (*p == ',') p++;
+        if (ws(&p) == '{') p++;
+        num id = 0, nl = 0, sc = 0, tags = 0, good = 0;
+        while (ws(&p) && *p != '}') {
+            if (*p == ',') p++;
+            ws(&p);
+            char k = p[1];
+            text(&p);
+            if (ws(&p) == ':') p++;
+            if (k == 'i') id = numval(&p);
+            else if (k == 'n') nl = text(&p);
+            else if (k == 's') sc = numval(&p);
+            else if (k == 'g') good = ws(&p) == 't', p += 5 - good;
+            else if (k == 't') {
+                if (ws(&p) == '[') p++;
+                while (ws(&p) && *p != ']') { if (*p == ',') p++; text(&p), tags++; }
+                if (*p == ']') p++;
+            }
+        }
+        if (*p == '}') p++;
+        total = fold(total, id + nl + tags + (good ? sc : 0));
+    }
+    return drop(out.at), total;
 }

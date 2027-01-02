@@ -1,30 +1,34 @@
-#include <stdlib.h>
-
 #include "kit.h"
 
-static void step(const uint8_t *grid, uint8_t *out, size_t size) {
-    for (size_t y = 0; y < size; y++) {
-        const uint8_t *row = grid + y * size;
-        const uint8_t *above = grid + (y ? y - 1 : size - 1) * size, *below = grid + (y + 1) % size * size;
-        for (size_t x = 0; x < size; x++) {
-            size_t left = x ? x - 1 : size - 1, right = x + 1 < size ? x + 1 : 0;
-            int near = above[left] + above[x] + above[right] + row[left] + row[right] + below[left] + below[x] + below[right];
-            out[y * size + x] = near == 3 || (near == 2 && row[x]);
-        }
-    }
-}
+typedef byte Vec __attribute__((vector_size(16), aligned(1)));
+#define V(p) (*(const Vec *)(p))
+#define H(p) (V((p) - 1) + V(p) + V((p) + 1))
 
-uint32_t life(uint32_t dice, uint32_t width, uint32_t rounds) {
-    const size_t size = width;
-    uint8_t *grid = zeros(size, size), *next = zeros(size, size), *swap;
-    for (size_t i = 0; i < size * size; i++) grid[i] = roll(&dice) >> 30 == 0;
+num life(num d, num width, num rounds) {
+    ulong sz = width, st = (sz + 17) & ~(ulong)15;
+    num total = 0;
+    byte *g = zeros((sz + 2) * st + 16, 1), *alt = zeros((sz + 2) * st + 16, 1);
+    for (ulong y = 1; y <= sz; y++)
+        for (ulong x = 1; x <= sz; x++) g[y * st + x] = !(roll(&d) >> 30);
+    Vec z = {0}, three = z + 3, one = z + 1;
     while (rounds--) {
-        step(grid, next, size);
-        swap = grid, grid = next, next = swap;
+        for (ulong y = 1; y <= sz; y++) g[y * st] = g[y * st + sz], g[y * st + sz + 1] = g[y * st + 1];
+        memcpy(g, g + sz * st, sz + 2), memcpy(g + (sz + 1) * st, g + st, sz + 2);
+        for (ulong x = 0; x < sz; x += 16) {
+            const byte *p = g + 1 + x;
+            byte *o = alt + st + 1 + x;
+            Vec a = H(p), r = H(p + st);
+            for (ulong y = 1; y <= sz; y++, p += st, o += st) {
+                Vec b = H(p + 2 * st), c = V(p + st);
+                *(Vec *)o = (Vec)((((a + r + b - c) | c) == three) & one);
+                a = r, r = b;
+            }
+        }
+        byte *t = g; g = alt, alt = t;
     }
-    uint32_t total = 0;
-    for (size_t i = 0; i < size * size; i++) total = total * 31 + grid[i];
-    free(grid);
-    free(next);
-    return total;
+    for (ulong y = 1; y <= sz; y++)
+        for (ulong x = 1; x <= sz; x++) total = fold(total, g[y * st + x]);
+    return drop(g), drop(alt), total;
 }
+#undef V
+#undef H

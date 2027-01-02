@@ -143,7 +143,7 @@ class CardTests(unittest.TestCase):
         cards = bench.load()
         self.assertGreaterEqual(len({c["lang"] for c in cards.values()}), 9)
         self.assertIn("c-gcc", cards)
-        self.assertEqual(bench.pick(cards, ["c"]), ["c-clang", "c-gcc"])
+        self.assertEqual(bench.pick(cards, ["c"]), ["c-clang", "c-ftlc", "c-gcc"])
 
     def test_bad_cards_are_refused_with_a_reason(self):
         card()

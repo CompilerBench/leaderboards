@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_parse(void) {
     assert(parse(1, 50, 2) == 0x918887bdu);
