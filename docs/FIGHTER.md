@@ -120,7 +120,7 @@ is a good one to read next to this list.
   | Question | Tags |
   |---|---|
   | `runs`: how does it run? | `native`, `jit`, `bytecode`, `interpreted` |
-  | `built`: what is it built on? | `llvm`, `gcc`, `c` (you turn into C first), `tcc`, `qbe`, `homegrown`, `jvm`, `dotnet`, `beam`, `v8`, `jsc`, `wasm` |
+  | `built`: what is it built on? | `llvm`, `c` (GCC, TinyCC, QBE, or you turn into C first), `homegrown`, `vm` (JVM, .NET or BEAM), `web` (V8, JavaScriptCore or WebAssembly) |
   | `compiler`: what is the compiler written in? | `self-hosted`, or `hosted` and the fighter it is written in: `"hosted rust"` |
   | `memory`: how does it manage memory? | `tracing-gc`, `rc` (reference counting, with or without a cycle collector), `ownership`, `arenas`, `manual` |
   | `types`: who writes the types? | `inferred` (not even functions need them), `signatures` (functions say them, the rest is worked out), `flow` (a check narrows the type), `checker` (a separate one, and the running program ignores them) |
@@ -134,7 +134,7 @@ is a good one to read next to this list.
 
   Everybody answers `runs`, `built`, `memory` and `style`. Leave out any other that doesn't fit:
   without generics there is no `generics`. Skins that differ answer for themselves, under `tags` in that skin. Something only
-  your dev builds use gets `dev` behind it, such as `"tcc dev"`. Nothing fits? Add a tag to the list
+  your dev builds use gets `dev` behind it, such as `"llvm dev"`. Nothing fits? Add a tag to the list
   and its words to [english.json](../web/src/words/english.json) in a pull request of its own.
 - **`skins`:** what each skin wears. `gear` is the name of a piece in
   [gear.json](../engine/assets/gear.json), or your own list of parts: `horn`, `cone`, `ball`,

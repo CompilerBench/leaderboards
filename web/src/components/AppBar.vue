@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
       <div id="menu" ref="drawer" class="drawer" :role="open ? 'dialog' : undefined" :aria-modal="open || undefined" :aria-label="open ? t('nav.menu') : undefined">
         <button type="button" class="shut" :aria-label="t('nav.close')" @click="close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" /></svg></button>
         <nav :aria-label="t('nav.main')">
-          <a v-for="page in TABS" :key="page" :href="link(page)" :aria-current="route.page === page ? 'page' : undefined" @click="tap(page)">{{ t(`nav.${page}`) }}</a>
+          <a v-for="page in TABS" :key="page" :href="link(page)" :aria-current="(route.page === 'compare' ? 'category' : route.page) === page ? 'page' : undefined" @click="tap(page)">{{ t(`nav.${page}`) }}</a>
         </nav>
         <a class="chat" :href="data.chat" target="_blank" rel="noopener" :title="t('nav.chat')"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="X" /></svg>{{ t('nav.chat') }}</a>
         <a class="chat hr" :href="plain()" :title="t('nav.plain.about')"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="TIE" /></svg>{{ t('nav.plain') }}</a>

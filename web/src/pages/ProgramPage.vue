@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageTrail from '../components/PageTrail.vue'
+import TabStrip from '../components/TabStrip.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import JobDetail from '../components/JobDetail.vue'
 import LogoMark from '../components/LogoMark.vue'
@@ -49,17 +51,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
     </template>
 
     <template v-else>
+      <PageTrail :steps="[{ name: t('nav.program'), href: link('program') }, { name: t(group.name) }]" />
       <header class="title"><h1 tabindex="-1" :data-name="id" :style="{ '--long': id.length }">{{ id }}</h1><p>{{ t(`job.${id}` as Token) }}</p></header>
-      <nav class="kin" :aria-label="t(group.name)">
-        <a class="chip all" :href="link('program')"><b aria-hidden="true">‹</b>{{ t('prog.back') }}</a>
-        <span>{{ t(group.name) }}</span>
-        <a v-for="c in group.cards" :key="c.job" class="chip" :href="link('program', c.job)" :aria-current="c.job === id ? 'page' : undefined">{{ c.job }}</a>
+      <div class="tabs-and-turns">
+        <TabStrip :aria-label="t(group.name)" :now="id" :tabs="group.cards.map((c) => ({ id: c.job, name: c.job, href: link('program', c.job) }))" />
         <span class="turns">
           <a class="go quiet turn prev" :href="link('program', beside(data, id, -1))" :aria-label="t('page.job.prev', { name: beside(data, id, -1) })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L3 12L13 21V15.500L21 21V3L13 8.500Z" /></svg><span>{{ beside(data, id, -1) }}</span></a>
           <i>{{ all.indexOf(id) + 1 }} / {{ all.length }}</i>
           <a class="go quiet turn next" :href="link('program', beside(data, id, 1))" :aria-label="t('page.job.next', { name: beside(data, id, 1) })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3L21 12L11 21V15.500L3 21V3L11 8.500Z" /></svg><span>{{ beside(data, id, 1) }}</span></a>
         </span>
-      </nav>
+      </div>
       <JobDetail v-if="feats(data, id).length" ref="detail" :job="id" class="roomy" />
       <p v-else class="about">{{ t('rank.empty') }}</p>
     </template>
@@ -74,6 +75,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
 
 .program .corners i {
   white-space: nowrap;
+}
+
+.tabs-and-turns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin-bottom: .7rem;
+}
+
+.tabs-and-turns .strip {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
 }
 
 .program .turns {
@@ -101,9 +116,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key))
 }
 
 @media (max-width:45rem) {
+  .tabs-and-turns .strip {
+    flex: 1 0 100%;
+  }
+
   .program .turns {
     flex: 1 0 100%;
-    margin: 0;
+    margin: .6rem 0 0;
   }
 }
 </style>

@@ -1,7 +1,7 @@
 {
   "color": "#5d87bf",
   "tile": "#ffffff",
-  "tags": {"runs": ["native"], "built": ["c", "gcc", "tcc dev"], "memory": ["tracing-gc"], "style": ["imperative"], "compiler": ["self-hosted"], "types": ["signatures", "flow"], "null": ["no-null"], "errors": ["values"], "generics": ["mono"]},
+  "tags": {"runs": ["native"], "built": ["c"], "memory": ["tracing-gc"], "style": ["imperative"], "compiler": ["self-hosted"], "types": ["signatures", "flow"], "null": ["no-null"], "errors": ["values"], "generics": ["mono"]},
   "entrance": "elevator",
   "victory": "point",
   "moves": {

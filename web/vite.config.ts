@@ -155,8 +155,8 @@ export default defineConfig(({ command, isPreview }) => ({
     },
   }),
   ...(isPreview && { appType: 'mpa' as const, build: { outDir: SITE } }),
-  // On some Macs the fsevents package, which Vite would use, never reports a change. Node's own watcher does.
-  server: { ...address, watch: { useFsEvents: false, usePolling: false }, fs: { allow: [at('.'), at('../docs')] } },
+  // Looks at the files itself. On some Macs nothing reports a change, and a watcher on single files loses each one git replaces.
+  server: { ...address, watch: { usePolling: true, interval: 400, binaryInterval: 1500 }, fs: { allow: [at('.'), at('../docs')] } },
   preview: address,
   test: { environment: 'happy-dom', css: true, globalSetup: './tests/once.ts', testTimeout: 30_000, hookTimeout: 30_000, include: ['tests/**/*.test.{ts,js}'] },
 }))

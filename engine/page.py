@@ -3,8 +3,10 @@ from __future__ import annotations
 from hashlib import sha256
 from html import escape
 import json
+from math import exp, log
 import re
 import shutil
+from statistics import fmean, median
 from urllib.parse import urlsplit
 
 from engine import bench, report, roster, share, snippets
@@ -86,6 +88,24 @@ def corner(data, tag):
     return f"<h1>{escape(roster.WORDS[f'tag.{tag}'])}</h1><p>{escape(roster.WORDS[f'tag.{tag}.about'])}</p><table><tr><th>#</th><th>Language</th><th>Score</th></tr>{rows}</table>"
 
 
+def compared(data, question):
+    """The tags of one category for anyone without JavaScript: how far the middle of each one is behind the best, round by round. The same middle as typical() in web/src/lib/arena.ts."""
+    rows = {}
+    for tag in data["tags"][question]:
+        row = []
+        for i in range(len(data["axes"])):
+            best = [min(pack, key=lambda s: s["loads"][i])["parts"][i] for f in data["fighters"]
+                    if (pack := [s for s in f["skins"] if tag in s["tags"] and s.get("loads") and s["loads"][i] is not None])]
+            row.append(fmean(log(median(part)) for part in zip(*best, strict=True)) if best else None)
+        if any(n is not None for n in row):
+            rows[tag] = row
+    tops = [min((row[i] for row in rows.values() if row[i] is not None), default=0) for i in range(len(data["axes"]))]
+    words = roster.WORDS
+    head = "".join(f"<th>{escape(words[f'axis.{a['id']}'])}</th>" for a in data["axes"])
+    body = "".join(f'<tr><td><a href="../../category/{tag}/">{escape(words[f"tag.{tag}"])}</a></td>' + "".join(f"<td>{'-' if n is None else f'{exp(n - top):.2f}×'}</td>" for n, top in zip(row, tops, strict=True)) + "</tr>" for tag, row in rows.items())
+    return f"<h1>{escape(words[f'cat.{question}'])}</h1><p>How many times behind the best approach the typical language of each one is.</p><table><tr><th></th>{head}</tr>{body}</table>"
+
+
 def workout(data, job):
     """One program for anyone without JavaScript: everybody in their best skin, best first. Nobody times a chore, so there the code counts."""
     timed = job not in data["chores"]
@@ -158,6 +178,8 @@ def game(measured):
     add("program/", words["page.jobs"], words["prog.pitch"], f"<h1>{escape(words['page.jobs'])}</h1><ul>" + "".join(f'<li><a href="{job}/">{job}</a>: {escape(words[f"job.{job}"])}</li>' for job in jobs) + "</ul>")
     for job in jobs:
         add(f"program/{job}/", job, f"{words[f'job.{job}'].capitalize()}. Who did it best, and how did they write it?", workout(data, job))
+    for question in data["tags"]:
+        add(f"compare/{question}/", words[f"cat.{question}"], f"{words[f'cat.{question}.about']} Every answer against the others, over six rounds.", compared(data, question))
     add("rules/", words["rules.title"], words["rules.pitch"])
     for f in data["fighters"]:
         home = f"fighter/{f['id']}/"
@@ -236,7 +258,7 @@ def render(check=False):
     measured = roster.published()
     files = {SITE / name: text for name, text in site(measured).items()}
     stale = [(path, text) for path, text in (*files.items(), readme(measured)) if not path.exists() or path.read_text() != text]
-    gone = [path for folder in ("category", "fight", "fighter", "program", "rankings", "rules") for path in (SITE / folder).rglob("index.html") if path not in files]
+    gone = [path for folder in ("category", "compare", "fight", "fighter", "program", "rankings", "rules") for path in (SITE / folder).rglob("index.html") if path not in files]
     names = [str(path.relative_to(bench.ROOT)) for path, _ in stale] + [f"{path.relative_to(bench.ROOT)} (nobody needs it any more)" for path in gone]
     some = ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
     if not check:
