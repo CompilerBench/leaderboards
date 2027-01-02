@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import BeltPlate from '../components/BeltPlate.vue'
+import JobDetail from '../components/JobDetail.vue'
 import LogoMark from '../components/LogoMark.vue'
 import PuppetSprite from '../components/PuppetSprite.vue'
 import RadarChart from '../components/RadarChart.vue'
 import PlaceShot from '../components/PlaceShot.vue'
 import MenaceMarks from '../components/MenaceMarks.vue'
 import MoveIcon from '../components/MoveIcon.vue'
+import SheetDialog from '../components/SheetDialog.vue'
 import SkinPicker from '../components/SkinPicker.vue'
 import SpeedLines from '../components/SpeedLines.vue'
 import { useArena } from '../composables/useArena'
@@ -72,6 +74,9 @@ const jobs = computed(() => {
     return { name, warm: shown(warm, 'ms'), first: shown(first, 'ms'), memory: shown(memory, 'MiB'), fill: Math.max(0.02, 1 - Math.log10(warm / quickest[name]!) / 2) }
   }) })) : []
 })
+/** The job somebody opened. */
+const job = ref<string | null>(null)
+const expand = new URLSearchParams(window.location.search).get('jobs') === 'expand' // TRYOUT
 const extras = computed(() => {
   const { more } = me.value.skin
   const { source } = me.value
@@ -262,15 +267,25 @@ onBeforeUnmount(() => {
 
     <template v-if="jobs.length">
       <h2 class="shelf-title">{{ t('page.jobs') }}</h2>
-      <p class="about">{{ t('page.jobs.about') }}</p>
+      <p class="about">{{ t('page.jobs.about') }} {{ t('page.jobs.click') }}</p>
       <div class="workout">
-        <table v-for="g in jobs" :key="g.group">
+        <template v-for="g in jobs" :key="g.group">
+        <table>
           <thead><tr><th scope="col">{{ t(`part.${g.group}` as Token) }}</th><th scope="col">{{ t('page.job.warm') }}</th><th scope="col">{{ t('page.job.first') }}</th><th scope="col">{{ t('page.job.memory') }}</th></tr></thead>
-          <tbody><tr v-for="r in g.rows" :key="r.name">
-            <th scope="row" :title="t(`job.${r.name}` as Token)">{{ r.name }}<i class="meter"><s :style="{ transform: `scaleX(${r.fill})` }" /></i></th><td>{{ r.warm }}</td><td>{{ r.first }}</td><td>{{ r.memory }}</td>
+          <tbody><tr v-for="r in g.rows" :key="r.name" :class="{ on: job === r.name }" @click="job = job === r.name ? null : r.name">
+            <th scope="row" :title="t(`job.${r.name}` as Token)"><button type="button" :aria-expanded="job === r.name">{{ r.name }}</button><i class="meter"><s :style="{ transform: `scaleX(${r.fill})` }" /></i></th><td>{{ r.warm }}</td><td>{{ r.first }}</td><td>{{ r.memory }}</td>
           </tr></tbody>
         </table>
+        <section v-if="expand && job && g.rows.some((r) => r.name === job)" class="opened">
+          <h3>{{ job }} <small>{{ t(`job.${job}` as Token) }}</small><button type="button" :aria-label="t('nav.close')" @click="job = null">×</button></h3>
+          <JobDetail :key="job" :fighter="me" :job="job" />
+        </section>
+        </template>
       </div>
+      <SheetDialog v-if="!expand" :open="!!job" :label="job ?? ''" @update:open="job = null">
+        <template #title>{{ job }} <small>{{ t(`job.${job}` as Token) }}</small></template>
+        <JobDetail v-if="job" :fighter="me" :job="job" class="roomy" />
+      </SheetDialog>
     </template>
     <template v-if="extras.length || me.code || me.url">
       <h2 class="shelf-title">{{ t('page.more') }}</h2>
@@ -961,8 +976,90 @@ onBeforeUnmount(() => {
 
 .workout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20.5rem, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-flow: dense;
   gap: .8rem;
+}
+
+/* Five cards fill two rows from edge to edge: three, and then two. */
+.workout table {
+  grid-column: span 2;
+}
+
+.workout table:nth-of-type(n + 4) {
+  grid-column: span 3;
+}
+
+@media (max-width:68rem) {
+  .workout table:nth-of-type(n) {
+    grid-column: span 3;
+  }
+
+  .workout table:nth-of-type(5) {
+    grid-column: 1/-1;
+  }
+}
+
+@media (max-width:46rem) {
+  .workout table:nth-of-type(n) {
+    grid-column: 1/-1;
+  }
+}
+
+.workout tbody tr {
+  cursor: pointer;
+}
+
+.workout tbody button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.workout tbody tr:is(:hover, .on) :is(button, td) {
+  color: var(--teal);
+}
+
+.workout .opened {
+  grid-column: 1/-1;
+  padding: .8rem 1rem 1rem;
+  border: 1px solid var(--teal);
+  border-radius: .6rem;
+  background: var(--card);
+  box-shadow: 0 0 1.4rem color-mix(in srgb, var(--glow) 40%, transparent);
+}
+
+.opened h3 {
+  display: flex;
+  align-items: baseline;
+  gap: .7rem;
+  margin: 0 0 .7rem;
+  font: italic 900 1.4rem/1.1 var(--shout);
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.opened h3 small,
+.sheet h2 small {
+  text-transform: none;
+}
+
+.opened h3 button {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.job.roomy {
+  --tall: min(44rem, 100dvh - 8rem);
+  margin-top: .7rem;
 }
 
 .workout table {
