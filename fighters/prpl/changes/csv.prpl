@@ -1,0 +1,50 @@
+use `std/csv`
+
+type CsvRow = { city: text, note: text, amount: text }
+
+fn run_csv(seed: int, n: int): int {
+    let cities = [`cairo`, `lima`, `oslo`, `tokyo`]
+    let mut d: int[] = [seed & 0xFFFFFFFF]
+    let mut raw = `city,note,amount\n`
+    for _ in 0..n {
+        let cr = next_roll(d[0])
+        d[0] = cr
+        let city = cities[cr >>> 30]
+        let qr = next_roll(d[0])
+        d[0] = qr
+        let quoted = (qr >>> 31) == 1
+        let w1 = next_word(d)
+        let note_col = quoted ? `"{w1}, ""{next_word(d)}"""` : w1
+        let ar = next_roll(d[0])
+        d[0] = ar
+        let amount = ar >>> 20
+        let br = next_roll(d[0])
+        d[0] = br
+        let amt_col = (br >>> 29) == 0 ? `n/a` : `{amount}`
+        raw = `{raw}{city},{note_col},{amt_col}\n`
+    }
+    let parsed = csv.parse(raw) as CsvRow[] or []
+    let mut sums: int[] = [0, 0, 0, 0]
+    let mut bad: int[] = []
+    for i in 0..parsed.len {
+        let row = parsed[i]
+        if row.amount == `n/a` {
+            bad = bad.push(i + 1)
+            skip
+        }
+        let amt = int(row.amount) or 0
+        let mut idx = 0
+        if row.city == `lima` { idx = 1 }
+        if row.city == `oslo` { idx = 2 }
+        if row.city == `tokyo` { idx = 3 }
+        sums[idx] = sums[idx] + amt + row.note.len
+    }
+    let mut total: int = 0
+    for i in 0..4 {
+        total = (total * 31 + sums[i]) & 0xFFFFFFFF
+    }
+    for i in 0..bad.len {
+        total = (total * 31 + bad[i]) & 0xFFFFFFFF
+    }
+    return total
+}

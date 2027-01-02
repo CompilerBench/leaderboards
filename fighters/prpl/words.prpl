@@ -1,0 +1,51 @@
+use `std/bits`
+
+fn run_words(seed: int, n: int): int {
+    let mut sz = 64
+    for sz < n * 2 {
+        sz = sz * 2
+    }
+    let mask = sz - 1
+    let mut keys = fill(sz, 0)
+    let mut hashes = fill(sz, 0)
+    let mut counts = fill(sz, 0)
+    let mut s = seed & 0xFFFFFFFF
+    let mut unique = 0
+    for _ in 0..n {
+        s = next_roll(s)
+        let wlen = 3 + (s >>> 30)
+        let mut packed = wlen
+        let mut h: int = 2166136261
+        for _ in 0..wlen {
+            s = next_roll(s)
+            let ch = (s >>> 24) & 15
+            packed = (packed << 4) | ch
+            h = ((h xor (97 + ch)) * 16777619) & 0xFFFFFFFF
+        }
+        let mut slot = h & mask
+        for true {
+            let k = keys[slot]
+            if k == 0 {
+                keys[slot] = packed
+                hashes[slot] = h
+                counts[slot] = 1
+                unique = unique + 1
+                stop
+            }
+            if k == packed {
+                counts[slot] = counts[slot] + 1
+                stop
+            }
+            slot = (slot + 1) & mask
+        }
+    }
+    let mut sum: int = 0
+    for i in 0..sz {
+        let c = counts[i]
+        if c > 0 {
+            let cc = bits.wrap_mul(c, c) & 0xFFFFFFFF
+            sum = (sum + (bits.wrap_mul(hashes[i], cc) & 0xFFFFFFFF)) & 0xFFFFFFFF
+        }
+    }
+    return (sum xor unique) & 0xFFFFFFFF
+}

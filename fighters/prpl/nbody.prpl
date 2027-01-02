@@ -1,0 +1,69 @@
+fn nbody_step(mut px: float[], mut py: float[], mut pz: float[], mut vx: float[], mut vy: float[], mut vz: float[], mass: float[]) {
+    for i in 0..5 {
+        let pxi = px[i]
+        let pyi = py[i]
+        let pzi = pz[i]
+        let mi = mass[i]
+        let mut vxi = vx[i]
+        let mut vyi = vy[i]
+        let mut vzi = vz[i]
+        for j in (i + 1)..5 {
+            let dx = pxi - px[j]
+            let dy = pyi - py[j]
+            let dz = pzi - pz[j]
+            let near = dx * dx + dy * dy + dz * dz
+            let pull = 0.01 / (near * sqrt(near))
+            let p = mass[j] * pull
+            let q = mi * pull
+            vxi = vxi - dx * p
+            vyi = vyi - dy * p
+            vzi = vzi - dz * p
+            vx[j] = vx[j] + dx * q
+            vy[j] = vy[j] + dy * q
+            vz[j] = vz[j] + dz * q
+        }
+        vx[i] = vxi
+        vy[i] = vyi
+        vz[i] = vzi
+    }
+    for i in 0..5 {
+        px[i] = px[i] + vx[i] * 0.01
+        py[i] = py[i] + vy[i] * 0.01
+        pz[i] = pz[i] + vz[i] * 0.01
+    }
+}
+
+fn run_nbody(seed: int, steps: int): int {
+    let pi = 3.141592653589793
+    let sun = 4.0 * pi * pi
+    let mut s = seed & 0xFFFFFFFF
+    let mut px: float[] = [0.0, 0.0, 0.0, 0.0, 0.0]
+    let mut py: float[] = [0.0, 0.0, 0.0, 0.0, 0.0]
+    let mut pz: float[] = [0.0, 0.0, 0.0, 0.0, 0.0]
+    let mut vx: float[] = [0.0, 0.0, 0.0, 0.0, 0.0]
+    let mut vy: float[] = [0.0, 0.0, 0.0, 0.0, 0.0]
+    let mut vz: float[] = [0.0, 0.0, 0.0, 0.0, 0.0]
+    let mass: float[] = [sun, sun / 1000.0, sun / 2000.0, sun / 3000.0, sun / 4000.0]
+    for i in 1..5 {
+        s = next_roll(s)
+        let r = float(3 * i) + float(s >>> 24) / 256.0
+        px[i] = r
+        pz[i] = r / 16.0
+        vy[i] = sqrt(sun / r)
+    }
+    for _ in 0..steps {
+        nbody_step(px, py, pz, vx, vy, vz, mass)
+    }
+    let mut energy = 0.0
+    for i in 0..5 {
+        energy = energy + 0.5 * mass[i] * (vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i])
+        for j in (i + 1)..5 {
+            let dx = px[i] - px[j]
+            let dy = py[i] - py[j]
+            let dz = pz[i] - pz[j]
+            energy = energy - mass[i] * mass[j] / sqrt(dx * dx + dy * dy + dz * dz)
+        }
+    }
+    if energy < 0.0 { energy = -energy }
+    return int(energy * 10000000.0 + 0.5) & 0xFFFFFFFF
+}

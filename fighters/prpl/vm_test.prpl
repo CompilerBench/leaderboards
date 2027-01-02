@@ -1,0 +1,6 @@
+@unit
+test `vm` {
+    assert(run_vm(1, 50) == 0xdda98940, `vm 1 50`)
+    assert(run_vm(9, 50) == 0x7d1037e7, `vm 9 50`)
+    assert(run_vm(2026, 50) == 0x65ab6881, `vm 2026 50`)
+}

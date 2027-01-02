@@ -1,0 +1,111 @@
+fn huff_walk(left: int[], right: int[], node: int, bits: int, sz: int, mut cb: int[], mut cs: int[]) {
+    if left[node] >= 0 {
+        huff_walk(left, right, left[node], bits << 1, sz + 1, cb, cs)
+        huff_walk(left, right, right[node], (bits << 1) | 1, sz + 1, cb, cs)
+    } else {
+        cb[node] = bits
+        cs[node] = sz
+    }
+}
+
+fn huff_min(ncnt: int[], active: int[], alen: int): int {
+    let mut best = 0
+    for i in 1..alen {
+        let ci = active[i]
+        let cb = active[best]
+        if ncnt[ci] < ncnt[cb] || (ncnt[ci] == ncnt[cb] && ci < cb) {
+            best = i
+        }
+    }
+    return best
+}
+
+fn huff_build(counts: int[], mut nleft: int[], mut nright: int[]): int {
+    let mut ncnt = fill(512, 0)
+    let mut active = fill(256, 0)
+    let mut alen = 0
+    for i in 0..256 {
+        ncnt[i] = counts[i]
+        if counts[i] > 0 {
+            active[alen] = i
+            alen = alen + 1
+        }
+    }
+    let mut next_id = 256
+    for alen > 1 {
+        let bi = huff_min(ncnt, active, alen)
+        let a = active[bi]
+        active[bi] = active[alen - 1]
+        alen = alen - 1
+        let bj = huff_min(ncnt, active, alen)
+        let b = active[bj]
+        ncnt[next_id] = ncnt[a] + ncnt[b]
+        nleft[next_id] = a
+        nright[next_id] = b
+        active[bj] = next_id
+        next_id = next_id + 1
+    }
+    return active[0]
+}
+
+fn huff_verify(packed: int[], total: int, root: int, nleft: int[], nright: int[], data: int[]): bool {
+    let mut node = root
+    let mut out_idx = 0
+    let n = data.len
+    for i in 0..total {
+        let bit = (packed[i >>> 3] >>> (7 - (i & 7))) & 1
+        let child = bit == 1 ? nright[node] : nleft[node]
+        if nleft[child] < 0 {
+            if out_idx >= n || data[out_idx] != child { return false }
+            out_idx = out_idx + 1
+            node = root
+        } else {
+            node = child
+        }
+    }
+    return out_idx == n
+}
+
+fn run_squeeze(seed: int, n: int): int {
+    let mut data = fill(n, 0)
+    let mut counts = fill(256, 0)
+    let mut s = seed & 0xFFFFFFFF
+    for i in 0..n {
+        s = next_roll(s)
+        let r1 = s
+        s = next_roll(s)
+        let b = (r1 & s) >>> 28
+        data[i] = b
+        counts[b] = counts[b] + 1
+    }
+    let mut nleft = fill(512, -1)
+    let mut nright = fill(512, -1)
+    let root = huff_build(counts, nleft, nright)
+    let mut cb = fill(256, 0)
+    let mut cs = fill(256, 0)
+    huff_walk(nleft, nright, root, 0, 0, cb, cs)
+    let mut packed = fill(n + 16, 0)
+    let mut plen = 0
+    let mut hold = 0
+    let mut held = 0
+    let mut total = 0
+    for i in 0..n {
+        let sym = data[i]
+        let sz = cs[sym]
+        hold = (hold << sz) | cb[sym]
+        held = held + sz
+        total = total + sz
+        for held >= 8 {
+            held = held - 8
+            packed[plen] = (hold >>> held) & 255
+            plen = plen + 1
+            hold = hold & ((1 << held) - 1)
+        }
+    }
+    if held > 0 {
+        packed[plen] = (hold << (8 - held)) & 255
+        plen = plen + 1
+    }
+    if !huff_verify(packed, total, root, nleft, nright, data) { return 0 }
+    return (fnv_bytes_n(packed, plen) xor total) & 0xFFFFFFFF
+}

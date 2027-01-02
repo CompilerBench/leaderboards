@@ -1,0 +1,6 @@
+@unit
+test `shapes` {
+    assert(run_shapes(1, 2000) == 0xe1c9c808, `shapes 1 2000`)
+    assert(run_shapes(9, 2000) == 0xf7de4a34, `shapes 9 2000`)
+    assert(run_shapes(2026, 2000) == 0x76c67dff, `shapes 2026 2000`)
+}

@@ -1,0 +1,60 @@
+use `std/bits`
+
+fn words_top10(keys: int[], hashes: int[], mut counts: int[]): int {
+    let sz = keys.len
+    let mut total: int = 0
+    for _ in 0..10 {
+        let mut best = -1
+        for i in 0..sz {
+            let c = counts[i]
+            if c == 0 { skip }
+            if best < 0 || c > counts[best] || (c == counts[best] && keys[i] < keys[best]) {
+                best = i
+            }
+        }
+        if best < 0 { stop }
+        total = (total * 31 + ((hashes[best] + counts[best]) & 0xFFFFFFFF)) & 0xFFFFFFFF
+        counts[best] = 0
+    }
+    return total
+}
+
+fn run_words(seed: int, n: int): int {
+    let mut sz = 64
+    for sz < n * 2 {
+        sz = sz * 2
+    }
+    let mask = sz - 1
+    let mut keys = fill(sz, 0)
+    let mut hashes = fill(sz, 0)
+    let mut counts = fill(sz, 0)
+    let mut s = seed & 0xFFFFFFFF
+    for _ in 0..n {
+        s = next_roll(s)
+        let wlen = 3 + (s >>> 30)
+        let mut lex = 0
+        let mut h: int = 2166136261
+        for p in 0..wlen {
+            s = next_roll(s)
+            let ch = (s >>> 24) & 15
+            lex = lex | ((ch + 1) << ((5 - p) * 5))
+            h = ((h xor (97 + ch)) * 16777619) & 0xFFFFFFFF
+        }
+        let mut slot = h & mask
+        for true {
+            let k = keys[slot]
+            if k == 0 {
+                keys[slot] = lex
+                hashes[slot] = h
+                counts[slot] = 1
+                stop
+            }
+            if k == lex {
+                counts[slot] = counts[slot] + 1
+                stop
+            }
+            slot = (slot + 1) & mask
+        }
+    }
+    return words_top10(keys, hashes, counts)
+}

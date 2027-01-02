@@ -1,0 +1,36 @@
+use `std/json`
+
+fn run_json(seed: int, n: int): int {
+    let mut d: int[] = [seed & 0xFFFFFFFF]
+    let mut people: record[] = []
+    for i in 0..n {
+        let name = next_word(d)
+        let sr = next_roll(d[0])
+        d[0] = sr
+        let score = sr >>> 12
+        let gr = next_roll(d[0])
+        d[0] = gr
+        let good = (gr >>> 31) == 1
+        let tr = next_roll(d[0])
+        d[0] = tr
+        let tcount = tr >>> 30
+        let mut tags: text[] = []
+        for _ in 0..tcount {
+            tags = tags.push(next_word(d))
+        }
+        people = people.push({ id: i, name: name, score: score, good: good, tags: tags })
+    }
+    let raw = json.format(people)
+    let parsed = json.decode(raw) or []
+    let mut total: int = 0
+    for i in 0..parsed.len {
+        let p = parsed[i]
+        let name: text = p.name
+        let tags: text[] = p.tags
+        total = (total * 31 + p.id + name.len + tags.len) & 0xFFFFFFFF
+        if p.good {
+            total = (total + p.score) & 0xFFFFFFFF
+        }
+    }
+    return total
+}

@@ -1,0 +1,96 @@
+use `std/regex`
+
+fn build_regex_doc(seed: int, n: int, mut doc: int[]): int {
+    let mut d: int[] = [seed & 0xFFFFFFFF]
+    let mut p = 0
+    for i in 0..n {
+        if i > 0 {
+            doc[p] = 32
+            p = p + 1
+        }
+        let kr = next_roll(d[0])
+        d[0] = kr
+        let kind = kr >>> 30
+        p = md_write_word(doc, p, d)
+        if kind == 0 || kind == 2 {
+            let nr = next_roll(d[0])
+            d[0] = nr
+            p = write_uint(doc, p, (nr >>> 20) & 255)
+        }
+        if kind < 3 {
+            doc[p] = 64
+            p = md_write_word(doc, p + 1, d)
+            doc[p] = 46
+            p = p + 1
+            if kind == 2 {
+                doc[p] = 120
+                doc[p + 1] = 121
+                doc[p + 2] = 122
+            } else {
+                let tr = next_roll(d[0])
+                d[0] = tr
+                let t = tr % 3
+                if t == 0 {
+                    doc[p] = 99
+                    doc[p + 1] = 111
+                    doc[p + 2] = 109
+                } else if t == 1 {
+                    doc[p] = 111
+                    doc[p + 1] = 114
+                    doc[p + 2] = 103
+                } else {
+                    doc[p] = 110
+                    doc[p + 1] = 101
+                    doc[p + 2] = 116
+                }
+            }
+            p = p + 3
+        }
+    }
+    return p
+}
+
+fn scan_range(doc: int[], dlen: int, at: int, lo: int, hi: int): int {
+    let mut i = at
+    for i < dlen && doc[i] >= lo && doc[i] <= hi { i = i + 1 }
+    return i
+}
+
+fn is_valid_tld(a: int, b: int, c: int): bool {
+    if a == 99 && b == 111 && c == 109 { return true }
+    if a == 111 && b == 114 && c == 103 { return true }
+    return a == 110 && b == 101 && c == 116
+}
+
+fn match_email_end(doc: int[], dlen: int, at: int): int {
+    let i1 = scan_range(doc, dlen, at, 97, 122)
+    if i1 == at { return -1 }
+    let i2 = scan_range(doc, dlen, i1, 48, 57)
+    if i2 == i1 || i2 >= dlen || doc[i2] != 64 { return -1 }
+    let i3 = scan_range(doc, dlen, i2 + 1, 97, 122)
+    if i3 == i2 + 1 || i3 + 3 >= dlen || doc[i3] != 46 { return -1 }
+    return is_valid_tld(doc[i3 + 1], doc[i3 + 2], doc[i3 + 3]) ? i3 + 4 : -1
+}
+
+fn regex_scan(doc: int[], dlen: int): int {
+    let mut total: int = 0
+    let mut pos = 0
+    for pos < dlen {
+        let mut end = pos
+        for end < dlen && doc[end] != 32 { end = end + 1 }
+        let mend = match_email_end(doc, end, pos)
+        if mend == end {
+            total = (total * 31 + mend) & 0xFFFFFFFF
+        }
+        pos = end + 1
+    }
+    return total
+}
+
+fn run_regex(seed: int, n: int): int {
+    let mut doc = fill(n * 24 + 16, 0)
+    let dlen = build_regex_doc(seed, n, doc)
+    let pat = `[a-z]+[0-9]+@[a-z]+\.(com|org|net)`
+    if !regex.is_match(pat, `a0@b.com`) { return 0 }
+    return regex_scan(doc, dlen)
+}

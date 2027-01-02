@@ -1,0 +1,19 @@
+use `std/time`
+
+fn run_dates(seed: int, n: int): int {
+    let mut s = seed & 0xFFFFFFFF
+    let mut total: int = 0
+    for _ in 0..n {
+        s = next_roll(s)
+        let days = s % 40000
+        let ms = time.add_days(0, days) or 0
+        let formatted = time.format_date(ms)
+        let back = time.parse_date(formatted) or -1
+        if back != ms {
+            return 0
+        }
+        let weekday = ((days + 3) % 7) + 1
+        total = (total * 31 + fnv_text(`{formatted} {weekday}`)) & 0xFFFFFFFF
+    }
+    return total
+}

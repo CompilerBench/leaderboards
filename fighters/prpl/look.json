@@ -4,7 +4,7 @@
   "paint": "tile",
   "tags": {
     "runs": ["native"],
-    "built": ["c", "gcc", "tcc dev"],
+    "built": ["c", "gcc"],
     "memory": ["ownership", "arenas"],
     "style": ["imperative"]
   },
@@ -14,7 +14,7 @@
   "moves": {
     "arena-drop": {
       "name": "Arena Drop",
-      "feature": "Deterministic arenas freed in one step with no GC",
+      "feature": "Deterministic arenas, zero GC",
       "icon": "blocks",
       "script": "leap hammer|slamdown backflip",
       "fx": [
@@ -23,7 +23,7 @@
     },
     "proof-slash": {
       "name": "Proof Slash",
-      "feature": "Static bounds and ownership checks verified before run",
+      "feature": "Compile-time bounds and ownership",
       "icon": "checks",
       "script": "flourish blink uppercut",
       "fx": [
@@ -33,7 +33,7 @@
     },
     "unboxed-rush": {
       "name": "Unboxed Rush",
-      "feature": "Hot loops specialize to unboxed machine scalars",
+      "feature": "Unboxed machine-scalar hot loops",
       "icon": "split",
       "script": "crouch dash roundhouse",
       "fx": [

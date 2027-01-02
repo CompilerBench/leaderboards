@@ -1,0 +1,104 @@
+fn big_mul_small(mut a: int[], alen: int, m: int): int {
+    let base = 1000000000
+    let mut carry = 0
+    for i in 0..alen {
+        let prod = a[i] * m + carry
+        a[i] = prod % base
+        carry = div(prod, base)
+    }
+    let mut n = alen
+    for carry > 0 {
+        a[n] = carry % base
+        carry = div(carry, base)
+        n = n + 1
+    }
+    return n
+}
+
+fn big_add_one(mut a: int[], alen: int): int {
+    let base = 1000000000
+    let mut carry = 1
+    for i in 0..alen {
+        if carry == 0 { return alen }
+        let sum = a[i] + carry
+        if sum >= base {
+            a[i] = sum - base
+            carry = 1
+        } else {
+            a[i] = sum
+            carry = 0
+        }
+    }
+    if carry > 0 {
+        a[alen] = carry
+        return alen + 1
+    }
+    return alen
+}
+
+fn big_mul(a: int[], alen: int, b: int[], blen: int): int[] {
+    let base = 1000000000
+    let mut out = fill(alen + blen + 2, 0)
+    for i in 0..alen {
+        let ai = a[i]
+        let mut carry = 0
+        for j in 0..blen {
+            let cur = out[i + j] + ai * b[j] + carry
+            out[i + j] = cur % base
+            carry = div(cur, base)
+        }
+        let mut k = i + blen
+        for carry > 0 {
+            let cur = out[k] + carry
+            out[k] = cur % base
+            carry = div(cur, base)
+            k = k + 1
+        }
+    }
+    return out
+}
+
+fn big_fnv(a: int[]): int {
+    let mut top = a.len - 1
+    for top > 0 && a[top] == 0 { top = top - 1 }
+    let mut buf = fill((top + 1) * 9 + 16, 0)
+    let mut p = write_uint(buf, 0, a[top])
+    let mut i = top - 1
+    for i >= 0 {
+        let v = a[i]
+        let mut divv = 100000000
+        for divv > 0 {
+            buf[p] = 48 + (div(v, divv) % 10)
+            p = p + 1
+            divv = div(divv, 10)
+        }
+        i = i - 1
+    }
+    return fnv_bytes_n(buf, p)
+}
+
+fn run_bigint(seed: int, n: int, rounds: int): int {
+    let max_limbs = n * 2 + 8
+    let mut s = seed & 0xFFFFFFFF
+    let mut total: int = 0
+    for _ in 0..rounds {
+        let mut a = fill(max_limbs, 0)
+        a[0] = 1
+        let mut alen = 1
+        for _ in 0..n {
+            s = next_roll(s)
+            alen = big_mul_small(a, alen, s | 1)
+        }
+        let mut b = fill(max_limbs, 0)
+        b[0] = 1
+        let mut blen = 1
+        for _ in 0..n {
+            s = next_roll(s)
+            blen = big_mul_small(b, blen, s | 1)
+        }
+        blen = big_add_one(b, blen)
+        let c = big_mul(a, alen, b, blen)
+        total = (total * 31 + big_fnv(c)) & 0xFFFFFFFF
+    }
+    return total
+}

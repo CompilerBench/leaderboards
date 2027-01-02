@@ -1,0 +1,24 @@
+use `std/fs`
+use `std/text`
+
+fn run_files(seed: int, n: int): int {
+    let mut d: int[] = [seed & 0xFFFFFFFF]
+    let mut buf = fill(n * 8 + 16, 0)
+    let mut p = 0
+    for _ in 0..n {
+        p = md_write_word(buf, p, d)
+        buf[p] = 10
+        p = p + 1
+    }
+    let path = `chore.txt`
+    fs.write(path, bytes.to_text(buf[0..p])) or return 0
+    let mut total: int = 0
+    for raw_line in read_lines(path) {
+        let line = text.trim(raw_line)
+        if line.len > 0 {
+            total = (total * 31 + fnv_text(line)) & 0xFFFFFFFF
+        }
+    }
+    fs.remove(path) or return 0
+    return total
+}

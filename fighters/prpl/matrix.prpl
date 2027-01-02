@@ -1,0 +1,29 @@
+fn run_matrix(seed: int, n: int): int {
+    let nn = n * n
+    let mut a = fill(nn, 0.0)
+    let mut bt = fill(nn, 0.0)
+    let mut s = seed & 0xFFFFFFFF
+    for i in 0..nn {
+        s = next_roll(s)
+        a[i] = float((s >>> 8) % 1000)
+    }
+    for i in 0..n {
+        for j in 0..n {
+            s = next_roll(s)
+            bt[j * n + i] = float((s >>> 8) % 1000)
+        }
+    }
+    let mut total: int = 0
+    for i in 0..n {
+        let row = i * n
+        for j in 0..n {
+            let col = j * n
+            let mut sum = 0.0
+            for k in 0..n {
+                sum = sum + a[row + k] * bt[col + k]
+            }
+            total = (total * 31 + int(sum)) & 0xFFFFFFFF
+        }
+    }
+    return total
+}

@@ -1,0 +1,6 @@
+@unit
+test `dates` {
+    assert(run_dates(1, 20) == 0xcf77366d, `dates 1 20`)
+    assert(run_dates(9, 20) == 0x10e41e19, `dates 9 20`)
+    assert(run_dates(2026, 20) == 0x02a64521, `dates 2026 20`)
+}

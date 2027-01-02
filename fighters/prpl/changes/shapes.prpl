@@ -1,0 +1,44 @@
+use `std/bits`
+
+fn hit_shape(kinds: int[], mut states: int[], at: int, x: int): int {
+    let kind = kinds[at]
+    let mut s = states[at]
+    let mut out = 0
+    if kind == 0 {
+        s = (s + x) & 0xFFFFFFFF
+        out = s >>> 3
+    } else if kind == 1 {
+        s = ((s xor x) * 31) & 0xFFFFFFFF
+        out = s >>> 5
+    } else if kind == 2 {
+        s = (s * 32 + (s >>> 27) + x) & 0xFFFFFFFF
+        out = s
+    } else if kind == 3 {
+        s = (s + 1) & 0xFFFFFFFF
+        out = bits.wrap_mul(s, x) & 0xFFFFFFFF
+    } else {
+        s = (((s + x) & 0xFFFFFFFF) xor (s >>> 7)) & 0xFFFFFFFF
+        out = s >>> 1
+    }
+    states[at] = s
+    return out
+}
+
+fn run_shapes(seed: int, steps: int): int {
+    let mut kinds = fill(1024, 0)
+    let mut states = fill(1024, 0)
+    let mut s = seed & 0xFFFFFFFF
+    for i in 0..1024 {
+        s = next_roll(s)
+        kinds[i] = s % 5
+        states[i] = s
+    }
+    let mut x = s
+    for _ in 0..steps {
+        x = (next_roll(x) xor hit_shape(kinds, states, (x >>> 12) & 1023, x)) & 0xFFFFFFFF
+    }
+    for at in 0..1024 {
+        x = (x * 33 + hit_shape(kinds, states, at, 1)) & 0xFFFFFFFF
+    }
+    return x
+}

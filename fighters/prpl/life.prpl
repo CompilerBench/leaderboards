@@ -1,0 +1,28 @@
+fn run_life(seed: int, size: int, rounds: int): int {
+    let nn = size * size
+    let mut a = fill(nn, 0)
+    let mut b = fill(nn, 0)
+    let mut s = seed & 0xFFFFFFFF
+    for i in 0..nn {
+        s = next_roll(s)
+        a[i] = (s >>> 30) == 0 ? 1 : 0
+    }
+    for _ in 0..rounds {
+        for y in 0..size {
+            let ym = (y == 0 ? size - 1 : y - 1) * size
+            let y0 = y * size
+            let yp = (y + 1 == size ? 0 : y + 1) * size
+            for x in 0..size {
+                let xm = x == 0 ? size - 1 : x - 1
+                let xp = x + 1 == size ? 0 : x + 1
+                let near = a[ym + xm] + a[ym + x] + a[ym + xp] + a[y0 + xm] + a[y0 + xp] + a[yp + xm] + a[yp + x] + a[yp + xp]
+                let cell = a[y0 + x]
+                b[y0 + x] = (near == 3 || (near == 2 && cell == 1)) ? 1 : 0
+            }
+        }
+        for i in 0..nn { a[i] = b[i] }
+    }
+    let mut total: int = 0
+    for i in 0..nn { total = (total * 31 + a[i]) & 0xFFFFFFFF }
+    return total
+}

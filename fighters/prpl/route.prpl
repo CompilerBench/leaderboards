@@ -1,0 +1,75 @@
+fn heap_pop(mut hd: int[], mut hv: int[], hlen: int) {
+    let ld = hd[hlen]
+    let lv = hv[hlen]
+    let mut idx = 0
+    for true {
+        let left = idx * 2 + 1
+        if left >= hlen { stop }
+        let right = left + 1
+        let best = (right < hlen && hd[right] < hd[left]) ? right : left
+        if ld <= hd[best] { stop }
+        hd[idx] = hd[best]
+        hv[idx] = hv[best]
+        idx = best
+    }
+    hd[idx] = ld
+    hv[idx] = lv
+}
+
+fn heap_push(mut hd: int[], mut hv: int[], hlen: int, nd: int, v: int): int {
+    let mut idx = hlen
+    hd[hlen] = nd
+    hv[hlen] = v
+    for idx > 0 {
+        let parent = (idx - 1) >>> 1
+        if hd[parent] <= nd { stop }
+        hd[idx] = hd[parent]
+        hv[idx] = hv[parent]
+        idx = parent
+    }
+    hd[idx] = nd
+    hv[idx] = v
+    return hlen + 1
+}
+
+fn run_route(seed: int, n: int): int {
+    let mut to = fill(n * 5, 0)
+    let mut cost = fill(n * 5, 0)
+    let mut s = seed & 0xFFFFFFFF
+    for i in 0..n {
+        let base = i * 5
+        for e in 0..4 {
+            s = next_roll(s)
+            to[base + e] = s % n
+            s = next_roll(s)
+            cost[base + e] = 1 + (s >>> 24)
+        }
+        to[base + 4] = (i + 1) % n
+        cost[base + 4] = 200
+    }
+    let inf: int = 1000000000000
+    let mut dist: int[] = fill(n, inf)
+    dist[0] = 0
+    let mut hd = fill(n * 6 + 16, 0)
+    let mut hv = fill(n * 6 + 16, 0)
+    let mut hlen = 1
+    for hlen > 0 {
+        let d = hd[0]
+        let u = hv[0]
+        hlen = hlen - 1
+        if hlen > 0 { heap_pop(hd, hv, hlen) }
+        if d > dist[u] { skip }
+        let base = u * 5
+        for e in 0..5 {
+            let v = to[base + e]
+            let nd = d + cost[base + e]
+            if nd < dist[v] {
+                dist[v] = nd
+                hlen = heap_push(hd, hv, hlen, nd, v)
+            }
+        }
+    }
+    let mut total: int = 0
+    for i in 0..n { total = (total * 31 + dist[i]) & 0xFFFFFFFF }
+    return total
+}
