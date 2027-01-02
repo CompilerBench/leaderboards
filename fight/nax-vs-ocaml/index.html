@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-stage="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nax vs OCaml | CompilerBench</title>
+<meta name="description" content="Six rounds, and every hit is a measured number. Who goes down?">
+<meta name="twitter:card" content="player">
+<meta name="twitter:title" content="Nax vs OCaml | CompilerBench">
+<meta name="twitter:description" content="Six rounds, and every hit is a measured number. Who goes down?">
+<meta name="twitter:image" content="https://compilerbench.github.io/leaderboards/images/card.jpg">
+<meta name="twitter:image:alt" content="Two cubes with boxing gloves in a ring at night, trading insults: Rust in red and Go in blue. Above them: CompilerBench. Programming languages fight it out. Every hit is a measured number.">
+<meta name="twitter:player" content="https://compilerbench.github.io/leaderboards/fight/nax-vs-ocaml/?card">
+<meta name="twitter:player:width" content="480">
+<meta name="twitter:player:height" content="480">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CompilerBench">
+<meta property="og:title" content="Nax vs OCaml | CompilerBench">
+<meta property="og:description" content="Six rounds, and every hit is a measured number. Who goes down?">
+<meta property="og:url" content="https://compilerbench.github.io/leaderboards/fight/nax-vs-ocaml/">
+<meta property="og:image" content="https://compilerbench.github.io/leaderboards/images/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two cubes with boxing gloves in a ring at night, trading insults: Rust in red and Go in blue. Above them: CompilerBench. Programming languages fight it out. Every hit is a measured number.">
+<link rel="canonical" href="https://compilerbench.github.io/leaderboards/">
+<style>:root[data-stage="0"]{--bg: #0f0e16;--card: #1b1926;--ink: #e4e1ee;--border: #393450;--teal: #b794ff;--glow: #8443ee}:root[data-stage="1"]{--bg: #170e18;--card: #261728;--ink: #efe0e9;--border: #4b2f4a;--teal: #ff8fb4;--glow: #c42a66}:root[data-stage="2"]{--bg: #121a25;--card: #1b2838;--ink: #dbe5ee;--border: #33495f;--teal: #66c0f4;--glow: #2473ad}:root[data-stage="3"]{--bg: #0d191e;--card: #15282f;--ink: #dcebec;--border: #2c4a52;--teal: #56d8c4;--glow: #0f766c}:root[data-stage="4"]{--bg: #08170f;--card: #10261a;--ink: #dff0e0;--border: #264933;--teal: #7fe05c;--glow: #1d8a46}@font-face{font-family:Saira;font-style:italic;font-weight:100 900;font-display:swap;src:url(../../assets/saira-latin-wght-italic.woff2) format("woff2")}html{background:#25232d;color-scheme:dark}body{margin:0}.boot{min-height:100vh;background:radial-gradient(60rem 34rem at 62% -8rem,color-mix(in srgb,var(--glow) 24%,#0000),#0000 72%) no-repeat,var(--bg);color:var(--ink)}.boot header{box-sizing:border-box;height:3.6rem;padding:1.044rem 1.3rem;background:linear-gradient(color-mix(in srgb,var(--card) 88%,#fff),var(--card));border-bottom:1px solid var(--border);font:italic 900 1.45rem/1 Saira,"Avenir Next","Segoe UI",system-ui,sans-serif;text-transform:uppercase}.boot b{color:var(--teal);text-shadow:0 0 1.2rem color-mix(in srgb,var(--teal) 60%,#0000)}@media(max-width:42rem){.boot header{height:3.25rem;padding:.869rem .8rem}}.in-post .boot header{display:none}</style>
+<link rel="preload" href="../../assets/app.css?v=9c9ef8a2f4" as="style">
+<link rel="preload" href="../../assets/chakra-petch-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/saira-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
+<script defer src="../../assets/numbers.js?v=1d069ef1e5"></script>
+<script defer src="../../assets/app.js?v=664db889b8" data-ring="assets/ring.js?v=f289d7896b" data-sound="assets/sound.js?v=ba879fe22b" data-colours="assets/colours.js?v=d81ecfdab6" data-words="assets/words/*.js?v=07df81830b" data-code="assets/code/*.js?v=b8b8673803"></script>
+<script>(function(){function e(e){try{return window.localStorage.getItem(e)}catch{return null}}var t=[0,1,2,3,4],n=[[`english`,`en`,`English`],[`schinese`,`zh-CN`,`简体中文`],[`tchinese`,`zh-TW`,`繁體中文`],[`japanese`,`ja`,`日本語`],[`koreana`,`ko`,`한국어`],[`german`,`de`,`Deutsch`],[`spanish`,`es`,`Español`],[`french`,`fr`,`Français`],[`brazilian`,`pt-BR`,`Português - Brasil`],[`russian`,`ru`,`Русский`]].map(([e,t,n])=>({code:e,web:t,name:n})),r=function(e,t,r){let i=e=>n.find(t=>t.code===e)?.code,a=i(e)??i(t);if(a)return a;for(let e of r){let t=e.toLowerCase();if(/^zh\b(?!.*hans).*(tw|hk|mo|hant)/.test(t))return i(`tchinese`)??`english`;let r=n.find(e=>e.web.toLowerCase()===t)??n.find(e=>e.web.toLowerCase().split(`-`)[0]===t.split(`-`)[0]);if(r)return r.code}return`english`}(new URLSearchParams(window.location.search).get(`l`),e(`language`),navigator.languages??[]),i=document.querySelector(`script[data-words]`),a=i?.dataset.words;if(i&&a&&r!==`english`){let e=document.createElement(`link`);e.rel=`preload`,e.as=`script`,e.href=new URL(a.replace(`*`,r),new URL(`../`,i.src)).href,document.head.append(e)}document.documentElement.dataset.stage=String(function(){let n=Number(e(`stage`)??NaN);return n in t?n:Math.floor(Math.random()*t.length)}()),new URLSearchParams(window.location.search).has(`card`)&&document.documentElement.classList.add(`in-post`)})();</script>
+</head>
+<body>
+<div id="app"><div class="boot"><header>Compiler<b>Bench</b></header><noscript><p>The arena needs JavaScript. <a href="../../rankings/">The results</a> do not.</p></noscript></div></div>
+<link rel="stylesheet" href="../../assets/app.css?v=9c9ef8a2f4">
+</body>
+</html>
