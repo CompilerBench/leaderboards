@@ -1,11 +1,10 @@
 import { readonly, ref } from 'vue'
 import type { Ref } from 'vue'
 import type { Booth } from '../ring/booth'
+import { ROOT, find } from './files'
 import type { CreateRing, Ring, RingOptions } from '../ring/types'
 
 interface Kit { createRing: CreateRing; createBooth: () => Promise<Booth> }
-/** The script tag this page came from. It is only known while the script first runs. */
-const self = typeof document === 'undefined' ? null : (document.currentScript as HTMLScriptElement | null)
 let wait: Promise<Kit | null> | null = null
 let can: boolean | null = null
 
@@ -24,7 +23,7 @@ export function loadKit(): Promise<Kit | null> {
   if (import.meta.env.DEV) return (wait ??= Promise.all([import('../ring/ring'), import('../ring/booth')]).then(([a, b]) => ({ ...a, ...b })))
   return (wait ??= new Promise((done) => {
     const tag = document.createElement('script')
-    tag.src = self?.dataset.ring ?? self?.src.replace('app.js', 'ring.js') ?? 'assets/ring.js'
+    tag.src = new URL(find('ring') || 'assets/ring.js', ROOT).href
     // Reading the file was one piece of work. What comes next is another.
     tag.onload = () => setTimeout(() => done((window as { CompilerBench3D?: Kit }).CompilerBench3D ?? null))
     tag.onerror = () => done(null)

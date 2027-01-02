@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useArena } from '../composables/useArena'
+import { link } from '../lib/address'
 import { average, field, headline, ratio, reach, times } from '../lib/arena'
 import { t } from '../lib/words'
 import BeltPlate from './BeltPlate.vue'
@@ -30,7 +31,7 @@ const bars = computed(() => {
 
 <template>
   <a
-    class="belt-card" :class="{ on, vacant: !top.holder }" :href="`#/rankings/${on ? '' : axis.id}`" :aria-current="on || undefined"
+    class="belt-card" :class="{ on, vacant: !top.holder }" :href="link('rankings', on ? '' : axis.id)" :aria-current="on || undefined"
     :style="{ '--c': top.holder?.color ?? 'var(--muted)' }" @pointerenter="hotAxis = props.axis" @pointerleave="hotAxis = null"
   >
     <span class="lit" aria-hidden="true"><LogoMark v-if="top.holder" :fighter="top.holder" :data-face="null" /></span>

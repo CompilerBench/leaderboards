@@ -37,6 +37,9 @@ jobs:
           name: site-preview
           path: |
             docs/index.html
+            docs/rankings
+            docs/rules
+            docs/fighter
             docs/results/index.html
             docs/assets
           retention-days: 3

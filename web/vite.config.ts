@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config'
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
-/** `pnpm dev` serves the real generated page, with the built script swapped for live source. */
+/** `pnpm dev` serves the real generated pages, with the built script swapped for live source. */
 function realPage(): Plugin {
   return {
     name: 'real-page',
@@ -14,11 +14,12 @@ function realPage(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const path = (req.url ?? '').split('?')[0]
-        if (path !== '/' && path !== '/index.html') return next()
+        const page = /^\/((?:(?:rankings|fighter|rules)\/(?:[\w-]+\/)?)?)(?:index\.html)?$/.exec(path ?? '')?.[1]
+        if (page === undefined) return next()
         try {
-          const html = readFileSync(at('../docs/index.html'), 'utf8')
-            .replace(/<link rel="(?:stylesheet|preload)" href="assets\/[^>]*>\n?/g, '')
-            .replace(/<script [^>]*src="assets\/app\.js[^>]*><\/script>/, '<script type="module" src="/src/main.ts"></script>')
+          const html = readFileSync(at(`../docs/${page}index.html`), 'utf8')
+            .replace(/<link rel="(?:stylesheet|preload)" href="(?:\.\.\/)*assets\/[^>]*>\n?/g, '')
+            .replace(/<script [^>]*src="(?:\.\.\/)*assets\/app\.js[^>]*><\/script>/, '<script type="module" src="/src/main.ts"></script>')
           res.setHeader('content-type', 'text/html')
           res.end(await server.transformIndexHtml(req.url ?? '/', html))
         } catch (error) {

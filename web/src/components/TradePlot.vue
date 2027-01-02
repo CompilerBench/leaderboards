@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import { useArena } from '../composables/useArena'
+import { link } from '../lib/address'
 import { headline } from '../lib/arena'
 import { marks, nearest, outline, plot, ticks } from '../lib/tradeoff'
 import type { AxisId } from '../lib/types'
@@ -63,7 +64,7 @@ defineExpose({ seek })
     <g v-if="!big" class="dots"><circle v-for="d in dots" :key="d.f.id" :data-share="`who ${d.f.id}`" :cx="d.x" :cy="d.y" r="3.3" :style="{ '--c': d.f.color }" /></g>
     <g v-for="m in logos.filter((l) => l.away)" :key="`p${m.f.id}`" class="true" data-late="last" :class="{ hot: hot === m.f.id }" :style="{ '--c': m.f.color }"><line :x1="m.x" :y1="m.y" :x2="m.mark.x" :y2="m.mark.y" /><circle :cx="m.x" :cy="m.y" r="2.6" /></g>
     <component
-      :is="big ? 'a' : 'g'" v-for="(m, i) in logos" :key="m.f.id" class="who" :href="big ? `#/fighter/${m.f.lang}` : undefined" :class="{ edged: m.edge, hot: hot === m.f.id }" :style="{ '--i': i, '--c': m.f.color }"
+      :is="big ? 'a' : 'g'" v-for="(m, i) in logos" :key="m.f.id" class="who" :href="big ? link('fighter', m.f.lang) : undefined" :class="{ edged: m.edge, hot: hot === m.f.id }" :style="{ '--i': i, '--c': m.f.color }"
       :aria-label="big ? `${m.f.name}: ${headline(data, m.f, y)}, ${headline(data, m.f, x)}` : undefined" :transform="`translate(${m.mark.x.toFixed(1)} ${m.mark.y.toFixed(1)})`"
       v-on="big ? { pointerenter: () => hot = m.f.id, pointerleave: leave, focus: () => hot = m.f.id, blur: () => hot = null, click: (e: MouseEvent) => tap(e, m.f.id) } : {}"
     >

@@ -1,16 +1,9 @@
-import { nextTick, shallowRef } from 'vue'
+import { nextTick, onScopeDispose, shallowRef } from 'vue'
+import { follow, here, same, tidy } from '../lib/address'
+import type { Route } from '../lib/address'
 import { find } from '../lib/arena'
 import { calm } from '../lib/storage'
 import type { ArenaData } from '../lib/types'
-
-export type Route = { page: 'arena' } | { page: 'rankings'; belt: string } | { page: 'fighter'; id: string } | { page: 'rules' }
-
-export function parse(hash: string): Route {
-  const [, page, rest = ''] = /^#\/(\w+)(?:\/([\w-]+))?/.exec(hash) ?? []
-  if (page === 'rankings') return { page, belt: rest }
-  if (page === 'fighter' && rest) return { page, id: rest }
-  return page === 'rules' ? { page } : { page: 'arena' }
-}
 
 /**
  * How one page becomes the next. The move always says where you are going:
@@ -43,15 +36,20 @@ const seen = (el: Element) => {
 
 /** The address bar is the state, so back, forward and shared links all work. */
 export function createRoute(data: ArenaData) {
-  const route = shallowRef<Route>(parse(window.location.hash))
+  const route = shallowRef<Route>(here())
   let clicked: HTMLElement | null = null
+  const gone = new AbortController()
+  const { signal } = gone
+  onScopeDispose(() => gone.abort())
+  tidy()
 
   /** The picture of this fighter that people are looking at: the one they clicked, or the first on screen. */
   function portrait(id: string): HTMLElement | null {
     const all = [...document.querySelectorAll<HTMLElement>(`[data-face="${id}"]`)]
     return all.find((el) => clicked?.contains(el) || el.closest('a,button') === clicked) ?? all.find(seen) ?? null
   }
-  document.addEventListener('click', (e) => { clicked = e.target instanceof Element ? e.target.closest<HTMLElement>('a,button') : null }, { capture: true })
+  document.addEventListener('click', (e) => { clicked = e.target instanceof Element ? e.target.closest<HTMLElement>('a,button') : null }, { capture: true, signal })
+  document.addEventListener('click', follow, { signal })
 
   async function go(to: Route) {
     const from = route.value
@@ -92,6 +90,13 @@ export function createRoute(data: ArenaData) {
     }
   }
 
-  window.addEventListener('hashchange', () => { if (window.location.hash.startsWith('#/') || !window.location.hash) void go(parse(window.location.hash)) })
+  // Back, forward and visit() are a popstate. A # is for pages from disk, and for somebody who pastes an old link over this one.
+  const arrive = () => {
+    tidy()
+    const to = here()
+    if (!same(to, route.value)) void go(to)
+  }
+  window.addEventListener('popstate', arrive, { signal })
+  window.addEventListener('hashchange', arrive, { signal })
   return { route }
 }

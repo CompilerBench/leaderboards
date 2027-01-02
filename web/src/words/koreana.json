@@ -39,6 +39,7 @@
 "unit.tokens": "토큰 {n}개",
 "bonus.belt": "가장 알뜰한 빌드",
 "bonus.about": "깨끗한 상태에서 모두 맞힐 때까지 쓴 최대 메모리. 컴파일러도 포함한다. 벨트는 주지만 점수는 없다.",
+"title.arena": "프로그래밍 언어 아레나",
 "nav.main": "메인",
 "nav.arena": "아레나",
 "nav.rankings": "랭킹",

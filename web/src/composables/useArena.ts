@@ -1,5 +1,6 @@
 import { computed, inject, reactive, ref, shallowReactive, watch } from 'vue'
 import type { InjectionKey } from 'vue'
+import { here } from '../lib/address'
 import { find as seek, load, other, team } from '../lib/arena'
 import { isHex, kits } from '../lib/color'
 import { entrance } from '../lib/showtime'
@@ -54,6 +55,10 @@ export function createArena(raw: RawData) {
   const bout = useBout(data, picks)
   const play = usePlay(picks, bout)
   let hide = 0
+  /** Somebody or some link picked these two. Loading a page without names draws again. */
+  let chosen = named.some(Boolean)
+  /** Back in the arena, its address says again who is in the ring. */
+  const remind = () => { if (chosen) remember() }
 
   function announce(title: string, text: string) {
     toast.value = { title, text }
@@ -61,7 +66,10 @@ export function createArena(raw: RawData) {
     hide = window.setTimeout(() => { toast.value = null }, 3200)
   }
 
+  /** Puts the two into the address, so it can be shared. Only the arena has them in its address. */
   function remember() {
+    chosen = true
+    if (here().page !== 'arena') return
     const url = new URL(window.location.href)
     url.searchParams.set('p1', picks[0].id)
     url.searchParams.set('p2', picks[1].id)
@@ -176,5 +184,5 @@ export function createArena(raw: RawData) {
   // A bout is told in the language it was fought in.
   watch(tongue, bout.reset)
 
-  return { data, dress, picks, corner, picking, select, aim, choose, back, cancel, lines, balloons, entrances, walks, enter, hotAxis, eager, toast, colors, bout, play, leave, announce, remember, seat, shuffle, recolor }
+  return { data, dress, picks, corner, picking, select, aim, choose, back, cancel, lines, balloons, entrances, walks, enter, hotAxis, eager, toast, colors, bout, play, leave, announce, remember, remind, seat, shuffle, recolor }
 }

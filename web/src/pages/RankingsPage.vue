@@ -9,7 +9,8 @@ import PuppetSprite from '../components/PuppetSprite.vue'
 import SkinTag from '../components/SkinTag.vue'
 import TradeMap from '../components/TradeMap.vue'
 import { useArena } from '../composables/useArena'
-import { find, shown, standings } from '../lib/arena'
+import { link } from '../lib/address'
+import { find, shown, slug, standings } from '../lib/arena'
 import { victory } from '../lib/showtime'
 import { decimal, t } from '../lib/words'
 import { VICTORIES } from '../motion/moves'
@@ -51,7 +52,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
     <ol v-if="podium.length" class="podium">
       <li v-for="{ n, rank, fighter } in podium" :key="fighter.id" :class="`step${n + 1}`" :style="{ '--c': fighter.color }">
-        <a :href="`#/fighter/${fighter.id}`">
+        <a :href="link('fighter', slug(data, fighter))">
           <PuppetSprite ref="stars" :fighter="fighter" />
           <span class="block"><i>{{ n + 1 }}</i><b>{{ fighter.name }}</b><SkinTag :fighter="fighter" /><em>{{ decimal(rank.score, 1) }}</em><small>{{ rank.wins }}-{{ rank.losses }}-{{ rank.draws }}</small></span>
         </a>
@@ -61,7 +62,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     <h2 class="shelf-title">{{ t('rank.belts') }}</h2>
     <div class="belts"><BeltCard v-for="(_, i) in data.axes" :key="i" :axis="i" :on="at === i" /></div>
 
-    <h2 class="shelf-title">{{ axis ? t(`axis.${axis.id}`) : t('rank.ladder') }}<a v-if="axis" class="chip" href="#/rankings">{{ t('rank.back') }}</a></h2>
+    <h2 class="shelf-title">{{ axis ? t(`axis.${axis.id}`) : t('rank.ladder') }}<a v-if="axis" class="chip" :href="link('rankings')">{{ t('rank.back') }}</a></h2>
     <p class="about" :key="belt">{{ axis ? t(`axis.${axis.id}.about`) : t('rank.about') }}</p>
     <TransitionGroup ref="ladder" tag="ol" name="rungs" class="rungs">
       <LadderRow v-for="r in real.list" :key="r.fighter.lang" v-bind="r" :axis="at" :best="real.best" />
@@ -69,12 +70,12 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     <p v-if="!real.list.length" class="about">{{ t('rank.empty') }}</p>
 
     <!-- It is worth no points, so it doesn't stand between the belts and the ladder they sort. -->
-    <a v-if="cheapest" class="belt-card extra-belt" :href="`#/fighter/${cheapest.id}`" :style="{ '--c': cheapest.color }"><span class="lit" aria-hidden="true"><LogoMark :fighter="cheapest" :data-face="null" /></span><BeltPlate :holder="cheapest" /><span><small>{{ t('bonus.belt') }}</small><b>{{ cheapest.name }}</b> <SkinTag :fighter="cheapest" /> <em>{{ shown(data.bonus.values[cheapest.id]!, 'MiB') }}</em><i>{{ t('bonus.about') }}</i></span></a>
+    <a v-if="cheapest" class="belt-card extra-belt" :href="link('fighter', slug(data, cheapest))" :style="{ '--c': cheapest.color }"><span class="lit" aria-hidden="true"><LogoMark :fighter="cheapest" :data-face="null" /></span><BeltPlate :holder="cheapest" /><span><small>{{ t('bonus.belt') }}</small><b>{{ cheapest.name }}</b> <SkinTag :fighter="cheapest" /> <em>{{ shown(data.bonus.values[cheapest.id]!, 'MiB') }}</em><i>{{ t('bonus.about') }}</i></span></a>
 
     <template v-if="waiting.length">
       <h2 class="shelf-title">{{ t('rank.waiting') }}</h2>
       <ul class="bench">
-        <li v-for="f in waiting" :key="f.id"><a :href="`#/fighter/${f.id}`"><LogoMark :fighter="f" />{{ f.name }}<small>{{ t('roster.unranked') }}</small></a></li>
+        <li v-for="f in waiting" :key="f.id"><a :href="link('fighter', slug(data, f))"><LogoMark :fighter="f" />{{ f.name }}<small>{{ t('roster.unranked') }}</small></a></li>
         <li><a class="open" :href="data.join" target="_blank" rel="noopener">{{ t('rank.open') }}</a></li>
       </ul>
     </template>

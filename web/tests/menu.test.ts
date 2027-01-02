@@ -24,7 +24,7 @@ async function press(key: string, more: KeyboardEventInit = {}) {
 beforeEach(() => {
   vi.stubGlobal('AudioContext', class {})
   window.localStorage.clear()
-  window.history.replaceState(null, '', '/#/')
+  window.history.replaceState(null, '', '/')
   document.body.innerHTML = '<div id="app"></div>'
   app = createApp(App, { raw: published() })
   app.mount('#app')
@@ -74,12 +74,11 @@ test('Esc, the cross and a tap beside it close the menu, and the button gets the
 
 test('a link closes it, also the one to the page you are on', async () => {
   await open()
-  $('.bar nav a[href="#/"]').click()
+  $('.bar nav a[href="/"]').click()
   await settle()
   expect(isOpen()).toBe(false)
   await open()
-  window.location.hash = '#/rules'
-  window.dispatchEvent(new Event('hashchange'))
+  $('.bar nav a[href="/rules/"]').click()
   await vi.waitFor(() => expect($('.cards')).toBeTruthy())
   expect(isOpen()).toBe(false)
   expect($('main').hasAttribute('inert')).toBe(false)

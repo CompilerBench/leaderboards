@@ -11,7 +11,8 @@ import { start } from './lib/words'
 import { followPointer } from './page/pointer'
 
 void start().then(() => {
-  const data = document.getElementById('arena-data')
-  if (data?.textContent) createApp(App, { raw: JSON.parse(data.textContent) as RawData }).mount('#app')
+  // engine/page.py writes the numbers into a script of their own, because every page needs them.
+  const raw = (window as { CompilerBenchData?: RawData }).CompilerBenchData
+  if (raw) createApp(App, { raw }).mount('#app')
 })
 followPointer()

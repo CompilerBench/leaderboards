@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useArena } from '../composables/useArena'
+import { link } from '../lib/address'
 import { called } from '../lib/arena'
 import { copy } from '../lib/storage'
 import { t } from '../lib/words'
@@ -55,7 +56,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', press))
     <button type="button" class="share" @click="share">{{ t('controls.share') }}</button>
     <slot />
     <!-- Only inside a post: the whole site. -->
-    <a class="whole" href="./" target="_blank" rel="noopener">Compiler<b>Bench</b></a>
+    <a class="whole" :href="link('arena')" target="_blank" rel="noopener">Compiler<b>Bench</b></a>
   </div>
 </template>
 

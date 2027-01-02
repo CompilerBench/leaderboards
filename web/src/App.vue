@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue'
+import { computed, provide, ref, watch, watchEffect } from 'vue'
 import AppBar from './components/AppBar.vue'
 import ArtDefs from './components/ArtDefs.vue'
 import SoundToggle from './components/SoundToggle.vue'
@@ -9,11 +9,14 @@ import { createRoute } from './composables/useRoute'
 import { useSound } from './composables/useSound'
 import { useTheme } from './composables/useTheme'
 import { find } from './lib/arena'
+import { t } from './lib/words'
+import type { Token } from './lib/words'
 import type { RawData } from './lib/types'
 import ArenaPage from './pages/ArenaPage.vue'
 import FighterPage from './pages/FighterPage.vue'
 import RankingsPage from './pages/RankingsPage.vue'
 import RulesPage from './pages/RulesPage.vue'
+import english from './words/english.json'
 
 const props = defineProps<{ raw: RawData }>()
 const arena = createArena(props.raw)
@@ -24,6 +27,13 @@ const menu = ref(false)
 const sound = useSound(arena, stage)
 const fighter = computed(() => (route.value.page === 'fighter' ? find(arena.data, route.value.id) : null))
 watch(fighter, (f) => { if (f) sound.meet(f) })
+watch(() => route.value.page, (page) => { if (page === 'arena') arena.remind() })
+// The same titles engine/page.py writes, in the language you read.
+watchEffect(() => {
+  const at = route.value
+  const name = fighter.value?.name ?? (at.page === 'rankings' ? t(at.belt && `axis.${at.belt}` in english ? (`axis.${at.belt}` as Token) : 'rank.title') : at.page === 'rules' ? t('rules.title') : '')
+  document.title = name ? `${name} | CompilerBench` : `CompilerBench | ${t('title.arena')}`
+})
 </script>
 
 <template>

@@ -25,6 +25,8 @@ export const isBlank = (f: Fighter) => !f.loads
 export const other = (corner: Corner): Corner => (corner === 0 ? 1 : 0)
 /** "c-clang" is that skin. "c" is the language in its best one. */
 export const find = (data: ArenaData, id: string | null) => data.skins.find((f) => f.id === id) ?? data.fighters.find((f) => f.lang === id) ?? null
+/** What a fighter is called in an address: the language, or the skin when it isn't the one that fights for the ladder. */
+export const slug = (data: ArenaData, f: Fighter) => (find(data, f.lang)?.id === f.id ? f.lang : f.id)
 /** How a skin runs its code, in the reader's language. */
 export const howOf = ({ skin }: Fighter) => say(`how.${skin.id}`, skin.how)
 /** The same with its version, without the small print compilers put in brackets behind it. */

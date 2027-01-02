@@ -13,7 +13,8 @@ import SkinPicker from '../components/SkinPicker.vue'
 import SpeedLines from '../components/SpeedLines.vue'
 import { useArena } from '../composables/useArena'
 import { useTween } from '../composables/useTween'
-import { aboutOf, beltsOf, called, counts, field, find, headline, kitOf, margin, place, reach, shown, team } from '../lib/arena'
+import { link, visit } from '../lib/address'
+import { aboutOf, beltsOf, called, counts, field, find, headline, kitOf, margin, place, reach, shown, slug, team } from '../lib/arena'
 import { deliver, poster, record, tally } from '../lib/poster'
 import { parcel } from '../lib/packages'
 import { match } from '../lib/score'
@@ -189,7 +190,7 @@ function demo(n: number) {
 function fight(rival: Fighter) {
   seat(me.value, rival)
   eager.value = true
-  window.location.hash = '#/'
+  visit(link('arena'))
 }
 /** The picture is being drawn. */
 const drawing = ref(false)
@@ -206,7 +207,7 @@ async function save() {
   }
   drawing.value = false
 }
-const dress = (skin: Fighter) => { window.location.hash = `#/fighter/${skin.id}` }
+const dress = (skin: Fighter) => { visit(link('fighter', slug(data, skin))) }
 onMounted(() => {
   if (sparks.value) show = createShow(sparks.value)
   // The logo is still flying in from the last page. The moves start once it has landed.
@@ -225,8 +226,8 @@ onBeforeUnmount(() => {
       <div ref="box" class="front" :class="{ bizarre, acting: playing >= 0 || bizarre }">
         <PlaceShot :stage="stage" :w="1180" :h="440" />
         <nav class="flip" :aria-label="t('page.others')">
-          <a :href="`#/fighter/${prev!.lang}`"><i aria-hidden="true">‹</i><LogoMark :fighter="prev!" :data-face="null" /><span>{{ prev!.name }}</span></a>
-          <a :href="`#/fighter/${next!.lang}`"><span>{{ next!.name }}</span><LogoMark :fighter="next!" :data-face="null" /><i aria-hidden="true">›</i></a>
+          <a :href="link('fighter', prev!.lang)"><i aria-hidden="true">‹</i><LogoMark :fighter="prev!" :data-face="null" /><span>{{ prev!.name }}</span></a>
+          <a :href="link('fighter', next!.lang)"><span>{{ next!.name }}</span><LogoMark :fighter="next!" :data-face="null" /><i aria-hidden="true">›</i></a>
         </nav>
         <canvas ref="sparks" class="fx" aria-hidden="true" />
         <div class="solo">
@@ -251,7 +252,7 @@ onBeforeUnmount(() => {
           </div>
           <p v-else class="how">{{ t('page.nobouts') }}</p>
           <ul v-if="belts.length" class="trophies" :aria-label="t('page.belts')">
-            <li v-for="{ axis, i } in belts" :key="i"><a :href="`#/rankings/${axis.id}`" :title="headline(data, find(data, data.holders[i]!)!, i)"><BeltPlate :holder="me" /><b>{{ t(`axis.${axis.id}.belt`) }}</b></a></li>
+            <li v-for="{ axis, i } in belts" :key="i"><a :href="link('rankings', axis.id)" :title="headline(data, find(data, data.holders[i]!)!, i)"><BeltPlate :holder="me" /><b>{{ t(`axis.${axis.id}.belt`) }}</b></a></li>
           </ul>
           <div class="acts">
             <button v-if="duels[0]" type="button" class="go" @click="fight(duels[0].rival)">{{ t('page.fight', { name: called(duels[0].rival, me) }) }}</button>
@@ -323,7 +324,7 @@ onBeforeUnmount(() => {
     <ul class="duels">
       <li v-for="d in duels" :key="d.rival.id" :style="{ '--d': d.rival.color }">
         <LogoMark :fighter="d.rival" :data-face="null" />
-        <span><a :href="`#/fighter/${d.rival.id}`">{{ called(d.rival, me) }}</a><small>{{ d.how }}</small></span>
+        <span><a :href="link('fighter', slug(data, d.rival))">{{ called(d.rival, me) }}</a><small>{{ d.how }}</small></span>
         <span class="tug" :class="{ blank: d.score === null }"><s :style="{ transform: `scaleX(${(d.score ?? 50) / 100})` }" /></span>
         <b>{{ d.score === null ? '?' : d.score.toFixed(0) }}</b>
         <button type="button" class="go" :aria-label="t('page.fight', { name: called(d.rival, me) })" @click="fight(d.rival)">{{ t('controls.fight') }}</button>

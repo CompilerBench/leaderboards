@@ -229,10 +229,11 @@ describe('the toggle', () => {
     expect(button().getAttribute('aria-pressed')).toBe('true')
     // The sound code arrives first, and that takes as long as it takes.
     await vi.waitFor(() => expect(document.body.textContent).toContain('Overtime on Seventh'), 10_000)
-    expect(loaded).toEqual(['audio/rooftop.m4a', 'audio/rooftop-bout.m4a'])
+    const song = (name: string) => new URL(`/audio/${name}.m4a`, window.location.href).href
+    expect(loaded.map(String)).toEqual([song('rooftop'), song('rooftop-bout')])
     document.querySelector<HTMLElement>('[data-stage="3"]')!.click()
     await wait()
-    expect(loaded.at(-1)).toBe('audio/snow-bout.m4a')
+    expect(String(loaded.at(-1))).toBe(song('snow-bout'))
     document.querySelector<HTMLElement>('.fight')!.click()
     await nextTick()
     expect(window.localStorage.getItem('sound')).toBe('on')

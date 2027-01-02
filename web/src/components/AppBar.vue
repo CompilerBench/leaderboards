@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useArena } from '../composables/useArena'
-import type { Route } from '../composables/useRoute'
+import type { Route } from '../lib/address'
+import { link, parse, same } from '../lib/address'
 import { TONGUES, speak, t, tongue } from '../lib/words'
 
 const props = defineProps<{ route: Route }>()
 const { data } = useArena()
 /** On a phone the pages and the language live in a panel at the side. On a wide screen they are simply in the bar. */
 const open = defineModel<boolean>('open', { default: false })
-const TABS = [['arena', '#/'], ['rankings', '#/rankings'], ['rules', '#/rules']] as const
+const TABS = ['arena', 'rankings', 'rules'] as const
 /** The logo of X, where the group chat is. */
 const X = 'M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z'
 const burger = ref<HTMLElement>()
@@ -27,7 +28,7 @@ async function close(back = true) {
   if (back) burger.value?.focus({ preventScroll: true })
 }
 /** A link to the page you are on changes nothing, so nothing else would close the panel. */
-function tap(href: string) { if (href === window.location.hash) void close() }
+function tap(page: Route['page']) { if (same(props.route, parse(page === 'arena' ? '' : page)!)) void close() }
 
 /** While it is open every key belongs to it. The game behind must not hear a thing. */
 function key(e: KeyboardEvent) {
@@ -62,13 +63,13 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="bar">
-    <a class="brand" href="#/">Compiler<b>Bench</b></a>
+    <a class="brand" :href="link('arena')">Compiler<b>Bench</b></a>
     <!-- Tapping beside the panel lands on .menu itself. -->
     <div class="menu" :class="{ open }" @click.self="close()">
       <div id="menu" ref="drawer" class="drawer" :role="open ? 'dialog' : undefined" :aria-modal="open || undefined" :aria-label="open ? t('nav.menu') : undefined">
         <button type="button" class="shut" :aria-label="t('nav.close')" @click="close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" /></svg></button>
         <nav :aria-label="t('nav.main')">
-          <a v-for="[page, href] in TABS" :key="page" :href="href" :aria-current="route.page === page ? 'page' : undefined" @click="tap(href)">{{ t(`nav.${page}`) }}</a>
+          <a v-for="page in TABS" :key="page" :href="link(page)" :aria-current="route.page === page ? 'page' : undefined" @click="tap(page)">{{ t(`nav.${page}`) }}</a>
         </nav>
         <a class="chat" :href="data.chat" target="_blank" rel="noopener" :title="t('nav.chat')"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="X" /></svg>{{ t('nav.chat') }}</a>
         <label v-if="TONGUES.length > 1" class="tongue">

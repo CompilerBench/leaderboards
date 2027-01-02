@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import type { App as VueApp } from 'vue'
 import App from '../src/App.vue'
+import { visit as go } from '../src/lib/address'
 import { headline, load } from '../src/lib/arena'
 import { stage } from '../src/lib/bout'
 import type { RawData, RawFighter, RawSkin } from '../src/lib/types'
@@ -21,8 +22,8 @@ const twins = raw.fighters.find((f) => f.skins.filter((k) => k.loads).length > 1
 /** Six rounds never take longer than this. */
 const WHOLE = 60_000
 
-function open(data: RawData = published(), query = '', hash = '') {
-  window.history.replaceState(null, '', `/${query}${hash}`)
+function open(data: RawData = published(), query = '', path = '/') {
+  window.history.replaceState(null, '', path + query)
   document.body.innerHTML = '<div id="app"></div>'
   app = createApp(App, { raw: data })
   app.mount('#app')
@@ -31,9 +32,8 @@ async function click(q: string) {
   $(q).click()
   await nextTick()
 }
-async function visit(hash: string) {
-  window.location.hash = hash
-  window.dispatchEvent(new Event('hashchange')) // happy-dom sends its own one too late
+async function visit(path: string) {
+  go(path)
   await vi.advanceTimersByTimeAsync(20)
 }
 
@@ -57,7 +57,7 @@ test('a skin is changed in the ring, and the link remembers it', async () => {
 
 test('pressing the radar seven times makes its owner strike a pose, until it is over', async () => {
   open()
-  await visit(`#/fighter/${one}`)
+  await visit(`/fighter/${one}/`)
   const press = async () => {
     $('.shape .radar').dispatchEvent(new Event('click'))
     await nextTick()
@@ -188,13 +188,13 @@ test('recolouring follows the fighter, is remembered, and can be undone', async 
 })
 
 test('the rankings list everybody measured, best first, and keep leave nobody out', async () => {
-  open(published(), '', '#/rankings')
+  open(published(), '', '/rankings/')
   const names = all('.rungs .id b').map((n) => n.textContent)
   expect(names).toEqual(raw.ladder.map((r) => raw.fighters.find((f) => f.id === r.id)!.name))
   expect(all('.podium li')).toHaveLength(3)
   expect(all('.belts .belt-card')).toHaveLength(6)
   expect(all('.map').length).toBeGreaterThan(1)
-  await visit('#/rankings/startup')
+  await visit('/rankings/startup/')
   const data = load(published())
   const at = data.axes.findIndex((a) => a.id === 'startup')
   const quickest = data.fighters.filter((f) => f.loads).toSorted((a, b) => a.loads![at]! - b.loads![at]!)[0]!
@@ -205,7 +205,7 @@ test('the rankings list everybody measured, best first, and keep leave nobody ou
 test('every fighter has a page, and Fight there starts the bout in the ring', async () => {
   open()
   for (const f of raw.fighters) {
-    await visit(`#/fighter/${f.id}`)
+    await visit(`/fighter/${f.id}/`)
     expect(text('.bill h1')).toBe(f.name)
     expect(all('.stats li')).toHaveLength(6)
     expect(all('.hero .moveset li')).toHaveLength(Object.keys(f.moves).length)
@@ -214,16 +214,17 @@ test('every fighter has a page, and Fight there starts the bout in the ring', as
     expect(all('.radar-grade').map((g) => g.textContent).join('')).toMatch(/^[A-E]{6}$/)
     expect(all('.duels li')).toHaveLength(raw.fighters.length + f.skins.length - 2)
   }
-  await visit(`#/fighter/${one}`)
+  await visit(`/fighter/${one}/`)
   await click('.duels .go')
   await vi.advanceTimersByTimeAsync(1700)
-  expect(window.location.hash).toBe('#/')
+  expect(window.location.pathname).toBe('/')
+  expect(window.location.search, 'and the address says who fights').toContain(`p1=${raw.fighters.find((f) => f.id === one)!.skins[0]!.id}`)
   expect(text('.fight')).toBe('Skip')
   expect(all('.hud .name')[0]!.textContent).toBe(raw.fighters.find((f) => f.id === one)!.name)
 })
 
 test('during a move the words step back, and return after it', async () => {
-  open(published(), '', `#/fighter/${one}`)
+  open(published(), '', `/fighter/${one}/`)
   expect($('.front').classList.contains('acting')).toBe(false)
   await click('.moveset button')
   expect($('.front').classList.contains('acting')).toBe(true)
@@ -233,22 +234,22 @@ test('during a move the words step back, and return after it', async () => {
 
 test('a page for one skin opens with that skin on', async () => {
   const second = twins.skins[1]!
-  open(published(), '', `#/fighter/${second.id}`)
+  open(published(), '', `/fighter/${second.id}/`)
   expect(text('.bill h1')).toBe(twins.name)
   expect(text('.bill .how')).toContain(second.how)
   expect(all('.bill .skins button')).toHaveLength(twins.skins.length)
   await click(`.bill [data-skin=${twins.skins[0]!.id}]`)
-  await visit(window.location.hash)
+  await vi.advanceTimersByTimeAsync(20)
   expect(text('.bill .how')).toContain(twins.skins[0]!.how)
 })
 
 test('a fighter nobody measured says so and shows no numbers', async () => {
-  open({ ...published(), fighters: [...raw.fighters, nobody] }, '', '#/fighter/nobody')
+  open({ ...published(), fighters: [...raw.fighters, nobody] }, '', '/fighter/nobody/')
   expect(text('.rank')).toContain('Unranked')
   expect(all('.stats b').map((n) => n.textContent)).toEqual(['?', '?', '?', '?', '?', '?'])
-  await visit('#/rules')
+  await visit('/rules/')
   expect(all('.cards li')).toHaveLength(6)
-  await visit('#/fighter/who')
+  await visit('/fighter/who/')
   expect($('.game')).toBeTruthy()
 })
 
@@ -400,8 +401,8 @@ test('a bout from the shelf ends the picking, and nobody half picked gets in', a
 
 test('every link to another site opens in a new tab', async () => {
   let count = 0
-  for (const hash of ['', '#/rankings', `#/fighter/${one}`, '#/rules']) {
-    open(published(), '', hash)
+  for (const path of ['/', '/rankings/', `/fighter/${one}/`, '/rules/']) {
+    open(published(), '', path)
     await nextTick()
     const outside = all('a[href^=http]')
     count += outside.length
@@ -420,7 +421,7 @@ test('the rankings always stand beside the ring, for all six stats or one', asyn
 
 test('a click on a small chart opens the big one, where every logo is a link', async () => {
   open()
-  await visit('#/rankings')
+  await visit('/rankings/')
   const card = $('.map')
   const sheet = card.querySelector<HTMLDialogElement>('dialog')!
   expect(card.querySelectorAll('.dots circle')).toHaveLength(raw.ladder.length)
@@ -430,7 +431,7 @@ test('a click on a small chart opens the big one, where every logo is a link', a
   expect(sheet.open).toBe(true)
   const links = [...sheet.querySelectorAll('.plot a')]
   expect(links).toHaveLength(raw.ladder.length)
-  for (const a of links) expect(a.getAttribute('href')).toMatch(/^#\/fighter\//)
+  for (const a of links) expect(a.getAttribute('href')).toMatch(/^\/fighter\/[\w-]+\/$/)
   const parts = (within: Element[]) => new Set(within.map((el) => (el as HTMLElement).dataset.share!).filter((name) => !/^[xy] /.test(name)))
   const big = [...sheet.querySelectorAll('[data-share]')]
   expect(parts(big), 'every part of the card has a place to fly to').toEqual(parts([...card.querySelectorAll('[data-share]')].filter((el) => !big.includes(el))))
@@ -438,17 +439,18 @@ test('a click on a small chart opens the big one, where every logo is a link', a
   await nextTick()
   expect(sheet.querySelector('.tell a')!.getAttribute('href')).toBe(links[0]!.getAttribute('href'))
   sheet.querySelector<HTMLElement>('.shut')!.click()
-  await vi.advanceTimersByTimeAsync(20)
-  expect(sheet.open).toBe(false)
+  // It flies back into its card first, and that takes as long as it takes.
+  await vi.waitFor(() => expect(sheet.open).toBe(false), 5000)
+  await nextTick()
   expect(sheet.querySelector('.plot')).toBeNull()
 })
 
 test('another ladder starts at its top', async () => {
   open()
-  await visit('#/rankings')
+  await visit('/rankings/')
   expect(all('.rungs .rung')).toHaveLength(raw.ladder.length)
   $('.rungs').scrollTop = 500
-  await visit(`#/rankings/${raw.axes[2]!.id}`)
+  await visit(`/rankings/${raw.axes[2]!.id}/`)
   expect($('.rungs').scrollTop).toBe(0)
 })
 
@@ -499,7 +501,7 @@ test('all 24 programs open, with the code, and only the timed ones with times', 
   const shelf = window as { CompilerBenchCode?: unknown }
   shelf.CompilerBenchCode = { [one]: Object.fromEntries([timed, chore].map((job) => [job, { path: `jobs/${job}.x`, code: [[1, '// note'], [0, `\nreturn ${job} 42`]] }])) }
   open()
-  await visit(`#/fighter/${one}`)
+  await visit(`/fighter/${one}/`)
   const rows = all('.workout tbody button')
   expect(rows.map((b) => b.textContent)).toEqual([...Object.values(raw.groups).flat(), ...raw.chores])
   for (const [job, readings] of [[timed, 5], [chore, 2]] as const) {
@@ -528,7 +530,7 @@ test('in an open program the arrows go to the next program and the next language
   }
   const [title, author] = [() => text('dialog[open] h2')!.split(' ')[0], () => text('dialog[open] .source b')]
   open()
-  await visit(`#/fighter/${one}`)
+  await visit(`/fighter/${one}/`)
   await click('.workout tbody button')
   await vi.advanceTimersByTimeAsync(20)
   const names = all('dialog[open] li b').map((b) => b.textContent)
@@ -548,7 +550,7 @@ test('in an open program the arrows go to the next program and the next language
 
 test('a program opened right after another was closed stays open', async () => {
   open()
-  await visit(`#/fighter/${one}`)
+  await visit(`/fighter/${one}/`)
   const [first, second] = all('.workout tbody button')
   first!.click()
   await vi.advanceTimersByTimeAsync(20)

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useArena } from '../composables/useArena'
+import { link } from '../lib/address'
 import { headline } from '../lib/arena'
 import { plot, reading, unitOf } from '../lib/tradeoff'
 import type { AxisId } from '../lib/types'
@@ -45,7 +46,7 @@ function show() {
     <SheetDialog v-model:open="open" class="big-map" :from="() => card" :label="t('rank.maps.alt', { axis: t(`axis.${axis}`) })" @pointermove.stop @close="hot = null">
       <template #title><span data-share="title">{{ t(`axis.${axis}`) }}</span> <small data-late>× {{ t('axis.peak') }}</small></template>
       <p class="tell" data-late>
-        <template v-if="picked"><a :href="`#/fighter/${picked.lang}`" :style="{ '--c': picked.color }"><LogoMark :fighter="picked" :data-face="null" />{{ picked.name }}</a><span>{{ t(`axis.${axis}`) }} <b>{{ reading(data, picked, y) }}</b><template v-if="!unitOf(data, y)"> · {{ headline(data, picked, y) }}</template></span><span>{{ t('axis.peak') }} <b>{{ headline(data, picked, x) }}</b></span></template>
+        <template v-if="picked"><a :href="link('fighter', picked.lang)" :style="{ '--c': picked.color }"><LogoMark :fighter="picked" :data-face="null" />{{ picked.name }}</a><span>{{ t(`axis.${axis}`) }} <b>{{ reading(data, picked, y) }}</b><template v-if="!unitOf(data, y)"> · {{ headline(data, picked, y) }}</template></span><span>{{ t('axis.peak') }} <b>{{ headline(data, picked, x) }}</b></span></template>
         <template v-else>{{ t('rank.maps.about') }}</template>
       </p>
       <p class="up"><b data-late>{{ t(`axis.${axis}`) }}</b> <span data-share="meaning">{{ meaning(axis) }}</span></p>
@@ -53,7 +54,7 @@ function show() {
       <p class="right"><span data-late>{{ meaning('peak') }}</span> <b><span data-share="peak">{{ t('axis.peak') }}</span></b></p>
       <h3 data-late>{{ t('rank.maps.pareto') }}</h3>
       <p class="why" data-late>{{ t('rank.maps.edge') }}</p>
-      <ul data-late><li v-for="f in edge" :key="f.id"><a :href="`#/fighter/${f.lang}`" :class="{ hot: hot === f.id }" :style="{ '--c': f.color }" @pointerenter="hot = f.id" @pointerleave="hot = null" @focus="hot = f.id" @blur="hot = null"><LogoMark :fighter="f" :data-face="null" />{{ f.name }}</a></li></ul>
+      <ul data-late><li v-for="f in edge" :key="f.id"><a :href="link('fighter', f.lang)" :class="{ hot: hot === f.id }" :style="{ '--c': f.color }" @pointerenter="hot = f.id" @pointerleave="hot = null" @focus="hot = f.id" @blur="hot = null"><LogoMark :fighter="f" :data-face="null" />{{ f.name }}</a></li></ul>
     </SheetDialog>
   </figure>
 </template>

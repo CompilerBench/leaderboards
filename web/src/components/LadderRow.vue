@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useArena } from '../composables/useArena'
-import { beltsOf, headline, howOf, margin, reach } from '../lib/arena'
+import { link } from '../lib/address'
+import { beltsOf, headline, howOf, margin, reach, slug } from '../lib/arena'
 import type { Fighter, Rank } from '../lib/types'
 import { decimal, t } from '../lib/words'
 import LogoMark from './LogoMark.vue'
@@ -17,7 +18,7 @@ const gap = computed(() => (props.axis === null || !props.best || props.best ===
 
 <template>
   <li class="rung" :class="{ first: place === '1' }" :style="{ '--c': fighter.color }">
-    <a :href="`#/fighter/${fighter.id}`">
+    <a :href="link('fighter', slug(data, fighter))">
       <i class="place">{{ place }}</i>
       <LogoMark :fighter="fighter" />
       <span class="id"><b>{{ fighter.name }}</b><small><SkinTag :fighter="fighter" /> {{ howOf(fighter) }}</small></span>
