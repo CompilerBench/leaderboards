@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_lru(void) {
     assert(lru(1, 10, 200) == 0xf352ff62u);

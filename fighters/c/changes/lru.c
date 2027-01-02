@@ -10,14 +10,12 @@ num lru(num d, num room, num steps) {
     num *at = zeros(keys + 1, 4);
     for (num step = 0; step < steps; step++) {
         num x = roll(&d), key = (x >> 8) % keys, i = at[key], val = p[i].val;
-        if (!i || step - p[i].since >= room) {
+        if (!i || step - p[i].since >= room)
             val = 1, i = i ? i : p[0].link, at[p[i].key] = 0, at[key] = i, p[i].key = key, p[i].val = x, p[i].since = step;
-        }
         Place *e = p + i;
         p[e->prev].link = e->link, p[e->link].prev = e->prev;
         e->prev = p[0].prev, e->link = 0, p[e->prev].link = i, p[0].prev = i;
         total = fold(total, val);
     }
-    drop(at), drop(p);
-    return total;
+    return drop(at), drop(p), total;
 }

@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_sieve(void) {
     assert(sieve(1, 1000, 0) == 0x0e64703du);

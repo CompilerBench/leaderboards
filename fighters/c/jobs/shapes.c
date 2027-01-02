@@ -1,20 +1,17 @@
 #include "kit.h"
 
-static inline num hit(ulong *slot, num x) {
-    ulong e = *slot;
-    num v = (num)e, k = (num)(e >> 32), vx = v ^ x;
-    num a = (v + x) & -(num)(k == 0);
-    num b = ((vx << 5) - vx) & -(num)(k == 1);
-    num c = ((v << 5 | v >> 27) + x) & -(num)(k == 2);
-    num m3 = -(num)(k == 3), d = (v + 1) & m3;
-    *slot = (ulong)((a | b) | (c | d)) | (ulong)k << 32;
-    return (a >> 3 | b >> 5) | (c | ((v + 1) * x & m3));
+typedef struct { num v, k; } Shape;
+
+static inline num hit(Shape *s, num x) {
+    num v = s->v, k = s->k, vx = v ^ x;
+    num a = v + x, b = (vx << 5) - vx, c = (v << 5 | v >> 27) + x, d = v + 1;
+    s->v = k & 2 ? (k & 1 ? d : c) : (k & 1 ? b : a);
+    return k & 2 ? (k & 1 ? d * x : c) : (k & 1 ? b >> 5 : a >> 3);
 }
 
-num shapes(num x, num steps, num u) {
-    (void)u;
-    ulong all[1024];
-    for (int i = 0; i < 1024; i++) x = next(x), all[i] = x | (ulong)(x >> 30) << 32;
+num shapes(num x, num steps, num) {
+    Shape all[1024];
+    for (int i = 0; i < 1024; i++) x = next(x), all[i] = (Shape){x, x >> 30};
     while (steps--) x = next(x) ^ hit(&all[x >> 12 & 1023], x);
     for (int i = 0; i < 1024; i++) x = x * 33 + hit(&all[i], 1);
     return x;

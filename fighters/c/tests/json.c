@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_json(void) {
     assert(json(1, 20, 0) == 0xf791ede3u);

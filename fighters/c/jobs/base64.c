@@ -1,27 +1,25 @@
 #include "kit.h"
 
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+static const char tab[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-num base64(num dice, num n, num u) {
-    (void)u;
-    byte *data = need(n + 1), *back = need(n + 4), dec[256] = {0};
-    char *text = need((n + 2) / 3 * 4 + 1);
-    for (num i = 0; i < n; i++) data[i] = (byte)(roll(&dice) >> 24);
-    num o = 0, d = 0;
+num base64(num d, num n, num) {
+    byte *in = need(n + 3), *out = need(n + 4);
+    char *txt = need(n * 2 + 8);
+    for (num i = 0; i < n; i++) in[i] = roll(&d) >> 24;
+    in[n] = in[n + 1] = 0;
+    num o = 0, k = 0;
     for (num i = 0; i < n; i += 3) {
-        num v = (num)data[i] << 16 | (i + 1 < n ? (num)data[i + 1] << 8 : 0) | (i + 2 < n ? data[i + 2] : 0);
-        text[o++] = b64[v >> 18 & 63], text[o++] = b64[v >> 12 & 63];
-        text[o++] = i + 1 < n ? b64[v >> 6 & 63] : '=', text[o++] = i + 2 < n ? b64[v & 63] : '=';
+        num v = (num)in[i] << 16 | in[i + 1] << 8 | in[i + 2];
+        for (int s = 18; s >= 0; s -= 6) txt[o++] = tab[v >> s & 63];
     }
-    for (byte i = 0; i < 64; i++) dec[(byte)b64[i]] = i;
+    if (n % 3) txt[o - 1] = '=';
+    if (n % 3 == 1) txt[o - 2] = '=';
     for (num i = 0; i < o; i += 4) {
-        num v = (num)dec[(byte)text[i]] << 18 | (num)dec[(byte)text[i + 1]] << 12
-              | (num)dec[(byte)text[i + 2]] << 6 | dec[(byte)text[i + 3]];
-        back[d++] = (byte)(v >> 16);
-        if (text[i + 2] != '=') back[d++] = (byte)(v >> 8);
-        if (text[i + 3] != '=') back[d++] = (byte)v;
+        num v = 0;
+        for (int j = 0; j < 4; j++) { str p = strchr(tab, txt[i + j]); v = v << 6 | (p ? p - tab : 0); }
+        for (int s = 16; s >= 0; s -= 8) out[k++] = v >> s;
     }
-    num ans = d == n && !memcmp(data, back, n) ? fnv(text, o) : 0;
-    drop(data), drop(text), drop(back);
-    return ans;
+    if (o) k -= (txt[o - 1] == '=') + (txt[o - 2] == '=');
+    num ans = k == n && !memcmp(in, out, n) ? hash(txt, o) : 0;
+    return drop(in), drop(txt), drop(out), ans;
 }

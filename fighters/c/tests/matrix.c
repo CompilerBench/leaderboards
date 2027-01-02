@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_matrix(void) {
     assert(matrix(1, 8, 0) == 0x1937b450u);

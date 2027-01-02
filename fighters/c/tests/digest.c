@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_digest(void) {
     assert(digest(1, 100, 3) == 0x096af1d8u);

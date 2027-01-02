@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_files(void) {
     assert(files(1, 20, 0) == 0x8540c784u);

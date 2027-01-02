@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_snapshots(void) {
     assert(snapshots(1, 50, 0) == 0xe171b969u);

@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_trees(void) {
     assert(trees(1, 4, 2) == 0x1675ebf7u);

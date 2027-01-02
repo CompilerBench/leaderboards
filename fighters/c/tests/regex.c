@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_regex(void) {
     assert(regex(1, 50, 0) == 0x87205c18u);

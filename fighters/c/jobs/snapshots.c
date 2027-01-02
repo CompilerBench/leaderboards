@@ -2,8 +2,7 @@
 
 typedef struct { num key, l, r; } Node;
 
-num snapshots(num d, num n, num u) {
-    (void)u;
+num snapshots(num d, num n, num) {
     Node *nd = zeros(n + 1, sizeof *nd);
     num first[8192] = {0}, total = 0;
     for (num i = 1; i <= n; i++) {
@@ -25,12 +24,11 @@ num snapshots(num d, num n, num u) {
         num ver = roll(&d) % n + 1, key = roll(&d) >> 12, id = 1;
         for (int j = 0; j < 3; j++) { num k = first[(1048576 | key) >> (16 - 4 * j)]; if (k && k <= ver) id = k; }
         for (;;) {
-            num nk = nd[id].key, nxt = key < nk ? nd[id].l : nd[id].r;
-            if (key == nk || !nxt || nxt > ver) break;
-            id = nxt;
+            num nk = nd[id].key, to = key < nk ? nd[id].l : nd[id].r;
+            if (key == nk || !to || to > ver) break;
+            id = to;
         }
         total = fold(total, nd[id].key);
     }
-    drop(nd);
-    return total;
+    return drop(nd), total;
 }

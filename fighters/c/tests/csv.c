@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_csv(void) {
     assert(csv(1, 20, 0) == 0x1ab336bbu);

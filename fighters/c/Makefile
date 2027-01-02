@@ -1,22 +1,25 @@
-F = -std=gnu11 -D_GNU_SOURCE -Wall -Wextra
+F = -std=gnu23 -D_GNU_SOURCE -Wall -Wextra
 D = -O0 -g -fsanitize=address,undefined -fno-sanitize-recover=all
+B = build/dev
+K = jobs/kit.h
 J = $(wildcard jobs/*.c)
 T = $(wildcard tests/*.c)
-dev: build/dev/arena
+S = main.c $(J) $(T)
+dev: $B/arena
 release: build/release/arena
-build/dev/arena: $(J:%.c=build/dev/%.o) build/dev/main.o
-	$(CC) $(D) $^ -lm -o $@
-build/release/arena: main.c $(J) jobs/kit.h
-	@mkdir -p $(@D) && $(CC) $(F) -O3 -DNDEBUG main.c $(J) -lm -o $@
-build/dev/%.o: %.c jobs/kit.h
+$B/arena: $(J:%.c=$B/%.o) $B/main.o
+	$(CC) $(D) $^ -lmd -lm -o $@
+build/release/arena: main.c $(J) $K
+	@mkdir -p $(@D) && $(CC) $(F) -O3 -DNDEBUG main.c $(J) -l:libmd.a -lm -o $@
+$B/%.o: %.c $K
 	@mkdir -p $(@D) && $(CC) $(F) $(D) -c $< -o $@
-test: build/dev/check
+test: $B/check
 	$<
-build/dev/check: $(J:%.c=build/dev/%.o) $(T:%.c=build/dev/%.o)
-	$(CC) $(D) $^ -lm -o $@
-C.gcc = gcc $(F) -Werror -fanalyzer -fdiagnostics-text-art-charset=none -S $< -o /dev/null
+$B/check: $(J:%.c=$B/%.o) $(T:%.c=$B/%.o)
+	$(CC) $(D) $^ -lmd -lm -o $@
+C.gcc = gcc $(F) -Werror -fanalyzer -S $< -o /dev/null
 C.clang = clang-tidy --quiet $< -- $(F)
-check: $(patsubst %.c,build/check/%.ok,main.c $(J) $(T))
-build/check/%.ok: %.c jobs/kit.h .clang-tidy
+check: $(S:%.c=build/check/%.ok)
+build/check/%.ok: %.c $K .clang-tidy
 	@mkdir -p $(@D) && $(C.$(CC)) && touch $@
 .PHONY: dev release test check
