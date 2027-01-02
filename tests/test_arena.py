@@ -732,7 +732,7 @@ class LookTests(unittest.TestCase):
 
     def test_every_tag_has_its_words(self):
         for question, tags in look.TAGS.items():
-            for key in (f"cat.{question}", f"cat.{question}.short", *(f"tag.{tag}" for tag in tags), *(f"tag.{tag}.about" for tag in tags)):
+            for key in (f"cat.{question}", f"cat.{question}.about", *(f"tag.{tag}" for tag in tags), *(f"tag.{tag}.about" for tag in tags)):
                 self.assertIn(key, roster.WORDS)
 
     def test_moves_are_checked(self):

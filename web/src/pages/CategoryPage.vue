@@ -42,6 +42,7 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
       <header class="title"><h1 tabindex="-1">{{ t('cat.title') }}</h1><p>{{ t('cat.pitch') }}</p></header>
       <section v-for="g in groups" :key="g.question">
         <h2 class="shelf-title">{{ t(`cat.${g.question}` as Token) }}</h2>
+        <p class="about">{{ t(`cat.${g.question}.about` as Token) }}</p>
         <ul class="corners">
           <li v-for="c in g.cards" :key="c.tag" :style="{ '--c': c.champion?.color }"><a :href="link('category', c.tag)">
             <span class="name"><b>{{ t(`tag.${c.tag}` as Token) }}</b><i :title="t('cat.size', { n: count(c.size) })">{{ count(c.size) }}</i></span>
@@ -58,7 +59,7 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
       </header>
       <nav class="kin" :aria-label="t(`cat.${group.question}` as Token)">
         <a class="chip all" :href="link('category')"><b aria-hidden="true">‹</b>{{ t('cat.back') }}</a>
-        <span>{{ t(`cat.${group.question}.short` as Token) }}</span>
+        <span :title="t(`cat.${group.question}.about` as Token)">{{ t(`cat.${group.question}` as Token) }}</span>
         <a v-for="c in group.cards" :key="c.tag" class="chip" :href="link('category', c.tag)" :aria-current="c.tag === id ? 'page' : undefined">{{ t(`tag.${c.tag}` as Token) }}<i>{{ count(c.size) }}</i></a>
       </nav>
       <template v-if="board.list.length">
