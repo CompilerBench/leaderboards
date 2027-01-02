@@ -1,0 +1,90 @@
+import jobs.kit
+import std.text
+import std.panic
+
+const PROGRAM = "get 0 push 1664525 mul push 1013904223 add set 0 get 0 push 13 shr push 255 and set 2 get 2 load get 0 xor push 5 rot get 2 store get 1 get 2 load add set 1 get 3 push 4294967295 add set 3 get 3 jump 0 halt"
+
+enum Op { Push, Get, Set, Load, Store, Add, Mul, Xor, And, Shr, Rot, Jump, Halt }
+struct Instruction { op: Op, arg: u32 }
+
+fn opcode(s: str) -> Op {
+  if (text.eq(s, "push")) return .Push
+  if (text.eq(s, "get")) return .Get
+  if (text.eq(s, "set")) return .Set
+  if (text.eq(s, "load")) return .Load
+  if (text.eq(s, "store")) return .Store
+  if (text.eq(s, "add")) return .Add
+  if (text.eq(s, "mul")) return .Mul
+  if (text.eq(s, "xor")) return .Xor
+  if (text.eq(s, "and")) return .And
+  if (text.eq(s, "shr")) return .Shr
+  if (text.eq(s, "rot")) return .Rot
+  if (text.eq(s, "jump")) return .Jump
+  if (text.eq(s, "halt")) return .Halt
+  panic.die("invalid opcode")
+}
+
+fn assemble(source: str, code: &mut [Instruction]) {
+  var pos: usize = 0
+  var len: usize = 0
+  while (pos < source.len) {
+    const token = kit.field(source, &mut pos, ' ')
+    if (token[0] >= '0' && token[0] <= '9') {
+      code[len - 1].arg = @cast<u32>(kit.some(text.parseU64(token)))
+    } else {
+      code[len].op = opcode(token)
+      len++
+    }
+  }
+}
+
+pub fn run(seed: u32, loops: usize) -> u32 {
+  var code: [64]Instruction = {}
+  assemble(PROGRAM, code[..])
+  var slots: [4]u32 = { seed, 0, 0, @cast<u32>(loops) }
+  var memory: [256]u32 = {}
+  var stack: [32]u32 = {}
+  var sp: usize = 0
+  var pc: usize = 0
+  while (true) {
+    const ins = code[pc]
+    pc++
+    match ins.op {
+      .Push => {
+        stack[sp] = ins.arg
+        sp++
+      },
+      .Get => {
+        stack[sp] = slots[ins.arg]
+        sp++
+      },
+      .Set => {
+        sp--
+        slots[ins.arg] = stack[sp]
+      },
+      .Load => { stack[sp - 1] = memory[stack[sp - 1]] },
+      .Store => {
+        sp -= 2
+        memory[stack[sp + 1]] = stack[sp]
+      },
+      .Jump => {
+        sp--
+        if (stack[sp] != 0) pc = @cast<usize>(ins.arg)
+      },
+      .Halt => { return slots[1] },
+      _ => {
+        sp--
+        const a = stack[sp - 1]
+        const b = stack[sp]
+        stack[sp - 1] = match ins.op {
+          .Add => a + b,
+          .Mul => a * b,
+          .Xor => a ^ b,
+          .And => a & b,
+          .Rot => (a << b) | (a >> (32 - b)),
+          _ => a >> b,
+        }
+      },
+    }
+  }
+}

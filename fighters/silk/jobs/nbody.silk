@@ -1,0 +1,56 @@
+import jobs.kit
+import std.math { sqrt }
+
+struct Body { x: f64, y: f64, z: f64, vx: f64, vy: f64, vz: f64, mass: f64 }
+
+pub fn run(seed: u32, steps: usize) -> u32 {
+  var rng = seed
+  const pi: f64 = 3.141592653589793
+  const sun = 4.0 * pi * pi
+  var bodies: [5]Body = {}
+  bodies[0].mass = sun
+  for (var i = 1; i < 5; i++) {
+    const far = @cast<f64>(3 * i) + @cast<f64>(kit.roll(&mut rng) >> 24) / 256.0
+    bodies[i].x = far
+    bodies[i].z = far / 16.0
+    bodies[i].vy = sqrt(sun / far)
+    bodies[i].mass = sun / @cast<f64>(1000 * i)
+  }
+  for (var step: usize = 0; step < steps; step++) {
+    for (var i = 0; i < 5; i++) {
+      for (var j = i + 1; j < 5; j++) {
+        const x = bodies[i].x - bodies[j].x
+        const y = bodies[i].y - bodies[j].y
+        const z = bodies[i].z - bodies[j].z
+        const near = x * x + y * y + z * z
+        const pull = 0.01 / (near * sqrt(near))
+        const p = bodies[j].mass * pull
+        const q = bodies[i].mass * pull
+        bodies[i].vx -= x * p
+        bodies[i].vy -= y * p
+        bodies[i].vz -= z * p
+        bodies[j].vx += x * q
+        bodies[j].vy += y * q
+        bodies[j].vz += z * q
+      }
+    }
+    for (var i = 0; i < 5; i++) {
+      bodies[i].x += bodies[i].vx * 0.01
+      bodies[i].y += bodies[i].vy * 0.01
+      bodies[i].z += bodies[i].vz * 0.01
+    }
+  }
+  var energy: f64 = 0.0
+  for (var i = 0; i < 5; i++) {
+    const a = bodies[i]
+    energy += a.mass * (a.vx * a.vx + a.vy * a.vy + a.vz * a.vz) / 2.0
+    for (var j = i + 1; j < 5; j++) {
+      const b = bodies[j]
+      const x = a.x - b.x
+      const y = a.y - b.y
+      const z = a.z - b.z
+      energy -= a.mass * b.mass / sqrt(x * x + y * y + z * z)
+    }
+  }
+  return @cast<u32>((energy < 0.0 ? -energy : energy) * 10000000.0 + 0.5)
+}

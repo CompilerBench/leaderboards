@@ -1,0 +1,44 @@
+import jobs.kit
+
+struct Shape { kind: u32, state: u32 }
+
+impl Shape {
+  fn hit(self: &mut Self, x: u32) -> u32 {
+    match self.kind {
+      0 => {
+        self.state += x
+        return self.state >> 3
+      },
+      1 => {
+        self.state = (self.state ^ x) * 31
+        return self.state >> 5
+      },
+      2 => {
+        self.state = ((self.state << 5) | (self.state >> 27)) + x
+        return self.state
+      },
+      4 => {
+        self.state = (self.state + x) ^ (self.state >> 7)
+        return self.state >> 1
+      },
+      _ => {
+        self.state++
+        return self.state * x
+      },
+    }
+  }
+}
+
+pub fn run(seed: u32, steps: usize) -> u32 {
+  var shapes: [1024]Shape = {}
+  var x = seed
+  for (var i = 0; i < 1024; i++) {
+    _ = kit.roll(&mut x)
+    shapes[i] = Shape { .kind = x % 5, .state = x }
+  }
+  for (var i: usize = 0; i < steps; i++) {
+    x = (x * 1664525 + 1013904223) ^ shapes[(x >> 12) & 1023].hit(x)
+  }
+  for (var i = 0; i < 1024; i++) { x = x * 33 + shapes[i].hit(1) }
+  return x
+}

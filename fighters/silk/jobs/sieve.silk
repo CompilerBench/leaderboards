@@ -1,0 +1,14 @@
+import jobs.kit
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  const top = n + @cast<usize>(seed % 1000)
+  var flags = kit.zeros<u8>(top + 1)
+  const crossed = flags.asMutSlice()
+  var total: u32 = 0
+  for (var i: usize = 2; i <= top; i++) {
+    if (crossed[i] != 0) continue
+    total = total * 31 + @cast<u32>(i)
+    for (var k = i * i; k <= top; k += i) { crossed[k] = 1 }
+  }
+  return total
+}

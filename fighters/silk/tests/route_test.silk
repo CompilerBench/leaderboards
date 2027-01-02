@@ -1,0 +1,8 @@
+import jobs.route as job
+test import std.testing { expectEqual }
+
+test "route" {
+  expectEqual(job.run(1, 50), 0x0121baa8u32)
+  expectEqual(job.run(9, 50), 0x40d3c8e8u32)
+  expectEqual(job.run(2026, 50), 0x5f766293u32)
+}

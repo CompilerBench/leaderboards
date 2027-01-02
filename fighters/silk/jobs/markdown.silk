@@ -1,0 +1,96 @@
+import jobs.kit
+import std.collections.bytes { ByteBuf }
+import std.text
+
+fn phrase(x: &mut u32, out: &mut ByteBuf) {
+  const count = 3 + (kit.roll(x) >> 29)
+  for (var i: u32 = 0; i < count; i++) {
+    if (i != 0) { _ = out.push(' ') }
+    const dress = kit.roll(x) >> 28
+    if (dress == 2 || dress == 3) {
+      _ = out.push(dress == 2 ? '<' : '&')
+    } else {
+      const mark = dress == 0 ? "**" : (dress == 1 ? "`" : "")
+      _ = out.pushStr(mark)
+      kit.word(x, out)
+      _ = out.pushStr(mark)
+    }
+  }
+}
+
+fn document(seed: u32, blocks: usize) -> ByteBuf {
+  var x = seed
+  var out = kit.buffer()
+  for (var i: usize = 0; i < blocks; i++) {
+    if (i != 0) { _ = out.push('\n') }
+    const kind = kit.roll(&mut x) >> 29
+    if (kind == 0) {
+      _ = out.pushRepeated('#', 1 + ((kit.roll(&mut x) >> 30) % 3))
+      _ = out.push(' ')
+    } else if (kind < 4) {
+      _ = out.pushStr("- ")
+    } else if (kind == 4) { continue }
+    phrase(&mut x, &mut out)
+  }
+  return out
+}
+
+fn span(s: str, out: &mut ByteBuf) {
+  var bold = false
+  var code = false
+  for (var i: usize = 0; i < s.len; i++) {
+    match s[i] {
+      '*' => {
+        bold = !bold
+        _ = out.pushStr(bold ? "<b>" : "</b>")
+        i++
+      },
+      '`' => {
+        code = !code
+        _ = out.pushStr(code ? "<code>" : "</code>")
+      },
+      '<' => { _ = out.pushStr("&lt;") },
+      '&' => { _ = out.pushStr("&amp;") },
+      _ => { _ = out.push(s[i]) },
+    }
+  }
+}
+
+fn element(out: &mut ByteBuf, tag: str, s: str) {
+  _ = out.push('<')
+  _ = out.pushStr(tag)
+  _ = out.push('>')
+  span(s, out)
+  _ = out.pushStr("</")
+  _ = out.pushStr(tag)
+  _ = out.push('>')
+}
+
+pub fn run(seed: u32, blocks: usize) -> u32 {
+  const doc = document(seed, blocks)
+  const s = doc.asStr()
+  const headings: [3]str = { "h1", "h2", "h3" }
+  var out = kit.buffer()
+  var pos: usize = 0
+  var listed = false
+  while (pos < s.len) {
+    const line = kit.field(s, &mut pos, '\n')
+    const item = text.startsWith(line, "- ")
+    if (item != listed) {
+      _ = out.pushStr(item ? "<ul>\n" : "</ul>\n")
+      listed = item
+    }
+    if (line.len == 0) continue
+    if (item) {
+      element(&mut out, "li", line[2..])
+    } else if (line[0] == '#') {
+      const level = kit.some(text.findByte(line, ' ', 0))
+      element(&mut out, headings[level - 1], line[level + 1..])
+    } else {
+      element(&mut out, "p", line)
+    }
+    _ = out.push('\n')
+  }
+  if (listed) { _ = out.pushStr("</ul>\n") }
+  return kit.fnv(out.asBytes())
+}

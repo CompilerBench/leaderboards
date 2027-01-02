@@ -1,0 +1,66 @@
+import jobs.kit
+
+struct Road { to: usize, cost: u32 }
+
+fn push(heap: &mut [Road], len: &mut usize, item: Road) {
+  var i = *len
+  *len += 1
+  while (i > 0) {
+    const parent = (i - 1) / 2
+    if (heap[parent].cost <= item.cost) break
+    heap[i] = heap[parent]
+    i = parent
+  }
+  heap[i] = item
+}
+
+fn pop(heap: &mut [Road], len: &mut usize) -> Road {
+  const result = heap[0]
+  *len -= 1
+  const tail = heap[*len]
+  var i: usize = 0
+  while (2 * i + 1 < *len) {
+    var child = 2 * i + 1
+    if (child + 1 < *len && heap[child + 1].cost < heap[child].cost) child++
+    if (heap[child].cost >= tail.cost) break
+    heap[i] = heap[child]
+    i = child
+  }
+  heap[i] = tail
+  return result
+}
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  var x = seed
+  var graph = kit.zeros<Road>(5 * n)
+  var distances = kit.zeros<u32>(n)
+  var storage = kit.zeros<Road>(5 * n + 1)
+  const roads = graph.asMutSlice()
+  const best = distances.asMutSlice()
+  const heap = storage.asMutSlice()
+  for (var i: usize = 0; i < n; i++) {
+    best[i] = 0xffffffff
+    for (var j: usize = 0; j < 4; j++) {
+      const to = @cast<usize>(kit.roll(&mut x)) % n
+      roads[i * 5 + j] = Road { .to = to, .cost = 1 + (kit.roll(&mut x) >> 24) }
+    }
+    roads[i * 5 + 4] = Road { .to = (i + 1) % n, .cost = 200 }
+  }
+  best[0] = 0
+  var len: usize = 1
+  while (len > 0) {
+    const top = pop(heap, &mut len)
+    if (top.cost > best[top.to]) continue
+    for (var j: usize = 0; j < 5; j++) {
+      const edge = roads[top.to * 5 + j]
+      const cost = top.cost + edge.cost
+      if (cost < best[edge.to]) {
+        best[edge.to] = cost
+        push(heap, &mut len, Road { .to = edge.to, .cost = cost })
+      }
+    }
+  }
+  var total: u32 = 0
+  for (var i: usize = 0; i < n; i++) { total = total * 31 + best[i] }
+  return total
+}

@@ -1,0 +1,8 @@
+import jobs.digest as job
+test import std.testing { expectEqual }
+
+test "digest" {
+  expectEqual(job.run(1, 100, 3), 0x096af1d8u32)
+  expectEqual(job.run(9, 100, 3), 0x26031f4cu32)
+  expectEqual(job.run(2026, 100, 3), 0xe3742221u32)
+}

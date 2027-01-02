@@ -1,0 +1,8 @@
+import jobs.matrix as job
+test import std.testing { expectEqual }
+
+test "matrix" {
+  expectEqual(job.run(1, 8), 0x1937b450u32)
+  expectEqual(job.run(9, 8), 0x3716b440u32)
+  expectEqual(job.run(2026, 8), 0x26c7cb53u32)
+}

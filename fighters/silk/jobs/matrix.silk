@@ -1,0 +1,28 @@
+import jobs.kit
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  var x = seed
+  var left = kit.zeros<f64>(n * n)
+  var right = kit.zeros<f64>(n * n)
+  const a = left.asMutSlice()
+  const b = right.asMutSlice()
+  for (var i: usize = 0; i < n * n; i++) {
+    a[i] = @cast<f64>((kit.roll(&mut x) >> 8) % 1000)
+  }
+  for (var i: usize = 0; i < n; i++) {
+    for (var j: usize = 0; j < n; j++) {
+      b[j * n + i] = @cast<f64>((kit.roll(&mut x) >> 8) % 1000)
+    }
+  }
+  var total: u32 = 0
+  for (var i: usize = 0; i < n; i++) {
+    for (var j: usize = 0; j < n; j++) {
+      var cell: f64 = 0.0
+      for (var k: usize = 0; k < n; k++) {
+        cell += a[i * n + k] * b[j * n + k]
+      }
+      total = total * 31 + @cast<u32>(cell)
+    }
+  }
+  return total
+}

@@ -1,0 +1,67 @@
+import std.collections.bytes { ByteBuf }
+import std.collections.vec { Vec }
+import std.mem.system { SystemAllocator }
+import std.mem.allocator { AllocRef }
+import std.panic
+
+pub fn alloc() -> AllocRef {
+  const system = SystemAllocator.new()
+  return system.allocRef()
+}
+
+pub fn must<T, E>(result: Result<T, E>) -> T {
+  return match result {
+    .Ok(value) => value,
+    .Err(_) => { panic.die("operation failed") },
+  }
+}
+
+pub fn some<T>(value: Option<T>) -> T {
+  return match value {
+    .Some(item) => item,
+    .None => { panic.die("missing value") },
+  }
+}
+
+pub fn zeros<T>(n: usize) -> Vec<T> {
+  return must(Vec<T>.zeroed(alloc(), n))
+}
+
+pub fn buffer() -> ByteBuf { return ByteBuf.new(alloc()) }
+
+pub fn roll(x: &mut u32) -> u32 {
+  *x = *x * 1664525u32 + 1013904223u32
+  return *x
+}
+
+pub fn word(x: &mut u32, out: &mut ByteBuf) {
+  const length = 3 + (roll(x) >> 30)
+  for (var i: u32 = 0; i < length; i++) {
+    _ = out.push(@cast<u8>(97 + ((roll(x) >> 24) & 15)))
+  }
+}
+
+pub fn data(seed: u32, n: usize) -> ByteBuf {
+  var x = seed
+  var out = must(ByteBuf.withCapacity(alloc(), n))
+  for (var i: usize = 0; i < n; i++) {
+    _ = out.push(@cast<u8>(roll(&mut x) >> 24))
+  }
+  return out
+}
+
+pub fn fnv(data: &[u8]) -> u32 {
+  var h: u32 = 2166136261
+  for (var i: usize = 0; i < data.len; i++) {
+    h = (h ^ @cast<u32>(data[i])) * 16777619
+  }
+  return h
+}
+
+pub fn field<'a>(s: str<'a>, pos: &mut usize, sep: u8) -> str<'a> {
+  const start = *pos
+  while (*pos < s.len && s[*pos] != sep) { *pos += 1 }
+  const end = *pos
+  if (end < s.len) { *pos += 1 }
+  return s[start..end]
+}

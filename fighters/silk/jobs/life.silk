@@ -1,0 +1,33 @@
+import jobs.kit
+
+fn step(a: &[u8], b: &mut [u8], size: usize) {
+  for (var y: usize = 0; y < size; y++) {
+    const up = (y + size - 1) % size * size
+    const row = y * size
+    const down = (y + 1) % size * size
+    for (var x: usize = 0; x < size; x++) {
+      const l = x == 0 ? size - 1 : x - 1
+      const r = x + 1 == size ? 0usize : x + 1
+      const near = a[up + l] + a[up + x] + a[up + r] + a[row + l] + a[row + r]
+        + a[down + l] + a[down + x] + a[down + r]
+      b[row + x] = near == 3 || (near == 2 && a[row + x] != 0) ? 1 : 0
+    }
+  }
+}
+
+pub fn run(seed: u32, size: usize, rounds: usize) -> u32 {
+  var x = seed
+  var a = kit.zeros<u8>(size * size)
+  var b = kit.zeros<u8>(size * size)
+  for (var i: usize = 0; i < size * size; i++) {
+    a.asMutSlice()[i] = kit.roll(&mut x) >> 30 == 0 ? 1 : 0
+  }
+  for (var r: usize = 0; r < rounds; r++) {
+    if (r % 2 == 0) { step(a.asSlice(), b.asMutSlice(), size) }
+    else { step(b.asSlice(), a.asMutSlice(), size) }
+  }
+  const cells = rounds % 2 == 0 ? a.asSlice() : b.asSlice()
+  var total: u32 = 0
+  for (var i: usize = 0; i < cells.len; i++) { total = total * 31 + @cast<u32>(cells[i]) }
+  return total
+}

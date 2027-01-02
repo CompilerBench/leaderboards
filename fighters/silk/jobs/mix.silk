@@ -1,0 +1,8 @@
+pub fn run(seed: u32, steps: usize) -> u32 {
+  var x = seed
+  for (var i: usize = 0; i < steps; i++) {
+    x = (x ^ (x >> 13)) * 1597334677u32
+    x = (x ^ (x >> 15)) + (@cast<u32>(i) ^ 2654435761u32)
+  }
+  return x
+}

@@ -1,0 +1,34 @@
+import jobs.kit
+import std.collections.vec { Vec }
+
+struct Node { value: u32, left: usize, right: usize }
+
+fn plant(nodes: &mut Vec<Node>, depth: usize, x: u32) -> usize {
+  var node = Node { .value = x, .left = 0, .right = 0 }
+  if (depth > 0) {
+    const next = x * 1664525 + 1013904223
+    node.left = plant(nodes, depth - 1, next)
+    node.right = plant(nodes, depth - 1, next + 1)
+  }
+  _ = kit.must(nodes.push(node))
+  return nodes.len() - 1
+}
+
+fn sum(nodes: &[Node], index: usize) -> u32 {
+  const node = nodes[index]
+  if (node.right == 0) return node.value
+  return (sum(nodes, node.left) * 31 ^ sum(nodes, node.right)) + node.value
+}
+
+pub fn run(seed: u32, depth: usize, rounds: usize) -> u32 {
+  const size = (2usize << depth) - 1
+  var kept = kit.must(Vec<Node>.withCapacity(kit.alloc(), size))
+  const root = plant(&mut kept, depth, seed)
+  var total: u32 = 0
+  for (var r: usize = 0; r < rounds; r++) {
+    var tree = kit.must(Vec<Node>.withCapacity(kit.alloc(), size))
+    const index = plant(&mut tree, depth, seed + @cast<u32>(r))
+    total = total * 33 + sum(tree.asSlice(), index)
+  }
+  return total ^ sum(kept.asSlice(), root)
+}

@@ -1,0 +1,56 @@
+import jobs.kit
+import std.text
+
+const CITIES: [4]str = { "cairo", "lima", "oslo", "tokyo" }
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  var x = seed
+  var out = kit.buffer()
+  _ = out.pushStr("city,note,amount\r\n")
+  for (var i: usize = 0; i < n; i++) {
+    _ = out.pushStr(CITIES[kit.roll(&mut x) >> 30])
+    _ = out.push(',')
+    const quoted = kit.roll(&mut x) >> 31 != 0
+    if (quoted) { _ = out.push('"') }
+    kit.word(&mut x, &mut out)
+    if (quoted) {
+      _ = out.pushStr(", \"\"")
+      kit.word(&mut x, &mut out)
+      _ = out.pushStr("\"\"\"")
+    }
+    _ = out.push(',')
+    const amount = kit.roll(&mut x) >> 20
+    _ = out.pushU64(amount)
+    _ = out.pushStr("\r\n")
+  }
+  const data = out.asStr()
+  var pos: usize = 0
+  _ = kit.field(data, &mut pos, '\n')
+  var sums: [4]u32 = {}
+  while (pos < data.len) {
+    const city = kit.field(data, &mut pos, ',')
+    var len: u32 = 0
+    if (data[pos] == '"') {
+      pos++
+      while (pos < data.len) {
+        if (data[pos] == '"') {
+          pos++
+          if (data[pos] != '"') break
+        }
+        len++
+        pos++
+      }
+      pos++
+    } else {
+      len = @cast<u32>(kit.field(data, &mut pos, ',').len)
+    }
+    const raw = text.trimAscii(kit.field(data, &mut pos, '\n'))
+    const amount = @cast<u32>(kit.some(text.parseU64(raw)))
+    for (var j = 0; j < 4; j++) {
+      if (text.eq(city, CITIES[j])) sums[j] += amount + len
+    }
+  }
+  var total: u32 = 0
+  for (var i = 0; i < 4; i++) { total = total * 31 + sums[i] }
+  return total
+}

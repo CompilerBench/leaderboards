@@ -1,0 +1,41 @@
+import jobs.kit
+import std.collections.vec { Vec }
+
+struct Node { key: u32, left: usize, right: usize }
+
+fn insert(nodes: &mut Vec<Node>, index: usize, key: u32) -> usize {
+  var node = Node { .key = key, .left = 0, .right = 0 }
+  if (index != 0) {
+    node = nodes.asSlice()[index]
+    if (node.key == key) return index
+    if (key < node.key) { node.left = insert(nodes, node.left, key) }
+    else { node.right = insert(nodes, node.right, key) }
+  }
+  _ = kit.must(nodes.push(node))
+  return nodes.len() - 1
+}
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  var x = seed
+  var nodes = kit.zeros<Node>(1)
+  var versions = kit.zeros<usize>(n)
+  const roots = versions.asMutSlice()
+  var tree: usize = 0
+  for (var i: usize = 0; i < n; i++) {
+    tree = insert(&mut nodes, tree, kit.roll(&mut x) >> 12)
+    roots[i] = tree
+  }
+  const items = nodes.asSlice()
+  var total: u32 = 0
+  for (var i: usize = 0; i < n; i++) {
+    var at = roots[@cast<usize>(kit.roll(&mut x)) % n]
+    const key = kit.roll(&mut x) >> 12
+    var last: u32 = 0
+    while (at != 0 && last != key) {
+      last = items[at].key
+      at = key < last ? items[at].left : items[at].right
+    }
+    total = total * 31 + last
+  }
+  return total
+}

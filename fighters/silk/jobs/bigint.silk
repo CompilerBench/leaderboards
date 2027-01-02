@@ -1,0 +1,64 @@
+import jobs.kit
+
+// std.num.WideInt stops at 2048 bits. Store arbitrary products in decimal limbs.
+const BASE: u64 = 1000000000
+
+fn product(x: &mut u32, n: usize, digits: &mut [u64]) -> usize {
+  digits[0] = 1
+  var len: usize = 1
+  for (var i: usize = 0; i < n; i++) {
+    const factor = @cast<u64>(kit.roll(x) | 1)
+    var carry: u64 = 0
+    for (var j: usize = 0; j < len; j++) {
+      const v = digits[j] * factor + carry
+      digits[j] = v % BASE
+      carry = v / BASE
+    }
+    while (carry != 0) {
+      digits[len] = carry % BASE
+      carry /= BASE
+      len++
+    }
+  }
+  return len
+}
+
+pub fn run(seed: u32, n: usize, rounds: usize) -> u32 {
+  var x = seed
+  var total: u32 = 0
+  for (var r: usize = 0; r < rounds; r++) {
+    var left = kit.zeros<u64>(2 * n + 1)
+    var right = kit.zeros<u64>(2 * n + 1)
+    const a = left.asMutSlice()
+    const b = right.asMutSlice()
+    const alen = product(&mut x, n, a)
+    const blen = product(&mut x, n, b)
+    b[0]++
+    var result = kit.zeros<u64>(alen + blen + 1)
+    const c = result.asMutSlice()
+    for (var i: usize = 0; i < alen; i++) {
+      var carry: u64 = 0
+      for (var j: usize = 0; j < blen; j++) {
+        const v = c[i + j] + a[i] * b[j] + carry
+        c[i + j] = v % BASE
+        carry = v / BASE
+      }
+      c[i + blen] = carry
+    }
+    var top = alen + blen - 1
+    while (top > 0 && c[top] == 0) top--
+    var out = kit.buffer()
+    _ = out.pushU64(c[top])
+    while (top > 0) {
+      top--
+      var power = BASE / 10
+      while (power > 1 && c[top] < power) {
+        _ = out.push('0')
+        power /= 10
+      }
+      _ = out.pushU64(c[top])
+    }
+    total = total * 31 + kit.fnv(out.asBytes())
+  }
+  return total
+}

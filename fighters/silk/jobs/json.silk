@@ -1,0 +1,41 @@
+import jobs.kit
+import std.json { JsonDoc }
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  var x = seed
+  var out = kit.buffer()
+  _ = out.push('[')
+  for (var i: usize = 0; i < n; i++) {
+    if (i > 0) { _ = out.push(',') }
+    _ = out.pushStr("{\"id\":")
+    _ = out.pushU64(i)
+    _ = out.pushStr(",\"name\":\"")
+    kit.word(&mut x, &mut out)
+    _ = out.pushStr("\",\"score\":")
+    _ = out.pushU64(kit.roll(&mut x) >> 12)
+    _ = out.pushStr(",\"good\":")
+    _ = out.pushStr(kit.roll(&mut x) >> 31 == 1 ? "true" : "false")
+    _ = out.pushStr(",\"tags\":[")
+    const count = kit.roll(&mut x) >> 30
+    for (var j: u32 = 0; j < count; j++) {
+      if (j > 0) { _ = out.push(',') }
+      _ = out.push('"')
+      kit.word(&mut x, &mut out)
+      _ = out.push('"')
+    }
+    _ = out.pushStr("]}")
+  }
+  _ = out.push(']')
+  const doc = kit.must(JsonDoc.parse(kit.alloc(), out.asStr()))
+  var total: u32 = 0
+  for (var i: usize = 0; i < doc.arrayLen(doc.root()); i++) {
+    const person = kit.some(doc.arrayGet(doc.root(), i))
+    const name = kit.some(doc.getStr(person, "name"))
+    const tags = kit.some(doc.get(person, "tags"))
+    total = total * 31 + @cast<u32>(kit.some(doc.getU64(person, "id"))) + @cast<u32>(name.len + doc.arrayLen(tags))
+    if (kit.some(doc.getBool(person, "good"))) {
+      total += @cast<u32>(kit.some(doc.getU64(person, "score")))
+    }
+  }
+  return total
+}

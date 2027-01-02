@@ -1,0 +1,80 @@
+import jobs.kit
+import std.text
+
+struct Node { count: usize, left: usize, right: usize }
+struct Code { bits: u32, size: u32 }
+
+fn take(nodes: &mut [Node], len: usize) -> usize {
+  var best = len
+  for (var i: usize = 0; i < len; i++) {
+    if (nodes[i].count == 0) continue
+    if (best == len || nodes[i].count < nodes[best].count) best = i
+  }
+  return best
+}
+
+fn codes(nodes: &[Node], index: usize, bits: u32, size: u32, table: &mut [Code]) {
+  if (index < 256) {
+    table[index] = Code { .bits = bits, .size = size }
+    return
+  }
+  codes(nodes, nodes[index].left, bits << 1, size + 1, table)
+  codes(nodes, nodes[index].right, (bits << 1) | 1, size + 1, table)
+}
+
+pub fn run(seed: u32, n: usize) -> u32 {
+  var x = seed
+  var input = kit.zeros<u8>(n)
+  const data = input.asMutSlice()
+  var nodes: [512]Node = {}
+  var active: usize = 0
+  for (var i: usize = 0; i < n; i++) {
+    const first = kit.roll(&mut x)
+    data[i] = @cast<u8>((first & kit.roll(&mut x)) >> 28)
+    if (nodes[data[i]].count == 0) active++
+    nodes[data[i]].count++
+  }
+  var len: usize = 256
+  while (active > 1) {
+    const left = take(nodes[..], len)
+    const count = nodes[left].count
+    nodes[left].count = 0
+    const right = take(nodes[..], len)
+    nodes[len] = Node { .count = count + nodes[right].count, .left = left, .right = right }
+    nodes[right].count = 0
+    len++
+    active--
+  }
+  const root = take(nodes[..], len)
+  var table: [256]Code = {}
+  codes(nodes[..], root, 0, 0, table[..])
+  var packed = kit.buffer()
+  var hold: u32 = 0
+  var held: u32 = 0
+  var total: u32 = 0
+  for (var i: usize = 0; i < n; i++) {
+    const code = table[data[i]]
+    hold = (hold << code.size) | code.bits
+    held += code.size
+    total += code.size
+    while (held >= 8) {
+      held -= 8
+      _ = packed.push(@cast<u8>(hold >> held))
+      hold &= (1u32 << held) - 1
+    }
+  }
+  if (held != 0) { _ = packed.push(@cast<u8>(hold << (8 - held))) }
+  const bytes = packed.asBytes()
+  var node = root
+  var out = kit.buffer()
+  for (var i: u32 = 0; i < total; i++) {
+    const bit = (bytes[i >> 3] >> (7 - (i & 7))) & 1
+    node = bit == 0 ? nodes[node].left : nodes[node].right
+    if (node < 256) {
+      _ = out.push(@cast<u8>(node))
+      node = root
+    }
+  }
+  if (!text.eq(out.asStr(), data)) return 0
+  return kit.fnv(bytes) ^ total
+}

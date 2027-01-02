@@ -1,0 +1,30 @@
+{
+  "name": "Silk",
+  "url": "https://silklang.org/",
+  "safety": {
+    "types": "Static type and borrow checking by the Silk compiler",
+    "memory": "Checked borrows, deterministic Drop and explicit bounds checks"
+  },
+  "skins": {
+    "llvm": {
+      "name": "LLVM",
+      "how": "Silk's LLVM backend with bounds checks in both builds",
+      "tools": ["silk"],
+      "version": "silk --version",
+      "says": "silk ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build && silk --backend=llvm -O0 -fbounds-checks --cache-dir build/cache -o build/dev main.silk",
+        "run": "build/dev",
+        "test": "silk test --backend=llvm --root . --cache-dir build/cache tests.silk"
+      },
+      "release": {
+        "build": "mkdir -p build && silk --backend=llvm -O2 -fbounds-checks --cache-dir build/cache -o build/release main.silk",
+        "run": "build/release"
+      },
+      "ships": ["build/release"]
+    }
+  }
+}
