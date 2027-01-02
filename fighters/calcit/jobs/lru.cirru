@@ -7,77 +7,27 @@
       :modules $ [] |./kit.cirru
   :files $ {} $ 'job-lru
     %{} 'FileEntry
-      :defs $ {}
-        'LruNode $ %{} 'CodeEntry
-          :code $ quote $ defstruct LruNode (:val Number) (:prev Number) (:next Number)
-          :schema $ quote StructDef
-        'run $ %{} 'CodeEntry
+      :defs $ {} $ 'run
+        %{} 'CodeEntry
           :code $ quote $ defn run (seed room steps)
             let
                 key-mod $ * room 2
-                empty-map $ {}
               loop
                   i 0
                   cur $ to-i32 seed
-                  entries empty-map
-                  head -1
-                  tail -1
-                  size 0
+                  cache $ the (lru/LruCache Number Number) (lru/new room)
                   total 0
                 if (= i steps) total $ let
                     x $ roll cur
                     key $ &number:rem (u32-shr x 8) key-mod
-                  match (.get entries key)
-                    (:some node)
-                      let
-                          val $ :val node
-                          total1 $ fold-step total val
-                        if (= key tail)
-                          recur (+ i 1) x entries head tail size total1
-                          let
-                              p $ :prev node
-                              n $ :next node
-                              n-node $ .unwrap $ .get entries n
-                              entries1 $ if (= p -1)
-                                assoc entries n $ LruNode :val (:val n-node) :prev -1 :next $ :next n-node
-                                let
-                                    p-node $ .unwrap $ .get entries p
-                                    e-p $ assoc entries p $ LruNode :val (:val p-node) :prev (:prev p-node) :next n
-                                  assoc e-p n $ LruNode :val (:val n-node) :prev p :next $ :next n-node
-                              head1 $ if (= p -1) n head
-                              t-node $ .unwrap $ .get entries1 tail
-                              entries2 $ assoc entries1 tail $ LruNode :val (:val t-node) :prev (:prev t-node) :next key
-                              entries3 $ assoc entries2 key $ LruNode :val val :prev tail :next -1
-                            recur (+ i 1) x entries3 head1 key size total1
-                    (:none)
-                      let
-                          total1 $ fold-step total 1
-                          evicting $ = size room
-                          h-next $ if evicting
-                            :next $ .unwrap $ .get entries head
-                            , -1
-                          entries1 $ if evicting
-                            let
-                                e-del $ dissoc entries head
-                              if (= h-next -1) e-del $ let
-                                  hn-node $ .unwrap $ .get e-del h-next
-                                assoc e-del h-next $ LruNode :val (:val hn-node) :prev -1 :next $ :next hn-node
-                            , entries
-                          head1 $ if evicting h-next head
-                          tail1 $ if
-                            and evicting $ = h-next -1
-                            , -1 tail
-                          size1 $ if evicting (- size 1) size
-                        if (= tail1 -1)
-                          let
-                              entries2 $ assoc entries1 key $ LruNode :val x :prev -1 :next -1
-                            recur (+ i 1) x entries2 key key (+ size1 1) total1
-                          let
-                              t-node $ .unwrap $ .get entries1 tail1
-                              entries-t $ assoc entries1 tail1 $ LruNode :val (:val t-node) :prev (:prev t-node) :next key
-                              entries2 $ assoc entries-t key $ LruNode :val x :prev tail1 :next -1
-                            recur (+ i 1) x entries2 head1 key (+ size1 1) total1
+                  let[] (found cache1) (lru/get cache key)
+                    match found
+                      (:some val)
+                        recur (+ i 1) x cache1 $ fold-step total val
+                      (:none)
+                        recur (+ i 1) x (lru/put cache1 key x) (fold-step total 1)
           :schema $ quote $ Fn Number Number Number (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns job-lru $ :require
           arena-kit :refer $ to-i32 u32-shr roll fold-step
+          calcit.std.lru :as lru

@@ -1,25 +1,13 @@
-#include <stdlib.h>
-
 #include "kit.h"
 
-typedef struct {
-    uint32_t key, id;
-} Record;
-
-/* qsort may reorder equal records, so the id settles ties. */
-static int by_key(const void *a, const void *b) {
-    const Record *p = a, *q = b;
-    if (p->key != q->key) return p->key < q->key ? -1 : 1;
-    return p->id < q->id ? -1 : p->id > q->id;
-}
-
-uint32_t sort(uint32_t dice, uint32_t n, uint32_t unused) {
-    (void)unused;
-    Record *items = need(n * sizeof *items);
-    for (uint32_t i = 0; i < n; i++) items[i] = (Record){roll(&dice) >> 20, i};
-    qsort(items, n, sizeof *items, by_key);
-    uint32_t total = 0;
-    for (uint32_t i = 0; i < n; i++) total = total * 31 + (items[i].id ^ items[i].key);
-    free(items);
-    return total;
+num sort(num d, num n, num) {
+    ushort *keys = need((ulong)n * 2);
+    num *out = need((ulong)n * 4), pos[4097] = {0}, total = 0, i = 0;
+    for (; i < n; i++) pos[(keys[i] = roll(&d) >> 20) + 1]++;
+    for (i = 1; i < 4097; i++) pos[i] += pos[i - 1];
+    for (i = 0; i < n; i++) out[pos[keys[i]]++] = i ^ keys[i];
+    for (i = 0; i + 4 <= n; i += 4)
+        total = total * 923521 + out[i] * 29791 + out[i + 1] * 961 + out[i + 2] * 31 + out[i + 3];
+    for (; i < n; i++) total = fold(total, out[i]);
+    return drop(keys), drop(out), total;
 }

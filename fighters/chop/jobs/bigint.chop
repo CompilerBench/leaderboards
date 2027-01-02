@@ -1,0 +1,19 @@
+import std.big (BigInt)
+import jobs.kit (fnv, fold, roll)
+
+fn product(mut dice: Int, n: Int) -> BigInt {
+  let mut value = BigInt.of(1)
+  for _ in 0..n { value = value * BigInt.of(roll(mut dice).or(1)) }
+  value
+}
+
+pub fn run(seed: Int, n: Int, rounds: Int) -> Int {
+  let mut dice = seed
+  let mut total = 0
+  for _ in 0..rounds {
+    let a = product(mut dice, n)
+    let b = product(mut dice, n)
+    total = fold(total, fnv("${a * (b + BigInt.of(1))}".to_bytes()))
+  }
+  total
+}

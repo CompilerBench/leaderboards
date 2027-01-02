@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_dates(void) {
     assert(dates(1, 20, 0) == 0xcf77366du);

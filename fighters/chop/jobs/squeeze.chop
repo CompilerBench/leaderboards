@@ -1,0 +1,82 @@
+import std.collections (PriorityQueue)
+import jobs.kit (fnv, many, roll)
+
+type Tree = | Leaf(Int) | Fork(Tree, Tree)
+type Code = { bits: Int, size: Int }
+
+fn plant(data: Bytes) -> Tree {
+  let mut counts = Array.repeat(0, 256)
+  for i in 0..data.length() { counts = counts.set(data.get(i), counts.get(data.get(i)) + 1) }
+  let mut nodes = PriorityQueue.new()
+  for (byte, count) in counts.enumerate() {
+    if count > 0 { nodes = nodes.push((count, byte, Leaf(byte))) }
+  }
+  let mut made = 256
+  loop {
+    let (n, _, a) = nodes.first().or_panic("there is data")
+    nodes = nodes.drop_first()
+    match nodes.first() {
+      None => return a
+      Some((m, _, b)) => { nodes = nodes.drop_first().push((n + m, made, Fork(a, b))) }
+    }
+    made += 1
+  }
+}
+
+fn codes(tree: Tree, code: Code, table: Array<Code>) -> Array<Code> {
+  match tree {
+    Leaf(byte) => table.set(byte, code)
+    Fork(left, right) => {
+      let (bits, size) = (code.bits * 2, code.size + 1)
+      codes(right, Code { bits: bits + 1, size: size }, codes(left, Code { bits: bits, size: size }, table))
+    }
+  }
+}
+
+fn pack(data: Bytes, table: Array<Code>) -> (Bytes, Int) {
+  let mut out = []
+  let mut hold = 0
+  let mut held = 0
+  let mut total = 0
+  for i in 0..data.length() {
+    let code = table.get(data.get(i))
+    hold = hold.shl(code.size).or(code.bits)
+    held += code.size
+    total += code.size
+    while held >= 8 {
+      held -= 8
+      out = out.append(hold.shr(held))
+      hold = hold.and(1.shl(held) - 1)
+    }
+  }
+  if held > 0 { out = out.append(hold.shl(8 - held)) }
+  (Bytes.from_array(out), total)
+}
+
+fn unpack(packed: Bytes, total: Int, tree: Tree) -> Bytes {
+  let mut out = []
+  let mut node = tree
+  for i in 0..total {
+    let bit = packed.get(i.shr(3)).shr(7 - i.and(7)).and(1)
+    node = match node {
+      Fork(left, right) => if bit == 1 { right } else { left }
+      leaf => leaf
+    }
+    match node {
+      Leaf(byte) => {
+        out = out.append(byte)
+        node = tree
+      }
+      _ => ()
+    }
+  }
+  Bytes.from_array(out)
+}
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  let data = Bytes.from_array(many(mut dice, n, fn(mut d) => roll(mut d).and(roll(mut d)).shr(28)))
+  let tree = plant(data)
+  let (packed, total) = pack(data, codes(tree, Code { bits: 0, size: 0 }, Array.repeat(Code { bits: 0, size: 0 }, 256)))
+  if unpack(packed, total, tree) == data { fnv(packed).xor(total) } else { 0 }
+}

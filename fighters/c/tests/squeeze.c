@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_squeeze(void) {
     assert(squeeze(1, 200, 0) == 0x49bb9b88u);

@@ -1,0 +1,14 @@
+import "sieve"
+
+def test_sieve() -> Bool
+  if sieve.run(1, 1000) != 0x0e64703d
+    return false
+  end
+  if sieve.run(9, 1000) != 0xbe299b54
+    return false
+  end
+  if sieve.run(2026, 1000) != 0x6be20e43
+    return false
+  end
+  true
+end

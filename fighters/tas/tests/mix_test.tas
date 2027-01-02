@@ -1,7 +1,7 @@
 use "../jobs/mix.tas"
 
 test "mix" {
-    assert_eq(job_mix(1, 50, 0), 0x18d7f22c)
-    assert_eq(job_mix(9, 50, 0), 0xa3033a3c)
-    assert_eq(job_mix(2026, 50, 0), 0x8ba33c0d)
+    assert_eq(job_mix(1, 50), 0x18d7f22c)
+    assert_eq(job_mix(9, 50), 0xa3033a3c)
+    assert_eq(job_mix(2026, 50), 0x8ba33c0d)
 }

@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_shapes(void) {
     assert(shapes(1, 2000, 0) == 0xe1c9c808u);

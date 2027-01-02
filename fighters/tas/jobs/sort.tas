@@ -1,12 +1,13 @@
 use "kit.tas"
+use std.vec32
 use std.sort
 
-pub fn job_sort(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
-    var records = Vec.with_capacity(n)
-    for i in 0..n { records.push(((rng.roll() >> 20) << 32) | i) }
-    std.sort.i64(mut records)
+pub fn job_sort(seed: i64, n: i64) -> i64 {
+    var rng = Rng.new(seed)
+    var keys = VecU32.zeroed(n)
+    for i in 0..n { keys.set(i, rng.roll() >>> 20) }
+    let order = std.sort.counting_u32_order(keys, 4096)
     var total = 0
-    for r in records { total = kit_mask(total * 31 + ((r & U32) ^ (r >> 32))) }
+    for i in 0..n { let id = order.get(i); total = fold(total, id ^ keys.get(id)) }
     total
 }

@@ -1,34 +1,32 @@
 use "kit.tas"
 
-fn words_next(mut rng: KitRng) -> i64 {
+fn next_word(mut rng: Rng) -> i64 {
     let n = 3 + (rng.roll() >> 30)
     var w = 0
     for i in 0..n { w = (w << 8) | ('a' + ((rng.roll() >> 24) & 15)) }
     w << (48 - n * 8)
 }
 
-fn words_fnv(w: i64) -> i64 {
+fn word_fnv(w: i64) -> i64 {
     var h = FNV_INIT
     for i in 0..6 {
         let b = (w >> (40 - i * 8)) & 255
         if b == 0 { break }
-        h = kit_mask((h ^ b) * FNV_PRIME)
+        h = mask((h ^ b) * FNV_PRIME)
     }
     h
 }
 
-pub fn job_words(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
+pub fn job_words(seed: i64, n: i64) -> i64 {
+    var rng = Rng.new(seed)
     var counts = HashMap.with_capacity(n)
-    for i in 0..n {
-        let w = words_next(mut rng)
-        counts.insert(w, counts.get_or(w, 0) + 1)
-    }
+    for i in 0..n { let _ = std.map.add(mut counts, next_word(mut rng), 1) }
     var total = 0
-    let keys = counts.keys()
-    for w in keys {
-        let c = counts.get_or(w, 0)
-        total = kit_mask(total + words_fnv(w) * c * c)
+    var s = std.map.next_slot(counts, 0)
+    while s >= 0 {
+        let w = std.map.slot_key(counts, s); let c = std.map.slot_val(counts, s)
+        total = mask(total + word_fnv(w) * c * c)
+        s = std.map.next_slot(counts, s + 1)
     }
-    kit_mask(total ^ keys.len())
+    mask(total ^ counts.len())
 }

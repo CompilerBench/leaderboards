@@ -13,7 +13,7 @@
         %{} 'CodeEntry
           :code $ quote $ defn run (seed n)
             let
-                buf $ assert-type (&buf-list:new) (BufList Number)
+                buf $ the (BufList Number) (&buf-list:new)
                 raw $ loop
                     i 0
                     x $ bit-or seed 0
@@ -103,7 +103,7 @@
         %{} 'CodeEntry
           :code $ quote $ defn run (seed n rounds)
             let
-                buf $ assert-type (&buf-list:new) (BufList Number)
+                buf $ the (BufList Number) (&buf-list:new)
                 raw $ loop
                     i 0
                     x $ bit-or seed 0
@@ -124,10 +124,10 @@
               match (hex-decode-bytes h-final)
                 (:ok bs)
                   let
-                      b0 $ .unwrap-or (.get bs 0) 0
-                      b1 $ .unwrap-or (.get bs 1) 0
-                      b2 $ .unwrap-or (.get bs 2) 0
-                      b3 $ .unwrap-or (.get bs 3) 0
+                      b0 $ .get-or bs 0 0
+                      b1 $ .get-or bs 1 0
+                      b2 $ .get-or bs 2 0
+                      b3 $ .get-or bs 3 0
                     bit-or (bit-shl b0 24)
                       bit-or (bit-shl b1 16)
                         bit-or (bit-shl b2 8) b3
@@ -153,30 +153,26 @@
                     if (= n 0) | $ str
                       .join-string (&buf-list:to-list buf) nl
                       , nl
-                    let
-                        rw $ roll-word x
-                      &buf-list:push buf $ :word rw
-                      recur (+ i 1) (:seed rw)
-                _w $ .write-text! path content
-                res $ .read-text path
-                total $ match res
-                  (:err _e) 0
-                  (:ok text)
-                    let
-                        lines $ split text nl
-                        m $ count lines
-                      loop
-                          i 0
-                          acc 0
-                        if (= i m) acc $ let
-                            line $ strip-cr $ .unwrap-or (.get lines i) |
-                          if
-                            = (count line) 0
-                            recur (+ i 1) acc
-                            recur (+ i 1)
-                              fold-step acc $ fnv-str line
-                _rm $ .remove-file! path
-              , total
+                    let[] (ns w) (roll-word x) (&buf-list:push buf w)
+                      recur (+ i 1) ns
+                res $ let?
+                    _ $ .write-text! path content
+                    text $ .read-text path
+                    _ $ .remove-file! path
+                  Result :ok $ let
+                      lines $ split text nl
+                      m $ count lines
+                    loop
+                        i 0
+                        acc 0
+                      if (= i m) acc $ let
+                          line $ strip-cr $ .get-or lines i |
+                        if
+                          = (count line) 0
+                          recur (+ i 1) acc
+                          recur (+ i 1)
+                            fold-step acc $ fnv-str line
+              .unwrap-or res 0
           :schema $ quote $ Fn Number Number (-> Number) (:features :io)
         'strip-cr $ %{} 'CodeEntry
           :code $ quote $ defn strip-cr (s)
@@ -206,10 +202,6 @@
           arena-kit :refer $ to-i32 roll-word fnv-str fold-step
     'arena.jobs.json $ %{} 'FileEntry
       :defs $ {}
-        'TagsResult $ %{} 'CodeEntry
-          :code $ quote $ defstruct TagsResult (:seed Number)
-            :tags $ List JsonValue
-          :schema $ quote StructDef
         'build-people $ %{} 'CodeEntry
           :code $ quote $ defn build-people (seed n)
             let
@@ -219,23 +211,24 @@
                   x $ to-i32 seed
                 if (= i n)
                   JsonValue :array $ &buf-list:to-list buf
-                  let
-                      rw $ roll-word x
-                      x1 $ roll $ :seed rw
-                      score $ u32-shr x1 12
-                      x2 $ roll x1
-                      good $ = (u32-shr x2 31) 1
-                      x3 $ roll x2
-                      ntags $ u32-shr x3 30
-                      tr $ roll-tags x3 ntags
-                      obj $ {}
-                        |id $ JsonValue :number i
-                        |name $ JsonValue :string $ :word rw
-                        |score $ JsonValue :number score
-                        |good $ JsonValue :bool good
-                        |tags $ JsonValue :array $ :tags tr
-                    &buf-list:push buf $ JsonValue :object obj
-                    recur (+ i 1) (:seed tr)
+                  let[] (x0 name) (roll-word x)
+                    let
+                        x1 $ roll x0
+                        score $ u32-shr x1 12
+                        x2 $ roll x1
+                        good $ = (u32-shr x2 31) 1
+                        x3 $ roll x2
+                        ntags $ u32-shr x3 30
+                      let[] (x4 tags) (roll-tags x3 ntags)
+                        let
+                            obj $ {}
+                              |id $ JsonValue :number i
+                              |name $ JsonValue :string name
+                              |score $ JsonValue :number score
+                              |good $ JsonValue :bool good
+                              |tags $ JsonValue :array tags
+                          &buf-list:push buf $ JsonValue :object obj
+                          recur (+ i 1) x4
           :schema $ quote $ Fn Number Number (-> JsonValue)
         'json-arr-len $ %{} 'CodeEntry
           :code $ quote $ defn json-arr-len (m key)
@@ -281,12 +274,12 @@
                   i 0
                   x seed
                 if (= i k)
-                  TagsResult :seed x :tags $ &buf-list:to-list buf
-                  let
-                      rw $ roll-word x
-                    &buf-list:push buf $ JsonValue :string $ :word rw
-                    recur (+ i 1) (:seed rw)
-          :schema $ quote $ Fn Number Number (-> TagsResult)
+                  pair x $ &buf-list:to-list buf
+                  let[] (ns w) (roll-word x)
+                    &buf-list:push buf $ JsonValue :string w
+                    recur (+ i 1) ns
+          :schema $ quote $ Fn Number Number
+            -> $ Tuple Number $ List JsonValue
         'run $ %{} 'CodeEntry
           :code $ quote $ defn run (seed n)
             let
@@ -320,7 +313,7 @@
           :schema $ quote $ Fn Number Number (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns arena.jobs.json $ :require
-          arena-kit :refer $ to-i32 u32-add u32-shr roll roll-word fold-step
+          arena-kit :refer $ to-i32 u32-add u32-shr roll roll-word fold-step pair
     'arena.jobs.life $ %{} 'FileEntry
       :defs $ {}
         'gen-grid $ %{} 'CodeEntry
@@ -359,12 +352,12 @@
                   y 0
                   total 0
                 if (= y size) total $ let
-                    row $ .unwrap-or (.get final-grid y) ([])
+                    row $ .get-or final-grid y $ []
                     nt $ loop
                         x 0
                         acc total
                       if (= x size) acc $ let
-                          c $ .unwrap-or (.get row x) 0
+                          c $ .get-or row x 0
                         recur (+ x 1) (fold-step acc c)
                   recur (+ y 1) nt
           :schema $ quote $ Fn Number Number Number (-> Number)
@@ -380,9 +373,9 @@
                       yn $ if
                         = (+ y 1) size
                         , 0 $ + y 1
-                      above $ .unwrap-or (.get grid yp) ([])
-                      row $ .unwrap-or (.get grid y) ([])
-                      below $ .unwrap-or (.get grid yn) ([])
+                      above $ .get-or grid yp $ []
+                      row $ .get-or grid y $ []
+                      below $ .get-or grid yn $ []
                     &buf-list:push out $ step-row above row below size
                     recur $ + y 1
               &buf-list:to-list out
@@ -395,12 +388,12 @@
             let
                 buf $ &buf-list:new
                 last-i $ - size 1
-                al0 $ .unwrap-or (.get above last-i) 0
-                ac0 $ .unwrap-or (.get above 0) 0
-                rl0 $ .unwrap-or (.get row last-i) 0
-                rc0 $ .unwrap-or (.get row 0) 0
-                bl0 $ .unwrap-or (.get below last-i) 0
-                bc0 $ .unwrap-or (.get below 0) 0
+                al0 $ .get-or above last-i 0
+                ac0 $ .get-or above 0 0
+                rl0 $ .get-or row last-i 0
+                rc0 $ .get-or row 0 0
+                bl0 $ .get-or below last-i 0
+                bc0 $ .get-or below 0 0
                 _ $ loop
                     x 0
                     al al0
@@ -413,9 +406,9 @@
                       xr $ if
                         = (+ x 1) size
                         , 0 $ + x 1
-                      ar $ .unwrap-or (.get above xr) 0
-                      rr $ .unwrap-or (.get row xr) 0
-                      br $ .unwrap-or (.get below xr) 0
+                      ar $ .get-or above xr 0
+                      rr $ .get-or row xr 0
+                      br $ .get-or below xr 0
                       near $ + al $ + ac
                         + ar $ + rl $ + rr
                           + bl $ + bc br
@@ -443,8 +436,8 @@
                 k 0
                 acc 0
               if (= k n) acc $ let
-                  p $ .unwrap-or (.get row k) 0
-                  q $ .unwrap-or (.get col k) 0
+                  p $ .get-or row k 0
+                  q $ .get-or col k 0
                 recur (+ k 1)
                   + acc $ * p q
           :schema $ quote $ Fn (List Number) (List Number) Number (-> Number)
@@ -481,12 +474,12 @@
                   i 0
                   total 0
                 if (= i n) total $ let
-                    row $ .unwrap-or (.get a i) ([])
+                    row $ .get-or a i $ []
                     nt $ loop
                         j 0
                         acc total
                       if (= j n) acc $ let
-                          col $ .unwrap-or (.get bt j) ([])
+                          col $ .get-or bt j $ []
                           cell $ dot row col n
                         recur (+ j 1)
                           fold-step acc $ to-i32 $ floor cell
@@ -503,8 +496,8 @@
                     loop
                         i 0
                       if (= i n) &unit $ let
-                          row $ .unwrap-or (.get mat i) ([])
-                          v $ .unwrap-or (.get row j) 0
+                          row $ .get-or mat i $ []
+                          v $ .get-or row j 0
                         &buf-list:push col-buf v
                         recur $ + i 1
                     &buf-list:push cols-buf $ &buf-list:to-list col-buf
@@ -543,21 +536,15 @@
         'Body $ %{} 'CodeEntry
           :code $ quote $ defstruct Body (:x Number) (:y Number) (:z Number) (:vx Number) (:vy Number) (:vz Number) (:mass Number)
           :schema $ quote StructDef
-        'PairOut $ %{} 'CodeEntry
-          :code $ quote $ defstruct PairOut (:a Body) (:b Body)
-          :schema $ quote StructDef
         'advance $ %{} 'CodeEntry
           :code $ quote $ defn advance (b)
-            Body :x
-              + (:x b)
+            struct-with b
+              :x $ + (:x b)
                 * (:vx b) 0.01
-              , :y
-                + (:y b)
-                  * (:vy b) 0.01
-                , :z
-                  + (:z b)
-                    * (:vz b) 0.01
-                  , :vx (:vx b) :vy (:vy b) :vz (:vz b) :mass $ :mass b
+              :y $ + (:y b)
+                * (:vy b) 0.01
+              :z $ + (:z b)
+                * (:vz b) 0.01
           :schema $ quote $ Fn Body (-> Body)
         'interact $ %{} 'CodeEntry
           :code $ quote $ defn interact (a b)
@@ -570,22 +557,17 @@
                 pull $ / 0.01 $ * near (sqrt near)
                 p $ * (:mass b) pull
                 q $ * (:mass a) pull
-                na $ Body :x (:x a) :y (:y a) :z (:z a) :vx
-                  - (:vx a) (* dx p)
-                  , :vy
-                    - (:vy a) (* dy p)
-                    , :vz
-                      - (:vz a) (* dz p)
-                      , :mass $ :mass a
-                nb $ Body :x (:x b) :y (:y b) :z (:z b) :vx
-                  + (:vx b) (* dx q)
-                  , :vy
-                    + (:vy b) (* dy q)
-                    , :vz
-                      + (:vz b) (* dz q)
-                      , :mass $ :mass b
-              PairOut :a na :b nb
-          :schema $ quote $ Fn Body Body (-> PairOut)
+                na $ struct-with a
+                  :vx $ - (:vx a) (* dx p)
+                  :vy $ - (:vy a) (* dy p)
+                  :vz $ - (:vz a) (* dz p)
+                nb $ struct-with b
+                  :vx $ + (:vx b) (* dx q)
+                  :vy $ + (:vy b) (* dy q)
+                  :vz $ + (:vz b) (* dz q)
+              [] na nb
+          :schema $ quote $ Fn Body Body
+            -> $ Tuple Body Body
         'kinetic $ %{} 'CodeEntry
           :code $ quote $ defn kinetic (b)
             let
@@ -665,23 +647,17 @@
                       energy $ - ke pe
                       ae $ if (< energy 0) (- 0 energy) energy
                     to-i32 $ floor $ + (* ae 10000000) 0.5
-                  let
-                      p01 $ interact b0 b1
-                      p02 $ interact (:a p01) b2
-                      p03 $ interact (:a p02) b3
-                      p04 $ interact (:a p03) b4
-                      p12 $ interact (:b p01) (:b p02)
-                      p13 $ interact (:a p12) (:b p03)
-                      p14 $ interact (:a p13) (:b p04)
-                      p23 $ interact (:b p12) (:b p13)
-                      p24 $ interact (:a p23) (:b p14)
-                      p34 $ interact (:b p23) (:b p24)
-                    recur (+ step 1)
-                      advance $ :a p04
-                      advance $ :a p14
-                      advance $ :a p24
-                      advance $ :a p34
-                      advance $ :b p34
+                  let[] (a0 b1a) (interact b0 b1)
+                    let[] (a0b b2a) (interact a0 b2)
+                      let[] (a0c b3a) (interact a0b b3)
+                        let[] (n0 b4a) (interact a0c b4)
+                          let[] (b1b b2b) (interact b1a b2a)
+                            let[] (b1c b3b) (interact b1b b3a)
+                              let[] (n1 b4b) (interact b1c b4a)
+                                let[] (b2c b3c) (interact b2b b3b)
+                                  let[] (n2 b4c) (interact b2c b4b)
+                                    let[] (n3 n4) (interact b3c b4c)
+                                      recur (+ step 1) (advance n0) (advance n1) (advance n2) (advance n3) (advance n4)
           :schema $ quote $ Fn Number Number (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns arena.jobs.nbody $ :require
@@ -699,31 +675,29 @@
                   let
                       x1 $ roll x
                       kind $ bit-ushr x1 30
-                      rw1 $ roll-word x1
-                      p0 $ :word rw1
-                      x2 $ :seed rw1
-                      need-num $ or (= kind 0) (= kind 2)
-                      x3 $ if need-num (roll x2) x2
-                      p1 $ if need-num
-                        str p0 $ bit-and (bit-ushr x3 20) 255
-                        , p0
-                    if (< kind 3)
+                    let[] (x2 p0) (roll-word x1)
                       let
-                          rw2 $ roll-word x3
-                          p2 $ str p1 |@ (:word rw2) |.
-                          x4 $ :seed rw2
-                        if (= kind 2)
-                          do
-                            &buf-list:push buf $ str p2 |xyz
-                            recur (+ i 1) x4
-                          let
-                              x5 $ roll x4
-                              r $ &number:rem (to-u32 x5) 3
-                              tld $ if (= r 0) |com $ if (= r 1) |org |net
-                            &buf-list:push buf $ str p2 tld
-                            recur (+ i 1) x5
-                      do (&buf-list:push buf p1)
-                        recur (+ i 1) x3
+                          need-num $ or (= kind 0) (= kind 2)
+                          x3 $ if need-num (roll x2) x2
+                          p1 $ if need-num
+                            str p0 $ bit-and (bit-ushr x3 20) 255
+                            , p0
+                        if (< kind 3)
+                          let[] (x4 w2) (roll-word x3)
+                            let
+                                p2 $ str p1 |@ w2 |.
+                              if (= kind 2)
+                                do
+                                  &buf-list:push buf $ str p2 |xyz
+                                  recur (+ i 1) x4
+                                let
+                                    x5 $ roll x4
+                                    r $ &number:rem (to-u32 x5) 3
+                                    tld $ if (= r 0) |com $ if (= r 1) |org |net
+                                  &buf-list:push buf $ str p2 tld
+                                  recur (+ i 1) x5
+                          do (&buf-list:push buf p1)
+                            recur (+ i 1) x3
           :schema $ quote $ Fn Number Number
             -> $ List String
         'run $ %{} 'CodeEntry
@@ -744,11 +718,11 @@
                       if
                         or (= idx num-pieces) (= m-idx num-matches)
                         , total $ let
-                            piece $ .unwrap-or (.get pieces idx) |
+                            piece $ .get-or pieces idx |
                             end-pos $ + offset $ count piece
                             next-off $ + end-pos 1
                           if
-                            = piece $ .unwrap-or (.get matches m-idx) |
+                            = piece $ .get-or matches m-idx |
                             recur (+ idx 1) (+ m-idx 1) next-off $ fold-step total end-pos
                             recur (+ idx 1) m-idx next-off total
                 (:err _) 0
@@ -759,14 +733,6 @@
           regex.wit :refer $ find-all
     'arena.jobs.route $ %{} 'FileEntry
       :defs $ {}
-        'Heap $ %{} 'CodeEntry
-          :code $ quote $ defenum Heap (:empty) (:node Number Number Number Heap Heap)
-          :schema $ quote EnumDef
-        'RelaxOut $ %{} 'CodeEntry
-          :code $ quote $ defstruct RelaxOut
-            :best $ Map Number Number
-            :q Heap
-          :schema $ quote StructDef
         'build-roads $ %{} 'CodeEntry
           :code $ quote $ defn build-roads (seed n)
             let
@@ -806,109 +772,61 @@
               &buf-list:to-list buf
           :schema $ quote $ Fn Number Number
             -> $ List Number
-        'heap-merge $ %{} 'CodeEntry
-          :code $ quote $ defn heap-merge (a b)
-            match a
-              (:empty) b
-              (:node _ fa ata la ra)
-                match b
-                  (:empty) a
-                  (:node _ fb atb lb rb)
-                    if (<= fa fb)
-                      make-node fa ata la $ heap-merge ra b
-                      make-node fb atb lb $ heap-merge rb a
-          :schema $ quote $ Fn Heap Heap (-> Heap)
-        'heap-push $ %{} 'CodeEntry
-          :code $ quote $ defn heap-push (h far at)
-            heap-merge h $ Heap :node 1 far at (Heap :empty) (Heap :empty)
-          :schema $ quote $ Fn Heap Number Number (-> Heap)
-        'heap-rank $ %{} 'CodeEntry
-          :code $ quote $ defn heap-rank (h)
-            match h
-              (:empty) 0
-              (:node r _ _ _ _) r
-          :schema $ quote $ Fn Heap (-> Number)
-        'make-node $ %{} 'CodeEntry
-          :code $ quote $ defn make-node (far at a b)
-            let
-                ra $ heap-rank a
-                rb $ heap-rank b
-              if (>= ra rb)
-                Heap :node (+ rb 1) far at a b
-                Heap :node (+ ra 1) far at b a
-          :schema $ quote $ Fn Number Number Heap Heap (-> Heap)
         'relax-edge $ %{} 'CodeEntry
           :code $ quote $ defn relax-edge (best q far to cost)
             let
                 nd $ + far cost
-                cur $ .unwrap-or (.get best to) 1000000000000
+                cur $ .get-or best to 1000000000000
               if (< nd cur)
-                RelaxOut :best (assoc best to nd) :q $ heap-push q nd to
-                RelaxOut :best best :q q
-          :schema $ quote $ Fn (Map Number Number) Heap Number Number Number (-> RelaxOut)
+                [] (assoc best to nd) (heap/push q nd to)
+                [] best q
+          :schema $ quote $ Fn (Map Number Number) (heap/MinHeap Number) Number Number Number
+            -> $ Tuple (Map Number Number) (heap/MinHeap Number)
         'run $ %{} 'CodeEntry
           :code $ quote $ defn run (seed n)
             let
                 roads $ build-roads (to-i32 seed) n
-                init-best $ assoc ({}) 0 0
-                init-q $ Heap :node 1 0 0 (Heap :empty) (Heap :empty)
+                init-best $ the (Map Number Number)
+                  assoc ({}) 0 0
+                init-q $ heap/push (heap/empty) 0 0
                 final-best $ loop
                     best init-best
                     q init-q
-                  match q
-                    (:empty) best
-                    (:node _ far at l r)
-                      let
-                          q1 $ heap-merge l r
-                          cur $ .unwrap-or (.get best at) 1000000000000
+                  match (heap/pop q)
+                    (:none) best
+                    (:some popped)
+                      let[] (entry q1) popped $ let
+                          far $ :priority entry
+                          at $ :value entry
+                          cur $ .get-or best at 1000000000000
                         if (> far cur) (recur best q1)
                           let
                               base $ * at 10
-                              r0 $ relax-edge best q1 far
-                                .unwrap-or (.get roads base) 0
-                                .unwrap-or
-                                  .get roads $ + base 1
-                                  , 0
-                              r1 $ relax-edge (:best r0) (:q r0) far
-                                .unwrap-or
-                                  .get roads $ + base 2
-                                  , 0
-                                .unwrap-or
-                                  .get roads $ + base 3
-                                  , 0
-                              r2 $ relax-edge (:best r1) (:q r1) far
-                                .unwrap-or
-                                  .get roads $ + base 4
-                                  , 0
-                                .unwrap-or
-                                  .get roads $ + base 5
-                                  , 0
-                              r3 $ relax-edge (:best r2) (:q r2) far
-                                .unwrap-or
-                                  .get roads $ + base 6
-                                  , 0
-                                .unwrap-or
-                                  .get roads $ + base 7
-                                  , 0
-                              r4 $ relax-edge (:best r3) (:q r3) far
-                                .unwrap-or
-                                  .get roads $ + base 8
-                                  , 0
-                                .unwrap-or
-                                  .get roads $ + base 9
-                                  , 0
-                            recur (:best r4) (:q r4)
+                            let[] (nb nq)
+                              loop
+                                  k 0
+                                  bb best
+                                  qq q1
+                                if (= k 5) (pair bb qq)
+                                  let
+                                      off $ + base $ * k 2
+                                    let[] (b1 q2)
+                                      relax-edge bb qq far (.get-or roads off 0)
+                                        .get-or roads (+ off 1) 0
+                                      recur (+ k 1) b1 q2
+                              recur nb nq
               loop
                   i 0
                   total 0
                 if (= i n) total $ let
-                    d $ .unwrap-or (.get final-best i) 0
+                    d $ .get-or final-best i 0
                   recur (+ i 1)
                     fold-step total $ to-i32 d
           :schema $ quote $ Fn Number Number (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns arena.jobs.route $ :require
-          arena-kit :refer $ to-i32 to-u32 u32-shr roll fold-step
+          arena-kit :refer $ to-i32 to-u32 u32-shr roll fold-step pair
+          calcit.std.heap :as heap
     'arena.jobs.snapshots $ %{} 'FileEntry
       :defs $ {}
         'Bst $ %{} 'CodeEntry
@@ -966,7 +884,7 @@
                     idx $ &number:rem (to-u32 x1) n
                     x2 $ roll x1
                     key $ u32-shr x2 12
-                    ver $ .unwrap-or (.get versions idx) (Bst :empty)
+                    ver $ .get-or versions idx $ Bst :empty
                     last-k $ bst-find-last ver key
                   recur (+ i 1) x2 $ fold-step total last-k
           :schema $ quote $ Fn Number Number (-> Number)
@@ -1014,11 +932,11 @@
                 if (= sp 0) (CodeTable :bits cbits :sizes csizes)
                   let
                       sp1 $ - sp 1
-                      node $ .unwrap-or (.get st-node sp1) 0
-                      bits $ .unwrap-or (.get st-bits sp1) 0
-                      size $ .unwrap-or (.get st-size sp1) 0
-                      left-idx $ .unwrap-or (.get lefts node) -1
-                      right-val $ .unwrap-or (.get rights node) 0
+                      node $ .get-or st-node sp1 0
+                      bits $ .get-or st-bits sp1 0
+                      size $ .get-or st-size sp1 0
+                      left-idx $ .get-or lefts node -1
+                      right-val $ .get-or rights node 0
                     if (>= left-idx 0)
                       let
                           sp2 $ + sp1 1
@@ -1040,12 +958,12 @@
                   i 1
                   best 0
                 if (= i m) best $ let
-                    bi $ .unwrap-or (.get active best) 0
-                    ci $ .unwrap-or (.get active i) 0
-                    bc $ .unwrap-or (.get counts bi) 0
-                    bid $ .unwrap-or (.get ids bi) 0
-                    cc $ .unwrap-or (.get counts ci) 0
-                    cid $ .unwrap-or (.get ids ci) 0
+                    bi $ .get-or active best 0
+                    ci $ .get-or active i 0
+                    bc $ .get-or counts bi 0
+                    bid $ .get-or ids bi 0
+                    cc $ .get-or counts ci 0
+                    cid $ .get-or ids ci 0
                   if (node-less? cc cid bc bid)
                     recur (+ i 1) i
                     recur (+ i 1) best
@@ -1058,7 +976,7 @@
                   i 0
                   h $ to-i32 2166136261
                 if (= i n) h $ recur (+ i 1)
-                  fnv-step h $ .unwrap-or (.get xs i) 0
+                  fnv-step h $ .get-or xs i 0
           :schema $ quote $ Fn (List Number) (-> Number)
         'gen-data $ %{} 'CodeEntry
           :code $ quote $ defn gen-data (seed n)
@@ -1083,9 +1001,7 @@
               if (not= na nb) false $ loop
                   i 0
                 if (= i na) true $ if
-                  =
-                    .unwrap-or (.get a i) -1
-                    .unwrap-or (.get b i) -2
+                  = (.get-or a i -1) (.get-or b i -2)
                   recur $ + i 1
                   , false
           :schema $ quote $ Fn (List Number) (List Number) (-> Bool)
@@ -1126,9 +1042,9 @@
                       , out
                     PackRes :packed (&buf-list:to-list out) :total total
                   let
-                      b $ .unwrap-or (.get data i) 0
-                      bits $ .unwrap-or (.get cbits b) 0
-                      size $ .unwrap-or (.get csizes b) 0
+                      b $ .get-or data i 0
+                      bits $ .get-or cbits b 0
+                      size $ .get-or csizes b 0
                       hold1 $ bit-or (bit-shl hold size) bits
                       held1 $ + held size
                       total1 $ + total size
@@ -1153,8 +1069,8 @@
                     i 0
                     f freq0
                   if (= i n) f $ let
-                      b $ .unwrap-or (.get data i) 0
-                      old $ .unwrap-or (.get f b) 0
+                      b $ .get-or data i 0
+                      old $ .get-or f b 0
                     recur (+ i 1)
                       assoc f b $ + old 1
                 counts-buf $ new-num-buf
@@ -1166,7 +1082,7 @@
                     b 0
                     cnt 0
                   if (= b 256) cnt $ let
-                      c $ .unwrap-or (.get freq b) 0
+                      c $ .get-or freq b 0
                     if (> c 0)
                       do (&buf-list:push counts-buf c) (&buf-list:push ids-buf b) (&buf-list:push lefts-buf -1) (&buf-list:push rights-buf b) (&buf-list:push active-buf cnt)
                         recur (+ b 1) (+ cnt 1)
@@ -1181,16 +1097,16 @@
                   made 256
                 if
                   <= (count active) 1
-                  Tree :lefts lefts :rights rights :root $ .unwrap-or (.get active 0) 0
+                  Tree :lefts lefts :rights rights :root $ .get-or active 0 0
                   let
                       pos-a $ find-min-idx active counts ids
-                      idx-a $ .unwrap-or (.get active pos-a) 0
+                      idx-a $ .get-or active pos-a 0
                       active1 $ remove-at active pos-a
                       pos-b $ find-min-idx active1 counts ids
-                      idx-b $ .unwrap-or (.get active1 pos-b) 0
+                      idx-b $ .get-or active1 pos-b 0
                       active2 $ remove-at active1 pos-b
-                      ca $ .unwrap-or (.get counts idx-a) 0
-                      cb $ .unwrap-or (.get counts idx-b) 0
+                      ca $ .get-or counts idx-a 0
+                      cb $ .get-or counts idx-b 0
                     recur (append active2 next-idx)
                       append counts $ + ca cb
                       append ids made
@@ -1208,7 +1124,7 @@
                     b $ new-num-buf
                   if (= i n) b $ if (not= i idx)
                     recur (+ i 1)
-                      &buf-list:push b $ .unwrap-or (.get xs i) 0
+                      &buf-list:push b $ .get-or xs i 0
                     recur (+ i 1) b
               &buf-list:to-list buf
           :schema $ quote $ Fn (List Number) Number
@@ -1238,18 +1154,14 @@
                     node root
                     out $ new-num-buf
                   if (= i total) out $ let
-                      byte-val $ .unwrap-or
-                        .get packed $ bit-shr i 3
-                        , 0
+                      byte-val $ .get-or packed (bit-shr i 3) 0
                       bit $ bit-and
                         bit-shr byte-val $ - 7 $ bit-and i 7
                         , 1
-                      child $ if (= bit 1)
-                        .unwrap-or (.get rights node) 0
-                        .unwrap-or (.get lefts node) 0
-                      c-left $ .unwrap-or (.get lefts child) -1
+                      child $ if (= bit 1) (.get-or rights node 0) (.get-or lefts node 0)
+                      c-left $ .get-or lefts child -1
                     if (< c-left 0)
-                      recur (+ i 1) root $ &buf-list:push out $ .unwrap-or (.get rights child) 0
+                      recur (+ i 1) root $ &buf-list:push out $ .get-or rights child 0
                       recur (+ i 1) child out
               &buf-list:to-list buf
           :schema $ quote $ Fn (List Number) Number Tree
@@ -1306,37 +1218,42 @@
           :code $ quote $ defn dispatch (line)
             let
                 parts $ split (trim line) "| "
-                job $ .unwrap-or (.get parts 0) |
-                a $ parse-int $ .unwrap-or (.get parts 1) |0
-                b $ parse-int $ .unwrap-or (.get parts 2) |0
-                c $ parse-int $ .unwrap-or (.get parts 3) |0
-              cond
-                  = job |mix
-                  mix/run a b
-                (= job |nbody) (nbody/run a b)
-                (= job |matrix) (matrix/run a b)
-                (= job |sieve) (sieve/run a b)
-                (= job |sort) (sort/run a b)
-                (= job |words) (words/run a b)
-                (= job |route) (route/run a b)
-                (= job |life) (life/run a b c)
-                (= job |trees) (trees/run a b c)
-                (= job |shapes) (shapes/run a b)
-                (= job |lru) (lru/run a b c)
-                (= job |snapshots) (snapshots/run a b)
-                (= job |parse) (parse/run a b c)
-                (= job |vm) (vm/run a b)
-                (= job |markdown) (markdown/run a b)
-                (= job |squeeze) (squeeze/run a b)
-                (= job |regex) (regex/run a b)
-                (= job |bigint) (bigint/run a b c)
-                (= job |json) (json/run a b)
-                (= job |digest) (digest/run a b c)
-                (= job |csv) (csv/run a b)
-                (= job |base64) (base64/run a b)
-                (= job |dates) (dates/run a b)
-                (= job |files) (files/run a b)
-                true 0
+                job $ .get-or parts 0 |
+                a $ .unwrap-or
+                  .parse-int $ .get-or parts 1 |0
+                  , 0
+                b $ .unwrap-or
+                  .parse-int $ .get-or parts 2 |0
+                  , 0
+                c $ .unwrap-or
+                  .parse-int $ .get-or parts 3 |0
+                  , 0
+              match job
+                |mix $ mix/run a b
+                |nbody $ nbody/run a b
+                |matrix $ matrix/run a b
+                |sieve $ sieve/run a b
+                |sort $ sort/run a b
+                |words $ words/run a b
+                |route $ route/run a b
+                |life $ life/run a b c
+                |trees $ trees/run a b c
+                |shapes $ shapes/run a b
+                |lru $ lru/run a b c
+                |snapshots $ snapshots/run a b
+                |parse $ parse/run a b c
+                |vm $ vm/run a b
+                |markdown $ markdown/run a b
+                |squeeze $ squeeze/run a b
+                |regex $ regex/run a b
+                |bigint $ bigint/run a b c
+                |json $ json/run a b
+                |digest $ digest/run a b c
+                |csv $ csv/run a b
+                |base64 $ base64/run a b
+                |dates $ dates/run a b
+                |files $ files/run a b
+                _ 0
           :schema $ quote $ Fn String (-> Number) (:features :io)
         'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
@@ -1354,7 +1271,7 @@
           :schema $ quote $ Fn (-> Unit)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns arena.main $ :require
-          arena-kit :refer $ u32-hex parse-int
+          arena-kit :refer $ u32-hex
           arena.jobs.mix :as mix
           arena.jobs.nbody :as nbody
           arena.jobs.matrix :as matrix

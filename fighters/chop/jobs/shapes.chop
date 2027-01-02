@@ -1,0 +1,48 @@
+import jobs.kit (low, roll)
+
+type Kind = | Adder | Scaler | Turner | Counter
+type Shape = { kind: Kind, state: Int }
+
+fn hit(mut shape: Shape, x: Int) -> Int {
+  let state = shape.state
+  match shape.kind {
+    Adder => {
+      shape.state = low(state + x)
+      shape.state.shr(3)
+    }
+    Scaler => {
+      shape.state = low(state.xor(x) * 31)
+      shape.state.shr(5)
+    }
+    Turner => {
+      shape.state = low(low(state.shl(5)).or(state.shr(27)) + x)
+      shape.state
+    }
+    Counter => {
+      shape.state = low(state + 1)
+      low(shape.state.wrapping_mul(x))
+    }
+  }
+}
+
+pub fn run(seed: Int, steps: Int) -> Int {
+  let mut dice = seed
+  let mut shapes = []
+  for _ in 0..1024 {
+    let x = roll(mut dice)
+    shapes = shapes.append(Shape { kind: Kind.cases().get(x.shr(30)), state: x })
+  }
+  let mut x = dice
+  for _ in 0..steps {
+    let at = x.shr(12).and(1023)
+    let mut shape = shapes.get(at)
+    let answer = hit(mut shape, x)
+    shapes = shapes.set(at, shape)
+    x = roll(mut x).xor(answer)
+  }
+  for each in shapes {
+    let mut shape = each
+    x = low(x * 33 + hit(mut shape, 1))
+  }
+  x
+}

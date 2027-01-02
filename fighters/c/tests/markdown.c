@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_markdown(void) {
     assert(markdown(1, 40, 0) == 0xadd0e289u);

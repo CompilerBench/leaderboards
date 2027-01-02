@@ -1,0 +1,76 @@
+{
+  "color": "#00d4a1",
+  "tile": "#0a0a0c",
+  "paint": "tile",
+  "entrance": "assemble",
+  "victory": "point",
+  "defeat": "dizzy",
+  "moves": {
+    "dual-plane": {
+      "name": "Dual Plane",
+      "feature": "Forked Broker and locked Target split",
+      "icon": "shield",
+      "script": "blink hook blinkback",
+      "fx": ["clones color=own", "wave color=own > cage + shockwave"]
+    },
+    "taint-lattice": {
+      "name": "Taint Lattice",
+      "feature": "Static provenance origin checking",
+      "icon": "checks",
+      "script": "levitate push",
+      "fx": ["grid color=own", "laser color=own > stamp text=trusted"]
+    },
+    "intent-scope": {
+      "name": "Intent Scope",
+      "feature": "Scoped with_intent capabilities",
+      "icon": "box",
+      "script": "crouch leap slamdown hopback",
+      "fx": ["runes text=with_intent color=own", "drop shape=box size=1.8 > quake + blast"]
+    },
+    "causal-ledger": {
+      "name": "Causal Ledger",
+      "feature": "Signed Broker audit trail",
+      "icon": "book",
+      "script": "inhale smite",
+      "fx": ["scroll color=own", "pillar color=own > $boom + embers"]
+    },
+    "meta-warden": {
+      "name": "Meta Warden",
+      "feature": "Loop-free Broker policy handlers",
+      "icon": "bolt",
+      "script": "charge dash uppercut backflip",
+      "fx": ["shell shape=shield color=own", "slash n=5 color=own > shatter"]
+    },
+    "seccomp-lock": {
+      "name": "Seccomp Lock",
+      "feature": "Default-deny syscall lockdown",
+      "icon": "target",
+      "script": "bounce drill hammer glide",
+      "fx": ["orbit n=4 color=own", "fork n=4 color=own > freeze + stamp text=deny"]
+    }
+  },
+  "lines": {
+    "enter": [
+      "Broker awake. Target locked down.",
+      "Declare your intent before you swing."
+    ],
+    "taunt": [
+      "No ambient syscalls in this ring."
+    ],
+    "hit": [
+      "Policy verified by the Broker.",
+      "Logged in the causal ledger."
+    ],
+    "hurt": [
+      "Who forgot the sanitizer tag?",
+      "Entropy spike detected!"
+    ],
+    "win": [
+      "Intent committed. Sandbox intact.",
+      "Zero escapes. Clean audit trail."
+    ],
+    "lose": [
+      "Rolling back staged effects."
+    ]
+  }
+}

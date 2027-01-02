@@ -1,59 +1,34 @@
-#include <stdlib.h>
-
 #include "kit.h"
 
-typedef struct Node {
-    uint32_t key;
-    const struct Node *left, *right;
-} Node;
+typedef struct { num key, l, r; } Node;
 
-/* Versions share nodes, so all of them live in blocks that are freed together. */
-typedef struct Block {
-    struct Block *before;
-    uint32_t used;
-    Node nodes[1000];
-} Block;
-
-static const Node *make(Block **pool, uint32_t key, const Node *left, const Node *right) {
-    if (!*pool || (*pool)->used == 1000) {
-        Block *block = need(sizeof *block);
-        block->before = *pool;
-        block->used = 0;
-        *pool = block;
-    }
-    Node *node = &(*pool)->nodes[(*pool)->used++];
-    *node = (Node){key, left, right};
-    return node;
-}
-
-/* Returns a new tree and leaves the old one as it was. */
-static const Node *insert(Block **pool, const Node *node, uint32_t key) {
-    if (!node) return make(pool, key, NULL, NULL);
-    if (key < node->key) return make(pool, node->key, insert(pool, node->left, key), node->right);
-    if (key > node->key) return make(pool, node->key, node->left, insert(pool, node->right, key));
-    return node;
-}
-
-uint32_t snapshots(uint32_t dice, uint32_t n, uint32_t unused) {
-    (void)unused;
-    Block *pool = NULL;
-    const Node **versions = need(n * sizeof *versions), *tree = NULL;
-    for (uint32_t i = 0; i < n; i++) versions[i] = tree = insert(&pool, tree, roll(&dice) >> 12);
-    uint32_t total = 0;
-    for (uint32_t i = 0; i < n; i++) {
-        const Node *node = versions[roll(&dice) % n];
-        uint32_t key = roll(&dice) >> 12, last = 0;
-        while (node && last != key) {
-            last = node->key;
-            node = key < last ? node->left : node->right;
+num snapshots(num d, num n, num) {
+    Node *nd = zeros(n + 1, sizeof *nd);
+    num first[8192] = {0}, total = 0;
+    for (num i = 1; i <= n; i++) {
+        num key = roll(&d) >> 12, id = 1;
+        for (int j = 0; j < 3; j++) {
+            num sl = (1048576 | key) >> (16 - 4 * j);
+            if (!first[sl]) first[sl] = i; else id = first[sl];
         }
-        total = total * 31 + last;
+        if (i == 1) { nd[1].key = key; continue; }
+        for (;;) {
+            num nk = nd[id].key;
+            if (key == nk) break;
+            num *side = key < nk ? &nd[id].l : &nd[id].r;
+            if (!*side) { *side = i, nd[i].key = key; break; }
+            id = *side;
+        }
     }
-    while (pool) {
-        Block *before = pool->before;
-        free(pool);
-        pool = before;
+    for (num i = 0; i < n; i++) {
+        num ver = roll(&d) % n + 1, key = roll(&d) >> 12, id = 1;
+        for (int j = 0; j < 3; j++) { num k = first[(1048576 | key) >> (16 - 4 * j)]; if (k && k <= ver) id = k; }
+        for (;;) {
+            num nk = nd[id].key, to = key < nk ? nd[id].l : nd[id].r;
+            if (key == nk || !to || to > ver) break;
+            id = to;
+        }
+        total = fold(total, nd[id].key);
     }
-    free(versions);
-    return total;
+    return drop(nd), total;
 }

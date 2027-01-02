@@ -1,35 +1,53 @@
 use "kit.tas"
+use std.simd
+
+fn ld(b: Bytes, o: i64) -> v128 { std.simd.load_u8x16(b, o) }
 
 fn life_step(src: Bytes, mut dst: Bytes, size: i64) {
+    if size >= 16 && (size & 15) == 0 {
+        let v1 = std.simd.splat_u8(1); let v3 = std.simd.splat_u8(3)
+        for y in 0..size {
+            let up = ((y + size - 1) % size) * size
+            let mid = y * size
+            let dn = ((y + 1) % size) * size
+            var m = ld(src, mid)
+            var vp = std.simd.add3_u8x16(ld(src, up + size - 16), ld(src, mid + size - 16), ld(src, dn + size - 16))
+            let v0 = std.simd.add3_u8x16(ld(src, up), m, ld(src, dn))
+            var vc = v0; var x = 0
+            while x < size {
+                let nx = x + 16
+                var mn = m; var vn = v0
+                if nx < size { mn = ld(src, mid + nx); vn = std.simd.add3_u8x16(ld(src, up + nx), mn, ld(src, dn + nx)) }
+                let s9 = std.simd.add3_u8x16(std.simd.slide_left1_u8x16(vp, vc), vc, std.simd.slide_right1_u8x16(vc, vn))
+                let alive = std.simd.cmpeq_u8x16(std.simd.or_v128(std.simd.sub_u8x16(s9, m), m), v3)
+                std.simd.store_u8x16(mut dst, mid + x, std.simd.and_v128(alive, v1))
+                vp = vc; vc = vn; m = mn; x = nx
+            }
+        }
+        return
+    }
     for y in 0..size {
-        let up = (if y == 0 { size - 1 } else { y - 1 }) * size
-        let mid = y * size
-        let dn = (if y + 1 == size { 0 } else { y + 1 }) * size
         for x in 0..size {
-            let xm = if x == 0 { size - 1 } else { x - 1 }
-            let xp = if x + 1 == size { 0 } else { x + 1 }
-            let near = src[up + xm] + src[up + x] + src[up + xp] +
-                src[mid + xm] + src[mid + xp] +
-                src[dn + xm] + src[dn + x] + src[dn + xp]
-            dst[mid + x] = if near == 3 || (near == 2 && src[mid + x] == 1) { 1 } else { 0 }
+            var s = 0
+            for dy in -1..2 {
+                let r = ((y + dy + size) % size) * size
+                for dx in -1..2 { s += src[r + (x + dx + size) % size] }
+            }
+            let i = y * size + x
+            dst[i] = if ((s - src[i]) | src[i]) == 3 { 1 } else { 0 }
         }
     }
 }
 
 pub fn job_life(seed: i64, size: i64, rounds: i64) -> i64 {
     let cells = size * size
-    var rng = KitRng.new(seed)
-    var g0 = Bytes.zeroed(cells)
-    var g1 = Bytes.zeroed(cells)
-    for idx in 0..cells {
-        if (rng.roll() >> 30) == 0 { g0[idx] = 1 }
-    }
+    var rng = Rng.new(seed)
+    var g0 = Bytes.zeroed(cells); var g1 = Bytes.zeroed(cells)
+    for i in 0..cells { if (rng.roll() >>> 30) == 0 { g0[i] = 1 } }
     for r in 0..rounds {
         if (r & 1) == 0 { life_step(g0, mut g1, size) } else { life_step(g1, mut g0, size) }
     }
     var total = 0
-    for c in if (rounds & 1) == 0 { g0 } else { g1 } {
-        total = kit_mask(total * 31 + c)
-    }
+    for c in if (rounds & 1) == 0 { g0 } else { g1 } { total = fold(total, c) }
     total
 }

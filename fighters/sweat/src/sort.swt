@@ -1,9 +1,5 @@
-use arena.kit (MASK, dice, fold)
-use std.collections (sort_ints)
+use arena.kit (raw, roll, u)
+use std.collections (sort_u32_bucketed)
 
-pub fn run(seed: Int, n: Int) -> total: Int {
-  d := dice(seed)
-  records := [((d.roll() >> 20) << 32) | i for i in n]
-  sort_ints(inout records)
-  for rec in records total = fold(total, (rec & MASK) ^ (rec >> 32))
-}
+@overflow(wrap)
+pub run(seed, n) = x := raw(seed); ks := List.filled(u(n), 0u32); for i in #ks { x = roll(x); ks[i] = x >> 20 }; let (ends, _) = sort_u32_bucketed(inout ks, false); acc := 0u32; s := 0usize; let f = 31u32; for k in #ends { let e = u(ends[k]); let ku = raw(k); for j in s..e acc = acc * f + (ku ^ ks[j] >> 12); s = e }; acc as Int

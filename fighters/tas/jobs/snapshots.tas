@@ -1,44 +1,35 @@
 use "kit.tas"
 
-// Each node holds a 20-bit key and two 22-bit child indices. Index zero is nil.
-fn insert(mut nodes: Vec[i64], root: i64, key: i64) -> i64 {
-    var node = key << 44
-    if root != 0 {
-        let old = nodes[root]
-        let value = old >>> 44
-        if key == value { return root }
-        let shift = if key < value { 22 } else { 0 }
-        let child = (old >>> shift) & 4194303
-        let next = insert(mut nodes, child, key)
-        node = old ^ ((child ^ next) << shift)
-    }
-    let id = nodes.len()
-    assert(id < 4194304)
-    nodes.push(node)
-    id
-}
-
-pub fn job_snapshots(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
-    var nodes = Vec.with_capacity(n * 20 + 1)
-    nodes.push(0)
-    var versions = Vec.with_capacity(n)
-    var root = 0
-    for i in 0..n {
-        root = insert(mut nodes, root, rng.roll() >> 12)
-        versions.push(root)
+pub fn job_snapshots(seed: i64, n: i64) -> i64 {
+    if n == 0 { return 0 }
+    var rng = Rng.new(seed)
+    var nodes = Vec.zeroed(n + 1)
+    nodes[1] = (rng.roll() >>> 12) << 44
+    for i in 1..n {
+        let key = rng.roll() >>> 12; var cur = 1
+        while true {
+            let node = nodes[cur]; let val = node >>> 44
+            if key < val {
+                let ch = (node >>> 22) & 4194303
+                if ch == 0 { let id = i + 1; nodes[cur] = node | (id << 22); nodes[id] = key << 44; break }
+                cur = ch
+            } else if key > val {
+                let ch = node & 4194303
+                if ch == 0 { let id = i + 1; nodes[cur] = node | id; nodes[id] = key << 44; break }
+                cur = ch
+            } else { break }
+        }
     }
     var total = 0
     for i in 0..n {
-        var id = versions[rng.roll() % n]
-        let k = rng.roll() >> 12
-        var last = 0
-        while id != 0 && last != k {
-            let node = nodes[id]
-            last = node >>> 44
-            id = (node >>> (if k < last { 22 } else { 0 })) & 4194303
+        let lim = (rng.roll() % n) + 1; let k = rng.roll() >>> 12
+        var id = 1; var last = 0
+        while id != 0 && id <= lim {
+            let node = nodes[id]; last = node >>> 44
+            if k == last { break }
+            id = (node >>> (((k - last) >>> 63) * 22)) & 4194303
         }
-        total = kit_fold_step(total, last)
+        total = fold(total, last)
     }
     total
 }

@@ -1,0 +1,14 @@
+import "squeeze"
+
+def test_squeeze() -> Bool
+  if squeeze.run(1, 200) != 0x49bb9b88
+    return false
+  end
+  if squeeze.run(9, 200) != 0x5bc7375a
+    return false
+  end
+  if squeeze.run(2026, 200) != 0x42df79ba
+    return false
+  end
+  true
+end

@@ -1,0 +1,59 @@
+import "kit"
+
+def run(seed: U32, size: I64, rounds: I64) -> U32
+  dice = kit.Dice.new(seed)
+  s = size.to_usize
+  nn = s * s
+  grid = Heap.alloc_slice[U8](nn)
+  defer Heap.free_slice(grid)
+  next_grid = Heap.alloc_slice[U8](nn)
+  defer Heap.free_slice(next_grid)
+  i: Usize = 0
+  while i < nn
+    if (dice.roll() >> 30) == 0
+      grid[i] = 1
+    end
+    i += 1
+  end
+  r: I64 = 0
+  while r < rounds
+    y: Usize = 0
+    while y < s
+      above = ((y + s - 1) % s) * s
+      row = y * s
+      below = ((y + 1) % s) * s
+      x: Usize = 0
+      while x < s
+        left = s - 1
+        if x > 0
+          left = x - 1
+        end
+        right: Usize = 0
+        if x + 1 < s
+          right = x + 1
+        end
+        near = grid[above + left] + grid[above + x] + grid[above + right] + \
+          grid[row + left] + grid[row + right] + \
+          grid[below + left] + grid[below + x] + grid[below + right]
+        if near == 3 or (near == 2 and grid[row + x] == 1)
+          next_grid[row + x] = 1
+        else
+          next_grid[row + x] = 0
+        end
+        x += 1
+      end
+      y += 1
+    end
+    tmp = grid
+    grid = next_grid
+    next_grid = tmp
+    r += 1
+  end
+  total: U32 = 0
+  i = 0
+  while i < nn
+    total = kit.fold(total, grid[i].to_u32)
+    i += 1
+  end
+  total
+end

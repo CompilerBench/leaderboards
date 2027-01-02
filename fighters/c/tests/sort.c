@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_sort(void) {
     assert(sort(1, 100, 0) == 0x4469fb69u);

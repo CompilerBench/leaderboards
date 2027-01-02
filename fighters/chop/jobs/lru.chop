@@ -1,0 +1,44 @@
+import jobs.kit (fold, roll)
+
+type Cache = {
+  room: Int
+  entries: Map<Int, Int> // the one that nobody used for the longest time comes first
+
+  fn get(mut cache: Cache, key: Int) -> Option<Int> {
+    match cache.entries.get(key) {
+      Some(value) => {
+        cache.entries = cache.entries.remove(key).insert(key, value)
+        Some(value)
+      }
+      None => None
+    }
+  }
+
+  fn put(mut cache: Cache, key: Int, value: Int) {
+    if cache.entries.length() == cache.room {
+      for (oldest, _) in cache.entries {
+        cache.entries = cache.entries.remove(oldest)
+        break
+      }
+    }
+    cache.entries = cache.entries.insert(key, value)
+  }
+}
+
+pub fn run(seed: Int, room: Int, steps: Int) -> Int {
+  let mut dice = seed
+  let mut cache = Cache { room: room, entries: Map.new() }
+  let mut total = 0
+  for _ in 0..steps {
+    let x = roll(mut dice)
+    let key = x.shr(8) % (room * 2)
+    total = fold(total, match Cache.get(mut cache, key) {
+      Some(value) => value
+      None => {
+        Cache.put(mut cache, key, x)
+        1
+      }
+    })
+  }
+  total
+}

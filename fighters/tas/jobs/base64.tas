@@ -1,12 +1,12 @@
 use "kit.tas"
 
-pub fn job_base64(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
+pub fn job_base64(seed: i64, n: i64) -> i64 {
+    var rng = Rng.new(seed)
     var data = Bytes.with_capacity(n)
     for i in 0..n { data.push(rng.roll() >>> 24) }
-    let encoded = std.encoding.base64_encode(data)
-    let decoded = std.encoding.base64_decode(encoded)
-    if decoded.len() != n { return 0 }
-    for i in 0..n { if decoded[i] != data[i] { return 0 } }
-    kit_fnv_bytes(encoded)
+    let enc = std.encoding.base64_encode(data)
+    let dec = std.encoding.base64_decode(enc)
+    if dec.len() != n { return 0 }
+    for i in 0..n { if dec[i] != data[i] { return 0 } }
+    fnv(enc)
 }

@@ -1,13 +1,13 @@
 use "../jobs/squeeze.tas"
 
 test "squeeze_1" {
-    assert_eq(job_squeeze(1, 200, 0), 0x49bb9b88)
+    assert_eq(job_squeeze(1, 200), 0x49bb9b88)
 }
 
 test "squeeze_9" {
-    assert_eq(job_squeeze(9, 200, 0), 0x5bc7375a)
+    assert_eq(job_squeeze(9, 200), 0x5bc7375a)
 }
 
 test "squeeze_2026" {
-    assert_eq(job_squeeze(2026, 200, 0), 0x42df79ba)
+    assert_eq(job_squeeze(2026, 200), 0x42df79ba)
 }

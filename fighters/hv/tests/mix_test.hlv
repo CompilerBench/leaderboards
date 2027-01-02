@@ -1,0 +1,14 @@
+import "mix"
+
+def test_mix() -> Bool
+  if mix.run(1, 50) != 0x18d7f22c
+    return false
+  end
+  if mix.run(9, 50) != 0xa3033a3c
+    return false
+  end
+  if mix.run(2026, 50) != 0x8ba33c0d
+    return false
+  end
+  true
+end

@@ -1,4 +1,3 @@
-use "jobs/kit.tas"
 use "jobs/mix.tas"
 use "jobs/nbody.tas"
 use "jobs/matrix.tas"
@@ -34,30 +33,30 @@ fn main() -> i64 {
         let a = std.fmt.parse_i64(ws[2])
         let b = if ws.len() > 3 { std.fmt.parse_i64(ws[3]) } else { 0 }
         let ans = match ws[0] {
-            "mix" => job_mix(s, a, b)
-            "nbody" => job_nbody(s, a, b)
-            "matrix" => job_matrix(s, a, b)
-            "sieve" => job_sieve(s, a, b)
-            "sort" => job_sort(s, a, b)
-            "words" => job_words(s, a, b)
-            "route" => job_route(s, a, b)
+            "mix" => job_mix(s, a)
+            "nbody" => job_nbody(s, a)
+            "matrix" => job_matrix(s, a)
+            "sieve" => job_sieve(s, a)
+            "sort" => job_sort(s, a)
+            "words" => job_words(s, a)
+            "route" => job_route(s, a)
             "life" => job_life(s, a, b)
             "trees" => job_trees(s, a, b)
-            "shapes" => job_shapes(s, a, b)
+            "shapes" => job_shapes(s, a)
             "lru" => job_lru(s, a, b)
-            "snapshots" => job_snapshots(s, a, b)
+            "snapshots" => job_snapshots(s, a)
             "parse" => job_parse(s, a, b)
-            "vm" => job_vm(s, a, b)
-            "markdown" => job_markdown(s, a, b)
-            "squeeze" => job_squeeze(s, a, b)
-            "regex" => job_regex(s, a, b)
+            "vm" => job_vm(s, a)
+            "markdown" => job_markdown(s, a)
+            "squeeze" => job_squeeze(s, a)
+            "regex" => job_regex(s, a)
             "bigint" => job_bigint(s, a, b)
-            "json" => job_json(s, a, b)
+            "json" => job_json(s, a)
             "digest" => job_digest(s, a, b)
-            "csv" => job_csv(s, a, b)
-            "base64" => job_base64(s, a, b)
-            "dates" => job_dates(s, a, b)
-            "files" => job_files(s, a, b)
+            "csv" => job_csv(s, a)
+            "base64" => job_base64(s, a)
+            "dates" => job_dates(s, a)
+            "files" => job_files(s, a)
             _ => 0
         }
         println(std.fmt.hex(ans, 8))

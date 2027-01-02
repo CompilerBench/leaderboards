@@ -1,21 +1,23 @@
-use arena.kit (dice, fold)
+use arena.kit (fold, int, put, raw, roll, u)
+use std.collections (ByteWriter)
 use std.regex (Regex)
-use std.rt (to_int, to_usize)
 
-pub fn run(seed: Int, n: Int) -> total: Int {
-  d := dice(seed)
-  out := Bytes.with_capacity(to_usize(n) * 20)
-  let tlds = ["com", "org", "net"]
+@overflow(wrap)
+pub fn run(seed: Int, n: Int) -> Int {
+  x := raw(seed); out := ByteWriter.with_capacity(u(n) * 21)
+  let tlds = [0x6d6f632eu64, 0x67726f2eu64, 0x74656e2eu64]
   for i in n {
-    if i > 0 { out.push(32) }
-    let kind = d.roll() >> 30
-    d.push_word(inout out)
-    if kind in [0, 2] { out.push_int((d.roll() >> 20) & 255) }
-    if kind < 3 {
-      out.push(64); d.push_word(inout out); out.push(46)
-      out.extend(kind == 2 ? "xyz" : tlds[to_usize(d.roll() % 3)])
+    if i > 0 { out.push_byte(32) }
+    x = roll(x); let k = x >> 30; x = put(x, inout out)
+    if (k & 1) == 0 { x = roll(x); out.push_u32(x >> 20 & 255) }
+    if k < 3 {
+      out.push_byte(64); x = put(x, inout out)
+      if k == 2 { out.push_le_bytes(0x7a79782eu64, 4) }
+      else { x = roll(x); out.push_le_bytes(tlds[(x % 3) as USize], 4) }
     }
   }
-  let pat = Regex.compile(r"[a-z]+[0-9]+@[a-z]+\.(?:com|org|net)")
-  for m in pat.find_all_spans(out.as_string()) total = fold(total, to_int(m.1))
+  let buf = out.into_bytes(); let re = Regex.compile(r"[a-z]+[0-9]+@[a-z]+\.(?:com|org|net)")
+  pos := 0usize; total := 0
+  while let e = re.find_end_bytes(buf, pos) { total = fold(total, int(e)); pos = e }
+  total
 }

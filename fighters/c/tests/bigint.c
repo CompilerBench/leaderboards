@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_bigint(void) {
     assert(bigint(1, 5, 2) == 0xb8b10f3du);

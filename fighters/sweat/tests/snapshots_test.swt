@@ -4,4 +4,9 @@ test "snapshots" {
   assert(snapshots.run(1, 50) == 0xe171b969)
   assert(snapshots.run(9, 50) == 0x099ec980)
   assert(snapshots.run(2026, 50) == 0x1c7081bd)
+  // Looking up key zero in a one-node tree must still visit the root.
+  assert(snapshots.run(1869465083, 1) == 0x000f7670)
+  assert(snapshots.run(0, 0) == 0x00000000)
+  assert(snapshots.run(0, 2048) == 0x45214db2)
+  assert(snapshots.run(4294967295, 10000) == 0xe6d6bd51)
 }

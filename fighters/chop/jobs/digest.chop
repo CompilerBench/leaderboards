@@ -1,0 +1,8 @@
+import crypto.sha2 (Sha256)
+import jobs.kit (bytes)
+
+pub fn run(seed: Int, n: Int, rounds: Int) -> Int {
+  let mut dice = seed
+  let data = (0..rounds + 1).fold(bytes(mut dice, n), fn(data, _) => sha2.digest(Sha256, data))
+  (0..4).fold(0, fn(number, i) => number * 256 + data.get(i))
+}

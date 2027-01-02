@@ -1,0 +1,14 @@
+import "base64"
+
+def test_base64() -> Bool
+  if base64.run(1, 100) != 0x591991d7
+    return false
+  end
+  if base64.run(9, 100) != 0xf282c169
+    return false
+  end
+  if base64.run(2026, 100) != 0x0cf7e580
+    return false
+  end
+  true
+end

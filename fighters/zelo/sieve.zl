@@ -1,15 +1,36 @@
+use std.bits
+
 fn run(seed: u32, n: u32) -> u32 {
-    let top = (n + (seed % (1000 as u32))) as i64
-    var total: u32 = 0 as u32
-    var crossed = Vec<u8>::zeroed(top + 1)
-    for i in 2..=top {
-        if crossed[i] == (0 as u8) {
-            total = total * (31 as u32) + (i as u32)
+    let top = (n + (seed % 1000)) as i64
+    if top < 2 { return 0 }
+    let half = (top + 1) / 2
+    let nwords = (half + 63) / 64
+    var marks = Vec<u64>::zeroed(nwords)
+    var i: i64 = 3
+    while i * i <= top {
+        let idx = i >> 1
+        if ((marks[idx >> 6] >> ((idx & 63) as u64)) & 1) == 0 {
             var k = i * i
+            let step = i * 2
             while k <= top {
-                crossed[k] = 1 as u8
-                k = k + i
+                let ki = k >> 1
+                marks[ki >> 6] = marks[ki >> 6] | ((1 as u64) << ((ki & 63) as u64))
+                k = k + step
             }
+        }
+        i = i + 2
+    }
+    var total: u32 = 2
+    for wi in 0..nwords {
+        var avail = ~marks[wi]
+        if wi == 0 { avail = avail & (~(1 as u64)) }
+        let base = wi << 6
+        while avail != 0 {
+            let b = bits.ctz(avail as i64)
+            let p = ((base + b) << 1) + 1
+            if p > top { return total }
+            total = total * 31 + (p as u32)
+            avail = avail & (avail - 1)
         }
     }
     total

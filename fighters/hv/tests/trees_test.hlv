@@ -1,0 +1,14 @@
+import "trees"
+
+def test_trees() -> Bool
+  if trees.run(1, 4, 2) != 0x1675ebf7
+    return false
+  end
+  if trees.run(9, 4, 2) != 0x176ad8af
+    return false
+  end
+  if trees.run(2026, 4, 2) != 0xa72148fc
+    return false
+  end
+  true
+end

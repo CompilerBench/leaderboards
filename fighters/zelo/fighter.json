@@ -10,8 +10,7 @@
       "name": "zeloc",
       "how": "Self-hosted pure-Zelo compiler targeting native code via LLVM",
       "tools": [
-        "zeloc",
-        "cc"
+        "zeloc"
       ],
       "version": "zeloc --version",
       "says": "zeloc ",
@@ -19,12 +18,12 @@
       "packages": null,
       "dev": {
         "check": null,
-        "build": "mkdir -p build/dev && zeloc build --dev main.zl -o build/dev/arena",
+        "build": "zeloc build --dev --no-c-runtime --with-tests all_test.zl main.zl -o build/dev/arena",
         "run": "build/dev/arena",
-        "test": "zeloc test --dev all_test.zl"
+        "test": "zeloc test --dev --bin build/dev/arena all_test.zl"
       },
       "release": {
-        "build": "mkdir -p build/release && zeloc build --release main.zl -o build/release/arena",
+        "build": "zeloc build --release --no-c-runtime main.zl -o build/release/arena",
         "run": "build/release/arena"
       },
       "ships": [

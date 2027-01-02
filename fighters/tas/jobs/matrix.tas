@@ -1,39 +1,28 @@
 use "kit.tas"
 
-pub fn job_matrix(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
+pub fn job_matrix(seed: i64, n: i64) -> i64 {
+    var rng = Rng.new(seed)
     let size = n * n
-    var a = Vec[f64].with_capacity(size)
-    var b = Vec[f64].with_capacity(size)
+    var a = Vec[f64].with_capacity(size); var b = Vec[f64].with_capacity(size)
     for i in 0..size { a.push(((rng.roll() >> 8) % 1000) as f64) }
     for i in 0..size { b.push(((rng.roll() >> 8) % 1000) as f64) }
     var total = 0
     for i in 0..n {
-        let row = i * n
-        var j = 0
+        let row = i * n; var j = 0
         while j + 3 < n {
-            var x = 0.0
-            var y = 0.0
-            var z = 0.0
-            var w = 0.0
-            var p = j
+            var x = 0.0; var y = 0.0; var z = 0.0; var w = 0.0; var p = j
             for k in 0..n {
                 let v = a[row + k]
-                x += v * b[p]
-                y += v * b[p + 1]
-                z += v * b[p + 2]
-                w += v * b[p + 3]
+                x += v * b[p]; y += v * b[p + 1]; z += v * b[p + 2]; w += v * b[p + 3]
                 p += n
             }
-            total = kit_fold_step(kit_fold_step(total, x as i64), y as i64)
-            total = kit_fold_step(kit_fold_step(total, z as i64), w as i64)
+            total = fold(fold(fold(fold(total, x as i64), y as i64), z as i64), w as i64)
             j += 4
         }
         while j < n {
             var s = 0.0
             for k in 0..n { s += a[row + k] * b[k * n + j] }
-            total = kit_fold_step(total, s as i64)
-            j += 1
+            total = fold(total, s as i64); j += 1
         }
     }
     total

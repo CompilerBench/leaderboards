@@ -1,20 +1,17 @@
 use "kit.tas"
 
-pub fn job_files(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
+pub fn job_files(seed: i64, n: i64) -> i64 {
+    var rng = Rng.new(seed)
     let path = "chore.txt"
     var out = Bytes.with_capacity(n * 7)
-    for i in 0..n { rng.push_word(mut out); out.push('\n') }
+    for i in 0..n { rng.word(mut out); out.push('\n') }
     if !std.io.write_bytes(path, out) { return 0 }
     let raw = std.io.read_file(path)
     let _ = std.io.remove_file(path)
-    var total = 0
-    var h = FNV_INIT
+    var total = 0; var h = FNV_INIT
     for c in raw {
-        if c == '\n' {
-            total = kit_fold_step(total, h)
-            h = FNV_INIT
-        } else { h = ((h ^ c) * FNV_PRIME) & U32 }
+        if c == '\n' { total = fold(total, h); h = FNV_INIT }
+        else { h = ((h ^ c) * FNV_PRIME) & U32 }
     }
     total
 }

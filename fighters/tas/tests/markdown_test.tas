@@ -1,13 +1,13 @@
 use "../jobs/markdown.tas"
 
 test "markdown_1" {
-    assert_eq(job_markdown(1, 40, 0), 0xadd0e289)
+    assert_eq(job_markdown(1, 40), 0xadd0e289)
 }
 
 test "markdown_9" {
-    assert_eq(job_markdown(9, 40, 0), 0xcea4829b)
+    assert_eq(job_markdown(9, 40), 0xcea4829b)
 }
 
 test "markdown_2026" {
-    assert_eq(job_markdown(2026, 40, 0), 0x2030048c)
+    assert_eq(job_markdown(2026, 40), 0x2030048c)
 }

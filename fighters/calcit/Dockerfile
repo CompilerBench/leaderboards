@@ -1,5 +1,5 @@
 FROM rust:1-slim-trixie AS calcit-builder
-ARG CALCIT_VERSION=0.82.0
+ARG CALCIT_VERSION=0.86.0
 ARG CAPS_VERSION=0.3.3
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
  && case "$(uname -m)" in \

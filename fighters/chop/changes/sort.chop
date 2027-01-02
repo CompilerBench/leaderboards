@@ -1,0 +1,10 @@
+import jobs.kit (fold, roll)
+
+type Record = { key: Int, id: Int }
+
+pub fn run(seed: Int, n: Int) -> Int {
+  let mut dice = seed
+  let mut records = []
+  for id in 0..n { records = records.append(Record { key: roll(mut dice).shr(20), id: id }) }
+  records.sort_by_key(fn(r) => (r.key, -r.id)).fold(0, fn(total, r) => fold(total, r.id.xor(r.key)))
+}

@@ -3,7 +3,7 @@
 Adding a kind of file here is not a new rule: it changes nothing for the languages that were there.
 `verify` counts every published language again, so a change that does touch one is noticed.
 """
-NOT_SOURCE = {"fighter.json", "look.json", "Dockerfile", ".DS_Store", "Cargo.lock", "Package.resolved", "package-lock.json", "caps.lock.cirru", "pion.lock", "pubspec.lock", "manifest.toml", "package.lock"}
+NOT_SOURCE = {"fighter.json", "look.json", "Dockerfile", ".DS_Store", "Cargo.lock", "Package.resolved", "package-lock.json", "caps.lock.cirru", "pion.lock", "pubspec.lock", "manifest.toml", "package.lock", "README.md"}
 OUTPUTS = {"build", "target", "_build", ".mooncakes", ".dart_tool", "zig-out", ".zig-cache", "node_modules", "lib", "testlib", "__pycache__", ".mypy_cache", ".calcit", "changes", "broken"}
 
 SLASHES = r"//[^\n]*|/\*.*?\*/"
@@ -42,8 +42,10 @@ SYNTAX = {
     **{end: (r"<!--.*?-->", QUOTED) for end in (".xml", ".csproj")},
     ".d": (rf"{SLASHES}|/\+.*?\+/", rf"{QUOTED}|{LETTER}|`[^`]*`"),
     ".cr": (HASH, rf"{QUOTED}|{LETTER}|{PATTERN}"),
+    ".hlv": (HASH, rf"{QUOTED}|{LETTER}"),
     ".v": (SLASHES, rf"\br(?:'[^']*'|\"[^\"]*\")|'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`"),  # a text may span lines
     ".scala": (r"//(?!> using)[^\n]*|/\*.*?\*/", rf'""".*?"""+|{QUOTED}|{LETTER}'),  # //> using names the packages, so it is source
+    ".chop": (r"//[^\n]*", rf'\br(?P<hashes>#*)(?:""".*?"""|"[^\n]*?")(?P=hashes)|""".*?"""|{QUOTED}|{LETTER}'),
     ".cpp": (SLASHES, rf"{QUOTED}|{LETTER}"),
     ".tas": (SLASHES, QUOTED),
     **{end: (SLASHES, rf'""".*?"""|{QUOTED}|{LETTER}') for end in (".kt", ".kts", ".goose")},

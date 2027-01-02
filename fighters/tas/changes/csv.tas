@@ -1,47 +1,42 @@
 use "kit.tas"
 
-fn csv_table(mut rng: KitRng, n: i64) -> Bytes {
+fn csv_table(mut rng: Rng, n: i64) -> Bytes {
     var out = Bytes.with_capacity(n * 32 + 20)
     out.push_str("city,note,amount\n")
     for i in 0..n {
-        out.push_str(match rng.roll() >>> 30 {
-            0 => "cairo", 1 => "lima", 2 => "oslo", _ => "tokyo"
-        })
+        out.push_str(match rng.roll() >>> 30 { 0 => "cairo", 1 => "lima", 2 => "oslo", _ => "tokyo" })
         out.push(',')
         let quoted = rng.roll() >>> 31 == 1
         var note = Bytes.with_capacity(20)
-        rng.push_word(mut note)
-        if quoted { note.push_str(", \""); rng.push_word(mut note); note.push('"') }
+        rng.word(mut note)
+        if quoted { note.push_str(", \""); rng.word(mut note); note.push('"') }
         std.csv.push_field_bytes(mut out, note, 0, note.len())
         out.push(',')
         let amount = rng.roll() >>> 20
-        if rng.roll() >>> 29 == 0 { out.push_str("n/a") } else { push_uint(mut out, amount) }
+        if rng.roll() >>> 29 == 0 { out.push_str("n/a") } else { put(mut out, amount) }
         out.push('\n')
     }
     out
 }
 
-fn csv_field(raw: Bytes, mut p: i64) -> Bytes {
+fn field(raw: Bytes, mut p: i64) -> Bytes {
     var b = Bytes.with_capacity(16)
     let _ = std.csv.next_field(raw, mut p, mut b)
     b
 }
 
-pub fn job_csv(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
+pub fn job_csv(seed: i64, n: i64) -> i64 {
+    var rng = Rng.new(seed)
     let raw = csv_table(mut rng, n)
-    var sums = Vec.zeroed(4)
-    var p = 0
+    var sums = Vec.zeroed(4); var p = 0
     while std.csv.skip_field(raw, mut p) == 1 {}
     for row in 1..n + 1 {
-        let f0 = csv_field(raw, mut p)
-        let f1 = csv_field(raw, mut p)
-        let f2 = csv_field(raw, mut p)
+        let f0 = field(raw, mut p); let f1 = field(raw, mut p); let f2 = field(raw, mut p)
         let city = match f0[0] { 'c' => 0, 'l' => 1, 'o' => 2, _ => 3 }
         if f2[0] == 'n' { sums.push(row) }
         else { sums[city] += std.fmt.parse_i64_bytes(f2, 0, f2.len()) + f1.len() }
     }
     var total = 0
-    for s in sums { total = kit_fold_step(total, s) }
+    for s in sums { total = fold(total, s) }
     total
 }

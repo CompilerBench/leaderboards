@@ -1,7 +1,4 @@
-#include <assert.h>
-#include <stdlib.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_nbody(void) {
     assert(abs((int)(nbody(1, 10, 0) - 0x00347cb1u)) <= 1);

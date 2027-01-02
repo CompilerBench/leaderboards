@@ -1,13 +1,13 @@
 use "../jobs/shapes.tas"
 
 test "shapes_1" {
-    assert_eq(job_shapes(1, 2000, 0), 0xe1c9c808)
+    assert_eq(job_shapes(1, 2000), 0xe1c9c808)
 }
 
 test "shapes_9" {
-    assert_eq(job_shapes(9, 2000, 0), 0xf7de4a34)
+    assert_eq(job_shapes(9, 2000), 0xf7de4a34)
 }
 
 test "shapes_2026" {
-    assert_eq(job_shapes(2026, 2000, 0), 0x76c67dff)
+    assert_eq(job_shapes(2026, 2000), 0x76c67dff)
 }

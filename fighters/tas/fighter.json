@@ -18,9 +18,9 @@
       "packages": null,
       "dev": {
         "check": null,
-        "build": "mkdir -p build/dev && tas build --no-pe main.tas -o build/dev/arena",
-        "run": "build/dev/arena",
-        "test": "mkdir -p build/dev && tas test tests/all_test.tas -o build/dev/tests && build/dev/tests"
+        "build": "tas build --dev main.tas --test-file tests/all_test.tas -o arena",
+        "run": "./arena",
+        "test": "tas test --dev main.tas --test-file tests/all_test.tas -o arena"
       },
       "release": {
         "build": "mkdir -p build/release && tas build --no-pe main.tas -o build/release/arena",

@@ -1,0 +1,61 @@
+import std.io (InvalidText, PathError)
+import jobs.base64
+import jobs.bigint
+import jobs.csv
+import jobs.dates
+import jobs.digest
+import jobs.files
+import jobs.json
+import jobs.life
+import jobs.lru
+import jobs.markdown
+import jobs.matrix
+import jobs.mix
+import jobs.nbody
+import jobs.parse
+import jobs.regex
+import jobs.route
+import jobs.shapes
+import jobs.sieve
+import jobs.snapshots
+import jobs.sort
+import jobs.squeeze
+import jobs.trees
+import jobs.vm
+import jobs.words
+
+fn main() -> Effect<Unit, InvalidText | ParseError | PathError, Console | Files | Input> {
+  for line in Input.pieces().text_lines()? {
+    let parts = line.words()
+    let numbers = parts.skip(1).map(fn(word) => Int.parse(word)?)?
+    let (seed, n, m) = (numbers.get(0), numbers.get(1), numbers.at(2).or(0))
+    let answer = match parts.get(0) {
+      "mix" => mix.run(seed, n)
+      "nbody" => nbody.run(seed, n)
+      "matrix" => matrix.run(seed, n)
+      "sieve" => sieve.run(seed, n)
+      "sort" => sort.run(seed, n)
+      "words" => words.run(seed, n)
+      "route" => route.run(seed, n)
+      "life" => life.run(seed, n, m)
+      "trees" => trees.run(seed, n, m)
+      "shapes" => shapes.run(seed, n)
+      "lru" => lru.run(seed, n, m)
+      "snapshots" => snapshots.run(seed, n)
+      "parse" => parse.run(seed, n, m)
+      "vm" => vm.run(seed, n)
+      "markdown" => markdown.run(seed, n)
+      "squeeze" => squeeze.run(seed, n)
+      "regex" => regex.run(seed, n)
+      "bigint" => bigint.run(seed, n, m)
+      "json" => json.run(seed, n)
+      "digest" => digest.run(seed, n, m)
+      "csv" => csv.run(seed, n)?
+      "base64" => base64.run(seed, n)
+      "dates" => dates.run(seed, n)
+      "files" => files.run(seed, n)?
+      job => panic("there is no job ${job}")
+    }
+    Console.print("${answer:08x}")
+  }
+}

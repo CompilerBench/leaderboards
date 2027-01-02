@@ -1,35 +1,30 @@
 use "kit.tas"
 
-fn phrase(mut rng: KitRng, mut out: Bytes) {
-    let n = 3 + (rng.roll() >> 29)
-    for i in 0..n {
+fn phrase(mut rng: Rng, mut out: Bytes) {
+    for i in 0..3 + (rng.roll() >> 29) {
         if i > 0 { out.push(' ') }
         let d = rng.roll() >> 28
-        if d == 2 || d == 3 { out.push(if d == 2 { '<' } else { '&' }) }
+        if d == 2 { out.push('<') }
+        else if d == 3 { out.push('&') }
         else {
             let w = match d { 0 => "**", 1 => "`", _ => "" }
-            out.push_str(w)
-            rng.push_word(mut out)
-            out.push_str(w)
+            out.push_str(w); rng.word(mut out); out.push_str(w)
         }
     }
 }
 
-fn document(mut rng: KitRng, n: i64) -> Bytes {
+fn document(mut rng: Rng, n: i64) -> Bytes {
     var out = Bytes.with_capacity(n * 48)
     for i in 0..n {
         if i > 0 { out.push('\n') }
         let k = rng.roll() >> 29
         if k == 4 { continue }
         if k == 5 {
-            let cells = 2 + (rng.roll() >> 31)
-            for c in 0..cells { out.push_str("| "); phrase(mut rng, mut out); out.push(' ') }
-            out.push('|')
-            continue
+            for c in 0..2 + (rng.roll() >> 31) { out.push_str("| "); phrase(mut rng, mut out); out.push(' ') }
+            out.push('|'); continue
         }
         if k == 0 {
-            let lv = 1 + (rng.roll() >> 30) % 3
-            for h in 0..lv { out.push('#') }
+            for h in 0..1 + (rng.roll() >> 30) % 3 { out.push('#') }
             out.push(' ')
         } else if k < 4 { out.push_str("- ") }
         phrase(mut rng, mut out)
@@ -37,48 +32,44 @@ fn document(mut rng: KitRng, n: i64) -> Bytes {
     out
 }
 
-fn inline(mut doc: Bytes, lo: i64, hi: i64, mut out: Bytes) {
-    var bold = false
-    var code = false
-    var p = lo
+fn inline(doc: Bytes, lo: i64, hi: i64, mut out: Bytes) {
+    var bold = false; var code = false; var p = lo
     while p < hi {
-        let c = doc[p]
-        p += 1
-        if c == '*' && p < hi && doc[p] == '*' {
-            out.push_str(if bold { "</b>" } else { "<b>" })
-            bold = !bold
-            p += 1
-        } else if c == '`' {
-            out.push_str(if code { "</code>" } else { "<code>" })
-            code = !code
-        } else if c == '<' { out.push_str("&lt;") }
+        let c = doc[p]; p += 1
+        if c == '*' && p < hi && doc[p] == '*' { out.push_str(if bold { "</b>" } else { "<b>" }); bold = !bold; p += 1 }
+        else if c == '`' { out.push_str(if code { "</code>" } else { "<code>" }); code = !code }
+        else if c == '<' { out.push_str("&lt;") }
         else if c == '&' { out.push_str("&amp;") }
         else { out.push(c) }
     }
 }
 
-pub fn job_markdown(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
-    var doc = document(mut rng, n)
+fn wrap(doc: Bytes, lo: i64, hi: i64, a: str, b: str, mut out: Bytes) {
+    out.push_str(a); inline(doc, lo, hi, mut out); out.push_str(b)
+}
+
+fn emit(mut out: Bytes, pre: str, tag: str) {
+    if tag != "" { out.push_str(pre); out.push_str(tag); out.push_str(">\n") }
+}
+
+pub fn job_markdown(seed: i64, n: i64) -> i64 {
+    var rng = Rng.new(seed)
+    let doc = document(mut rng, n)
     let len = doc.len()
     var out = Bytes.with_capacity(len * 2)
-    var close = ""
-    var lo = 0
+    var close = ""; var lo = 0
     while lo <= len {
         var hi = lo
         while hi < len && doc[hi] != '\n' { hi += 1 }
         let head = if hi > lo { doc[lo] } else { 0 }
-        let open = match head { '-' => "<ul>\n", '|' => "<table>\n", _ => "" }
-        let end = match head { '-' => "</ul>\n", '|' => "</table>\n", _ => "" }
-        if close != end { out.push_str(close); out.push_str(open); close = end }
+        let tag = match head { '-' => "ul", '|' => "table", _ => "" }
+        if close != tag { emit(mut out, "</", close); emit(mut out, "<", tag); close = tag }
         match head {
             0 => {},
-            '-' => { out.push_str("<li>"); inline(mut doc, lo + 2, hi, mut out); out.push_str("</li>\n") },
+            '-' => wrap(doc, lo + 2, hi, "<li>", "</li>\n", mut out),
             '|' => {
                 out.push_str("<tr>")
-                for i in lo + 1..hi {
-                    if doc[i] == '|' { out.push_str("<td>"); inline(mut doc, lo + 2, i - 1, mut out); out.push_str("</td>"); lo = i }
-                }
+                for i in lo + 1..hi { if doc[i] == '|' { wrap(doc, lo + 2, i - 1, "<td>", "</td>", mut out); lo = i } }
                 out.push_str("</tr>\n")
             },
             '#' => {
@@ -86,13 +77,13 @@ pub fn job_markdown(seed: i64, n: i64, unused: i64) -> i64 {
                 while doc[lo] == '#' { lo += 1 }
                 let lv = '0' + lo - first
                 out.push_str("<h"); out.push(lv); out.push('>')
-                inline(mut doc, lo + 1, hi, mut out)
+                inline(doc, lo + 1, hi, mut out)
                 out.push_str("</h"); out.push(lv); out.push_str(">\n")
             },
-            _ => { out.push_str("<p>"); inline(mut doc, lo, hi, mut out); out.push_str("</p>\n") },
+            _ => wrap(doc, lo, hi, "<p>", "</p>\n", mut out),
         }
         lo = hi + 1
     }
-    out.push_str(close)
-    kit_fnv_bytes(out)
+    emit(mut out, "</", close)
+    fnv(out)
 }

@@ -1,14 +1,14 @@
 use "kit.tas"
 
 fn sheet(seed: i64, n: i64) -> Bytes {
-    var rng = KitRng.new(seed)
+    var rng = Rng.new(seed)
     var out = Bytes.with_capacity(n * 10 + 1)
     var d = 0
     for i in 0..n {
         if i > 0 { out.push(' '); out.push("+-*+".byte_at((rng.roll() >> 28) & 3)); out.push(' ') }
         if rng.roll() >> 30 == 0 && d < 8 { out.push('('); d += 1 }
         let v = rng.roll()
-        if v >> 28 == 0 { out.push('x') } else { push_uint(mut out, (v >> 8) & 65535) }
+        if v >> 28 == 0 { out.push('x') } else { put(mut out, (v >> 8) & 65535) }
         if rng.roll() >> 30 == 0 && d > 0 { out.push(')'); d -= 1 }
     }
     for i in 0..d { out.push(')') }
@@ -16,45 +16,32 @@ fn sheet(seed: i64, n: i64) -> Bytes {
     out
 }
 
-// Keep the current term separate until the next additive operator.
-fn expression(mut b: Bytes, mut p: i64, x: i64) -> i64 {
-    var sum = 0
-    var term = 0
-    var sign = 1
-    var op = '+'
+fn expr(b: Bytes, mut p: i64, x: i64) -> i64 {
+    var sum = 0; var term = 0; var sign = 1; var op = '+'
     while true {
         while b[p] == ' ' { p += 1 }
         let v = match b[p] {
-            '(' => {
-                p += 1
-                let r = expression(mut b, mut p, x)
-                p += 1
-                r
-            },
+            '(' => { p += 1; let r = expr(b, mut p, x); p += 1; r },
             'x' => { p += 1; x },
-            _ => read_uint(b, mut p),
+            _ => num(b, mut p),
         }
-        if op == '*' { term = kit_mask(term * v) }
-        else {
-            sum = kit_mask(sum + sign * term)
-            sign = if op == '-' { -1 } else { 1 }
-            term = v
-        }
+        if op == '*' { term = mask(term * v) }
+        else { sum = mask(sum + sign * term); sign = if op == '-' { -1 } else { 1 }; term = v }
         while b[p] == ' ' { p += 1 }
         op = b[p]
         if op == 0 || op == ')' { break }
         p += 1
     }
-    kit_mask(sum + sign * term)
+    mask(sum + sign * term)
 }
 
 pub fn job_parse(seed: i64, terms: i64, rounds: i64) -> i64 {
-    var buf = sheet(seed, terms)
+    let buf = sheet(seed, terms)
     var total = 0
     for r in 0..rounds {
         var p = 0
-        var v = expression(mut buf, mut p, kit_mask(seed + r))
-        total = kit_mask(total * 33 + v)
+        var v = expr(buf, mut p, mask(seed + r))
+        total = mask(total * 33 + v)
     }
     total
 }

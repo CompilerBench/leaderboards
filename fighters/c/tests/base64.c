@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_base64(void) {
     assert(base64(1, 100, 0) == 0x591991d7u);

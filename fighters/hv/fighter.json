@@ -1,0 +1,35 @@
+{
+  "name": "HV",
+  "url": "https://github.com/hlangdev/HV",
+  "safety": {
+    "types": "Static type, nil, provenance, and capability checker",
+    "memory": "Bounds checks, GC, and seccomp-bpf/Landlock sandbox"
+  },
+  "skins": {
+    "hvc": {
+      "name": "hvc",
+      "how": "Dual-plane capability compiler built on H and LLVM",
+      "tools": [
+        "hvc",
+        "hlc"
+      ],
+      "version": "hvc --version",
+      "says": "hvc ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && hvc build -O0 -I src src/main.hlv -o build/dev/arena",
+        "test": "hvc test -O0 -I src -I tests tests/all_test.hlv",
+        "run": "build/dev/arena"
+      },
+      "release": {
+        "build": "mkdir -p build/release && hvc build -O3 -I src src/main.hlv -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}

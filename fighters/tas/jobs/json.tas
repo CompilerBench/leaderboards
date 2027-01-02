@@ -1,68 +1,54 @@
 use "kit.tas"
 
-fn json_people(mut rng: KitRng, n: i64) -> Bytes {
+fn people(mut rng: Rng, n: i64) -> Bytes {
     var out = Bytes.with_capacity(n * 84 + 2)
     out.push('[')
     for i in 0..n {
         if i > 0 { out.push(',') }
-        out.push_str("{\"id\":"); push_uint(mut out, i)
-        out.push_str(",\"name\":\""); rng.push_word(mut out)
-        out.push_str("\",\"score\":"); push_uint(mut out, rng.roll() >>> 12)
+        out.push_str("{\"id\":"); put(mut out, i)
+        out.push_str(",\"name\":\""); rng.word(mut out)
+        out.push_str("\",\"score\":"); put(mut out, rng.roll() >>> 12)
         out.push_str(",\"good\":"); std.json.push_bool(mut out, rng.roll() >>> 31 == 1)
         out.push_str(",\"tags\":[")
-        for t in 0..rng.roll() >>> 30 {
-            if t > 0 { out.push(',') }
-            out.push('"'); rng.push_word(mut out); out.push('"')
-        }
+        for t in 0..rng.roll() >>> 30 { if t > 0 { out.push(',') }; out.push('"'); rng.word(mut out); out.push('"') }
         out.push_str("]}")
     }
     out.push(']')
     out
 }
 
-fn json_eat(raw: Bytes, mut p: i64, c: i64) { let _ = std.json.consume(raw, mut p, c) }
+fn eat(raw: Bytes, mut p: i64, c: i64) { let _ = std.json.consume(raw, mut p, c) }
 
-pub fn job_json(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
-    let raw = json_people(mut rng, n)
-    let doc = std.json.parse(raw)
-    if !doc.is_valid() || doc.kind() != 5 { return 0 }
+pub fn job_json(seed: i64, n: i64) -> i64 {
+    var rng = Rng.new(seed)
+    let raw = people(mut rng, n)
     var p = 0
-    json_eat(raw, mut p, '[')
+    if !std.json.consume(raw, mut p, '[') { return 0 }
     var total = 0
-    for i in 0..doc.len() {
-        json_eat(raw, mut p, ',')
-        json_eat(raw, mut p, '{')
-        var id = 0
-        var name = 0
-        var score = 0
-        var good = false
-        var tags = 0
+    while std.json.peek(raw, mut p) != ']' {
+        eat(raw, mut p, '{')
+        var id = 0; var name = 0; var score = 0; var good = false; var tags = 0
         while std.json.peek(raw, mut p) != '}' {
             let k = raw[p + 1]
             let _ = std.json.read_str_len(raw, mut p)
-            json_eat(raw, mut p, ':')
+            eat(raw, mut p, ':')
             match k {
                 'i' => { id = std.json.read_i64(raw, mut p) }
                 'n' => { name = std.json.read_str_len(raw, mut p) }
                 's' => { score = std.json.read_i64(raw, mut p) }
                 'g' => { good = std.json.read_bool(raw, mut p) }
                 't' => {
-                    json_eat(raw, mut p, '[')
-                    while std.json.peek(raw, mut p) != ']' {
-                        let _ = std.json.read_str_len(raw, mut p)
-                        tags += 1
-                        json_eat(raw, mut p, ',')
-                    }
-                    json_eat(raw, mut p, ']')
+                    eat(raw, mut p, '[')
+                    while std.json.peek(raw, mut p) != ']' { let _ = std.json.read_str_len(raw, mut p); tags += 1; eat(raw, mut p, ',') }
+                    eat(raw, mut p, ']')
                 }
                 _ => { let _ = std.json.skip_value(raw, mut p) }
             }
-            json_eat(raw, mut p, ',')
+            eat(raw, mut p, ',')
         }
-        json_eat(raw, mut p, '}')
-        total = kit_fold_step(total, id + name + tags)
-        if good { total = kit_mask(total + score) }
+        eat(raw, mut p, '}'); eat(raw, mut p, ',')
+        total = fold(total, id + name + tags)
+        if good { total = mask(total + score) }
     }
     total
 }

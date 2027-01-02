@@ -1,0 +1,78 @@
+import jobs.kit (fnv, many, roll, word)
+
+fn phrase(mut dice: Int) -> String {
+  let size = 3 + roll(mut dice).shr(29)
+  many(mut dice, size, fn(mut d) => match roll(mut d).shr(28) {
+    0 => "**${word(mut d)}**"
+    1 => "`${word(mut d)}`"
+    2 => "<"
+    3 => "&"
+    _ => word(mut d)
+  }).join(" ")
+}
+
+fn document(seed: Int, blocks: Int) -> String {
+  let mut dice = seed
+  many(mut dice, blocks, fn(mut d) => match roll(mut d).shr(29) {
+    0 => "#".repeat(1 + roll(mut d).shr(30) % 3) ++ " " ++ phrase(mut d)
+    1 | 2 | 3 => "- " ++ phrase(mut d)
+    4 => ""
+    5 => {
+      let cells = 2 + roll(mut d).shr(31)
+      "| ${many(mut d, cells, phrase).join(" | ")} |"
+    }
+    _ => phrase(mut d)
+  }).join("\n")
+}
+
+fn inline(text: String) -> String {
+  let mut out = ""
+  let mut bold = false
+  let mut code = false
+  let mut at = 0
+  while at < text.length() {
+    if text.matches_at("**", at) {
+      bold = !bold
+      out = out ++ if bold { "<b>" } else { "</b>" }
+      at += 1
+    } else {
+      match text.byte_at(at) {
+        '`' => {
+          code = !code
+          out = out ++ if code { "<code>" } else { "</code>" }
+        }
+        '<' => { out = out ++ "&lt;" }
+        '&' => { out = out ++ "&amp;" }
+        c => { out = out ++ String.from_byte(c) }
+      }
+    }
+    at += 1
+  }
+  out
+}
+
+fn render(text: String) -> String {
+  let mut out = ""
+  let mut inside = ""
+  for line in text.lines() {
+    let around = if line.starts_with("- ") { "ul" } else if line.starts_with("| ") { "table" } else { "" }
+    if around != inside {
+      if inside != "" { out = out ++ "</${inside}>\n" }
+      if around != "" { out = out ++ "<${around}>\n" }
+      inside = around
+    }
+    match line {
+      "" => ()
+      "- ${rest}" => { out = out ++ "<li>${inline(rest)}</li>\n" }
+      "| ${rest} |" => { out = out ++ "<tr>${rest.split(" | ").map(fn(cell) => "<td>${inline(cell)}</td>").join("")}</tr>\n" }
+      "#${_}" => {
+        let level = line.find(" ").or(0)
+        out = out ++ "<h${level}>${inline(line.slice_from(level + 1))}</h${level}>\n"
+      }
+      _ => { out = out ++ "<p>${inline(line)}</p>\n" }
+    }
+  }
+  if inside != "" { out ++ "</${inside}>\n" } else { out }
+}
+
+pub fn run(seed: Int, blocks: Int) -> Int = fnv(render(document(seed, blocks)).to_bytes())

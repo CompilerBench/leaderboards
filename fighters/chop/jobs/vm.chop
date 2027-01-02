@@ -1,0 +1,82 @@
+import jobs.kit (low)
+
+const program: String = """
+get 0 push 1664525 mul push 1013904223 add set 0
+get 0 push 13 shr push 255 and set 2
+get 2 load get 0 xor get 2 store
+get 1 get 2 load add set 1
+get 3 push 4294967295 add set 3
+get 3 jump 0 halt
+"""
+
+type Op = | Push(Int) | Get(Int) | Put(Int) | Load | Store | Add | Mul | Xor | And | Shr | Jump(Int) | Halt
+
+fn assemble(text: String) -> Effect<Array<Op>, ParseError> {
+  let words = text.words()
+  let mut code = []
+  for (i, word) in words.enumerate() {
+    if word < "a" { continue }
+    let argument = fn() => Int.parse(words.get(i + 1))?
+    code = code.append(match word {
+      "push" => Push(argument()?)
+      "get" => Get(argument()?)
+      "set" => Put(argument()?)
+      "load" => Load
+      "store" => Store
+      "add" => Add
+      "mul" => Mul
+      "xor" => Xor
+      "and" => And
+      "shr" => Shr
+      "jump" => Jump(argument()?)
+      "halt" => Halt
+      _ => panic("there is no ${word}")
+    })
+  }
+  code
+}
+
+fn pop(mut stack: Array<Int>) -> Int {
+  let top = stack.get(stack.length() - 1)
+  stack = stack.drop_last()
+  top
+}
+
+fn execute(code: Array<Op>, start: Array<Int>) -> Int {
+  let mut slots = start
+  let mut memory = Array.repeat(0, 256)
+  let mut stack = []
+  let mut at = 0
+  loop {
+    let op = code.get(at)
+    at += 1
+    match op {
+      Push(n) => { stack = stack.append(n) }
+      Get(slot) => { stack = stack.append(slots.get(slot)) }
+      Put(slot) => { slots = slots.set(slot, pop(mut stack)) }
+      Load => {
+        let from = pop(mut stack)
+        stack = stack.append(memory.get(from))
+      }
+      Store => {
+        let to = pop(mut stack)
+        memory = memory.set(to, pop(mut stack))
+      }
+      Jump(to) => { if pop(mut stack) != 0 { at = to } }
+      Halt => return slots.get(1)
+      _ => {
+        let b = pop(mut stack)
+        let a = pop(mut stack)
+        stack = stack.append(match op {
+          Add => low(a + b)
+          Mul => low(a.wrapping_mul(b))
+          Xor => a.xor(b)
+          And => a.and(b)
+          _ => a.shr(b)
+        })
+      }
+    }
+  }
+}
+
+pub fn run(seed: Int, loops: Int) -> Int = execute(assemble(program) catch { e: ParseError => panic("${e}") }, [seed, 0, 0, loops])

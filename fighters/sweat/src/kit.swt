@@ -1,52 +1,33 @@
-use std.rt (to_int, to_u8, wrapping_mul)
+use std.collections (ByteWriter, fnv1a_32_bytes, fnv1a_32_str)
+pub use std.rt (rotl as rot, to_int as int, to_u32 as raw, to_u8 as byte, to_usize as u)
 
 pub const MASK: Int = 0xFFFFFFFF
+pub struct Dice { pub x: U32 }
+pub dice(seed) -> Dice = Dice(x: raw(seed))
+@inline(always) @overflow(wrap) pub fold(a, v) = (a * 31 + v) & MASK
+pub hash(ref d: Bytes) = fnv1a_32_bytes(d) as Int
+pub tag(ref s: String) = fnv1a_32_str(s) as Int
+@inline(always) @overflow(wrap) pub roll(x: U32) -> U32 = x * 1664525u32 + 1013904223u32
+@inline(always) @overflow(wrap) pub ch(s: U32) -> U64 = (((s >> 24) & 15) + 97) as U64
 
-pub struct Dice {
-  pub x: Int
-  buf: Bytes
+@inline(always) @overflow(wrap)
+pub fn word(inout x: U32) -> U64 {
+  let m = 1664525u32; let c = 1013904223u32; s := x * m + c; let k = s >> 30
+  s *= m += c; w := ch(s); s *= m += c; w = w | ch(s) << 8; s *= m += c; w = w | ch(s) << 16
+  if k > 0 { s *= m += c; w = w | ch(s) << 24 }
+  if k > 1 { s *= m += c; w = w | ch(s) << 32 }
+  if k > 2 { s *= m += c; w = w | ch(s) << 40 }
+  x = s; w | ((k as U64 + 3) << 56)
 }
 
-pub fn dice(seed: Int) -> Dice { Dice(x: seed & MASK, buf: Bytes.with_capacity(6)) }
+@inline(always)
+pub fn put(x0: U32, inout o: ByteWriter) -> U32 {
+  x := x0; let w = word(inout x); o.push_le_bytes(w, (w >> 56) as USize); x
+}
 
 impl Dice {
-  @inline(always)
-  pub fn roll(inout self) -> Int {
-    self.x = (self.x * 1664525 + 1013904223) & MASK
-    self.x
-  }
-
-  pub fn push_word(inout self, inout out: Bytes) {
-    for _ in 3 + (self.roll() >> 30) { out.push(to_u8(97 + ((self.roll() >> 24) & 15))) }
-  }
-
-  pub fn word(inout self) -> String {
-    self.buf.truncate(0)
-    for _ in 3 + (self.roll() >> 30) { let c = to_u8(97 + ((self.roll() >> 24) & 15)); self.buf.push(c) }
-    self.buf.as_string()
-  }
-}
-
-@inline(always)
-pub lcg x = (x * 1664525 + 1013904223) & MASK
-
-@inline(always)
-pub fold(a, v) = (a * 31 + v) & MASK
-
-@inline(always)
-pub mul32(a, b) = wrapping_mul(a, b) & MASK
-
-@inline(always)
-pub rotl32(x, n) = ((x << n) | (x >> (32 - n))) & MASK
-
-pub fn fnv_bytes(ref data: Bytes) -> h: Int = 2166136261 {
-  for b = data h = ((h ^ to_int(b)) * 16777619) & MASK
-}
-
-pub fn fnv_str(ref s: String) -> h: Int = 2166136261 {
-  for i in #s h = ((h ^ to_int(s.byte_at(i))) * 16777619) & MASK
-}
-
-pub fn hex8(v: Int) -> String {
-  String.from_bytes_hex(Bytes.from([to_u8(v >> 24), to_u8(v >> 16), to_u8(v >> 8), to_u8(v)]))
+  @inline(always) pub fn roll(inout self) -> Int { self.x = roll(self.x); self.x as Int }
+  @inline(always) pub fn hi(inout self, s: Int) -> Int { self.roll() >> s }
+  @inline(never) pub fn put(inout self, inout o: ByteWriter) { self.x = put(self.x, inout o) }
+  pub fn str(inout self) -> String { w := ByteWriter.with_capacity(8); self.put(inout w); w.into_bytes().as_string() }
 }

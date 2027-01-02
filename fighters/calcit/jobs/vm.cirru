@@ -20,14 +20,15 @@
                   i 0
                   code $ []
                 if (= i n) code $ let
-                    tok $ trim $ .unwrap-or (.get raw-tokens i) |
+                    tok $ trim $ .get-or raw-tokens i |
                   if (blank? tok)
                     recur (+ i 1) code
                     if (is-number-token? tok)
                       let
                           idx $ - (count code) 1
-                          prev $ .unwrap-or (.get code idx) (Instr :op 12 :arg 0)
-                          updated $ Instr :op (:op prev) :arg $ to-i32 (parse-int tok)
+                          prev $ .get-or code idx $ Instr :op 12 :arg 0
+                          updated $ Instr :op (:op prev) :arg $ to-i32
+                            .unwrap-or (.parse-int tok) 0
                         recur (+ i 1) (assoc code idx updated)
                       recur (+ i 1)
                         append code $ Instr :op (op-code tok) :arg 0
@@ -48,67 +49,52 @@
                   mem mem0
                   stack stack0
                 let
-                    ins $ .unwrap-or (.get code at) (Instr :op 12 :arg 0)
+                    ins $ .get-or code at $ Instr :op 12 :arg 0
                     op $ :op ins
                     arg $ :arg ins
                     at1 $ + at 1
-                  cond
-                      = op 1
-                      recur at1 (+ sp 1) s0 s1 s2 s3 mem $ assoc stack sp arg
-                    (= op 2)
-                      let
-                          v $ cond
-                              = arg 0
-                              , s0
-                            (= arg 1) s1
-                            (= arg 2) s2
-                            true s3
-                        recur at1 (+ sp 1) s0 s1 s2 s3 mem $ assoc stack sp v
-                    (= op 3)
-                      let
-                          sp1 $ - sp 1
-                          v $ .unwrap-or (.get stack sp1) 0
-                        cond
-                            = arg 0
-                            recur at1 sp1 v s1 s2 s3 mem stack
-                          (= arg 1)
-                            recur at1 sp1 s0 v s2 s3 mem stack
-                          (= arg 2)
-                            recur at1 sp1 s0 s1 v s3 mem stack
-                          true $ recur at1 sp1 s0 s1 s2 v mem stack
-                    (= op 4)
-                      let
-                          sp1 $ - sp 1
-                          addr $ .unwrap-or (.get stack sp1) 0
-                          v $ .unwrap-or (.get mem addr) 0
-                        recur at1 sp s0 s1 s2 s3 mem $ assoc stack sp1 v
-                    (= op 5)
-                      let
-                          sp1 $ - sp 1
-                          sp2 $ - sp 2
-                          addr $ .unwrap-or (.get stack sp1) 0
-                          v $ .unwrap-or (.get stack sp2) 0
-                        recur at1 sp2 s0 s1 s2 s3 (assoc mem addr v) stack
-                    (= op 11)
-                      let
-                          sp1 $ - sp 1
-                          c $ .unwrap-or (.get stack sp1) 0
-                        recur
-                          if (not= c 0) arg at1
-                          , sp1 s0 s1 s2 s3 mem stack
-                    (= op 12) s1
-                    true $ let
+                  match op
+                    1 $ recur at1 (+ sp 1) s0 s1 s2 s3 mem $ assoc stack sp arg
+                    2 $ let
+                        v $ match arg (0 s0) (1 s1) (2 s2) (_ s3)
+                      recur at1 (+ sp 1) s0 s1 s2 s3 mem $ assoc stack sp v
+                    3 $ let
+                        sp1 $ - sp 1
+                        v $ .get-or stack sp1 0
+                      match arg
+                        0 $ recur at1 sp1 v s1 s2 s3 mem stack
+                        1 $ recur at1 sp1 s0 v s2 s3 mem stack
+                        2 $ recur at1 sp1 s0 s1 v s3 mem stack
+                        _ $ recur at1 sp1 s0 s1 s2 v mem stack
+                    4 $ let
+                        sp1 $ - sp 1
+                        addr $ .get-or stack sp1 0
+                        v $ .get-or mem addr 0
+                      recur at1 sp s0 s1 s2 s3 mem $ assoc stack sp1 v
+                    5 $ let
                         sp1 $ - sp 1
                         sp2 $ - sp 2
-                        b $ .unwrap-or (.get stack sp1) 0
-                        a $ .unwrap-or (.get stack sp2) 0
-                        res $ cond
-                            = op 6
-                            u32-add a b
-                          (= op 7) (u32-mul a b)
-                          (= op 8) (bit-xor a b)
-                          (= op 9) (bit-and a b)
-                          true $ u32-shr a b
+                        addr $ .get-or stack sp1 0
+                        v $ .get-or stack sp2 0
+                      recur at1 sp2 s0 s1 s2 s3 (assoc mem addr v) stack
+                    11 $ let
+                        sp1 $ - sp 1
+                        c $ .get-or stack sp1 0
+                      recur
+                        if (not= c 0) arg at1
+                        , sp1 s0 s1 s2 s3 mem stack
+                    12 s1
+                    _ $ let
+                        sp1 $ - sp 1
+                        sp2 $ - sp 2
+                        b $ .get-or stack sp1 0
+                        a $ .get-or stack sp2 0
+                        res $ match op
+                          6 $ u32-add a b
+                          7 $ u32-mul a b
+                          8 $ bit-xor a b
+                          9 $ bit-and a b
+                          _ $ u32-shr a b
                       recur at1 sp1 s0 s1 s2 s3 mem $ assoc stack sp2 res
           :schema $ quote $ Fn (List Instr) Number Number (-> Number)
         'is-number-token? $ %{} 'CodeEntry
@@ -133,21 +119,7 @@
             -> $ BufList Number
         'op-code $ %{} 'CodeEntry
           :code $ quote $ defn op-code (name)
-            cond
-                = name |push
-                , 1
-              (= name |get) 2
-              (= name |set) 3
-              (= name |load) 4
-              (= name |store) 5
-              (= name |add) 6
-              (= name |mul) 7
-              (= name |xor) 8
-              (= name |and) 9
-              (= name |shr) 10
-              (= name |jump) 11
-              (= name |halt) 12
-              true 12
+            match name (|push 1) (|get 2) (|set 3) (|load 4) (|store 5) (|add 6) (|mul 7) (|xor 8) (|and 9) (|shr 10) (|jump 11) (|halt 12) (_ 12)
           :schema $ quote $ Fn String (-> Number)
         'run $ %{} 'CodeEntry
           :code $ quote $ defn run (seed loops)
@@ -158,4 +130,4 @@
           :schema $ quote $ Fn Number Number (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns job-vm $ :require
-          arena-kit :refer $ to-i32 u32-add u32-mul u32-shr parse-int
+          arena-kit :refer $ to-i32 u32-add u32-mul u32-shr

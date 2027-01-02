@@ -1,59 +1,113 @@
-use ./kit as kit
+use ./kit
 
-struct SnapArena {
-    key: Vec<u32>,
-    left: Vec<i64>,
-    right: Vec<i64>,
+struct SnapNode { key: u32, left: i32, right: i32 }
+
+fn snap_insert(mut lo32: Vec<u32>, mut hi8: Vec<u8>, root: i64, k: u32) -> i64 {
+    let mark = lo32.len()
+    if root == 0 {
+        if mark >= 262143 { return -1 }
+        lo32.push(k << 12); hi8.push(0); return mark
+    }
+    var cur = root
+    while true {
+        let l = lo32[cur]
+        let ck = l >> 12
+        if k == ck { lo32.set_len(mark); hi8.set_len(mark); return root }
+        if lo32.len() + 2 > 262143 { return -1 }
+        let h = hi8[cur] as u32
+        let mode = h >> 6
+        let sib = ((h & 63) << 12) | (l & 4095)
+        let left = if mode == 1 { (cur as u32) + 1 } else if mode == 2 { sib } else { 0 }
+        let right = if mode == 2 { (cur as u32) + 1 } else if mode == 1 { sib } else { 0 }
+        let nmode: u32 = if k < ck { 1 } else { 2 }
+        let nsib = if k < ck { right } else { left }
+        let nxt = (if k < ck { left } else { right }) as i64
+        lo32.push((ck << 12) | (nsib & 4095))
+        hi8.push(((nmode << 6) | (nsib >> 12)) as u8)
+        if nxt == 0 { lo32.push(k << 12); hi8.push(0); return mark }
+        cur = nxt
+    }
+    mark
 }
 
-fn snap_insert(mut a: SnapArena, node: i64, k: u32) -> i64 {
-    if node < 0 {
-        let id = a.key.len()
-        a.key.push(k)
-        a.left.push(-1)
-        a.right.push(-1)
-        return id
+fn snap_insert_wide(mut a: Vec<SnapNode>, mut path: Vec<i32>, root: i32, k: u32) -> i32 {
+    if root < 0 { let id = a.len() as i32; a.push(SnapNode { key: k, left: -1, right: -1 }); return id }
+    path.clear()
+    var cur = root
+    while cur >= 0 {
+        let nd = a[cur as i64]
+        if k == nd.key { return root }
+        path.push(cur)
+        cur = if k < nd.key { nd.left } else { nd.right }
     }
-    let nk = a.key[node]
-    if k < nk {
-        let l = snap_insert(mut a, a.left[node], k)
-        let id = a.key.len()
-        a.key.push(nk)
-        a.left.push(l)
-        a.right.push(a.right[node])
-        return id
+    var child = a.len() as i32
+    a.push(SnapNode { key: k, left: -1, right: -1 })
+    var i = path.len() - 1
+    while i >= 0 {
+        let nd = a[path[i] as i64]
+        let id = a.len() as i32
+        a.push(if k < nd.key { SnapNode { key: nd.key, left: child, right: nd.right } }
+            else { SnapNode { key: nd.key, left: nd.left, right: child } })
+        child = id
+        i -= 1
     }
-    if k > nk {
-        let r = snap_insert(mut a, a.right[node], k)
-        let id = a.key.len()
-        a.key.push(nk)
-        a.left.push(a.left[node])
-        a.right.push(r)
-        return id
+    child
+}
+
+fn run_wide(seed: u32, n_u: u32) -> u32 {
+    let n = n_u as i64
+    var d = kit.dice_new(seed)
+    var total: u32 = 0
+    var a = Vec<SnapNode>::with_capacity(n * 18 + 2)
+    var path = Vec<i32>::with_capacity(64)
+    var versions = Vec<i32>::with_capacity(n)
+    var root: i32 = -1
+    for _ in 0..n { root = snap_insert_wide(mut a, mut path, root, kit.roll(mut d) >> 12); versions.push(root) }
+    for _ in 0..n {
+        var node = versions[(kit.roll(mut d) % n_u) as i64]
+        let key = kit.roll(mut d) >> 12
+        var last: u32 = 0
+        while node >= 0 {
+            let nd = a[node as i64]; last = nd.key
+            if last == key { break }
+            node = if key < last { nd.left } else { nd.right }
+        }
+        total = total * 31 + last
     }
-    node
+    total
 }
 
 fn run(seed: u32, n_u: u32) -> u32 {
     let n = n_u as i64
+    if n > 12000 { return run_wide(seed, n_u) }
     var d = kit.dice_new(seed)
-    var a = SnapArena { key: Vec<u32>::new(), left: Vec<i64>::new(), right: Vec<i64>::new() }
-    var versions = Vec<i64>::with_capacity(n)
-    var root: i64 = -1
+    var total: u32 = 0
+    var lo32 = Vec<u32>::with_capacity(n * 19 + 2); lo32.push(0)
+    var hi8 = Vec<u8>::with_capacity(n * 19 + 2); hi8.push(0)
+    var versions = Vec<u32>::with_capacity(n)
+    var root: i64 = 0
     for _ in 0..n {
-        root = snap_insert(mut a, root, kit.roll(mut d) >> (12 as u32))
-        versions.push(root)
+        root = snap_insert(mut lo32, mut hi8, root, kit.roll(mut d) >> 12)
+        if root < 0 { return run_wide(seed, n_u) }
+        versions.push(root as u32)
     }
-    var total: u32 = 0 as u32
     for _ in 0..n {
-        var node = versions[(kit.roll(mut d) % n_u) as i64]
-        let key = kit.roll(mut d) >> (12 as u32)
-        var last: u32 = 0 as u32
-        while node >= 0 && last != key {
-            last = a.key[node]
-            node = if key < last { a.left[node] } else { a.right[node] }
+        var node = versions[(kit.roll(mut d) % n_u) as i64] as i64
+        let key = kit.roll(mut d) >> 12
+        var last: u32 = 0
+        while node != 0 {
+            let l = lo32[node]; last = l >> 12
+            if last == key { break }
+            let h = hi8[node] as u32
+            let mode = h >> 6
+            let sib = ((h & 63) << 12) | (l & 4095)
+            node = (if key < last {
+                if mode == 1 { (node as u32) + 1 } else if mode == 2 { sib } else { 0 }
+            } else {
+                if mode == 2 { (node as u32) + 1 } else if mode == 1 { sib } else { 0 }
+            }) as i64
         }
-        total = total * (31 as u32) + last
+        total = total * 31 + last
     }
     total
 }

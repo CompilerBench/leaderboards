@@ -1,13 +1,13 @@
 use "../jobs/vm.tas"
 
 test "vm_1" {
-    assert_eq(job_vm(1, 50, 0), 0xdda98940)
+    assert_eq(job_vm(1, 50), 0xdda98940)
 }
 
 test "vm_9" {
-    assert_eq(job_vm(9, 50, 0), 0x7d1037e7)
+    assert_eq(job_vm(9, 50), 0x7d1037e7)
 }
 
 test "vm_2026" {
-    assert_eq(job_vm(2026, 50, 0), 0x65ab6881)
+    assert_eq(job_vm(2026, 50), 0x65ab6881)
 }

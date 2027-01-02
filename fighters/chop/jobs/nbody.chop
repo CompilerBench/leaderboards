@@ -1,0 +1,51 @@
+import std.math
+import jobs.kit (roll)
+
+type Body = { x: Float, y: Float, z: Float, vx: Float, vy: Float, vz: Float, mass: Float }
+
+fn bodies(seed: Int) -> Array<Body> {
+  let sun = 4.0 * math.pi * math.pi
+  let mut dice = seed
+  let mut all = [Body { x: 0.0, y: 0.0, z: 0.0, vx: 0.0, vy: 0.0, vz: 0.0, mass: sun }]
+  for i in 1..5 {
+    let far = (3 * i).to_float() + roll(mut dice).shr(24).to_float() / 256.0
+    all = all.append(Body { x: far, y: 0.0, z: far / 16.0, vx: 0.0, vy: (sun / far).sqrt(), vz: 0.0, mass: sun / (1000 * i).to_float() })
+  }
+  all
+}
+
+fn advance(before: Array<Body>) -> Array<Body> {
+  let mut all = before
+  for i in 0..all.length() {
+    for j in i + 1..all.length() {
+      let (a, b) = (all.get(i), all.get(j))
+      let (x, y, z) = (a.x - b.x, a.y - b.y, a.z - b.z)
+      let near = x * x + y * y + z * z
+      let pull = 0.01 / (near * near.sqrt())
+      let (p, q) = (b.mass * pull, a.mass * pull)
+      all = all.set(i, Body { ..a, vx: a.vx - x * p, vy: a.vy - y * p, vz: a.vz - z * p })
+      all = all.set(j, Body { ..b, vx: b.vx + x * q, vy: b.vy + y * q, vz: b.vz + z * q })
+    }
+    let a = all.get(i)
+    all = all.set(i, Body { ..a, x: a.x + a.vx * 0.01, y: a.y + a.vy * 0.01, z: a.z + a.vz * 0.01 })
+  }
+  all
+}
+
+fn energy(all: Array<Body>) -> Float {
+  let mut sum = 0.0
+  for (i, a) in all.enumerate() {
+    sum += a.mass * (a.vx * a.vx + a.vy * a.vy + a.vz * a.vz) / 2.0
+    for b in all.skip(i + 1) {
+      let (x, y, z) = (a.x - b.x, a.y - b.y, a.z - b.z)
+      sum -= a.mass * b.mass / (x * x + y * y + z * z).sqrt()
+    }
+  }
+  sum
+}
+
+pub fn run(seed: Int, steps: Int) -> Int {
+  let mut all = bodies(seed)
+  for _ in 0..steps { all = advance(all) }
+  (energy(all).abs() * 10000000.0 + 0.5).floor().to_int()
+}

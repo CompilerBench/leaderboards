@@ -1,6 +1,4 @@
-#include <assert.h>
-
-#include "../jobs/kit.h"
+#include "test.h"
 
 void test_route(void) {
     assert(route(1, 50, 0) == 0x0121baa8u);
