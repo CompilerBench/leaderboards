@@ -10,11 +10,11 @@
   "entrance": "bounce",
   "moves": {
     "comprehension-crush": {"name": "Comprehension Crush", "feature": "List comprehensions", "icon": "blocks", "script": "ponder leap slamdown swaggerback", "fx": ["runes text=[]", "rain shape=star n=14 color=gold > stamp text=[*them]"]},
-    "snake-charm": {"name": "Snake Charm", "feature": "An interactive prompt", "icon": "prompt", "script": "crack push", "fx": ["scroll text=>>>", "snake size=1.5 > dizzy"]},
-    "import-this": {"name": "Import This", "feature": "The Zen of Python", "icon": "book", "script": "levitate aim", "fx": ["pillar at=me color=gold", "throw shape=book size=1.4 > stamp text=Zen + bubbles"]},
-    "borrowed-muscle": {"name": "Borrowed Muscle", "feature": "Heavy lifting in C extensions", "icon": "letter-c", "script": "charge stomp hammer hopback", "fx": ["aura color=blood", "drop shape=anvil size=2.200 > quake + $boom"]},
-    "zero-count": {"name": "Zero Count", "feature": "Reference counting", "icon": "count", "script": "levitate pull", "fx": ["countdown", "implode size=1.4 > shatter"]},
-    "batteries-included": {"name": "Batteries Included", "feature": "A big standard library", "icon": "battery", "script": "swell hurl", "fx": ["static color=gold", "throw shape=battery size=1.6 > zap + blast"]}
+    "snake-charm": {"name": "Snake Charm", "feature": "An interactive prompt", "icon": "prompt", "script": "conduct flourish push", "fx": ["scroll text=>>>", "snake size=1.5 > dizzy"]},
+    "import-this": {"name": "Import This", "feature": "The Zen of Python", "icon": "book", "script": "levitate kata aim", "fx": ["pillar at=me color=gold", "throw shape=book size=1.4 > stamp text=Zen + petals"]},
+    "borrowed-muscle": {"name": "Borrowed Muscle", "feature": "Heavy lifting in C extensions", "icon": "letter-c", "script": "squats stomp hammer bash springback", "fx": ["aura color=blood", "drop shape=anvil size=2.200 > quake + $boom"]},
+    "zero-count": {"name": "Zero Count", "feature": "Reference counting", "icon": "count", "script": "inhale pull flick", "fx": ["countdown", "implode size=1.4 > bubbles"]},
+    "batteries-included": {"name": "Batteries Included", "feature": "A big standard library", "icon": "battery", "script": "armroll hurl clap", "fx": ["static color=gold", "throw shape=battery size=1.6 > zap + blast"]}
   },
   "lines": {
     "enter": ["Batteries included. Mercy sold separately."],

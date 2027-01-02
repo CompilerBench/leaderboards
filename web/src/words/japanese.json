@@ -127,6 +127,7 @@
 "hud.life": "{name}：残り体力",
 "special.none": "技なし",
 "special.bare": "素手",
+"ultimate": "超必殺技",
 "radar.alt": "{names}の6項目レーダー。広いほど良い。",
 "radar.grade": "{axis}。Aは最強に近く、Eは遠い。",
 "round.big": "圧勝！",

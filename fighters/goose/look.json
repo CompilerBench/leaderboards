@@ -11,7 +11,7 @@
       "name": "Stack Drop",
       "feature": "All data on stacks, freed in one step",
       "icon": "blocks",
-      "script": "leap hammer|slamdown backflip",
+      "script": "flip hammer hammer|slamdown rocketback",
       "fx": [
         "drop shape=crate size=1.5 x3/140 > quake + shockwave"
       ]
@@ -20,30 +20,30 @@
       "name": "Honk",
       "feature": "References never outlive their data",
       "icon": "speech",
-      "script": "charge push",
+      "script": "inhale roar clap",
       "fx": [
         "gather color=own",
-        "stamp text=HONK! size=1.5 > shatter + dizzy"
+        "wave color=own > stamp text=HONK! size=1.5 > dizzy"
       ]
     },
     "bounds-proof": {
       "name": "Bounds Proof",
       "feature": "Index checks proved away when compiling",
       "icon": "checks",
-      "script": "flourish blink uppercut",
+      "script": "lookback blink risingknee swaggerback",
       "fx": [
         "runes color=gold",
-        "slash color=gold > $boom"
+        "slash color=gold > cage color=gold"
       ]
     },
     "flying-v": {
       "name": "Flying V",
       "feature": "Loops marked par run on every core",
       "icon": "split",
-      "script": "crouch dash roundhouse",
+      "script": "crouch leap crescentkick roundhouse glide",
       "fx": [
         "clones n=4",
-        "swarm color=white > blast + speedlines"
+        "swarm color=white > petals color=white + speedlines"
       ]
     }
   },

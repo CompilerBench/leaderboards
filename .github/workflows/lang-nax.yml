@@ -5,6 +5,8 @@ on:
     paths:
       # Only what decides how a program is built, run and judged. The site has its own tests.
       - 'fighters/nax/**'
+      - '!fighters/nax/look.json'
+      - '!fighters/nax/*.svg'
       - 'engine/Dockerfile'
       - 'engine/bench.py'
       - 'engine/clock.c'

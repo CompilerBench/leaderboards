@@ -5,12 +5,12 @@
   "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"]},
   "entrance": "skid",
   "moves": {
-    "macro-expand": {"name": "Macro Expand", "feature": "Macros that write code", "icon": "expand", "script": "swell leap slamdown hopback", "fx": ["runes text=!", "drop shape=bang size=1.6 > blast + stamp text=vec!"]},
-    "cargo-drop": {"name": "Cargo Drop", "feature": "Cargo builds, tests and fetches", "icon": "box", "script": "whistle ponder aim", "fx": ["spotlight at=them color=gold", "drop shape=crate size=2 > quake + fountain shape=gear"]},
-    "cold-start": {"name": "Cold Start", "feature": "No runtime to wake up", "icon": "rocket", "script": "blink flurry blinkback", "fx": ["speedlines", "slash n=5 color=ice > shockwave"]},
-    "zero-cost-combo": {"name": "Zero-Cost Combo", "feature": "Zero-cost abstractions", "icon": "split", "script": "charge drill uppercut|hammer backflip", "fx": ["aura color=fire", "chain > slash n=3 > $boom"]},
-    "borrow-block": {"name": "Borrow Block", "feature": "Ownership frees memory", "icon": "shield", "script": "crouch stomp bash hopback", "fx": ["shell shape=shield", "cage + stamp text=moved color=blood"]},
-    "crab-bowling": {"name": "Crab Bowling", "feature": "One file, no runtime to ship", "icon": "link", "script": "charge push", "fx": ["roller shape=crab size=1.5 > fountain shape=box + quake"]}
+    "macro-expand": {"name": "Macro Expand", "feature": "Macros that write code", "icon": "expand", "script": "roar leap slamdown bunnyhops", "fx": ["runes text=!", "drop shape=bang size=1.6 > blast + stamp text=vec!"]},
+    "cargo-drop": {"name": "Cargo Drop", "feature": "Cargo builds, tests and fetches", "icon": "box", "script": "whistle lookback sunfall", "fx": ["spotlight at=them color=gold", "drop shape=crate size=2 > quake + fountain shape=gear"]},
+    "cold-start": {"name": "Cold Start", "feature": "No runtime to wake up", "icon": "rocket", "script": "flicker hundredfists blinkback", "fx": ["speedlines color=ice", "slash n=5 color=ice > freeze"]},
+    "zero-cost-combo": {"name": "Zero-Cost Combo", "feature": "Zero-cost abstractions", "icon": "split", "script": "knuckles drill jab uppercut|hammer backflip", "fx": ["aura color=fire", "chain > slash n=3 > $boom"]},
+    "borrow-block": {"name": "Borrow Block", "feature": "Ownership frees memory", "icon": "shield", "script": "crouch kneeblock stomp bash hopback", "fx": ["shell shape=shield", "cage + stamp text=moved color=blood"]},
+    "crab-bowling": {"name": "Crab Bowling", "feature": "One file, no runtime to ship", "icon": "link", "script": "shuffle bowl squats", "fx": ["roller shape=crab size=1.5 > fountain shape=box + splash"]}
   },
   "lines": {
     "enter": ["I got past the borrow checker. You're nothing.", "Fearless. It's on the box."],

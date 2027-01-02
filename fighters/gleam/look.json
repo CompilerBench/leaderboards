@@ -10,43 +10,43 @@
       "name": "Use Case",
       "feature": "use turns callbacks into straight lines",
       "icon": "lines",
-      "script": "ponder dash hook hopback",
-      "fx": ["scroll text=use color=own", "volley shape=arrow n=6 color=own > $boom"]
+      "script": "dustoff dash hook uppercut swaggerback",
+      "fx": ["scroll text=use color=own", "volley shape=arrow n=6 color=own > petals color=own"]
     },
     "pipe-line": {
       "name": "Pipe Bomb",
       "feature": "Pipelines pass a value along",
       "icon": "link",
-      "script": "whistle hurl",
-      "fx": ["runes text=|> color=own", "throw shape=bomb size=1.5 > blast + shockwave"]
+      "script": "whistle bowl bowout",
+      "fx": ["runes text=|> color=own", "roller shape=bomb size=1.5 > blast + crater"]
     },
     "let-assert": {
       "name": "Let Assert",
       "feature": "let assert says what must be true",
       "icon": "checks",
-      "script": "charge leap hammer hopback",
+      "script": "charge handspring hammer hopback",
       "fx": ["heartbeat color=own", "drop shape=star size=2 > quake + stamp text=assert!"]
     },
     "let-it-crash": {
       "name": "Let It Crash",
       "feature": "Supervisors restart a crashed process",
       "icon": "people",
-      "script": "wobble dropkick backflip",
+      "script": "wobble dash cannonball backflip",
       "fx": ["clones n=5", "tornado color=own > shatter"]
     },
     "bit-by-bit": {
       "name": "Bit By Bit",
       "feature": "Pattern matching on single bits",
       "icon": "split",
-      "script": "blink flurry blinkback",
-      "fx": ["coderain color=own", "slash n=5 color=own > shatter"]
+      "script": "toetap blink hundredfists rollback",
+      "fx": ["coderain color=own", "slash n=5 color=own > glitch at=them"]
     },
     "lucy": {
       "name": "Starstruck",
       "feature": "Lucy, the star of every error message",
       "icon": "star",
-      "script": "levitate smite glide",
-      "fx": ["dark", "pillar color=own > fireworks + fountain shape=star"]
+      "script": "levitate sunfall pirouette",
+      "fx": ["aurora", "pillar color=own > fireworks + fountain shape=star"]
     }
   },
   "lines": {

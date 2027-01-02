@@ -11,28 +11,29 @@
       "name": "Asm Block",
       "feature": "Portable assembly, left as written",
       "icon": "flame",
-      "script": "charge leap slamdown backflip",
+      "script": "squats stomp hammer backflip",
       "fx": [
-        "pillar color=own > $boom + burn"
+        "coderain text=mov_add_jmp",
+        "pillar color=own > crater + burn"
       ]
     },
     "inst-forge": {
       "name": "Inst Forge",
       "feature": "Define new machine instructions",
       "icon": "shield",
-      "script": "levitate push",
+      "script": "knuckles ground ground",
       "fx": [
         "runes color=own",
-        "wave color=own > shatter + zap"
+        "drop shape=anvil size=1.6 color=own > spikes + zap"
       ]
     },
     "arena-reset": {
       "name": "Arena Reset",
       "feature": "Frees a whole question's memory at once",
       "icon": "broom",
-      "script": "crouch dash sweepkick",
+      "script": "kickdust dash sweepkick rollback",
       "fx": [
-        "sweep color=own > shockwave + embers"
+        "sweep color=own > ripple + embers"
       ]
     }
   },

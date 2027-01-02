@@ -10,43 +10,43 @@
       "name": "Exhaustive Match",
       "feature": "The compiler names the case you forgot",
       "icon": "split",
-      "script": "ponder dash flurry hopback",
+      "script": "knuckles dash flurry bicycle hopback",
       "fx": ["fork n=5 color=own", "volley shape=arrow n=9 color=gold > $boom"]
     },
     "functor-drop": {
       "name": "Functor Drop",
       "feature": "Modules made from other modules",
       "icon": "modules",
-      "script": "crouch leap hammer backflip",
+      "script": "swell leap corkscrew cartwheel",
       "fx": ["orbit shape=box n=4", "drop shape=crate size=2 > quake + stamp text=functor"]
     },
     "inference-hook": {
       "name": "Inference Hook",
       "feature": "Types worked out, not written down",
       "icon": "eye",
-      "script": "beckon blink hook blinkback",
+      "script": "beckon blink hook hook lariat blinkback",
       "fx": ["runes text='a color=own", "zap color=gold > stamp text=inferred!"]
     },
     "pipeline": {
       "name": "Pipe Bomb",
       "feature": "The pipe operator chains calls",
       "icon": "vector",
-      "script": "flourish slide uppercut hopback",
-      "fx": ["scroll text=|>", "throw shape=bomb size=1.6 > blast + shockwave"]
+      "script": "flourish slide uppercut bowl bowout",
+      "fx": ["scroll text=|>", "throw shape=bomb size=1.6 > blast + crater"]
     },
     "side-effect": {
       "name": "Perform",
       "feature": "Effect handlers catch and resume",
       "icon": "hook",
-      "script": "levitate smite glide",
-      "fx": ["dark", "chain color=gold > implode + stamp text=resume"]
+      "script": "levitate smite vanish",
+      "fx": ["fog", "chain color=gold > implode + stamp text=resume"]
     },
     "second-hump": {
       "name": "Second Hump",
       "feature": "Domains run code in parallel",
       "icon": "people",
-      "script": "swell leap slamdown backflip",
-      "fx": ["clones n=4", "wave color=own > quake + fountain shape=star"]
+      "script": "swell leap bash slamdown bunnyhops",
+      "fx": ["clones n=2", "bounce color=own > quake + fountain shape=star"]
     }
   },
   "lines": {

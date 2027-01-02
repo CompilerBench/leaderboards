@@ -6,11 +6,11 @@
   "entrance": "portal",
   "victory": "levitate",
   "moves": {
-    "derive-drive": {"name": "Derive Drive", "feature": "Derive from types, no macros", "icon": "checks", "script": "flourish dash roundhouse hopback", "fx": ["runes text=@derive", "volley shape=star n=8 > stamp text=Eq"]},
-    "swap-the-world": {"name": "Swap the World", "feature": "Fake the outside world in tests", "icon": "turn", "script": "wobble blink headbutt cartwheel", "fx": ["glitch", "boomerang shape=hourglass size=1.4 > dizzy"]},
-    "side-effect": {"name": "Side Effect", "feature": "Effects in the type", "icon": "star", "script": "levitate smite", "fx": ["static color=toxic", "wave color=toxic > $judgement"]},
-    "zero-count": {"name": "Zero Count", "feature": "Reference counting", "icon": "count", "script": "charge pull", "fx": ["countdown", "implode > bubbles"]},
-    "satellite-drop": {"name": "Satellite Drop", "feature": "Compiles to WebAssembly", "icon": "cube", "script": "whistle aim", "fx": ["spotlight at=them color=toxic", "drop shape=crate size=2 color=toxic > $boom"]}
+    "derive-drive": {"name": "Derive Drive", "feature": "Derive from types, no macros", "icon": "checks", "script": "armroll dash lariat hopback", "fx": ["runes text=@derive", "volley shape=star n=8 > stamp text=Eq"]},
+    "swap-the-world": {"name": "Swap the World", "feature": "Fake the outside world in tests", "icon": "turn", "script": "wobble vanish blink headbutt cartwheel", "fx": ["glitch", "boomerang shape=hourglass size=1.4 > dizzy"]},
+    "side-effect": {"name": "Side Effect", "feature": "Effects in the type", "icon": "star", "script": "rattle ground", "fx": ["static color=toxic", "wave color=toxic > $judgement"]},
+    "zero-count": {"name": "Zero Count", "feature": "Reference counting", "icon": "count", "script": "cup pull pull", "fx": ["countdown", "implode > bubbles"]},
+    "satellite-drop": {"name": "Satellite Drop", "feature": "Compiles to WebAssembly", "icon": "cube", "script": "lookback whistle sunfall", "fx": ["spotlight at=them color=toxic", "drop shape=crate size=2 color=toxic > crater color=toxic"]}
   },
   "lines": {
     "enter": ["New here. Already bored of you."],

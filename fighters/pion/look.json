@@ -10,42 +10,42 @@
       "name": "Zero LLVM",
       "feature": "Direct QBE native codegen",
       "icon": "bolt",
-      "script": "charge dash hammer backflip",
-      "fx": ["speedlines color=steel", "fireball color=white > $boom"]
+      "script": "charge dash headbutt hammer backflip",
+      "fx": ["speedlines color=steel", "fireball color=white > crater"]
     },
     "biased-rc": {
       "name": "Biased Count",
       "feature": "Biased reference counting",
       "icon": "count",
-      "script": "crouch leap flurry hopback",
-      "fx": ["countdown", "implode > shockwave color=sky"]
+      "script": "sway leap flurry jab rollback",
+      "fx": ["countdown", "implode > bubbles color=sky"]
     },
     "world-gate": {
       "name": "World Gate",
       "feature": "Explicit World capability",
       "icon": "shield",
-      "script": "levitate push",
+      "script": "whistle push ground",
       "fx": ["spotlight at=me color=steel", "sweep > stamp text=World"]
     },
     "send-safe": {
       "name": "Send Safe",
       "feature": "Compile-time Send checks",
       "icon": "fork",
-      "script": "bounce blink uppercut blinkback",
-      "fx": ["clones n=4", "volley n=6 shape=shield > blast"]
+      "script": "bounce flicker skyuppercut blinkback",
+      "fx": ["clones n=4", "volley n=6 shape=shield > freeze"]
     },
     "lean-proof": {
       "name": "Lean Proof",
       "feature": "Built-in Lean extraction",
       "icon": "checks",
-      "script": "ponder smite",
+      "script": "ponder conduct sunfall",
       "fx": ["runes text=QED", "pillar color=gold > $judgement"]
     },
     "global-cas": {
       "name": "Global Cache",
       "feature": "Content-addressed build cache",
       "icon": "box",
-      "script": "flourish slide roundhouse glide",
+      "script": "armroll slide whirlkick glide",
       "fx": ["orbit n=4", "drop shape=crate > quake + slash"]
     }
   },

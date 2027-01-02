@@ -19,6 +19,8 @@ export function useRing(arena: Arena, { lines, balloons }: ReturnType<typeof use
   let ring: Ring | null = null
   let gone = false
   let picture: RadarPicture | null = null
+  /** Where each fighter is right now, in page pixels from home, for the effects that stay with them. */
+  const moved = CORNERS.map(() => ({ x: 0, y: 0 }))
   const watcher = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => fit())
 
   function fit() {
@@ -90,7 +92,15 @@ export function useRing(arena: Arena, { lines, balloons }: ReturnType<typeof use
     deep,
     behind,
     chart: (p: RadarPicture) => { picture = p; ring?.chart(p) },
-    pose: (n: Corner) => (p: Pose, distance: number) => ring?.pose(n, p, distance),
+    pose: (n: Corner) => (p: Pose, distance: number) => {
+      moved[n]!.x = (p.x ?? 0) * distance * (n ? -1 : 1)
+      moved[n]!.y = (p.y ?? 0) * 16
+      ring?.pose(n, p, distance)
+    },
+    moved: (n: Corner) => moved[n]!,
+    ripple: (at: { x: number; y: number }, power: number) => ring?.ripple(at, power),
+    /** Shows the stage's own picture to somebody, every time there is a new one. */
+    film: (see: ((from: HTMLCanvasElement) => void) | null) => ring?.film(see && (() => { if (deep.value && canvas.value) see(canvas.value) })),
     hit: (h: Hit) => ring?.hit(h),
     result: (winner: Corner | null) => ring?.result(winner),
     focus: (n: Corner | null) => ring?.focus(n),

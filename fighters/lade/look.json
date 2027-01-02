@@ -11,43 +11,43 @@
       "name": "Live Store",
       "feature": "Incremental state with live updates",
       "icon": "loop",
-      "script": "charge blink smite blinkback",
-      "fx": ["aura color=ice", "wave color=sky > $boom"]
+      "script": "cup blink smite blinkback",
+      "fx": ["aura color=ice", "wave color=sky > freeze"]
     },
     "algebraic-effects": {
       "name": "Effect Handler",
       "feature": "Algebraic effects and handlers",
       "icon": "bolt",
-      "script": "levitate push",
-      "fx": ["runes text=perform_handle", "fork color=ice > zap x2/140"]
+      "script": "kata levitate clap",
+      "fx": ["runes text=perform_handle", "fork color=ice > zap"]
     },
     "codata-duality": {
       "name": "Codata Flip",
       "feature": "Data and codata duality",
       "icon": "split",
-      "script": "flourish dash roundhouse backflip",
+      "script": "shuffle dash roundhouse crescentkick backflip",
       "fx": ["clones n=4 color=ice", "boomerang shape=gem size=1.3 > slash"]
     },
     "lean-proof": {
       "name": "Graph Proof",
       "feature": "Formally checked intermediate graph",
       "icon": "shield",
-      "script": "ponder leap slamdown hopback",
-      "fx": ["spotlight at=them color=ice", "drop shape=shield size=1.7 > shockwave + stamp text=QED"]
+      "script": "ponder leap axekick slamdown bowout",
+      "fx": ["spotlight at=them color=ice", "drop shape=shield size=1.7 > crater + stamp text=QED"]
     },
     "optics-lens": {
       "name": "Lens Focus",
       "feature": "Composable optics and lenses",
       "icon": "eye",
-      "script": "crouch aim",
-      "fx": ["orbit shape=gem n=5", "laser color=sky size=1.4 > shatter"]
+      "script": "lookback telescope",
+      "fx": ["orbit shape=gem n=5", "warp color=sky", "laser color=sky size=1.4 > shatter"]
     },
     "native-emit": {
       "name": "Native Emit",
       "feature": "Self hosted native compiler",
       "icon": "rocket",
-      "script": "bounce dash flurry backflip",
-      "fx": ["speedlines color=ice", "stream text=fn_let_match > blast color=ice"]
+      "script": "knuckles dash hundredfists springback",
+      "fx": ["speedlines color=ice", "stream text=fn_let_match > snow"]
     }
   },
   "lines": {

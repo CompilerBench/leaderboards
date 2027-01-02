@@ -6,12 +6,12 @@
   "entrance": "portal",
   "victory": "swagger",
   "moves": {
-    "safe-call": {"name": "Safe Call", "feature": "Null is part of the type", "icon": "shield", "script": "crouch slide uppercut hopback", "fx": ["shell shape=shield color=own", "stamp text=?. > shockwave"]},
-    "bang-bang": {"name": "Bang Bang", "feature": "Not-null assertions", "icon": "target", "script": "charge leap hammer backflip", "fx": ["static", "drop shape=bang size=1.6 x2/160 > $boom"]},
-    "coroutine-chain": {"name": "Coroutine Chain", "feature": "Functions that suspend and resume", "icon": "loop", "script": "levitate pull", "fx": ["slowmo", "chain color=own > zap + dizzy"]},
-    "extension-reach": {"name": "Extension Reach", "feature": "New functions for old types", "icon": "expand", "script": "beckon push", "fx": ["aura color=own", "wave size=1.4 > blast"]},
-    "smart-cast": {"name": "Smart Cast", "feature": "A checked type needs no cast", "icon": "eye", "script": "ponder smite", "fx": ["runes", "laser color=own > spikes"]},
-    "data-class": {"name": "Data Class", "feature": "equals and copy come for free", "icon": "blocks", "script": "blink flurry blinkback", "fx": ["clones n=4", "volley shape=box n=6 > fountain shape=star"]}
+    "safe-call": {"name": "Safe Call", "feature": "Null is part of the type", "icon": "shield", "script": "matrix slide uppercut glide", "fx": ["shell shape=shield color=own", "stamp text=?. > ripple"]},
+    "bang-bang": {"name": "Bang Bang", "feature": "Not-null assertions", "icon": "target", "script": "charge leap bash hammer backflip", "fx": ["static", "drop shape=bang size=1.6 x2/160 > $boom"]},
+    "coroutine-chain": {"name": "Coroutine Chain", "feature": "Functions that suspend and resume", "icon": "loop", "script": "yawn levitate pull", "fx": ["slowmo", "chain color=own > zap + dizzy"]},
+    "extension-reach": {"name": "Extension Reach", "feature": "New functions for old types", "icon": "expand", "script": "beckon telescope telescope", "fx": ["aura color=own", "whip size=1.4 > blast"]},
+    "smart-cast": {"name": "Smart Cast", "feature": "A checked type needs no cast", "icon": "eye", "script": "ponder flick flourish", "fx": ["runes text=is color=own", "laser color=own > spikes"]},
+    "data-class": {"name": "Data Class", "feature": "equals and copy come for free", "icon": "blocks", "script": "shuffle flicker flurry pirouette", "fx": ["clones n=4", "volley shape=box n=6 > fountain shape=star"]}
   },
   "lines": {
     "enter": ["fun main. Fun for me, anyway."],

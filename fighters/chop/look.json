@@ -3,7 +3,7 @@
   "tile": "#fff0eb",
   "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["rc"], "style": ["functional", "imperative"]},
   "moves": {
-    "honest-type": {"name": "Honest Type", "feature": "Errors and services stand in the type", "icon": "shield", "script": "@windup uppercut", "fx": ["blast"]}
+    "honest-type": {"name": "Honest Type", "feature": "Errors and services stand in the type", "icon": "shield", "script": "@windup dash duck uppercut @exit", "fx": ["spotlight at=them color=own", "whip color=own > stamp text=honest!"]}
   },
   "lines": {"enter": ["Every error is on my card."]}
 }

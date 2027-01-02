@@ -3,7 +3,7 @@ import { t } from '../lib/words'
 import type { Ref } from 'vue'
 import type { Band } from '../audio'
 import type { Sound } from '../audio/spells'
-import { direct } from '../motion/show'
+import { direct, flair } from '../motion/show'
 import type { Cue } from '../motion/show'
 import { BARE } from '../motion/moves'
 import { POSE_S, specialLands } from '../play/duel'
@@ -145,6 +145,14 @@ export function useSound(arena: Arena, stage: Ref<number>) {
   // The bell belongs to the word on the screen.
   watch(bout.splash, (word) => { if (word === t('splash.fight') || word === t('splash.spar')) ping('START') })
   watch(bout.cut, (now) => { if (now) ping('SPECIAL') })
+  watch(bout.finales, (all) => void live()?.warm(all.flatMap((out): [Sound, number][] => (out ? [['ult-omen', 0], [`ult-${out.name}`, 0]] : []))))
+  watch(bout.finale, (now) => { if (now) live()?.play([{ inst: 'ult-omen', vel: 0.8 }]) })
+  watch(bout.struck, (now) => {
+    const e = live()
+    if (!now || !e || !bout.finale.value) return
+    e.play([{ inst: `ult-${bout.finale.value.name}` }, { inst: 'boom', vel: 0.9 }])
+    e.duck(0.25, 1.6)
+  })
 
   const deaf = game.on((h) => {
     const e = live()
@@ -157,7 +165,7 @@ export function useSound(arena: Arena, stage: Ref<number>) {
     if (h.kind === 'hit') e.play(e.smack(side, h.power, h.fells))
     if (h.kind === 'block' || h.kind === 'parry') e.play(e.defend([{ at: 0, side: -side, defense: h.kind }]))
     if (h.kind === 'special') {
-      const cues = direct((h.move?.move ?? BARE).fx, arena.data.effects.combos, specialLands(h.clip), h.clip.ms)
+      const cues = [...flair(h.clip), ...direct((h.move?.move ?? BARE).fx, arena.data.effects.combos, specialLands(h.clip), h.clip.ms)]
       e.play([...e.SPECIAL, ...e.spells(cues, side).map((s) => ({ ...s, at: (s.at ?? 0) + POSE_S }))])
     }
     if (h.kind !== 'over') return

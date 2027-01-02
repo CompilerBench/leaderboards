@@ -11,43 +11,43 @@
       "name": "Zero Libc",
       "feature": "Static PIE binaries with no C runtime",
       "icon": "rocket",
-      "script": "charge dash uppercut backflip",
-      "fx": ["speedlines color=own", "fireball color=own > $boom"]
+      "script": "squats dash skyuppercut rocketback",
+      "fx": ["speedlines color=own", "fireball color=own > steam at=them"]
     },
     "effect-guard": {
       "name": "Effect Guard",
       "feature": "Explicit algebraic effects and handlers",
       "icon": "shield",
-      "script": "levitate push",
-      "fx": ["runes color=own", "wave color=own > cage + stamp text=io"]
+      "script": "matrix push clap",
+      "fx": ["runes color=own", "stream color=own > cage + stamp text=io"]
     },
     "cow-slice": {
       "name": "Zero Copy View",
       "feature": "Copy on write buffers and safe slices",
       "icon": "scissors",
-      "script": "flourish dash flurry hopback",
-      "fx": ["aura color=own", "slash n=3 color=own > shatter"]
+      "script": "sway dash flurry crescentkick hopback",
+      "fx": ["clones n=2", "slash n=3 color=own > petals"]
     },
     "realtime-lock": {
       "name": "Realtime Lock",
       "feature": "Zero allocation compile time contracts",
       "icon": "clock",
-      "script": "crouch blink hammer blinkback",
-      "fx": ["grid color=white", "drop shape=anvil > quake + shockwave"]
+      "script": "toetap blink hammer flickerback",
+      "fx": ["grid color=white", "drop shape=anvil > quake + press"]
     },
     "quantum-seal": {
       "name": "Quantum Seal",
       "feature": "Built in post quantum cryptography",
       "icon": "guard",
-      "script": "inhale smite",
-      "fx": ["orbit n=4 color=own", "laser color=own > blast + zap"]
+      "script": "kata inhale telescope",
+      "fx": ["orbit shape=lock n=4 color=own", "glitch", "laser color=own > zap"]
     },
     "self-hosted": {
       "name": "Self Hosted",
       "feature": "Direct native machine code without LLVM",
       "icon": "bolt",
-      "script": "bounce leap slamdown glide",
-      "fx": ["static color=own", "pillar color=own > $boom + embers"]
+      "script": "bounce leap cannonball glide",
+      "fx": ["static color=own", "throw shape=logo size=1.8 color=own > $boom + embers"]
     }
   },
   "lines": {

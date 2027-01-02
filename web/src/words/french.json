@@ -127,6 +127,7 @@
 "hud.life": "{name} : vie restante",
 "special.none": "Aucun tour",
 "special.bare": "À mains nues",
+"ultimate": "Ultime",
 "radar.alt": "Radar de six valeurs pour {names}. Plus c'est large, mieux c'est.",
 "radar.grade": "{axis}. A est proche du meilleur, E loin derrière.",
 "round.big": "Écrasant !",

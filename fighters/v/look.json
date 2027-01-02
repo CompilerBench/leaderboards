@@ -9,43 +9,43 @@
       "name": "Or Else",
       "feature": "Every error meets an or block",
       "icon": "shield",
-      "script": "crouch leap uppercut backflip",
+      "script": "sway leap uppercut hook glide",
       "fx": ["runes text=or color=own", "slash n=3 color=own > stamp text=else!"]
     },
     "see-through": {
       "name": "See Through",
       "feature": "V compiles to C",
       "icon": "eye",
-      "script": "ponder blink flurry blinkback",
-      "fx": ["scroll text=main.c", "coderain", "laser color=own > shatter"]
+      "script": "lookback vanish blink flurry rollback",
+      "fx": ["scroll text=main.c", "coderain", "laser color=own > ripple"]
     },
     "mut-point": {
       "name": "Mut Point",
       "feature": "Nothing changes unless you write mut",
       "icon": "gem",
-      "script": "flourish dash hook hopback",
+      "script": "ponder dash hook headbutt bunnyhops",
       "fx": ["shell", "freeze > stamp text=mut + shockwave"]
     },
     "hot-reload": {
       "name": "Live Reload",
       "feature": "Swaps code while the program runs",
       "icon": "flame",
-      "script": "charge leap hammer|slamdown backflip",
-      "fx": ["heartbeat color=fire", "pillar color=fire > $boom + burn"]
+      "script": "powerup leap shadowdrop backflip",
+      "fx": ["glitch color=fire", "fireball color=fire > burn + embers"]
     },
     "self-made": {
       "name": "Self Made",
       "feature": "The V compiler is written in V",
       "icon": "loop",
-      "script": "bounce roll dropkick cartwheel",
+      "script": "armroll roll dropkick hammer cartwheel",
       "fx": ["orbit n=5 color=own", "throw shape=logo size=2 > blast"]
     },
     "spawn-point": {
       "name": "Spawn Point",
       "feature": "Threads that talk over channels",
       "icon": "fork",
-      "script": "whistle hurl",
-      "fx": ["clones n=4", "fork n=4 color=own > shockwave + dizzy"]
+      "script": "beckon hurl flick",
+      "fx": ["clones n=4", "bounce n=4 color=own > dizzy"]
     }
   },
   "lines": {

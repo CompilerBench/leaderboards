@@ -127,6 +127,7 @@
 "hud.life": "{name}：剩餘體力",
 "special.none": "沒有招式",
 "special.bare": "赤手空拳",
+"ultimate": "終極技",
 "radar.alt": "{names}的六項數據雷達圖。越大越好。",
 "radar.grade": "{axis}。A 接近最好，E 差得很遠。",
 "round.big": "大勝！",

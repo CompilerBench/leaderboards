@@ -9,42 +9,42 @@
       "name": "Context Switch",
       "feature": "Every procedure is handed a context",
       "icon": "split",
-      "script": "ponder blink uppercut blinkback",
-      "fx": ["runes text=context color=own", "clones n=3", "shockwave color=own > $boom"]
+      "script": "sidestep blink uppercut kick flickerback",
+      "fx": ["runes text=context color=own", "clones n=3", "glitch > shockwave color=own"]
     },
     "struct-of-arrays": {
       "name": "Struct of Arrays",
       "feature": "#soa turns the layout around",
       "icon": "vector",
-      "script": "charge leap hammer|slamdown backflip",
+      "script": "conduct leap hammer|slamdown hopback",
       "fx": ["grid color=own", "volley shape=box n=8 color=own > shatter"]
     },
     "or-return": {
       "name": "Or Return",
       "feature": "or_return hands the error back",
       "icon": "loop",
-      "script": "whistle hurl",
+      "script": "wave hurl parry",
       "fx": ["boomerang shape=arrow size=1.5 > blast + stamp text=or_else"]
     },
     "defer-kick": {
       "name": "Deferred Kick",
       "feature": "defer runs when the scope ends",
       "icon": "clock",
-      "script": "ponder dash dropkick hopback",
-      "fx": ["countdown", "drop shape=hourglass size=1.8 > slowmo + shockwave"]
+      "script": "yawn dash kick dropkick springback",
+      "fx": ["countdown", "drop shape=hourglass size=1.8 > slowmo + ripple"]
     },
     "free-all": {
       "name": "Free All",
       "feature": "One call empties the temporary allocator",
       "icon": "box",
-      "script": "crouch leap smite glide",
-      "fx": ["orbit shape=box n=5", "implode color=void > shockwave + dizzy"]
+      "script": "inhale clap breathe",
+      "fx": ["orbit shape=box n=5", "implode color=void > bubbles + dizzy"]
     },
     "all-seeing": {
       "name": "All Seeing",
       "feature": "Types can be inspected while running",
       "icon": "eye",
-      "script": "levitate aim",
+      "script": "lookback levitate aim",
       "fx": ["dark", "laser color=own size=.6 > slash n=2 color=ice"]
     }
   },

@@ -11,19 +11,19 @@
       "name": "Octagon Proof",
       "feature": "Static DBM verifier elides bounds checks",
       "icon": "checks",
-      "script": "flourish dash uppercut hopback",
+      "script": "duck dash bicycle hopback",
       "fx": [
         "grid color=white",
-        "slash n=3 color=own > $boom"
+        "slash n=8 color=own > spikes"
       ]
     },
     "direct-binary": {
       "name": "Direct Binary",
       "feature": "Self-hosted native codegen without LLVM",
       "icon": "rocket",
-      "script": "charge leap slamdown backflip",
+      "script": "crack handspring dropkick rocketback",
       "fx": [
-        "speedlines color=fire",
+        "coderain color=fire",
         "fireball color=fire > pillar color=fire + quake"
       ]
     },
@@ -31,20 +31,20 @@
       "name": "Capability Gate",
       "feature": "Static with clauses guard side effects",
       "icon": "shield",
-      "script": "levitate push",
+      "script": "kata parry push",
       "fx": [
         "runes color=own",
-        "wave color=own > cage + stamp text=with"
+        "surge color=own > cage + stamp text=with"
       ]
     },
     "tail-become": {
       "name": "Tail Become",
       "feature": "Constant-stack tail calls via become",
       "icon": "turn",
-      "script": "bounce roll roundhouse glide",
+      "script": "bounce roll sweepkick crescentkick rollback",
       "fx": [
         "orbit n=4 color=own",
-        "boomerang color=own > blast"
+        "whip color=own > splash"
       ]
     }
   },

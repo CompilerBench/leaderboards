@@ -6,7 +6,7 @@ for every fighter.
     pnpm install
     pnpm build                    # writes ../docs/assets
     python3 ../arena.py render    # writes every page into ../docs, with a hash on each asset link
-    pnpm dev                      # serves the pages in ../docs with live source
+    pnpm dev                      # serves the pages in ../docs with live source, and /review/
     pnpm check                    # types, lint, tests
     pnpm pictures rust go         # the pictures of shared links, after arena.py render. No names: everybody
 
@@ -27,6 +27,8 @@ in git. CI does the same in `.github/actions/site`, and `site.yml` publishes it.
 | Addresses | `src/lib/address.ts`, and a file for each from `engine/page.py` |
 | How one page turns into the next | `src/composables/useRoute.ts`, `src/styles/moves.css` |
 | Moves, poses, entrances and effects | `src/motion/` |
+| Ultimates, which break out of the ring | `src/motion/ultimate.ts`, `src/page/`, `src/composables/useUltimate.ts` |
+| The five places | `src/ring/sets/`, one file each, built from `craft.ts` |
 | Playing by hand: rules and the computer rival | `src/play/`, wired up in `src/composables/usePlay.ts` |
 | Music: notes, players and the recorder | `music/`, which writes `../docs/audio` |
 | Sound: effects, fighter tunes, the toggle | `src/audio/`, `src/composables/useSound.ts` |
@@ -45,6 +47,35 @@ plays them. A new effect is one recipe and one sound. Tests check that every mov
 language can be performed, that every effect ends, and that no two sound alike.
 [docs/ARENA.md](../docs/ARENA.md#writing-a-special-move) explains the words.
 
+`KIN` in `moves.ts` lists the relatives of a word. A script that says `uppercut` may get any of them.
+`lit('orb', clip)` ties an effect to a movement, and `grab(victim, clip)` makes the other one follow a throw.
+
+## Ultimates
+
+An ultimate is a special move that breaks out of the ring. `breakout()` in `src/motion/ultimate.ts` reads off the move what
+it does to the page. `src/page/storm.ts` draws that on a canvas over the page, with its own small WebGL programs and no
+three.js. The 3D stage hands it every picture it draws, so the stage breaks in every browser.
+
+Browsers with HTML in canvas break the page beside it as well: `src/page/paper.ts` draws a copy of the page into a texture.
+It is an experiment in Chrome, so it is only used when every part of it is there. Everywhere else `src/page/panels.ts` pushes the
+real panels near the blow with the Web Animations API. It writes no style or class, so cancelling it puts everything back.
+To see that version in Chrome, start it with `--disable-features=CanvasDrawElement`.
+
+Keep it close to the blow: nothing happens further away than `spill()` says. A whole page that moves makes people dizzy.
+
+A new kind is a line in `DOES`, a branch in `src/page/glsl.ts` and a sound in `src/audio/spells.ts`.
+
+## Blows that touch
+
+`src/motion/contact.ts` works out how far a pose reaches, and `trade()` in `src/motion/moves.ts` keeps the attacker just as far
+away, so a fist stops at the body. In a series every blow pushes the other one a little, and the last one pushes hard.
+`tests/contact.test.ts` measures it on the 3D bodies, for every strike there is.
+
+## Looking at moves
+
+`pnpm dev` also serves `/review/`. It plays every move, effect and ultimate on the real stage, one at a time and as slowly as you
+like, and keeps your notes about them. It lives in `review/` and is never part of the site.
+
 ## The 3D parts
 
 `docs/assets/ring.js` holds everything that needs three.js, and loads when a page first
@@ -60,6 +91,15 @@ them (`src/ring/slices.ts`), parts that everybody has are built once (`src/ring/
 `src/ring/warm.ts` gets shaders and pictures ready before anything new is drawn. A new material that
 is not warmed up first stops the page in the middle of its first frame. `progress` in
 `src/lib/ring.ts` says how far the stage is. The drawn stage stays up until it reaches 1.
+
+`src/ring/print.ts` finishes the picture: glow, a wide halo, shafts of light from the bright spot of the
+place, the shock that bends it, colour for shadows and light, and the two frames of ink when a blow connects.
+Weather, sparks and trails (`src/ring/sky.ts`) move on the graphics card. `watch()` in `ring.ts` takes the live
+billboard and the shafts away first when a machine is slow, and pixels after that.
+
+A place is one function in `src/ring/sets/`. `craft.ts` has the parts: leaves, wood, mountains, roofs, lamps, and
+`living()` for flat pictures that a few lines of shader paint anew in every frame, such as fire or falling water.
+Use `placed()` and `copies()` for anything there is more than one of.
 
 Moves say how a body leans and how a leg swings. `src/ring/stance.ts` puts the feet on the
 floor afterwards, and `src/ring/arms.ts` keeps hands and elbows out of the body, so no move
@@ -119,6 +159,7 @@ stats from `english.json`.
   Special moves only pick the animation. `tests/bout.test.ts` checks this.
 - A fighter without numbers can spar. It can't win.
 - Motion runs only when the visitor hasn't asked for reduced motion.
+- Nothing flashes more than three times a second.
 - Fonts are bundled: Chakra Petch for text, Saira for headlines. Their licences
   ship in `docs/assets/FONT-LICENSES.txt`. Nothing loads from another host.
 - Every address is a real file, such as `docs/fighter/rust/index.html`, so a page can be loaded, shared and previewed

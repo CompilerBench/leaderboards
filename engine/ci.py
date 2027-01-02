@@ -12,6 +12,8 @@ on:
     paths:
       # Only what decides how a program is built, run and judged. The site has its own tests.
       - 'fighters/{lang}/**'
+      - '!fighters/{lang}/look.json'
+      - '!fighters/{lang}/*.svg'
 {engine}
       - '.github/workflows/attempt.yml'
   workflow_dispatch:

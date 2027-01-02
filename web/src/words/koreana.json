@@ -127,6 +127,7 @@
 "hud.life": "{name}: 남은 체력",
 "special.none": "기술 없음",
 "special.bare": "맨손",
+"ultimate": "궁극기",
 "radar.alt": "{names}의 여섯 가지 능력치 레이더. 넓을수록 좋다.",
 "radar.grade": "{axis}. A는 최고에 가깝고, E는 한참 뒤다.",
 "round.big": "압승!",

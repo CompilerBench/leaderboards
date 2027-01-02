@@ -10,12 +10,12 @@
     "clang": {"tags": {"built": ["llvm"]}, "gear": "wings", "color": "#6fb3ff", "tile": "#26508f"}
   },
   "moves": {
-    "template-storm": {"name": "Template Storm", "feature": "Templates write code for every type", "icon": "generic", "script": "swell leap slamdown hopback", "fx": ["runes text=<>", "rain shape=braces n=14 > shockwave + stamp text=<T>"]},
-    "raii-cleanup": {"name": "RAII Cleanup", "feature": "Destructors free what a scope owned", "icon": "broom", "script": "crouch slide uppercut backflip", "fx": ["shell shape=braces", "throw shape=broom size=1.6 > implode + fountain shape=trash"]},
-    "move-semantics": {"name": "Move Semantics", "feature": "Hand over a value without a copy", "icon": "turn", "script": "blink flurry blinkback", "fx": ["speedlines color=sky", "boomerang shape=box > stamp text=moved"]},
-    "virtual-strike": {"name": "Virtual Strike", "feature": "Virtual functions", "icon": "fork", "script": "ponder dash roundhouse hopback", "fx": ["clones", "fork color=sky > slash n=3 > blast"]},
-    "constexpr-foresight": {"name": "Constexpr Foresight", "feature": "Functions that run in the compiler", "icon": "clock", "script": "levitate aim", "fx": ["countdown", "laser color=sky size=1.4 > $boom"]},
-    "operator-overload": {"name": "Operator Overload", "feature": "Operators for your own types", "icon": "expand", "script": "charge drill uppercut|hammer backflip", "fx": ["aura color=own", "zap x3/140 > stamp text=<<"]}
+    "template-storm": {"name": "Template Storm", "feature": "Templates write code for every type", "icon": "generic", "script": "swell leap jab slamdown hopback", "fx": ["runes text=<>", "rain shape=braces n=14 > tornado > stamp text=<T>"]},
+    "raii-cleanup": {"name": "RAII Cleanup", "feature": "Destructors free what a scope owned", "icon": "broom", "script": "crouch slide sweepkick uppercut bowout", "fx": ["shell shape=braces", "throw shape=broom size=1.6 > implode + fountain shape=trash"]},
+    "move-semantics": {"name": "Move Semantics", "feature": "Hand over a value without a copy", "icon": "turn", "script": "armroll blink jab hook flickerback", "fx": ["speedlines color=sky", "boomerang shape=box > stamp text=moved"]},
+    "virtual-strike": {"name": "Virtual Strike", "feature": "Virtual functions", "icon": "fork", "script": "kata dash lariat pirouette", "fx": ["clones", "fork color=sky > slash n=3 > dizzy"]},
+    "constexpr-foresight": {"name": "Constexpr Foresight", "feature": "Functions that run in the compiler", "icon": "clock", "script": "ponder wavefist", "fx": ["countdown", "warp color=sky", "laser color=sky size=1.4 > $boom"]},
+    "operator-overload": {"name": "Operator Overload", "feature": "Operators for your own types", "icon": "expand", "script": "rattle stomp hook hammer backflip", "fx": ["static color=own", "zap > burn + stamp text=<<"]}
   },
   "lines": {
     "enter": ["I have a constructor for this.", "Multi-paradigm. Every one of them hurts."],

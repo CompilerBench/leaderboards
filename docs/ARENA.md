@@ -181,8 +181,13 @@ the game shows where both begin right now.
 
 Big wins and knockouts are for the show. They never decide who wins.
 
-Every win names a special move. A big win also gets the close-up and the effects. It is worth no extra points: the score
-already counts the size of the gap.
+Every win names a special move. How it looks follows from the size of the gap:
+
+- A small win is a normal attack without effects.
+- A win about halfway to a big one brings a little light.
+- A big win gets the whole show: the close-up, the special move and its effects.
+
+None of it is worth extra points: the score already counts the size of the gap.
 
 ## Writing a special move
 
@@ -204,21 +209,36 @@ and nobody repeats one until they have used them all. A move says nothing about 
 `script` moves the body. A space means then, `+` at the same time, `|` one of these.
 The words are in `web/src/motion/moves.ts`.
 
+Some common words have relatives: `uppercut` sometimes comes out as the rising, spinning
+`skyuppercut`, `push` as the two-handed `wavefist`, `charge` as `powerup`. One is drawn for
+each fight, so old scripts get new moves without a change. Write the relative itself to always get that one.
+Big moves such as these bring their own light and sound. What `fx` says is added to that.
+Nobody fights the same way twice, so pick words few others use. The longest a move can take is 4.2 seconds.
+
+| Group | The newest words |
+|---|---|
+| windup | cup, powerup, kata |
+| approach | flicker, handspring |
+| strike | skyuppercut, whirlkick, hundredfists, crescentkick, corkscrew, shadowdrop, standstill, lariat, bicycle, risingknee |
+| cast | wavefist, sunfall, bowl, clap, roar, flick, conduct, telescope |
+| exit | flickerback, rollback, springback, bunnyhops, pirouette, rocketback, bowout |
+| idle | yawn, dustoff, toetap, shadowbox, airguitar, squats |
+
 `fx` is everything else. Each line starts together. In a line, `>` means then and `+` means
 at the same time. Whatever flies or lands is timed to hit with the last blow. Start a line
 with `@start`, `@first`, `@land` or `@end`, plus or minus milliseconds, to set the time yourself.
 
 | Kind | Effects |
 |---|---|
-| Before the hit | gather, aura, runes, orbit, shell, static, countdown, scroll, steam, spotlight, heartbeat, clones, glitch |
-| On its way | laser, fireball, volley, wave, swarm, boomerang, throw, drop, rain, roller, snake, chain, whip, crack, stream, tornado, bounce, fork |
-| The hit | blast, shockwave, slash, shatter, pillar, spikes, implode, freeze, burn, zap, stamp, fireworks, splash, fountain, dizzy, cage, press, sweep, bubbles |
-| The mood | dark, tint, embers, snow, coderain, grid, quake, slowmo, speedlines |
+| Before the hit | gather, aura, runes, orbit, shell, static, countdown, scroll, steam, spotlight, heartbeat, clones, glitch, orb, sunball, uplift, trace, echoes, spiral, gale, barrage, crescent, driller, eclipse |
+| On its way | surge, laser, fireball, volley, wave, swarm, boomerang, throw, drop, rain, roller, snake, chain, whip, crack, stream, tornado, bounce, fork |
+| The hit | blast, shockwave, slash, shatter, pillar, spikes, implode, freeze, burn, zap, stamp, fireworks, splash, fountain, dizzy, cage, press, sweep, bubbles, ripple, crater |
+| The mood | dark, tint, embers, snow, coderain, grid, quake, slowmo, speedlines, warp, aurora, disco, petals, fog |
 
 After an effect you can write:
 
 - `at=me`, `at=them`, `at=mid`, `at=sky` or `at=feet`
-- `color=own`, `color=rival`, a palette (fire, ice, gold, toxic, void, blood, sky, white, steel, rainbow) or a hex colour
+- `color=own`, `color=rival`, a palette (fire, ice, gold, toxic, void, blood, sky, white, steel, pink, aurora, rainbow) or a hex colour
 - `size=1.5`, `n=12` for how many, `ms=600` for how long
 - `text=vec!` for lettering, with `_` for a space
 - `shape=crate` for a solid object from `engine/assets/effects.json`, or `shape=logo`. A
@@ -228,6 +248,37 @@ After an effect you can write:
 `$boom` is a combo, a ready-made mix from `engine/assets/effects.json`. Every effect has its
 own sound, so there is nothing to choose there. A wrong word fails the tests and says what
 would have been right.
+
+## Ultimates
+
+The biggest win of a fight can be an ultimate: the move breaks out of the ring and hits the page around it. There is never
+more than one in a fight, and about one round in ten is one. Whether there is one is drawn when the fight starts. It changes no result.
+
+What the page feels is read off the move itself. Every effect of a move that is in this table is a way to break it, and one of them is drawn:
+
+| What happens to the stage and the page | Effects that say so |
+|---|---|
+| slabs sink and tilt, and it glows between them | `quake` `spikes` `crater` `pillar` `crack` |
+| a short circuit: rows slip, colours come apart, the light goes out | `zap` `static` `chain` `fork` |
+| sliced, and the halves slide apart | `slash` `sweep` `boomerang` `whip` `snake` |
+| holes burn into it like into paper | `burn` `fireball` `embers` |
+| it freezes over, and the ice falls off | `freeze` `snow` `shell` |
+| it turns into water | `wave` `splash` `bubbles` `ripple` `tornado` |
+| a black hole pulls it in | `implode` `dark` `warp` |
+| it breaks into pieces | `shatter` `fountain` `fireworks` `volley` |
+| big pixels, and some of them are missing | `glitch` `coderain` `grid` `swarm` |
+| it was wallpaper: strips fold down, and there are bricks behind them | `scroll` `throw` `clones` `petals` |
+| it gets soft and runs down | `laser` `stream` `steam` `rain` |
+| it was sheet metal, and now it has a dent | `press` `drop` `roller` `bounce` `cage` |
+
+A move with none of these goes by its blow: a slam cracks the page, a swing cuts it, and anything else makes rings.
+The colour is that of the effect.
+
+It starts where the blow lands, lies over the stage and the page beside it, and is a little bigger or smaller each time. The
+life bars, the call and the name of the move stay readable. Everything further away stands still, because more than that
+makes people dizzy. Nothing in the page is rewritten for it, so the
+page is the same as before when it ends, or when somebody skips the fight or leaves. With reduced motion there is one still
+picture instead. Fights you play yourself have none. `web/src/motion/ultimate.ts` has the list and the odds.
 
 ## Playing it yourself
 

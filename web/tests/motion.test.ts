@@ -4,6 +4,7 @@ import { DEFEATS, ENTRANCES, GROUPS, PLAIN, VICTORIES, clash, hit, perform } fro
 import { createBits, painter } from '../src/motion/particles'
 import { EFFECTS, direct, perform as play } from '../src/motion/show'
 import type { EffectName, Room } from '../src/motion/show'
+import { ULTIMATES } from '../src/motion/ultimate'
 import { published } from './page'
 
 const raw = published()
@@ -53,6 +54,14 @@ test('every effect draws something, whatever it is told', () => {
     expect(most + felt.length, name).toBeGreaterThan(0)
     expect(bits.busy(), `${name} never ends`).toBe(false)
   }
+})
+
+test('there are ten ways or more to do anything', () => {
+  const roles = Object.fromEntries(['windup', 'travel', 'payoff', 'mood'].map((role) => [`effects: ${role}`, Object.values(EFFECTS).filter((e) => e.role === role)]))
+  const all = { ...GROUPS, entrances: ENTRANCES, victories: VICTORIES, defeats: DEFEATS, breakouts: ULTIMATES, ...roles }
+  for (const [name, ways] of Object.entries(all)) expect(Object.keys(ways).length, name).toBeGreaterThanOrEqual(10)
+  // What a language leaves open is drawn from all of them.
+  for (const [named, made] of [[raw.show.entrances, ENTRANCES], [raw.show.victories, VICTORIES], [raw.show.defeats, DEFEATS]] as const) expect(named.toSorted()).toEqual(Object.keys(made).toSorted())
 })
 
 test('every named entrance, victory and defeat exists', () => {

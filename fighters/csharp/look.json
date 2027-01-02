@@ -9,12 +9,12 @@
   },
   "entrance": "beam",
   "moves": {
-    "linq-chain": {"name": "LINQ Chain", "feature": "Queries in the language", "icon": "link", "script": "flourish dash flurry backflip", "fx": ["scroll text=.Where()", "chain color=void > stamp text=.Select()"]},
-    "await-it": {"name": "Await It", "feature": "Async and await", "icon": "clock", "script": "inhale blink hook blinkback", "fx": ["slowmo", "countdown > $boom"]},
-    "null-guard": {"name": "Null Guard", "feature": "Nullable reference types", "icon": "shield", "script": "crouch slide uppercut hopback", "fx": ["shell color=void", "stamp text=null! > shatter"]},
-    "going-native": {"name": "Going Native", "feature": "Native ahead of time compilation", "icon": "rocket", "script": "charge leap hammer backflip", "fx": ["speedlines color=void", "fireball color=void > shockwave + burn"]},
-    "with-a-twist": {"name": "With a Twist", "feature": "Records and with expressions", "icon": "patch", "script": "levitate push", "fx": ["clones n=3", "laser color=void > splash"]},
-    "span-slice": {"name": "Span Slice", "feature": "Spans over memory", "icon": "scissors", "script": "crack dash axekick hopback", "fx": ["grid", "slash n=5 color=white > spikes"]}
+    "linq-chain": {"name": "LINQ Chain", "feature": "Queries in the language", "icon": "link", "script": "knuckles dash flurry hook springback", "fx": ["scroll text=.Where()", "chain color=void > stamp text=.Select()"]},
+    "await-it": {"name": "Await It", "feature": "Async and await", "icon": "clock", "script": "yawn blink standstill blinkback", "fx": ["slowmo", "countdown > $boom"]},
+    "null-guard": {"name": "Null Guard", "feature": "Nullable reference types", "icon": "shield", "script": "duck slide headbutt uppercut hopback", "fx": ["shell color=void", "stamp text=null! > bubbles color=void"]},
+    "going-native": {"name": "Going Native", "feature": "Native ahead of time compilation", "icon": "rocket", "script": "powerup handspring hammer rocketback", "fx": ["speedlines color=void", "fireball color=void > crater + burn"]},
+    "with-a-twist": {"name": "With a Twist", "feature": "Records and with expressions", "icon": "patch", "script": "spinaway moonwalk roundhouse glide", "fx": ["clones n=3", "tornado color=void > splash"]},
+    "span-slice": {"name": "Span Slice", "feature": "Spans over memory", "icon": "scissors", "script": "crack slide axekick crescentkick cartwheel", "fx": ["grid", "slash n=5 color=white > spikes"]}
   },
   "lines": {
     "enter": ["See sharp. Hit sharper."],

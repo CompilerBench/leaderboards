@@ -5,12 +5,12 @@
   "entrance": "elevator",
   "victory": "bow",
   "moves": {
-    "spiral-staircase": {"name": "Spiral Staircase", "feature": "Tail recursion, checked by the compiler", "icon": "turn", "script": "charge leap hammer|slamdown backflip", "fx": ["tornado color=own", "pillar color=own > shockwave"]},
-    "given-up": {"name": "Given Up", "feature": "Given instances and using clauses", "icon": "box", "script": "whistle hurl", "fx": ["runes text=given color=own", "drop shape=crate size=1.8 > quake + stamp text=using"]},
-    "for-the-win": {"name": "For the Win", "feature": "For comprehensions", "icon": "loop", "script": "flourish flurry hopback", "fx": ["scroll text=yield", "volley shape=arrow n=8 color=own > $boom"]},
-    "case-closed": {"name": "Case Closed", "feature": "Case classes and pattern matching", "icon": "split", "script": "ponder blink hook blinkback", "fx": ["grid color=own", "fork n=5 color=own > shatter"]},
-    "union-rules": {"name": "Union Rules", "feature": "Union and intersection types", "icon": "vector", "script": "crouch leap uppercut hopback", "fx": ["clones n=4", "slash n=3 color=own > stamp text=A|B"]},
-    "inline-skates": {"name": "Inline Skates", "feature": "Inline methods and macros", "icon": "lines", "script": "crack slide axekick hopback", "fx": ["speedlines", "wave color=own > blast"]}
+    "spiral-staircase": {"name": "Spiral Staircase", "feature": "Tail recursion, checked by the compiler", "icon": "turn", "script": "cup leap skyuppercut glide", "fx": ["tornado color=own", "pillar color=own > ripple"]},
+    "given-up": {"name": "Given Up", "feature": "Given instances and using clauses", "icon": "box", "script": "dustoff sunfall bowout", "fx": ["runes text=given color=own", "drop shape=crate size=1.8 > quake + stamp text=using"]},
+    "for-the-win": {"name": "For the Win", "feature": "For comprehensions", "icon": "loop", "script": "shadowbox dash flurry uppercut rollback", "fx": ["scroll text=yield", "volley shape=arrow n=8 color=own > $boom"]},
+    "case-closed": {"name": "Case Closed", "feature": "Case classes and pattern matching", "icon": "split", "script": "ponder sidestep blink hook bash blinkback", "fx": ["grid color=own", "fork n=5 color=own > cage"]},
+    "union-rules": {"name": "Union Rules", "feature": "Union and intersection types", "icon": "vector", "script": "clap dash uppercut roundhouse hopback", "fx": ["clones n=2", "bounce n=3 color=own > stamp text=A|B"]},
+    "inline-skates": {"name": "Inline Skates", "feature": "Inline methods and macros", "icon": "lines", "script": "shuffle slide axekick whirlkick pirouette", "fx": ["speedlines", "wave color=own > freeze"]}
   },
   "lines": {
     "enter": ["Objects in one glove. Functions in the other.", "I took the stairs. You'll take the fall."],

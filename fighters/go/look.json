@@ -5,12 +5,12 @@
   "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["imperative"]},
   "entrance": "strut",
   "moves": {
-    "format-kick": {"name": "Format Kick", "feature": "One format for everybody", "icon": "lines", "script": "flourish dash highkick swaggerback", "fx": ["scroll text=gofmt", "sweep > slash n=3 color=white"]},
-    "build-and-go": {"name": "Build and Go", "feature": "A compiler built to be quick", "icon": "turn", "script": "bounce dash flurry backflip", "fx": ["countdown", "volley n=7 shape=arrow > blast size=.8"]},
-    "straight-to-main": {"name": "Straight to Main", "feature": "Static binaries just start", "icon": "rocket", "script": "crouch slide uppercut backflip", "fx": ["speedlines color=sky", "fireball color=sky > shockwave + bubbles"]},
-    "fan-out": {"name": "Fan Out", "feature": "Goroutines on every core", "icon": "fork", "script": "whistle blink flurry blinkback", "fx": ["clones n=6", "swarm n=70 > fork > $boom"]},
-    "small-stacks": {"name": "Small Stacks", "feature": "Stacks that start small and grow", "icon": "blocks", "script": "crouch leap slamdown hopback", "fx": ["orbit n=5", "press > stamp text=nil"]},
-    "channel-send": {"name": "Channel Send", "feature": "Channels between goroutines", "icon": "target", "script": "levitate push", "fx": ["dark", "laser color=sky size=1.4 > implode"]}
+    "format-kick": {"name": "Format Kick", "feature": "One format for everybody", "icon": "lines", "script": "dustoff dash whirlkick swaggerback", "fx": ["scroll text=gofmt", "sweep > slash n=3 color=white"]},
+    "build-and-go": {"name": "Build and Go", "feature": "A compiler built to be quick", "icon": "turn", "script": "shuffle dash jab jab dropkick springback", "fx": ["countdown", "volley n=7 shape=arrow > blast size=.8"]},
+    "straight-to-main": {"name": "Straight to Main", "feature": "Static binaries just start", "icon": "rocket", "script": "crouch slide skyuppercut glide", "fx": ["speedlines color=sky", "fireball color=sky > ripple + bubbles"]},
+    "fan-out": {"name": "Fan Out", "feature": "Goroutines on every core", "icon": "fork", "script": "beckon flicker bicycle flickerback", "fx": ["clones n=6", "swarm n=70 > fork > shockwave"]},
+    "small-stacks": {"name": "Small Stacks", "feature": "Stacks that start small and grow", "icon": "blocks", "script": "squats leap slamdown bunnyhops", "fx": ["orbit n=5", "press n=3 > stamp text=nil"]},
+    "channel-send": {"name": "Channel Send", "feature": "Channels between goroutines", "icon": "target", "script": "cup telescope", "fx": ["fog color=sky", "laser color=sky size=1.4 > implode"]}
   },
   "lines": {
     "enter": ["I brought a few friends. They're cheap.", "if err != nil, you're next."],

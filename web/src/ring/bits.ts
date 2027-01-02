@@ -71,15 +71,18 @@ export function createAir(scene: Scene) {
         vec3 p=a+(flat_>.5?vec3(q.x,0.,-q.y):vec3(q,0.)); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
     fragmentShader: `varying vec2 v; varying vec4 tint; varying vec3 how; uniform sampler2D page;
       void main(){ float r=length(v),k=how.x,m=0.; vec3 col=tint.rgb;
-        if(k<.5){ m=smoothstep(1.,.25,r); col=mix(col,vec3(1.),smoothstep(.55,0.,r)*.6*how.y); }
+        // Light is richer in colour than paint. Only its core is white.
+        if(how.y>.5) col=max(vec3(0.),mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.7));
+        if(k<.5){ m=smoothstep(1.,.25,r); col=mix(col,vec3(1.),smoothstep(.4,0.,r)*.45*how.y); }
         else if(k<1.5){ m=exp(-r*r*3.2)*smoothstep(1.,.7,r); }
-        else if(k<2.5){ float w=how.z; float e=abs(r-.86); m=smoothstep(w,w*.25,e)+.35*smoothstep(w*2.6,0.,e); col=mix(col,vec3(1.),smoothstep(w*.4,0.,e)*.5*how.y); }
-        else if(k<3.5){ float w=(v.x*.5+.5); m=smoothstep(w,w*.2,abs(v.y))*w; col=mix(col,vec3(1.),smoothstep(.5,0.,abs(v.y))*w*.6); }
+        else if(k<2.5){ float w=how.z; float e=abs(r-.86); m=smoothstep(w,w*.25,e)+.35*smoothstep(w*2.6,0.,e); col=mix(col,vec3(1.),smoothstep(w*.4,0.,e)*.28*how.y); }
+        else if(k<3.5){ float w=(v.x*.5+.5); m=smoothstep(w,w*.2,abs(v.y))*w; col=mix(col,vec3(1.),smoothstep(.4,0.,abs(v.y))*w*.4); }
         else if(k<4.5){ float w=abs(v.y); float ends=smoothstep(1.,.985,abs(v.x)); m=(exp(-w*w*7.)*.75+smoothstep(.34,.2,w))*ends; col=mix(col,vec3(1.4),smoothstep(.32,.12,w)*how.y); }
         else if(k<5.5){ vec2 n=vec2(mod(how.z,${COLS}.),floor(how.z/${COLS}.)); vec2 uv=(n+vec2(v.x*.5+.5,.5-v.y*.5))/vec2(${COLS}.,${ROWS}.); vec4 t=texture2D(page,vec2(uv.x,1.-uv.y)); m=t.a; col*=t.r; }
         else if(k<6.5){ float e=min(1.-v.x*.9-abs(v.y)*1.1,v.x+.75); m=smoothstep(0.,.05,e); col*=.55+.75*smoothstep(-.4,.6,v.y+how.z); }
         else m=1.;
-        m*=tint.a; if(m<.004) discard; gl_FragColor=vec4(col*m,m*(1.-how.y)); }`,
+        m*=tint.a; if(m<.004) discard; // Light adds up, but it also covers a little. So a hundred sparks in one spot are bright, and not just white.
+        gl_FragColor=vec4(col*m,m*(1.-how.y*.62)); }`,
   })
   const cloud = new Mesh(g, material)
   cloud.frustumCulled = false

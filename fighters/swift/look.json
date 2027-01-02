@@ -9,7 +9,7 @@
       "name": "Force Unwrap",
       "feature": "Optionals say when nothing is there",
       "icon": "box",
-      "script": "charge leap hammer backflip",
+      "script": "rattle leap hammer backflip",
       "fx": [
         "orbit shape=box n=3",
         "drop shape=bang size=2 > shatter + stamp text=nil!"
@@ -19,7 +19,7 @@
       "name": "Guard Let",
       "feature": "guard leaves early without a value",
       "icon": "shield",
-      "script": "crouch slide uppercut hopback",
+      "script": "parry slide uppercut swaggerback",
       "fx": [
         "shell shape=shield",
         "cage > stamp text=else"
@@ -29,17 +29,17 @@
       "name": "Copy-on-Write",
       "feature": "Values copied only when they change",
       "icon": "book",
-      "script": "blink flurry blinkback",
+      "script": "lookback flicker jab hook kick blinkback",
       "fx": [
         "clones n=5",
-        "volley shape=book n=7 > $boom"
+        "volley shape=book n=7 > glitch at=them"
       ]
     },
     "reference-count": {
       "name": "Reference Count",
       "feature": "Memory counted, never collected",
       "icon": "count",
-      "script": "levitate pull",
+      "script": "levitate beckon pull",
       "fx": [
         "countdown",
         "orbit shape=heart n=4 > implode"
@@ -49,7 +49,7 @@
       "name": "Actor Out",
       "feature": "Actors keep threads apart",
       "icon": "people",
-      "script": "flourish dash highkick swaggerback",
+      "script": "pirouette dash highkick highkick bowout",
       "fx": [
         "spotlight at=them color=gold",
         "fork n=4 color=own > sweep + fireworks"
@@ -59,10 +59,10 @@
       "name": "Trailing Closure",
       "feature": "The last argument moves outside",
       "icon": "link",
-      "script": "whistle hurl",
+      "script": "wave hurl springback",
       "fx": [
         "scroll text=.map",
-        "boomerang shape=braces size=1.5 > blast + shockwave"
+        "boomerang shape=braces size=1.5 > blast + ripple"
       ]
     }
   },

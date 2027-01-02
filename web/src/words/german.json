@@ -127,6 +127,7 @@
 "hud.life": "{name}: Lebensenergie",
 "special.none": "Keine Tricks",
 "special.bare": "Bloße Fäuste",
+"ultimate": "Ultimate",
 "radar.alt": "Radar mit sechs Werten für {names}. Breiter ist besser.",
 "radar.grade": "{axis}. A ist nah am Besten, E liegt weit zurück.",
 "round.big": "Klarer Sieg!",

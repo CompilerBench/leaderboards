@@ -127,6 +127,7 @@
 "hud.life": "{name}: life left",
 "special.none": "No tricks",
 "special.bare": "Bare hands",
+"ultimate": "Ultimate",
 "radar.alt": "Radar of six stats for {names}. Wider is better.",
 "radar.grade": "{axis}. A is close to the best, E is far behind.",
 "round.big": "Big win!",

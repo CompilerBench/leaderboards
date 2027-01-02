@@ -2,9 +2,11 @@ import { readonly, ref } from 'vue'
 import type { Ref } from 'vue'
 import type { Booth } from '../ring/booth'
 import { ROOT, find } from './files'
+import type { createPaper } from '../page/paper'
+import type { createStorm } from '../page/storm'
 import type { CreateRing, Ring, RingOptions } from '../ring/types'
 
-interface Kit { createRing: CreateRing; createBooth: () => Promise<Booth> }
+interface Kit { createRing: CreateRing; createBooth: () => Promise<Booth>; createStorm: typeof createStorm; createPaper: typeof createPaper }
 let wait: Promise<Kit | null> | null = null
 let can: boolean | null = null
 
@@ -20,7 +22,7 @@ export function canDraw(): boolean {
 /** Fetches everything 3D the first time somebody needs it. Without it, the drawings stay. */
 export function loadKit(): Promise<Kit | null> {
   if (!canDraw()) return Promise.resolve(null)
-  if (import.meta.env.DEV) return (wait ??= Promise.all([import('../ring/ring'), import('../ring/booth')]).then(([a, b]) => ({ ...a, ...b })))
+  if (import.meta.env.DEV) return (wait ??= Promise.all([import('../ring/ring'), import('../ring/booth'), import('../page/storm'), import('../page/paper')]).then(([a, b, c, d]) => ({ ...a, ...b, ...c, ...d })))
   return (wait ??= new Promise((done) => {
     const tag = document.createElement('script')
     tag.src = new URL(find('ring') || 'assets/ring.js', ROOT).href

@@ -242,6 +242,8 @@ export function createBody(scene: Object3D, corner: Corner, fighter: Fighter, si
     chest: (to: Vector3) => to.set(root.position.x, root.position.y + tilt.position.y + 1.05 - build.squat, 0.3),
     color: new Color(own),
     boots: legs.map((l) => l.boot),
+    /** What a blow is thrown with: hands first. */
+    limbs: [...fists, ...legs.map((l) => l.boot)],
     /** Everything that can touch a floor. */
     parts: [core, ...legs.map((l) => l.boot), ...fists],
     drop() {

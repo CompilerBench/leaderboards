@@ -11,8 +11,9 @@
       "name": "Frame Perfect",
       "feature": "Zero-libc native ARM codegen",
       "icon": "bolt",
-      "script": "crouch dash uppercut hopback",
+      "script": "bounce dash jab skyuppercut hopback",
       "fx": [
+        "slowmo",
         "speedlines color=gold",
         "laser color=gold size=1.4 > blast"
       ]
@@ -21,19 +22,20 @@
       "name": "Tail Become",
       "feature": "Constant-stack tail calls via become",
       "icon": "turn",
-      "script": "bounce roll roundhouse glide",
+      "script": "bounce flip roundhouse rollback",
       "fx": [
         "orbit color=own",
-        "boomerang color=own > shockwave"
+        "snake color=own > splash"
       ]
     },
     "glitchless": {
       "name": "Glitchless",
       "feature": "Deterministic partial evaluation pass",
       "icon": "clock",
-      "script": "flourish blink hammer backflip",
+      "script": "vanish flicker hammer uppercut flickerback",
       "fx": [
         "countdown",
+        "glitch",
         "slash color=sky > $boom"
       ]
     },
@@ -41,10 +43,10 @@
       "name": "Self Host",
       "feature": "Pure native bootstrap without LLVM",
       "icon": "rocket",
-      "script": "charge leap slamdown hopback",
+      "script": "knuckles leap slamdown cartwheel",
       "fx": [
         "runes color=gold",
-        "fireball color=fire > pillar color=fire + quake"
+        "fireball color=fire > pillar color=fire + crater"
       ]
     }
   },

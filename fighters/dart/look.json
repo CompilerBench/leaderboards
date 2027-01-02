@@ -7,12 +7,12 @@
   "defeat": "sit",
   "skins": {"aot": {"color": "#00b4ab", "gear": "headband"}},
   "moves": {
-    "null-and-void": {"name": "Null and Void", "feature": "Sound null safety", "icon": "shield", "script": "crouch dash uppercut hopback", "fx": ["shell color=own", "implode color=void > stamp text=null!"]},
-    "bullseye": {"name": "Bullseye", "feature": "One source for phone, web and server", "icon": "target", "script": "ponder hurl", "fx": ["spotlight at=them color=own", "throw shape=arrow size=1.6 > blast + shockwave"]},
-    "hot-reload": {"name": "Hot Reload", "feature": "New code in a running program", "icon": "flame", "script": "blink flurry blinkback", "fx": ["heartbeat color=fire", "glitch > burn"]},
-    "cascade": {"name": "Cascade", "feature": "Two dots, and the calls keep coming", "icon": "loop", "script": "flourish dash kick highkick backflip", "fx": ["runes text=..", "stream color=own > splash + fountain"]},
-    "isolation": {"name": "Isolation", "feature": "Isolates share no memory", "icon": "cube", "script": "levitate push", "fx": ["dark", "cage > press > $boom"]},
-    "exhaustive": {"name": "Exhaustive", "feature": "A switch that covers every case", "icon": "split", "script": "whistle leap axekick hopback", "fx": ["grid color=own", "slash n=5 color=own > stamp text=switch"]}
+    "null-and-void": {"name": "Null and Void", "feature": "Sound null safety", "icon": "shield", "script": "matrix dash uppercut hopback", "fx": ["shell color=own", "implode color=void > stamp text=null!"]},
+    "bullseye": {"name": "Bullseye", "feature": "One source for phone, web and server", "icon": "target", "script": "lookback aim hurl", "fx": ["spotlight at=them color=own", "throw shape=arrow size=1.6 > blast + ripple"]},
+    "hot-reload": {"name": "Hot Reload", "feature": "New code in a running program", "icon": "flame", "script": "kickdust flicker flurry blinkback", "fx": ["heartbeat color=fire", "glitch > burn"]},
+    "cascade": {"name": "Cascade", "feature": "Two dots, and the calls keep coming", "icon": "loop", "script": "dash jab kick highkick flipkick backflip", "fx": ["runes text=..", "stream color=own > splash + fountain"]},
+    "isolation": {"name": "Isolation", "feature": "Isolates share no memory", "icon": "cube", "script": "levitate clap push", "fx": ["fog", "cage > press > shockwave"]},
+    "exhaustive": {"name": "Exhaustive", "feature": "A switch that covers every case", "icon": "split", "script": "whistle leap axekick sweepkick hook cartwheel", "fx": ["grid color=own", "slash n=5 color=own > stamp text=switch"]}
   },
   "lines": {
     "enter": ["Straight to the point.", "Late? I'm initialized. Are you?"],

@@ -7,15 +7,15 @@ import { BARE, ENTRANCES, STOPS } from '../motion/moves'
 import { createShow } from '../motion/particles'
 import type { Show, Spot } from '../motion/particles'
 import { tempo } from '../motion/puppet'
-import { direct, outlines, perform } from '../motion/show'
+import { direct, flair, outlines, perform } from '../motion/show'
 import type { Cue, Room } from '../motion/show'
-import { arrive, guard, impact } from '../motion/spectacle'
+import { arrive, guard, impact, tap } from '../motion/spectacle'
 import type { useRing } from './useRing'
 import type { Arena } from './useArena'
 import { CUT_MS } from './useBout'
 
 /** Points the lights and the camera at whatever the fighters are doing. */
-export function useCamera(arena: Arena, cam: Ref<HTMLElement | undefined>, canvas: Ref<HTMLCanvasElement | undefined>, ring: Pick<ReturnType<typeof useRing>, 'hit' | 'focus' | 'show' | 'result'>) {
+export function useCamera(arena: Arena, cam: Ref<HTMLElement | undefined>, canvas: Ref<HTMLCanvasElement | undefined>, ring: Pick<ReturnType<typeof useRing>, 'hit' | 'focus' | 'show' | 'result' | 'moved' | 'ripple'>) {
   const { bout, play, data, picks, entrances, walks, colors } = arena
   let flat: (Show & { resize(): void }) | null = null
   /** In 3D when there is a 3D stage, otherwise on the flat canvas. */
@@ -54,14 +54,26 @@ export function useCamera(arena: Arena, cam: Ref<HTMLElement | undefined>, canva
   function room(show: Show, n: Corner): Room {
     return {
       ...show, wide: cam.value?.offsetWidth ?? 800, tall: cam.value?.offsetHeight ?? 500,
-      shake: (power, ms) => { for (let at = 0; at < (ms ?? 1); at += 320) show.after(at, () => shake(power * 0.8, chest(n ? 0 : 1))) },
+      shake: (power, ms) => { for (let at = 0; at < (ms ?? 1); at += 320) show.after(at, () => shake(power * (bout.finale.value ? 0.2 : 0.8), chest(n ? 0 : 1))) },
       slow(ms, speed) {
         tempo.speed = speed
         window.clearTimeout(slow)
         slow = window.setTimeout(() => { tempo.speed = 1 }, ms)
       },
       outline: outlines(data, picks[n]),
+      body() {
+        const [home, by] = [chest(n), ring.moved(n)]
+        return { x: home.x + by.x, y: home.y - by.y * scale() }
+      },
+      ripple: ring.ripple,
     }
+  }
+  /** The instant a big one lands, everything holds still. Slow motion that is already on goes first. */
+  function hold(power: number) {
+    if (power < 0.6 || tempo.speed < 1) return
+    tempo.speed = 0.04
+    window.clearTimeout(slow)
+    slow = window.setTimeout(() => { tempo.speed = 1 }, 50 + power * 60)
   }
   const scale = () => Math.min(1.15, (box(0)?.offsetWidth ?? 214) / 214)
   const blow = (on: Corner, power: number) => {
@@ -107,8 +119,11 @@ export function useCamera(arena: Arena, cam: Ref<HTMLElement | undefined>, canva
           guard(stage, { x: b.to.x - 60 * b.way, y: b.to.y }, how, b.way)
           return STOPS.includes(how) ? shake(0.12, b.to) : undefined
         }
-        impact(stage, b)
-        shake(b.power, b.to)
+        if (b.power < 0.3) tap(stage, b)
+        else impact(stage, b)
+        // When the whole page lights up, the camera stays calm.
+        shake(bout.finale.value ? b.power * 0.25 : b.power, b.to)
+        if (final) hold(r.power)
       })
     }
   }, { flush: 'post' })
@@ -178,7 +193,7 @@ export function useCamera(arena: Arena, cam: Ref<HTMLElement | undefined>, canva
       if (!calm()) ring.focus(n)
       const { move, clip } = h
       show.after(wait - 180, () => ring.focus(null))
-      show.after(wait, () => perform(room(show, n), direct((move?.move ?? BARE).fx, data.effects.combos, specialLands(clip), clip.ms), strike(n ? 0 : 1, 1)))
+      show.after(wait, () => perform(room(show, n), [...flair(clip), ...direct((move?.move ?? BARE).fx, data.effects.combos, specialLands(clip), clip.ms)], strike(n ? 0 : 1, 1)))
     }
     if (h.kind === 'over' && h.winner !== null && h.ko) {
       const winner = h.winner

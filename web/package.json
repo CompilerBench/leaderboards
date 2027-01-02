@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "vite build && vite build --mode early && vite build --mode ring && vite build --mode sound && vite build --mode colours",
     "typecheck": "vue-tsc --noEmit",
-    "lint": "oxlint --deny-warnings src tests music",
+    "lint": "oxlint --deny-warnings src tests music review",
     "test": "vitest run",
     "pictures": "node pictures.mjs",
     "music": "node music/studio.mjs",

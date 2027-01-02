@@ -10,6 +10,7 @@ import { record, take } from '../src/audio/instruments'
 import { layer, LAYERS } from '../src/audio/radar'
 import { BOX, spells } from '../src/audio/spells'
 import type { Sound } from '../src/audio/spells'
+import { ULTIMATES } from '../src/motion/ultimate'
 import { EFFECTS, direct } from '../src/motion/show'
 import type { EffectName } from '../src/motion/show'
 import { clash, GROUPS } from '../src/motion/moves'
@@ -45,6 +46,7 @@ describe('songs', () => {
 })
 
 const effects = Object.keys(EFFECTS) as EffectName[]
+const ultimates = ['omen', ...ULTIMATES].map((n) => `ult-${n}` as Sound)
 /** What a sound is like: how loud each part of the range is, from start to end. Loudness itself does not count. */
 function print(name: Sound): number[] {
   const x = record(name, BOX[name], 0)
@@ -64,8 +66,9 @@ function print(name: Sound): number[] {
 
 describe('tunes and effects', () => {
   test('no two effects sound alike', () => {
-    const prints = effects.map((n) => print(`fx-${n}`))
-    const near = effects.flatMap((a, i) => effects.slice(i + 1).map((b, j) => ({ pair: `${a} and ${b}`, far: Math.hypot(...prints[i]!.map((v, k) => v - prints[i + 1 + j]![k]!)) }))).toSorted((a, b) => a.far - b.far)
+    const names: string[] = [...effects, ...ultimates]
+    const prints = [...effects.map((n) => print(`fx-${n}`)), ...ultimates.map(print)]
+    const near = names.flatMap((a, i) => names.slice(i + 1).map((b, j) => ({ pair: `${a} and ${b}`, far: Math.hypot(...prints[i]!.map((v, k) => v - prints[i + 1 + j]![k]!)) }))).toSorted((a, b) => a.far - b.far)
     if (process.env.PRINTS) console.log(near.slice(0, 12))
     expect(near[0]!.far, near[0]!.pair).toBeGreaterThan(0.2)
   })
@@ -113,7 +116,7 @@ describe('tunes and effects', () => {
     }
   })
   test('every effect makes a clean sound', () => {
-    for (const [name, midi] of [...NEEDED, ...effects.map((n): [Sound, number] => [`fx-${n}`, 0])]) {
+    for (const [name, midi] of [...NEEDED, ...effects.map((n): [Sound, number] => [`fx-${n}`, 0]), ...ultimates.map((n): [Sound, number] => [n, 0])]) {
       const x = record(name, BOX[name], take(BOX[name], midi))
       const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
       expect(top, name).toBeGreaterThan(0.3)
