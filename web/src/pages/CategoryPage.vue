@@ -41,8 +41,7 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
     <template v-if="!group">
       <header class="title"><h1 tabindex="-1">{{ t('cat.title') }}</h1><p>{{ t('cat.pitch') }}</p></header>
       <section v-for="g in groups" :key="g.question">
-        <h2 class="shelf-title">{{ t(`cat.${g.question}` as Token) }}</h2>
-        <p class="about">{{ t(`cat.${g.question}.about` as Token) }}</p>
+        <h2 class="shelf-title">{{ t(`cat.${g.question}` as Token) }} <small>{{ t(`cat.${g.question}.about` as Token) }}</small></h2>
         <ul class="corners">
           <li v-for="c in g.cards" :key="c.tag" :style="{ '--c': c.champion?.color }"><a :href="link('category', c.tag)">
             <span class="name"><b>{{ t(`tag.${c.tag}` as Token) }}</b><i :title="t('cat.size', { n: count(c.size) })">{{ count(c.size) }}</i></span>
@@ -82,6 +81,12 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
 </template>
 
 <style>
+.category .shelf-title small {
+  color: var(--muted);
+  font: 500 .95rem/1.3 var(--body);
+  text-transform: none;
+}
+
 .corners {
   list-style: none;
   margin: 0;
@@ -196,6 +201,14 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
 }
 
 @media (max-width:42rem) {
+  .category .shelf-title {
+    gap: .5rem;
+  }
+
+  .category .shelf-title small {
+    font-size: .84rem;
+  }
+
   .category h1 {
     font-size: min(2.6rem, calc((100vw - 1.6rem) / var(--long, 1) * 1.34));
   }
