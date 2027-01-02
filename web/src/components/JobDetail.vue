@@ -132,7 +132,7 @@ watch([reading, named, () => props.job], async () => {
     <div class="source" :style="{ '--c': author.color }">
       <p><LogoMark :key="author.id" :fighter="author" :data-face="null" /><b :key="author.id">{{ author.name }}</b><span v-if="source" :key="source.path" class="file">{{ source.path }} · {{ t('page.job.lines', { n: lines }) }}</span>
         <a v-if="link" class="hub" :href="link" target="_blank" rel="noopener" :aria-label="t('page.job.github', { name: author.name })" :title="t('page.job.github', { name: author.name })"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="OCTOCAT" /></svg></a></p>
-      <pre v-if="source" ref="code" tabindex="0" :aria-label="t('page.job.read', { name: author.name })"><code><template v-for="([as, text], n) in painted" :key="n"><template v-if="!text.trim()">{{ text }}</template><span v-else :class="as || undefined">{{ text }}</span></template></code></pre>
+      <pre v-if="source" ref="code" tabindex="0" :aria-label="t('page.job.read', { name: author.name })"><code><template v-for="([as, text], n) in painted" :key="n"><template v-if="!text.trim()">{{ text }}</template><span v-else :data-as="as || undefined">{{ text }}</span></template></code></pre>
       <p v-else-if="ready" class="none">{{ t('page.job.shared', { name: author.name }) }}</p>
       <div ref="ghosts" class="ghosts" aria-hidden="true" />
       <div class="steps">
@@ -453,36 +453,37 @@ watch([reading, named, () => props.job], async () => {
   outline-offset: -2px;
 }
 
-.job .note {
+/* Not classes: the rest of the site has a .call and a .text of its own. */
+.job [data-as=note] {
   color: #857f99;
   font-style: italic;
 }
 
-.job .text {
+.job [data-as=text] {
   color: #b4dc8f;
 }
 
-.job .number {
+.job [data-as=number] {
   color: #ffb37a;
 }
 
-.job .word {
+.job [data-as=word] {
   color: #c4a5ff;
 }
 
-.job .kind {
+.job [data-as=kind] {
   color: #7fd4f5;
 }
 
-.job .call {
+.job [data-as=call] {
   color: #f7dc8c;
 }
 
-.job .fixed {
+.job [data-as=fixed] {
   color: #ff9dbd;
 }
 
-.job .sign {
+.job [data-as=sign] {
   color: #a2a5c6;
 }
 
