@@ -120,12 +120,12 @@ def game(measured):
         home = f"fighter/{f['id']}/"
         for ident in dict.fromkeys((f["id"], *(s["id"] for s in f["skins"]))):
             # A skin has an address of its own, and it is the same page with that skin on.
-            add(f"fighter/{ident}/", f["name"], pitch(f, data), card(f, data), kind=share.GAME, card=f"fight/{ident}/?card", home=home)
+            add(f"fighter/{ident}/", f["name"], pitch(f, data), card(f, data), kind=share.GAME, card=f"fight/{ident}/?card", home=home, star=(f["id"], f["name"]))
     # Who fights is part of the address too. Search engines only need the arena itself.
     fight = {"kind": share.GAME, "home": ""}
     bell = "Six rounds, and every hit is a measured number. Who goes down?"
     for a in data["fighters"]:
-        add(f"fight/{a['id']}/", words["title.fight"].format(one=a["name"], two="?"), f"{a['name']} is in the ring and takes on anybody. {bell}", NO_SCRIPT, card=f"fight/{a['id']}/?card", **fight)
+        add(f"fight/{a['id']}/", words["title.fight"].format(one=a["name"], two="?"), f"{a['name']} is in the ring and takes on anybody. {bell}", NO_SCRIPT, card=f"fight/{a['id']}/?card", star=(a["id"], a["name"]), **fight)
         for b in data["fighters"]:
             if a is not b:
                 path = f"fight/{a['id']}-vs-{b['id']}/"

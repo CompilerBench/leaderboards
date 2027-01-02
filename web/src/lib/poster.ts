@@ -17,8 +17,8 @@ import { TONGUES } from './tongues'
 const [W, H] = [1200, 630]
 /** Twice as fine, because every site makes pictures smaller. */
 const FINE = 2
-const BODY = '"Chakra Petch", "Avenir Next", "Segoe UI", system-ui, sans-serif'
-const FACES = [`italic 900 40px ${SHOUT}`, `800 20px ${SHOUT}`, `500 16px ${BODY}`, `700 16px ${BODY}`]
+export const BODY = '"Chakra Petch", "Avenir Next", "Segoe UI", system-ui, sans-serif'
+export const FACES = [`italic 900 40px ${SHOUT}`, `800 20px ${SHOUT}`, `500 16px ${BODY}`, `700 16px ${BODY}`]
 const [INK, SOFT, GOLD] = ['#fff', '#cfcad8', '#ffd977']
 /** Where the moves begin, and the margin on the left and right. */
 const [SHELF, EDGE] = [442, 32]
@@ -54,24 +54,24 @@ export function wrap(c: Pick<CanvasRenderingContext2D, 'measureText'>, text: str
 }
 
 /** Sets the font as big as asked, or smaller when the text is too long. */
-function fit(c: CanvasRenderingContext2D, text: string, width: number, size: number, font: (size: number) => string) {
+export function fit(c: CanvasRenderingContext2D, text: string, width: number, size: number, font: (size: number) => string) {
   c.font = font(size)
   const wide = c.measureText(text).width
   if (wide > width) c.font = font(Math.floor(size * width / wide))
 }
 
 /** One line about a model of the photo studio: how big, and what to take. */
-async function shoot(make: (booth: NonNullable<Awaited<ReturnType<typeof loadBooth>>>) => { draw(to: HTMLCanvasElement): void; drop(): void }, w: number, h: number) {
+export async function shoot(make: (booth: NonNullable<Awaited<ReturnType<typeof loadBooth>>>) => { draw(to: HTMLCanvasElement): void; drop(): void }, w: number, h: number, fine = FINE) {
   const booth = await loadBooth()
   if (!booth) return null
-  const shot = Object.assign(document.createElement('canvas'), { width: Math.round(w * FINE), height: Math.round(h * FINE) })
+  const shot = Object.assign(document.createElement('canvas'), { width: Math.round(w * fine), height: Math.round(h * fine) })
   const model = make(booth)
   model.draw(shot)
   model.drop()
   return shot
 }
 
-function logo(c: CanvasRenderingContext2D, f: Fighter, x: number, y: number, size: number) {
+export function logo(c: CanvasRenderingContext2D, f: Fighter, x: number, y: number, size: number) {
   const { tile, ink } = markPaint(f)
   c.save()
   c.translate(x, y)

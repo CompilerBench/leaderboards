@@ -21,6 +21,7 @@ const sides = [-1, 1]
 const emblem = ({ logo }: Fighter, size: number, depth: number): BufferGeometry =>
   logo ? solid(logo.path, { scale: size / 24, depth, bevel: size * 0.012, curve: 12, even: true }).translate(-size / 2, size / 2, depth / 2) : slab(size, size, size * 0.22, depth, 0.05)
 function swap(mesh: Mesh, g: BufferGeometry) {
+  mesh.visible = true // there was nothing to show before
   mesh.geometry.dispose()
   mesh.geometry = g
 }
@@ -167,6 +168,7 @@ export function holograms(): Show {
       fragmentShader: 'varying vec3 n,e; varying float y; uniform vec3 tint; uniform float t; void main(){ float rim=pow(1.-abs(dot(n,e)),1.5); float line=.72+.28*sin(y*46.-t*7.); vec3 c=(mix(tint,vec3(1.),.1)*.26+tint*rim*1.25)*line; gl_FragColor=vec4(c*(.93+.07*sin(t*37.)),1.); }',
     })
     const logo = new Mesh<BufferGeometry, ShaderMaterial>(new BoxGeometry(), light)
+    logo.visible = false
     const hold = new Group()
     hold.position.set(s * 3.6, 2.95, -11.8)
     const cone = new Mesh(new ConeGeometry(1.5, 3.2, 36, 1, true).rotateX(Math.PI), new MeshBasicMaterial({ transparent: true, opacity: 0.09, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false }))
@@ -204,6 +206,7 @@ export function iceStatues(): Show {
   const all = sides.map((s) => {
     const ice = cel({ color: '#a9e4f7', flatShading: true, haze: 0.08 })
     const logo = new Mesh<BufferGeometry, MeshLambertMaterial>(new BoxGeometry(), ice)
+    logo.visible = false
     const hold = new Group()
     hold.position.set(s * 3.6, 2.7, -11.6)
     hold.rotation.y = -s * 0.32
@@ -251,6 +254,7 @@ export function rounds(): Show {
   const all = sides.map((s) => {
     const glow = new MeshBasicMaterial({ fog: false })
     const logo = new Mesh<BufferGeometry, MeshBasicMaterial>(new BoxGeometry(), glow)
+    logo.visible = false
     logo.position.z = 0.3
     const disc = new Mesh(new CylinderGeometry(1.5, 1.5, 0.42, 26).rotateX(Math.PI / 2), bark)
     const face = new Mesh(new CircleGeometry(1.34, 32), wood)

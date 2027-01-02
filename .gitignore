@@ -14,6 +14,7 @@ __pycache__/
 /docs/rankings/
 /docs/rules/
 /docs/results/
+/docs/images/fighters/
 /docs/data/numbers.json
 # CI resolves package versions when it measures and records them there.
 /fighters/*/build/

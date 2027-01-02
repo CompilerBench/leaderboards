@@ -63,14 +63,13 @@ export const CAST = {
     snare: () => [drum(0.4, 0.1, 0.4, `${FUNK}/SS_Kit05_Snare_1.aif`, `${FUNK}/SS_Kit05_Snare_2.aif`)],
   },
   jungle: {
-    kick: () => [drum(0.75, 0, 0.03, `${LIVE}/SS_Kit04_Kick_1.aif`, `${LIVE}/SS_Kit04_Kick_2.aif`), model(0.3)],
-    snare: () => [drum(0.66, 0.05, 0.14, `${LIVE}/SS_Kit04_Snare_1.aif`, `${LIVE}/SS_Kit04_Snare_2.aif`)],
-    hat: () => [drum(0.17, 0.3, 0.04, `${LIVE}/SS_Kit04_Closed_Hat_1.aif`, `${LIVE}/SS_Kit04_Closed_Hat_2.aif`)],
-    ride: () => [drum(0.2, -0.3, 0.08, `${LIVE}/SS_Kit04_Ride.aif`)],
-    shime: () => [drum(0.42, 0.4, 0.15, `${LIVE}/SS_Kit04_Conga_Mid.aif`, `${LIVE}/SS_Kit04_Conga_Low.aif`, `${LIVE}/SS_Kit04_Conga_Mid.aif`)],
-    tom: () => [drum(0.5, -0.2, 0.2, `${LIVE}/SS_Kit04_Tom_Hi.aif`, `${LIVE}/SS_Kit04_Tom_Mid.aif`, `${LIVE}/SS_Kit04_Tom_Low.aif`)],
-    slap: () => [player('02 Bass/02 Electric Bass/Fingerstyle Electric Bass', 0.62, 0, 0.02), model(0.5)],
-    strings,
-    crash,
+    // Real skins, slowed down until they are as big as a man.
+    huehuetl: () => [{ ...drum(1.15, -0.05, 0.3, `${LIVE}/SS_Kit04_Tom_Low.aif`), rate: 0.6 }, model(0.5)],
+    tom: () => [{ ...drum(0.6, -0.35, 0.3, `${LIVE}/SS_Kit04_Tom_Mid.aif`, `${LIVE}/SS_Kit04_Tom_Low.aif`), rate: 0.78 }],
+    slap: () => [{ ...drum(0.7, 0.4, 0.25, `${LIVE}/SS_Kit04_Conga_Mid.aif`, `${LIVE}/SS_Kit04_Conga_Low.aif`, `${FUNK}/SS_Kit05_Conga_Mid.aif`), rate: 0.8 }],
+    rattle: () => [drum(0.3, -0.4, 0.2, `${LIVE}/SS_Kit04_Maraca.aif`, `${FUNK}/SS_Kit05_Maraca.aif`), model()],
+    marimba: () => [model(1.3)],
+    chant: () => [{ kind: 'voices', dir: `${VOICES}/Sustain/Tom Sustain/Solo Tom Ahh`, copies: 7, gain: 0.34, send: 0.35 }, model(0.5)],
+    hum: () => [{ kind: 'voices', dir: `${VOICES}/Sustain/Tom Sustain/Solo Tom Oh`, copies: 4, gain: 0.15, send: 0.9 }, model(0.4)],
   },
 }

@@ -215,7 +215,7 @@ function perform(song, players) {
         })
       } else if (part.kind === 'drum') {
         const file = part.files[Math.round(note.at) % part.files.length]
-        lay(mix, sound(file), { at: note.start, gain: part.gain * note.vel, pan: part.pan, send: part.send, tap, rate: 0.995 + rnd() * 0.01 })
+        lay(mix, sound(file), { at: note.start, gain: part.gain * note.vel, pan: part.pan, send: part.send, tap, rate: (part.rate ?? 1) * (0.995 + rnd() * 0.01) })
       } else {
         const near = singers(part.dir).toSorted((a, b) => Math.abs(a.midi - note.midi) - Math.abs(b.midi - note.midi))
         for (let v = 0; v < part.copies; v++) {

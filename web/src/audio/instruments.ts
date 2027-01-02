@@ -89,14 +89,6 @@ export const BAND = {
   vibes: { gain: 0.4, pan: 0.15, send: 0.35, make: (f) => finish(shape(modes(f, 2.6, [[1, 1, 2.6], [4, 0.3, 0.9], [10, 0.12, 0.2]]), (t) => 0.82 + 0.18 * Math.cos(6.283 * 5.4 * t))) },
   celesta: { gain: 0.3, pan: 0.3, send: 0.5, make: (f) => finish(modes(f, 1.8, [[1, 1, 1.7], [3.01, 0.3, 0.6], [6.3, 0.18, 0.2], [9.1, 0.08, 0.08]])) },
   marimba: { gain: 0.5, pan: -0.2, send: 0.25, make: (f, r) => finish(mix(modes(f, 1.1, [[1, 1, 0.9], [3.93, 0.3, 0.16], [9.3, 0.12, 0.05]]), shape(filter(noise(0.02, r), 'low', 1800), strike(0.012)), 0.35)) },
-  // A synth from a 16-bit console: two thin waves, and it starts to shake when a note stays.
-  lead: { gain: 0.3, pan: 0.06, send: 0.3, release: 0.08, make: (f) => {
-    let phase = 0
-    return finish(shape(filter(draw(2.4, (t) => {
-      phase += 6.283 * f * (1 - 0.03 * Math.exp(-t * 40) + 0.008 * Math.min(1, Math.max(0, t - 0.22) * 4) * Math.sin(6.283 * 5.8 * t)) / RATE
-      return Math.tanh(3.5 * (Math.sin(phase) + 0.45)) + 0.5 * Math.tanh(2 * Math.sin(phase * 1.004 + 0.6)) + 0.22 * Math.sin(2 * phase)
-    }), 'low', 4600), hold(0.006, 0.7)))
-  } },
   // Seven saws, none of them quite in tune. One would be a buzz, seven are a wall.
   saw: { gain: 0.3, send: 0.3, release: 0.07, make: (f, r) => finish(shape(filter(mix(section(f, 1.6, r, { players: 7, detune: 17, vibrato: 0, late: 0 }), section(f * 2, 1.6, r, { players: 4, detune: 13, vibrato: 0, late: 0 }), 0.3), 'high', f * 0.8), hold(0.004, 0.75))) },
   bell: { gain: 0.34, pan: -0.25, send: 0.6, make: (f) => finish(modes(f, 4, BELL)) },

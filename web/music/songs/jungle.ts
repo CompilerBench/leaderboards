@@ -1,67 +1,79 @@
-import { chord, hits, hot, line, midi, up } from '../score'
+import { chord, hits, hot, line, midi } from '../score'
 import type { Note, Song } from '../score'
 import { TRACKS } from '../../src/audio/tracks'
 
 /**
- * An action stage in the rain: a bass that runs on sixteenths, toms from all sides and a lead that sings over it.
- * B minor with a raised sixth (G sharp) in the E chords. That one note makes it a jungle and not a castle.
+ * Night at the temple, and the forest is louder than the people. There are no chords: one low note holds everything.
+ * Skin drums, a log drum and rattles carry it, clay whistles repeat a few notes close together, and the men answer.
+ * Keep it away from slow flute tunes, five-note scales and gongs: that is the dojo.
  */
-const ROOTS = ['B1', 'B1', 'E2', 'E2', 'G1', 'A1', 'B1', 'B1']
-const CLIFF = ['G1', 'A1', 'B1', 'B1', 'G1', 'A1', 'E2', 'B1']
-const CHORDS: Record<string, string> = { B1: 'F#3 B3 D4', E2: 'G#3 B3 E4', G1: 'G3 B3 D4', A1: 'A3 C#4 E4' }
-const HUNT = [
-  'F#5:6 E5:2 D5:4 B4:4', 'A4:2 B4:2 D5:4 E5:8', 'G#5:6 F#5:2 E5:4 B4:4', 'E5:2 F#5:2 G#5:4 B5:8',
-  'B5:6 A5:2 G5:4 D5:4', 'C#6:6 B5:2 A5:4 E5:4', 'B5:12 A5:2 F#5:2', 'E5:4 D5:4 B4:8',
+/** h and l are the two tongues of the log. */
+const LOG = ['l:2 h:1 h:2 l:1 h:3 l:1 h:2', 'l:2 h:1 h:2 l:1 h:1 h:2 l:3']
+/** Short riffs in a narrow space, as on a clay flute with four holes. */
+const WHISTLE = [
+  'D5:1 D5:1 F5:1 E5:3 D5:1 D5:1 F5:1 E5:3', 'D5:1 D5:1 F5:1 E5:1 F5:1 E5:1 D5:6',
+  'D5:1 D5:1 F5:1 E5:3 A5:3 F5:1 E5:2', 'E5:.5 F5:.5 E5:.5 F5:.5 E5:1 C5:3 D5:6',
 ]
-const LEAP = [
-  'D6:6 B5:2 G5:4 B5:4', 'C#6:6 A5:2 E5:4 A5:4', 'B5:4 .:2 F#5:2 B5:4 D6:4', 'C#6:4 B5:4 F#5:8',
-  'D6:6 B5:2 G5:4 D6:4', 'E6:6 C#6:2 A5:4 E6:4', 'E6:4 D6:4 B5:4 G#5:4', 'F#5:2 A5:2 B5:12',
-]
-const CALLS = ['.:16', '.:8 F#5:1 A5:1 B5:6', '.:16', '.:8 B5:1 G#5:1 E5:6', '.:16', '.:8 E5:1 A5:1 C#6:6', '.:16', 'D5:2 E5:2 F#5:4 .:8']
-const RIFF = ['r:2 r:1 r:1 o:2 r:1 r:1 f:2 r:1 r:1 s:2 o:2', 'r:2 r:1 r:1 o:2 r:2 s:1 s:1 f:2 r:1 f:1 s:1 o:1']
+const CHANT = ['D3:2 D3:1 F3:3 D3:3 .:3', '.:12', 'D3:2 E3:1 F3:3 E3:2 D3:1 .:3', 'C3:3 C3:3 D3:3 .:3']
+const LOST = ['.:12', '.:3 A4:5 F4:4', 'E4:9 .:3', '.:12', '.:3 A4:3 B4:2 A4:4', 'F4:5 E4:7', '.:12', 'D4:9 .:3']
 
-const run = (root: number, n: number, vel: number): Note[] => line('slap', RIFF[n % 2]!, vel, 0, { r: root, o: root + 12, f: root + 7, s: root + 10 })
-function drums(n: number): Note[] {
-  const fill = n % 8 === 7
+const both = (text: string, vel: number): Note[] => [...line('ocarina', text, vel), ...line('ocarina2', text, vel * 0.8)]
+/** The low note, and its fifth. */
+const drone = (root: string, vel: number): Note[] => [
+  ...chord('mist', [midi(root), midi(root) + 7], 'x', 11.9, vel), ...hits('sub', 'x', vel * 0.5, midi(root)).map((n) => ({ ...n, len: 11 })),
+]
+/** Everything that lives here. It never stops, and nobody in it keeps time. */
+function forest(n: number, vel: number): Note[] {
+  const now = (every: number, from: number) => n % every === from
   return [
-    ...hits('kick', n % 2 ? 'X..x..X..xX.....' : 'X..x..X...X..x..'), ...hits('snare', fill ? '....X..oX.X.XXXX' : '....X..o.o..X...'),
-    ...hits('tom', fill ? '..xx..xx.x.x....' : n % 2 ? '..x..x.x..x..xxx' : '..x..x....x..x..', 0.95), ...hits('shime', n % 2 ? 'x.oxo.x.oxo.x.ox' : 'x.oxo.xox.oxo.xo', 0.75),
-    ...hits('shaker', 'xoxoxoxoxoxoxoxo', 0.7), ...(n % 8 === 0 ? hits('crash', 'X') : []),
-    ...hot(hits('hat', 'x.x.x.x.x.x.x.x.')), ...hot(hits('kick', '..x.........x...', 0.7)),
+    ...(n % 2 ? hits('cicada2', 'X', vel, n) : hits('cicada', 'X', vel, n)), ...(n % 2 ? [] : hits('stream', 'X', vel, n)),
+    ...(now(4, 1) ? hits('piha', '....X.......', vel, n) : []), ...(now(7, 3) ? hits('piha', '.......x....', vel * 0.6, n + 1) : []),
+    ...(now(5, 2) ? hits('parrot', '..X....x....', vel, n) : []), ...(now(3, 0) ? hits('frog', '.....X...x..', vel, n) : []), ...(now(5, 4) ? hits('frog', '.X......x...', vel * 0.7, n + 1) : []),
+    ...(now(6, 5) ? hits('bird', '..x.....X...', vel, n) : []), ...(now(16, 0) ? hits('howler', '...X........', vel, n) : []), ...(now(16, 9) ? hits('howler', '.x..........', vel * 0.7, n) : []),
   ]
 }
-/** Wood in the dark: low marimbas that go round in threes against the four of the drums. */
-function wood(name: string, n: number, vel: number): Note[] {
-  const notes = CHORDS[name]!.split(' ').map(midi)
-  return Array.from({ length: 16 }, (_, at) => at).filter((at) => (at + (n % 3)) % 3 !== 2).map((at): Note => ({ at, inst: 'marimba', midi: notes[(at + n) % 3]!, len: 1, vel: vel * (at % 4 ? 0.65 : 1) }))
+/** Force goes from 1, one drummer and a rattle, to 3, the whole square. */
+function drums(n: number, force: number, root: string): Note[] {
+  const odd = n % 2
+  const last = n % 4 === 3
+  return [
+    ...hits('huehuetl', force < 2 ? 'X.....x.....' : last ? 'X..X.xX.xXxX' : odd ? 'X..x.xX..x.x' : 'X..x..X.xx..', 0.62 + force * 0.12),
+    ...hits('udu', odd ? '...x....x.x.' : '....x.x....x', 0.75),
+    ...hits('rattle', force < 2 ? 'X..x..X..x..' : 'XoxXoxXoxXox', 0.45 + force * 0.16),
+    ...line('log', LOG[odd]!, 0.4 + force * 0.14, 0, { l: midi(root) + 12, h: midi(root) + 19 }),
+    ...(force >= 2 ? hits('slap', odd ? '..x..x.xx..x' : '..x.xx..x.xx', 0.75) : []),
+    ...(force >= 3 ? hits('tom', last ? 'x.xx.xXxXXXX' : 'x.x..xx.x..x', 0.85) : []),
+  ]
 }
-const sing = (text: string, vel: number): Note[] => [...line('lead', text, vel), ...line('lead', text, vel * 0.3).map((x) => ({ ...x, at: x.at + 3 })).filter((x) => x.at < 16)]
+/** When a bout is on, the big drums on the steps of the temple join. */
+const war = (n: number): Note[] => hot([
+  ...hits('huehuetl', n % 4 === 3 ? 'X.XX.XX.XXXX' : n % 2 ? 'X.xX..X.xX.x' : 'X.xX.xX..X.x', 0.9), ...hits('tom', n % 2 ? 'x.xx.xx.xx.x' : 'x..x.xx..x.x', 0.7),
+  ...(n % 2 ? hits('huh', '......X..X..', 0.6) : []),
+])
 
 export const jungle: Song = {
   ...TRACKS[4], swing: 0,
-  room: { secs: 2.1, bright: 0.4 },
+  room: { secs: 2.6, bright: 0.36 },
   bar(n) {
     const i = n % 8
-    const low = ROOTS[i]!, high = CLIFF[i]!
-    const power = (name: string): Note[] => [...chord('chug', [midi(name) + 12], 'X.xxX.xxX.xxX.xx', 0.8, 0.7), ...line('guitar', `${name}:8 ${name}:8`, 0.6)]
-    if (n < 8) return [
-      ...drums(n), ...run(midi(low), n, 0.95), ...wood(low, n, 0.55), ...sing(HUNT[i]!, 0.9), ...hot(power(low)),
+    const part = Math.floor(n / 8)
+    const root = part % 2 && n % 4 === 3 ? 'C2' : 'D2'
+    // The forest, and somebody in it with a drum.
+    if (part === 0) return [...forest(n, 1), ...drone(root, 0.5), ...drums(n, 1, root), ...(i > 3 ? both(WHISTLE[n % 4]!, 0.6) : []), ...war(n)]
+    // The ritual begins. Whistles ask, the men answer.
+    if (part === 1) return [
+      ...forest(n, 0.7), ...drone(root, 0.6), ...drums(n, 2, root), ...both(WHISTLE[n % 4]!, 0.85),
+      ...(i > 3 ? line('chant', CHANT[n % 4]!, 0.8) : hits('huh', n % 2 ? '......X..X..' : '............', 0.5)), ...war(n),
     ]
-    if (n < 16 || n >= 32) return [
-      ...drums(n), ...run(midi(high), n, 1), ...wood(high, n, 0.4), ...sing(LEAP[i]!, 1), ...chord('strings', CHORDS[high]!.split(' ').map((x) => midi(x) + 12), 'x', 15.5, 0.55),
-      ...(n >= 32 ? up(line('lead', LEAP[i]!, 0.4), -12) : []), ...hot(power(high)),
+    // Behind the temple. The drums are far off and something is breathing.
+    if (part === 2) return [
+      ...forest(n, 1), ...drone(root, 0.9), ...chord('hum', [midi('D3'), midi('A3')], 'x', 11.9, 0.6), ...hits('huehuetl', i > 5 ? 'X..X..X.xXxX' : 'X..x........', 0.6 + i * 0.05),
+      ...hits('rattle', 'X.....x.....', 0.5), ...hits('udu', n % 2 ? '......x...x.' : '....x.......', 0.7), ...line('ocarina', LOST[i]!, 0.6), ...(i === 7 ? hits('rise', '........x', 0.5) : []), ...war(n),
     ]
-    // Something moves in the undergrowth. Only bass, toms and wood, and a bird that answers.
-    if (n < 24) return [
-      ...drums(n), ...run(midi(low), n, 1), ...wood(low, n, 0.8), ...line('flute', CALLS[i]!, 0.7), ...(i > 3 ? chord('strings', CHORDS[low]!.split(' ').map(midi), 'x', 15.5, 0.5) : []),
-      ...hot(chord('chug', [midi(low) + 12], 'X..X..X...X..X..', 0.9, 0.8)),
-    ]
-    // Under the waterfall. Then the toms come closer.
+    // Everybody, all at once.
     return [
-      ...(i % 4 ? [] : hits('crickets', 'x.......x.......', 0.35)), ...chord('strings', CHORDS[high]!.split(' ').map(midi), 'x', 15.8, 0.65), ...hits('sub', 'x', 0.5, midi(high) + 12).map((x) => ({ ...x, len: 14 })),
-      ...wood(high, n, 0.35 + i * 0.05), ...(i < 4 ? line('flute', ['F#5:10 E5:2 D5:4', 'E5:16', 'D5:6 F#5:6 B5:4', 'A5:12 .:4'][i]!, 0.75) : sing(HUNT[i]!, 0.55)),
-      ...hits('tom', i < 2 ? 'x.....x.........' : i < 6 ? 'x..x..x...x..x..' : 'x.xxx.xxx.xxxxxx', 0.5 + i * 0.06), ...(i > 3 ? run(midi(high), n, 0.35 + i * 0.07) : []),
-      ...(i === 7 ? [...hits('snare', 'x...x...x.x.XXXX', 0.8), ...hits('rise', '........X')] : []),
+      ...forest(n, 0.7), ...drone(root, 0.7), ...drums(n, 3, root), ...both(WHISTLE[n % 4]!, 1), ...line('chant', CHANT[n % 4]!, 1),
+      ...line('marimba', 'D4:1 A3:1 D4:1 F4:1 D4:1 A3:1 D4:1 E4:1 D4:1 A3:1 C4:1 A3:1', 0.55), ...hits('huh', n % 2 ? '......X..X..' : '.........x..', 0.6), ...war(n),
     ]
   },
 }

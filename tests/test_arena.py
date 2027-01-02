@@ -539,7 +539,7 @@ class PageTests(unittest.TestCase):
     @built
     def test_a_shared_link_has_a_preview(self):
         """Other sites read these tags, and they need whole addresses. A fork previews its own page."""
-        with mock.patch.dict("os.environ", {"GITHUB_REPOSITORY": "SomeBody/leaderboards"}):
+        with mock.patch.dict("os.environ", {"GITHUB_REPOSITORY": "SomeBody/leaderboards"}), mock.patch.object(share, "FIGHTER", "images/nobody/{}-{}.jpg"):
             pages = {path.removesuffix("index.html"): html for path, html in page.site(MEASURED).items() if path.endswith(".html")}
         site = "https://somebody.github.io/leaderboards/"
         homes = {path: "" for path in pages if path.startswith("fight/")} | {f"fighter/{ident}/": f"fighter/{card['lang']}/" for ident, card in bench.load().items()}
@@ -563,6 +563,20 @@ class PageTests(unittest.TestCase):
         self.assertIn(f'<meta name="twitter:player" content="{site}?card">', pages[""])
         self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust/?card">', pages["fighter/rust/"])
         self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust-vs-go/?card">', pages["fight/rust-vs-go/"])
+
+    def test_a_language_is_shared_with_its_own_picture(self):
+        """web/pictures.mjs takes them. Until it did, the picture of the game has to do."""
+        self.assertEqual((share.WIDE, share.SQUARE, share.PICTURE), share.pictures())
+        with mock.patch.object(share, "FIGHTER", "images/nobody/{}-{}.jpg"):
+            self.assertEqual((share.WIDE, share.SQUARE, share.PICTURE), share.pictures("rust", "Rust"))
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(bench, "ROOT", Path(folder)):
+            (Path(folder) / "docs/images/fighters").mkdir(parents=True)
+            for shape in ("wide", "square"):
+                (Path(folder) / f"docs/images/fighters/rust-{shape}.jpg").touch()
+            wide, square, said = share.pictures("rust", "Rust")
+            self.assertEqual(("images/fighters/rust-wide.jpg", "images/fighters/rust-square.jpg"), (wide, square))
+            self.assertIn("Rust", said)
+            self.assertIn(f'content="{share.address()}{square}"', share.tags("Rust", "", kind="player", star=("rust", "Rust")))
 
     def test_the_preview_pictures_have_the_size_the_tags_promise(self):
         for name, size in ((share.WIDE, (1200, 630)), (share.SQUARE, (800, 800))):

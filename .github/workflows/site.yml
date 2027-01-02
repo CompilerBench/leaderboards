@@ -22,7 +22,7 @@ jobs:
       (github.event.workflow_run.event != 'pull_request' &&
       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     outputs:
       sha: ${{ steps.code.outputs.sha }}
     steps:
@@ -33,10 +33,19 @@ jobs:
       - id: code
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/site
+      - name: A picture of every language, for links that are shared
+        # Without them, links show the picture of the whole game. That is no reason to hold back the numbers.
+        continue-on-error: true
+        timeout-minutes: 12
+        run: pnpm pictures
+        working-directory: web
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: assets
-          path: docs/assets
+          path: |
+            docs/assets
+            docs/images/fighters
+            docs/images/preview.jpg
           retention-days: 1
   publish:
     # On its own, so that no package from npm ever runs next to a token that may write.
@@ -58,7 +67,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: assets
-          path: docs/assets
+          path: docs
       - name: Take the newest numbers of every language that fit this code
         id: numbers
         run: |
@@ -80,6 +89,7 @@ jobs:
           cp -R docs/assets docs/audio docs/index.html docs/404.html docs/rankings docs/rules docs/fighter docs/fight "$site/"
           cp docs/results/index.html "$site/results/"
           cp docs/images/preview.jpg docs/images/card.jpg "$site/images/"
+          if [ -d docs/images/fighters ]; then cp -R docs/images/fighters "$site/images/"; fi
           cp docs/data/numbers.json "$site/data/"
           touch "$site/.nojekyll"
           cd "$site"; git add -A

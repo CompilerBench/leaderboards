@@ -12,6 +12,7 @@
     "typecheck": "vue-tsc --noEmit",
     "lint": "oxlint --deny-warnings src tests music",
     "test": "vitest run",
+    "pictures": "node pictures.mjs",
     "music": "node music/studio.mjs",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run test"
   },
