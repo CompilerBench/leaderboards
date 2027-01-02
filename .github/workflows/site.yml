@@ -23,6 +23,9 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
     outputs:
       sha: ${{ steps.code.outputs.sha }}
     steps:
@@ -32,6 +35,15 @@ jobs:
           persist-credentials: false
       - id: code
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: The newest numbers, because the pictures show grades
+        # Publishing picks them again. What this job makes of them is only for the pictures.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          .github/numbers.sh "$RUNNER_TEMP/old"
+          python3 arena.py show "$RUNNER_TEMP"/old/*.json --page "$RUNNER_TEMP/old/page.json" --out docs/data/numbers.json
       - uses: ./.github/actions/site
       - name: A picture of every language, for links that are shared
         # Without them, links show the picture of the whole game. That is no reason to hold back the numbers.

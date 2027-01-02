@@ -24,7 +24,7 @@ void start().then(() => {
     Object.assign(window, { CompilerBenchPictures: {
       all: raw.fighters.map((f) => f.id).toSorted((a, b) => home(a) - home(b) || a.localeCompare(b)),
       shapes: Object.keys(SHAPES),
-      take: async (lang: string, shape: Shape) => (await billboard(find(data, lang)!, shape)).toDataURL('image/jpeg', 0.86),
+      take: async (lang: string, shape: Shape) => (await billboard(data, find(data, lang)!, shape)).toDataURL('image/jpeg', 0.86),
     } })
     return
   }

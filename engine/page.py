@@ -120,7 +120,7 @@ def game(measured):
         home = f"fighter/{f['id']}/"
         for ident in dict.fromkeys((f["id"], *(s["id"] for s in f["skins"]))):
             # A skin has an address of its own, and it is the same page with that skin on.
-            add(f"fighter/{ident}/", f["name"], pitch(f, data), card(f, data), kind=share.GAME, card=f"fight/{ident}/?card", home=home, star=(f["id"], f["name"]))
+            add(f"fighter/{ident}/", f["name"], pitch(f, data), card(f, data), home=home, star=(f["id"], f["name"], any("loads" in s for s in f["skins"])))
     # Who fights is part of the address too. Search engines only need the arena itself.
     fight = {"kind": share.GAME, "home": ""}
     bell = "Six rounds, and every hit is a measured number. Who goes down?"

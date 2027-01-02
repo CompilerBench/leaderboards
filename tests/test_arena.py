@@ -548,7 +548,7 @@ class PageTests(unittest.TestCase):
             tags = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', html))
             if path == "404.html":
                 continue
-            game = not path or path.startswith(("fighter/", "fight/"))
+            game = not path or path.startswith("fight/")  # a language's own page shows the language
             self.assertEqual(site + path, tags["og:url"])
             # Every skin is the same page as its language, so search engines only list that one.
             self.assertIn(f'<link rel="canonical" href="{site}{homes.get(path, path)}">', html)
@@ -561,7 +561,7 @@ class PageTests(unittest.TestCase):
             said.setdefault(tags["og:title"], set()).add(homes.get(path, path))
         self.assertEqual({len(paths) for paths in said.values()}, {1}, "two pages have the same title")
         self.assertIn(f'<meta name="twitter:player" content="{site}?card">', pages[""])
-        self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust/?card">', pages["fighter/rust/"])
+        self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust/?card">', pages["fight/rust/"])
         self.assertIn(f'<meta name="twitter:player" content="{site}fight/rust-vs-go/?card">', pages["fight/rust-vs-go/"])
 
     def test_a_language_is_shared_with_its_own_picture(self):
@@ -576,6 +576,9 @@ class PageTests(unittest.TestCase):
             wide, square, said = share.pictures("rust", "Rust")
             self.assertEqual(("images/fighters/rust-wide.jpg", "images/fighters/rust-square.jpg"), (wide, square))
             self.assertIn("Rust", said)
+            self.assertNotIn("grades", said)
+            self.assertIn("grades", share.pictures("rust", "Rust", True)[2])
+            self.assertIn(f'name="twitter:image" content="{share.address()}{wide}"', share.tags("Rust", "", star=("rust", "Rust", True)))
             self.assertIn(f'content="{share.address()}{square}"', share.tags("Rust", "", kind="player", star=("rust", "Rust")))
 
     def test_the_preview_pictures_have_the_size_the_tags_promise(self):

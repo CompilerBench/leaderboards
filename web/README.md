@@ -124,8 +124,9 @@ stats from `english.json`.
 - Every address is a real file, such as `docs/fighter/rust/index.html`, so a page can be loaded, shared and previewed
   by its own address. Links between them don't load a page. Write them with `link()`, and never ask for a file
   relative to the page: start at `ROOT` in `src/lib/files.ts`.
-- A shared link to a language shows that language. `pictures.mjs` has Chrome take the pictures from `src/lib/billboard.ts`
-  when CI builds the site, so nobody draws one for a new language. They stay out of git.
+- A shared link to a language shows that language: its fighter, its radar and its grades. `pictures.mjs` has Chrome take the
+  pictures from `src/lib/billboard.ts` when CI builds the site, so nobody draws one for a new language. They stay out of git.
+  Only `/` and `/fight/` links play the game inside a post on X.
 - Two languages in the ring have an address too: `/fight/rust-vs-go/`, or `/fight/rust/` against anybody. Two skins,
   such as `/fight/c-gcc-vs-c-clang/`, have no file, so GitHub Pages answers with `404.html`, which draws them all the same.
 - Opened from disk, a page may not change its path, so there the address stays behind a `#`. Old links with one still work.

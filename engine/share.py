@@ -11,10 +11,11 @@ GAME = "player"
 # The X account the card is credited to, as `@name`. Empty: no credit.
 ACCOUNT = ""
 SIDE = 480  # X gives a player a box of this shape
-# The pictures show the real game and no number, so new numbers never make them wrong.
+# These two show the real game and no number, so new numbers never make them wrong.
 # preview.jpg is wide, for every site. card.jpg is what X shows until somebody presses play.
 WIDE, SQUARE = "images/preview.jpg", "images/card.jpg"
 # web/pictures.mjs takes two pictures of every language when the site is built. Without them, its links show the pictures above.
+# The wide one has its radar and its grades, so it is taken again with every new number. Sites may keep an old copy.
 FIGHTER = "images/fighters/{}-{}.jpg"
 PICTURE = "Two cubes with boxing gloves in a ring at night, trading insults: Rust in red and Go in blue. Above them: CompilerBench. Programming languages fight it out. Every hit is a measured number."
 
@@ -25,16 +26,17 @@ def address():
     return f"https://{owner.lower()}.github.io/{name}/"
 
 
-def pictures(lang=None, name=None):
-    """(wide, square, what is on them) for a language, or for the whole game."""
+def pictures(lang=None, name=None, rated=False):
+    """(wide, square, what is on them) for a language, or for the whole game. `rated`: say that the wide one shows its grades."""
     wide, square = (FIGHTER.format(lang, shape) for shape in ("wide", "square"))
     if lang and all((roster.bench.ROOT / "docs" / p).exists() for p in (wide, square)):
-        return wide, square, f"The {name} fighter: a cube with boxing gloves and the {name} logo, alone in the ring. Next to it: {name}. Think yours hits harder?"
+        beside = f"{name}, and a radar chart with its six grades" if rated else name
+        return wide, square, f"The {name} fighter: a cube with boxing gloves and the {name} logo, alone in the ring. Next to it: {beside}. Think yours hits harder?"
     return WIDE, SQUARE, PICTURE
 
 
 def tags(title, about, page="", kind="summary_large_image", type="website", card="?card", home=None, star=(None, None)):
-    """Open Graph for most sites, and X's own for X. `card` is the page a player opens. `home` is the page this one is another view of. `star` is the language it is about: its id and its name."""
+    """Open Graph for most sites, and X's own for X. `card` is the page a player opens. `home` is the page this one is another view of. `star` is the language it is about: its id, its name and whether it has numbers."""
     site = address()
     wide, square, picture = pictures(*star)
     named = {"description": about, "twitter:card": kind, "twitter:title": title, "twitter:description": about,
