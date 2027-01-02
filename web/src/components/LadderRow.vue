@@ -33,10 +33,18 @@ const gap = computed(() => (props.axis === null || !props.best || props.best ===
 .rungs {
   position: relative;
   list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
+  align-content: start;
   gap: .4rem;
+  max-height: max(20rem, 66dvh);
+
+  /* Room for the glow of a row, and for the step it takes to the side. */
+  margin: 0 -1.2rem;
+  padding: .4rem 1.2rem 2.4rem;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--teal) 60%, transparent) transparent;
+  mask: linear-gradient(#000 calc(100% - 2.6rem), transparent);
 }
 
 .rung a {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 import BeltCard from '../components/BeltCard.vue'
 import LadderRow from '../components/LadderRow.vue'
 import LogoMark from '../components/LogoMark.vue'
@@ -23,6 +24,10 @@ const real = computed(() => standings(data, at.value))
 const cheapest = computed(() => find(data, data.bonus.holder ?? ''))
 const MAPS = ['expressiveness', 'dev-loop', 'memory', 'disk'] as const
 const maps = computed(() => MAPS.filter((id) => data.best[data.axes.findIndex((a) => a.id === id)] !== null))
+
+/** The ladder scrolls by itself, so the maps are never far down. Another ladder starts at its top. */
+const ladder = ref<ComponentPublicInstance>()
+watch(at, () => { (ladder.value?.$el as HTMLElement | undefined)?.scrollTo(0, 0) })
 
 /** Second, first, third: the way a podium stands. */
 const podium = computed(() => [1, 0, 2].filter((n) => data.ladder[n]).map((n) => ({ n, rank: data.ladder[n]!, fighter: find(data, data.ladder[n]!.skin)! })))
@@ -60,7 +65,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
     <h2 class="shelf-title">{{ axis ? t(`axis.${axis.id}`) : t('rank.ladder') }}<a v-if="axis" class="chip" href="#/rankings">{{ t('rank.back') }}</a></h2>
     <p class="about" :key="belt">{{ axis ? t(`axis.${axis.id}.about`) : t('rank.about') }}</p>
-    <TransitionGroup tag="ol" name="rungs" class="rungs">
+    <TransitionGroup ref="ladder" tag="ol" name="rungs" class="rungs">
       <LadderRow v-for="r in real.list" :key="r.fighter.lang" v-bind="r" :axis="at" :best="real.best" />
     </TransitionGroup>
     <p v-if="!real.list.length" class="about">{{ t('rank.empty') }}</p>

@@ -406,6 +406,15 @@ test('the rankings always stand beside the ring, for all six stats or one', asyn
   expect(text('.ranks .by')).toBe(english['axis.dev-loop'])
 })
 
+test('another ladder starts at its top', async () => {
+  open()
+  await visit('#/rankings')
+  expect(all('.rungs .rung')).toHaveLength(raw.ladder.length)
+  $('.rungs').scrollTop = 500
+  await visit(`#/rankings/${raw.axes[2]!.id}`)
+  expect($('.rungs').scrollTop).toBe(0)
+})
+
 test('whoever lost can be played by hand, and the ladder does not care', async () => {
   // First against last: the first two can draw, and then nobody lost.
   open(published(), `?p1=${one}&p2=${raw.ladder.at(-1)!.id}`)
