@@ -72,7 +72,7 @@ export function typical(data: ArenaData, tag: string, axis: number): { load: num
   const parts = all[0]!.map((_, n) => mean(all.map((p) => p[n]!)))
   const units = new Set(data.axes[axis]!.parts.map((p) => p.unit))
   return {
-    load: parts.reduce((sum, v) => sum + Math.log(v), 0) / parts.length, 
+    load: parts.reduce((sum, v) => sum + Math.log(v), 0) / parts.length,
     // Three parts of different kinds don't fit in a few characters, and the first alone could contradict the order.
     says: units.size > 1 && parts.length > 2 ? '' : inShort(data, parts, axis),
     full: data.axes[axis]!.parts.map((p, n) => `${t(`part.${p.id}` as Token)}: ${shown(parts[n]!, p.unit)}`).join('\n'),
