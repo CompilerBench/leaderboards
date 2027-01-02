@@ -218,6 +218,8 @@
 "cat.size": "Sprachen: {n}",
 "cat.leads": "{name} führt",
 "cat.alone": "{name}, ohne Gegner",
+"cat.random": "Zufallskampf",
+"cat.random.about": "Zwei Kämpfer aus dieser Kategorie, ausgelost",
 "cat.about": "Sortiert nach der Gesamtwertung aus allen Kämpfen. Jede Sprache tritt in ihrem besten Skin an, der hierher gehört.",
 "cat.back": "Alle Kategorien",
 "cat.seed": "#{n} von {total}",

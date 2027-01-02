@@ -218,6 +218,8 @@
 "cat.size": "Langages : {n}",
 "cat.leads": "{name} mène",
 "cat.alone": "{name}, sans rival",
+"cat.random": "Combat au hasard",
+"cat.random.about": "Deux combattants de cette catégorie, tirés au sort",
 "cat.about": "Classé au score général, celui de tous les combats. Chaque langage vient dans son meilleur skin qui a sa place ici.",
 "cat.back": "Toutes les catégories",
 "cat.seed": "#{n} sur {total}",

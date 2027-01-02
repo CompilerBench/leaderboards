@@ -218,6 +218,8 @@
 "cat.size": "语言数：{n}",
 "cat.leads": "{name} 领先",
 "cat.alone": "{name}，没有对手",
+"cat.random": "随机对战",
+"cat.random.about": "从这一类里抽两位上场",
 "cat.about": "按所有比赛的总分排名。每门语言都穿上符合这一类的最强皮肤出场。",
 "cat.back": "全部分类",
 "cat.seed": "#{n}，共 {total}",

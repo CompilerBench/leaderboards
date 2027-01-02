@@ -218,6 +218,8 @@
 "cat.size": "언어 수: {n}",
 "cat.leads": "선두 {name}",
 "cat.alone": "{name}, 적수 없음",
+"cat.random": "무작위 대결",
+"cat.random.about": "이 카테고리에서 제비로 뽑은 두 선수",
 "cat.about": "모든 경기를 합친 종합 점수 순이다. 언어마다 여기에 맞는 가장 강한 스킨으로 나온다.",
 "cat.back": "모든 카테고리",
 "cat.seed": "{total} 중 #{n}",

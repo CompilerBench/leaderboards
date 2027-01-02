@@ -218,6 +218,8 @@
 "cat.size": "言語数：{n}",
 "cat.leads": "首位は{name}",
 "cat.alone": "{name}、敵なし",
+"cat.random": "ランダム対戦",
+"cat.random.about": "このカテゴリーから抽選で二人",
 "cat.about": "全試合の総合スコア順。どの言語も、ここに当てはまる中で一番強いスキンで出る。",
 "cat.back": "すべてのカテゴリー",
 "cat.seed": "{total}中 #{n}",

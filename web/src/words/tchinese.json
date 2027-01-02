@@ -218,6 +218,8 @@
 "cat.size": "語言數：{n}",
 "cat.leads": "{name} 領先",
 "cat.alone": "{name}，沒有對手",
+"cat.random": "隨機對戰",
+"cat.random.about": "從這一類裡抽兩位上場",
 "cat.about": "依所有比賽的總分排名。每個語言都穿上符合這一類的最強造型出場。",
 "cat.back": "全部分類",
 "cat.seed": "#{n}，共 {total}",

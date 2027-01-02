@@ -3,14 +3,14 @@ import { computed, ref, watch } from 'vue'
 import LadderRow from '../components/LadderRow.vue'
 import LogoMark from '../components/LogoMark.vue'
 import { useArena } from '../composables/useArena'
-import { link } from '../lib/address'
+import { link, visit } from '../lib/address'
 import { categories, league, members, slug } from '../lib/arena'
 import { count, t } from '../lib/words'
 import type { Token } from '../lib/words'
 
 /** All categories, or the ladder of one. An `id` nobody has shows them all. */
 const props = defineProps<{ id: string }>()
-const { data } = useArena()
+const { data, seat, eager } = useArena()
 const groups = categories(data).map(({ question, tags }) => ({ question, cards: tags.map((tag) => {
   const all = members(data, tag)
   const ranked = league(data, [tag]).list.map((r) => r.fighter)
@@ -25,6 +25,14 @@ const longest = computed(() => Math.max(...t(`tag.${props.id}` as Token).split(/
 const at = ref<number | null>(null)
 watch(() => props.id, () => { at.value = null })
 const board = computed(() => league(data, [props.id], at.value))
+/** Two of them, drawn by lot, in the skins that belong here. They go straight into the ring. */
+function draw() {
+  const hat = league(data, [props.id]).list.map((r) => r.fighter)
+  const [one, two] = [0, 1].map(() => hat.splice(Math.floor(Math.random() * hat.length), 1)[0]!)
+  seat(one!, two!)
+  eager.value = true
+  visit(link('arena'))
+}
 const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
 </script>
 
@@ -45,7 +53,9 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
     </template>
 
     <template v-else>
-      <header class="title"><h1 tabindex="-1" :style="{ '--long': longest }">{{ t(`tag.${id}` as Token) }}</h1><p>{{ t(`tag.${id}.about` as Token) }}</p></header>
+      <header class="title"><h1 tabindex="-1" :style="{ '--long': longest }">{{ t(`tag.${id}` as Token) }}</h1><p>{{ t(`tag.${id}.about` as Token) }}</p>
+        <button v-if="board.list.length > 1" type="button" class="go lot" data-punch :title="t('cat.random.about')" @click="draw()"><span>{{ t('cat.random') }}</span></button>
+      </header>
       <nav class="kin" :aria-label="t(`cat.${group.question}` as Token)">
         <a class="chip all" :href="link('category')"><b aria-hidden="true">‹</b>{{ t('cat.back') }}</a>
         <span>{{ t(`cat.${group.question}.short` as Token) }}</span>
@@ -187,6 +197,21 @@ const waiting = computed(() => members(data, props.id).filter((f) => !f.loads))
 @media (max-width:42rem) {
   .category h1 {
     font-size: min(2.6rem, calc((100vw - 1.6rem) / var(--long, 1) * 1.34));
+  }
+}
+
+.category .title {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+@media (max-width:42rem) {
+  .category .title {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lot {
+    justify-self: start;
+    margin: .3rem 0 .6rem;
   }
 }
 

@@ -100,6 +100,23 @@ test('a language says what it is, and each tag leads to its category', async () 
   expect(all('.kinds a').map((a) => a.getAttribute('href'))).toEqual(f.skin.tags.map((t) => `/category/${t}/`))
 })
 
+test('a random fight takes two different languages from the category, in the skins it lists', async () => {
+  const names = new Set(league(data, [tag]).list.map((r) => r.fighter.name))
+  for (let n = 0; n < 3; n++) {
+    await open(`/category/${tag}/`)
+    $('.lot')!.click()
+    await settle()
+    expect(window.location.pathname).toMatch(/^\/fight\/|^\/$/)
+    const [one, two] = document.title.split(' | ')[0]!.split(' vs ')
+    expect(one).not.toBe(two)
+    expect([...names]).toEqual(expect.arrayContaining([one, two]))
+  }
+  // Nobody fights alone.
+  const lonely = categories(data).flatMap((c) => c.tags).find((t) => league(data, [t]).list.length === 1)!
+  await open(`/category/${lonely}/`)
+  expect($('.lot')).toBeNull()
+})
+
 test('from category to category only the ladder changes', () => {
   const [list, one, two] = ['', 'llvm', 'jvm'].map((id) => ({ page: 'category' as const, id }))
   expect([moveBetween(data, one!, two!), moveBetween(data, list!, one!), moveBetween(data, one!, list!)]).toEqual(['sort', 'climb', 'flip'])

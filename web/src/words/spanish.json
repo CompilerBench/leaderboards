@@ -218,6 +218,8 @@
 "cat.size": "Lenguajes: {n}",
 "cat.leads": "{name} manda",
 "cat.alone": "{name}, sin rival",
+"cat.random": "Pelea al azar",
+"cat.random.about": "Dos luchadores de esta categoría, a sorteo",
 "cat.about": "Ordenado por la puntuación general, la de todos los combates. Cada lenguaje viene con su mejor skin que encaja aquí.",
 "cat.back": "Todas las categorías",
 "cat.seed": "#{n} de {total}",

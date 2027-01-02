@@ -218,6 +218,8 @@
 "cat.size": "Linguagens: {n}",
 "cat.leads": "{name} lidera",
 "cat.alone": "{name}, sem rival",
+"cat.random": "Luta aleatória",
+"cat.random.about": "Dois lutadores desta categoria, sorteados",
 "cat.about": "Ordenado pela pontuação geral, a de todas as lutas. Cada linguagem vem com a melhor skin que se encaixa aqui.",
 "cat.back": "Todas as categorias",
 "cat.seed": "#{n} de {total}",

@@ -218,6 +218,8 @@
 "cat.size": "Languages: {n}",
 "cat.leads": "{name} leads",
 "cat.alone": "{name}, unopposed",
+"cat.random": "Random fight",
+"cat.random.about": "Two fighters from this category, drawn by lot",
 "cat.about": "Ranked by overall score, the one from all fights. Every language comes in its best skin that belongs here.",
 "cat.back": "All categories",
 "cat.seed": "#{n} of {total}",
