@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useArena } from '../composables/useArena'
-import { STAGES } from '../composables/useTheme'
+import { STAGES } from '../lib/places'
 import { called, place, shelf } from '../lib/arena'
 import { duel } from '../lib/stills'
 import type { Fighter } from '../lib/types'

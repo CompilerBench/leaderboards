@@ -92,6 +92,18 @@ test('the page opens with two measured languages at random, and a link decides f
   expect(names()).toEqual([two, one].map((id) => raw.fighters.find((f) => f.id === id)!.name))
 })
 
+test('Random moves the fight to another stage, and the next visit does not remember it', async () => {
+  open()
+  const stage = () => $('.stages [aria-pressed=true]').dataset.stage
+  for (let n = 0; n < 8; n++) {
+    const was = stage()
+    await click('.random')
+    expect(stage()).not.toBe(was)
+    expect(document.documentElement.dataset.stage).toBe(stage())
+  }
+  expect(window.localStorage.getItem('stage')).toBeNull()
+})
+
 test('two skins of one language can fight, and go by the names of the skins', async () => {
   const [a, b] = twins.skins as [RawSkin, RawSkin, ...RawSkin[]]
   open(published(), `?p1=${a.id}&p2=${b.id}`)

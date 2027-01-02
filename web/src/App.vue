@@ -18,7 +18,7 @@ import RulesPage from './pages/RulesPage.vue'
 const props = defineProps<{ raw: RawData }>()
 const arena = createArena(props.raw)
 provide(ArenaKey, arena)
-const { stage, pick } = useTheme()
+const { stage, pick, roam } = useTheme()
 const { route } = createRoute(arena.data)
 const menu = ref(false)
 const sound = useSound(arena, stage)
@@ -36,7 +36,7 @@ watch(fighter, (f) => { if (f) sound.meet(f) })
       <RankingsPage v-if="route.page === 'rankings'" :belt="route.belt" />
       <RulesPage v-else-if="route.page === 'rules'" />
       <FighterPage v-else-if="fighter" :key="fighter.lang" :fighter="fighter" :stage="stage" @move="(lands, cues) => sound.demo(fighter!, lands, cues)" @radar="sound.radar" />
-      <ArenaPage v-else :stage="stage" @stage="pick" />
+      <ArenaPage v-else :stage="stage" @stage="pick" @random="roam" />
     </main>
     <ToastNote />
   </div>
