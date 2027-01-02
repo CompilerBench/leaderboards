@@ -1,0 +1,46 @@
+import std.io
+import kit
+
+pub fn run_files(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    let path = "chore.txt"
+    region r {
+        var sb = StrBuf.with_cap(r, n * 8 + 16)
+        for _i in 0..n {
+            dice.word(mut sb)
+            sb.push_byte(10)
+        }
+        let wr = sys_open_write(path)
+        if !is_ok(wr) {
+            return 0
+        }
+        let wfd = unwrap_or(wr, -1)
+        let _w = sys_write_fd(wfd, sbuf_as_str(ref sb))
+        sys_close(wfd)
+
+        let rr = sys_open_read(path)
+        if !is_ok(rr) {
+            let _rm = sys_unlink(path)
+            return 0
+        }
+        let rfd = unwrap_or(rr, -1)
+        var line = StrBuf.with_cap(r, 32)
+        var total: i64 = 0
+        while true {
+            line.clear()
+            let rd = read_line_fd(rfd, mut line)
+            if !is_ok(rd) {
+                break
+            }
+            let cnt = unwrap_or(rd, 0)
+            if cnt == 0 {
+                break
+            }
+            let s = sbuf_as_str(ref line)
+            total = (total * 31 + fnv_str(s)) & 4294967295
+        }
+        sys_close(rfd)
+        let _rm = sys_unlink(path)
+        return total
+    }
+}

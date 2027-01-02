@@ -1,0 +1,9 @@
+import ../src/squeeze
+
+@test
+fn test_squeeze() -> i64 {
+    if run_squeeze(1, 200) != 0x49bb9b88 { return 1 }
+    if run_squeeze(9, 200) != 0x5bc7375a { return 2 }
+    if run_squeeze(2026, 200) != 0x42df79ba { return 3 }
+    return 0
+}

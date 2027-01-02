@@ -1,0 +1,187 @@
+import kit
+
+fn rotr32(x: i64, n: i64) -> i64 {
+    let v = x & 4294967295
+    return ((v >> n) | (v << (32 - n))) & 4294967295
+}
+
+fn sha256_compress(h: mut Vec[i64], k: ref Vec[i64], block: ref Vec[u8], off: i64, w: mut Vec[i64]) {
+    for i in 0..16 {
+        let j = off + i * 4
+        let v = ((block[j] as i64) << 24)
+            | ((block[j + 1] as i64) << 16)
+            | ((block[j + 2] as i64) << 8)
+            | (block[j + 3] as i64)
+        w[i] = v
+    }
+    for i in 16..64 {
+        let wm15 = w[i - 15]
+        let wm2 = w[i - 2]
+        let s0 = rotr32(wm15, 7) ^ rotr32(wm15, 18) ^ (wm15 >> 3)
+        let s1 = rotr32(wm2, 17) ^ rotr32(wm2, 19) ^ (wm2 >> 10)
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & 4294967295
+    }
+    var a = h[0]
+    var b = h[1]
+    var c = h[2]
+    var d = h[3]
+    var e = h[4]
+    var f = h[5]
+    var g = h[6]
+    var hh = h[7]
+    for i in 0..64 {
+        let s1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25)
+        let ch = (e & f) ^ (((e ^ 4294967295) & 4294967295) & g)
+        let t1 = (hh + s1 + ch + k[i] + w[i]) & 4294967295
+        let s0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22)
+        let maj = (a & b) ^ (a & c) ^ (b & c)
+        let t2 = (s0 + maj) & 4294967295
+        hh = g
+        g = f
+        f = e
+        e = (d + t1) & 4294967295
+        d = c
+        c = b
+        b = a
+        a = (t1 + t2) & 4294967295
+    }
+    h[0] = (h[0] + a) & 4294967295
+    h[1] = (h[1] + b) & 4294967295
+    h[2] = (h[2] + c) & 4294967295
+    h[3] = (h[3] + d) & 4294967295
+    h[4] = (h[4] + e) & 4294967295
+    h[5] = (h[5] + f) & 4294967295
+    h[6] = (h[6] + g) & 4294967295
+    h[7] = (h[7] + hh) & 4294967295
+}
+
+fn sha256_bytes(msg: mut Vec[u8], k: ref Vec[i64], out: mut Vec[u8]) {
+    let orig_len = msg.len()
+    let bit_len = orig_len * 8
+    msg.push(128 as u8)
+    while (msg.len() % 64) != 56 {
+        msg.push(0 as u8)
+    }
+    for i in 0..8 {
+        let shift = (7 - i) * 8
+        msg.push(((bit_len >> shift) & 255) as u8)
+    }
+    region r {
+        var h = Vec[i64].with_cap(r, 8)
+        h.push(1779033703)
+        h.push(3144134277)
+        h.push(1013904242)
+        h.push(2773480762)
+        h.push(1359893119)
+        h.push(2600822924)
+        h.push(528734635)
+        h.push(1541459225)
+        var w = Vec[i64].with_cap(r, 64)
+        for _i in 0..64 {
+            w.push(0)
+        }
+        var off: i64 = 0
+        let total = msg.len()
+        while off < total {
+            sha256_compress(mut h, k, ref msg, off, mut w)
+            off += 64
+        }
+        out.clear()
+        for i in 0..8 {
+            let v = h[i]
+            out.push(((v >> 24) & 255) as u8)
+            out.push(((v >> 16) & 255) as u8)
+            out.push(((v >> 8) & 255) as u8)
+            out.push((v & 255) as u8)
+        }
+    }
+}
+
+pub fn run_digest(seed: i64, n: i64, rounds: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var k = Vec[i64].with_cap(r, 64)
+        k.push(1116352408)
+        k.push(1899447441)
+        k.push(3049323471)
+        k.push(3921009573)
+        k.push(961987163)
+        k.push(1508970993)
+        k.push(2453635748)
+        k.push(2870763221)
+        k.push(3624381080)
+        k.push(310598401)
+        k.push(607225278)
+        k.push(1426881987)
+        k.push(1925078388)
+        k.push(2162078206)
+        k.push(2614888103)
+        k.push(3248222580)
+        k.push(3835390401)
+        k.push(4022224774)
+        k.push(264347078)
+        k.push(604807628)
+        k.push(770255983)
+        k.push(1249150122)
+        k.push(1555081692)
+        k.push(1996064986)
+        k.push(2554220882)
+        k.push(2821834349)
+        k.push(2952996808)
+        k.push(3210313671)
+        k.push(3336571891)
+        k.push(3584528711)
+        k.push(113926993)
+        k.push(338241895)
+        k.push(666307205)
+        k.push(773529912)
+        k.push(1294757372)
+        k.push(1396182291)
+        k.push(1695183700)
+        k.push(1986661051)
+        k.push(2177026350)
+        k.push(2456956037)
+        k.push(2730485921)
+        k.push(2820302411)
+        k.push(3259730800)
+        k.push(3345764771)
+        k.push(3516065817)
+        k.push(3600352804)
+        k.push(4094571909)
+        k.push(275423344)
+        k.push(430227734)
+        k.push(506948616)
+        k.push(659060556)
+        k.push(883997877)
+        k.push(958139571)
+        k.push(1322822218)
+        k.push(1537002063)
+        k.push(1747873779)
+        k.push(1955562222)
+        k.push(2024104815)
+        k.push(2227730452)
+        k.push(2361852424)
+        k.push(2428436474)
+        k.push(2756734187)
+        k.push(3204031479)
+        k.push(3329325298)
+
+        var msg = Vec[u8].with_cap(r, n + 128)
+        for _i in 0..n {
+            msg.push((dice.roll() >> 24) as u8)
+        }
+        var dig = Vec[u8].with_cap(r, 96)
+        sha256_bytes(mut msg, ref k, mut dig)
+        for _rd in 0..rounds {
+            var next_in = Vec[u8].with_cap(r, 96)
+            for i in 0..32 {
+                next_in.push(dig[i])
+            }
+            sha256_bytes(mut next_in, ref k, mut dig)
+        }
+        return ((dig[0] as i64) << 24)
+            | ((dig[1] as i64) << 16)
+            | ((dig[2] as i64) << 8)
+            | (dig[3] as i64)
+    }
+}

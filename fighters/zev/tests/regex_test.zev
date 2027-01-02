@@ -1,0 +1,9 @@
+import ../src/regex
+
+@test
+fn test_regex() -> i64 {
+    if run_regex(1, 50) != 0x87205c18 { return 1 }
+    if run_regex(9, 50) != 0x6b5d1a4e { return 2 }
+    if run_regex(2026, 50) != 0x09eb6b7f { return 3 }
+    return 0
+}

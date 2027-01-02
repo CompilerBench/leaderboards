@@ -1,0 +1,46 @@
+fn build_tree(vals: mut Vec[i64], lefts: mut Vec[i64], rights: mut Vec[i64], depth: i64, x: i64) -> i64 {
+    let idx = vals.len()
+    vals.push(x & 4294967295)
+    lefts.push(-1)
+    rights.push(-1)
+    if depth > 0 {
+        let nx = (x * 1664525 + 1013904223) & 4294967295
+        let l = build_tree(mut vals, mut lefts, mut rights, depth - 1, nx)
+        let r = build_tree(mut vals, mut lefts, mut rights, depth - 1, (nx + 1) & 4294967295)
+        lefts[idx] = l
+        rights[idx] = r
+    }
+    return idx
+}
+
+fn sum_tree(vals: ref Vec[i64], lefts: ref Vec[i64], rights: ref Vec[i64], idx: i64) -> i64 {
+    let l = lefts[idx]
+    let r = rights[idx]
+    if l < 0 || r < 0 {
+        return vals[idx]
+    }
+    let ls = sum_tree(vals, lefts, rights, l)
+    let rs = sum_tree(vals, lefts, rights, r)
+    return (((ls * 31) & 4294967295) ^ rs) + vals[idx] & 4294967295
+}
+
+pub fn run_trees(seed: i64, depth: i64, rounds: i64) -> i64 {
+    region r_kept {
+        var k_vals = Vec[i64].with_cap(r_kept, 1 << (depth + 1))
+        var k_left = Vec[i64].with_cap(r_kept, 1 << (depth + 1))
+        var k_right = Vec[i64].with_cap(r_kept, 1 << (depth + 1))
+        let k_root = build_tree(mut k_vals, mut k_left, mut k_right, depth, seed & 4294967295)
+        var total: i64 = 0
+        for rd in 0..rounds {
+            region r_tmp {
+                var vals = Vec[i64].with_cap(r_tmp, 1 << (depth + 1))
+                var lefts = Vec[i64].with_cap(r_tmp, 1 << (depth + 1))
+                var rights = Vec[i64].with_cap(r_tmp, 1 << (depth + 1))
+                let root = build_tree(mut vals, mut lefts, mut rights, depth, (seed + rd) & 4294967295)
+                let s = sum_tree(ref vals, ref lefts, ref rights, root)
+                total = (total * 33 + s) & 4294967295
+            }
+        }
+        return (total ^ sum_tree(ref k_vals, ref k_left, ref k_right, k_root)) & 4294967295
+    }
+}

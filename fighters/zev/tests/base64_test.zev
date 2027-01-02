@@ -1,0 +1,9 @@
+import ../src/base64
+
+@test
+fn test_base64() -> i64 {
+    if run_base64(1, 100) != 0x591991d7 { return 1 }
+    if run_base64(9, 100) != 0xf282c169 { return 2 }
+    if run_base64(2026, 100) != 0x0cf7e580 { return 3 }
+    return 0
+}

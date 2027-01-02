@@ -1,0 +1,104 @@
+import kit
+
+fn op_from_token(tok: str) -> i64 {
+    if str_eq_bytes(tok, "push") { return 0 }
+    if str_eq_bytes(tok, "get") { return 1 }
+    if str_eq_bytes(tok, "set") { return 2 }
+    if str_eq_bytes(tok, "load") { return 3 }
+    if str_eq_bytes(tok, "store") { return 4 }
+    if str_eq_bytes(tok, "add") { return 5 }
+    if str_eq_bytes(tok, "mul") { return 6 }
+    if str_eq_bytes(tok, "xor") { return 7 }
+    if str_eq_bytes(tok, "and") { return 8 }
+    if str_eq_bytes(tok, "shr") { return 9 }
+    if str_eq_bytes(tok, "jump") { return 10 }
+    if str_eq_bytes(tok, "rot") { return 12 }
+    return 11
+}
+
+fn is_digit_str(s: str) -> bool {
+    let n = s.len()
+    if n == 0 {
+        return false
+    }
+    let b = s.byte_at(0) as i64
+    return b >= 48 && b <= 57
+}
+
+fn exec_vm(ops: ref Vec[i64], args: ref Vec[i64], slots: mut Vec[i64]) -> i64 {
+    region r {
+        var mem = Vec[i64].with_cap(r, 256)
+        for _i in 0..256 {
+            mem.push(0)
+        }
+        var stack = Vec[i64].with_cap(r, 64)
+        var at: i64 = 0
+        while true {
+            let op = ops[at]
+            let arg = args[at]
+            at += 1
+            if op == 0 { stack.push(arg) }
+            else if op == 1 { stack.push(slots[arg]) }
+            else if op == 2 { slots[arg] = stack.pop() }
+            else if op == 3 {
+                let addr = stack.pop()
+                stack.push(mem[addr])
+            } else if op == 4 {
+                let where = stack.pop()
+                let val = stack.pop()
+                mem[where] = val
+            } else if op == 10 {
+                if stack.pop() != 0 {
+                    at = arg
+                }
+            } else if op == 11 {
+                return slots[1] & 4294967295
+            } else {
+                let b = stack.pop()
+                let a = stack.pop()
+                if op == 5 { stack.push((a + b) & 4294967295) }
+                else if op == 6 { stack.push((((a as u64) * (b as u64)) as i64) & 4294967295) }
+                else if op == 7 { stack.push((a ^ b) & 4294967295) }
+                else if op == 8 { stack.push((a & b) & 4294967295) }
+                else if op == 12 { stack.push(((a << b) | (a >> (32 - b))) & 4294967295) }
+                else { stack.push((a >> b) & 4294967295) }
+            }
+        }
+        return 0
+    }
+}
+
+pub fn run_vm(seed: i64, loops: i64) -> i64 {
+    let prog = "get 0 push 1664525 mul push 1013904223 add set 0 get 0 push 13 shr push 255 and set 2 get 2 load get 0 xor push 5 rot get 2 store get 1 get 2 load add set 1 get 3 push 4294967295 add set 3 get 3 jump 0 halt"
+    region r {
+        var ops = Vec[i64].with_cap(r, 40)
+        var args = Vec[i64].with_cap(r, 40)
+        let n = prog.len()
+        var i: i64 = 0
+        while i < n {
+            while i < n && prog.byte_at(i) as i64 == 32 {
+                i += 1
+            }
+            if i >= n {
+                break
+            }
+            let start = i
+            while i < n && prog.byte_at(i) as i64 != 32 {
+                i += 1
+            }
+            let tok = str_slice(prog, start, i)
+            if is_digit_str(tok) {
+                args[args.len() - 1] = parse_i64(tok)
+            } else {
+                ops.push(op_from_token(tok))
+                args.push(0)
+            }
+        }
+        var slots = Vec[i64].with_cap(r, 4)
+        slots.push(seed & 4294967295)
+        slots.push(0)
+        slots.push(0)
+        slots.push(loops & 4294967295)
+        return exec_vm(ref ops, ref args, mut slots)
+    }
+}

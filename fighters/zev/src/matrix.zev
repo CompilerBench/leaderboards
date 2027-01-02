@@ -1,0 +1,39 @@
+import kit
+
+pub fn run_matrix(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    let nn = n * n
+    region r {
+        var a = Vec[f64].with_cap(r, nn)
+        var b = Vec[f64].with_cap(r, nn)
+        for _i in 0..nn {
+            a.push((((dice.roll() >> 8) % 1000)) as f64)
+        }
+        for _i in 0..nn {
+            b.push((((dice.roll() >> 8) % 1000)) as f64)
+        }
+        // Transpose b for cache locality
+        var bt = Vec[f64].with_cap(r, nn)
+        for i in 0..nn {
+            bt.push(0.0)
+        }
+        for row in 0..n {
+            for col in 0..n {
+                bt[col * n + row] = b[row * n + col]
+            }
+        }
+        var total: i64 = 0
+        for row in 0..n {
+            let rbase = row * n
+            for col in 0..n {
+                let cbase = col * n
+                var cell: f64 = 0.0
+                for k in 0..n {
+                    cell = cell + a[rbase + k] * bt[cbase + k]
+                }
+                total = (total * 31 + (cell as i64)) & 4294967295
+            }
+        }
+        return total
+    }
+}

@@ -50,6 +50,7 @@ SYNTAX = {
     ".tas": (SLASHES, QUOTED),
     **{end: (SLASHES, rf'""".*?"""|{QUOTED}|{LETTER}') for end in (".kt", ".kts", ".goose")},
     ".gleam": (r"//[^\n]*", r'"(?:\\.|[^"\\])*"'),  # a text may go on for many lines
+    ".zev": (r"//[^\n]*", rf"{QUOTED}|{LETTER}"),
     ".fs": (r"//[^\n]*|\(\*(?!\)).*?\*\)", rf'"""(?:\\.|[^\\])*?"""|{QUOTED}|{LETTER}'),  # (*) is a function
     ".fsproj": (r"<!--.*?-->", QUOTED),
     ".json": (r"(?!)", QUOTED),

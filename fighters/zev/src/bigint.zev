@@ -1,0 +1,118 @@
+import kit
+
+// Base 10^9 unsigned big integers stored in little-endian Vec[i64]
+fn big_mul_u32(a: mut Vec[i64], m: i64) {
+    var carry: i64 = 0
+    let base: i64 = 1000000000
+    let n = a.len()
+    for i in 0..n {
+        let p = a[i] * m + carry
+        a[i] = p % base
+        carry = p / base
+    }
+    while carry > 0 {
+        a.push(carry % base)
+        carry /= base
+    }
+}
+
+fn big_add_one(a: mut Vec[i64]) {
+    let base: i64 = 1000000000
+    var carry: i64 = 1
+    let n = a.len()
+    for i in 0..n {
+        if carry == 0 {
+            break
+        }
+        let s = a[i] + carry
+        if s >= base {
+            a[i] = s - base
+            carry = 1
+        } else {
+            a[i] = s
+            carry = 0
+        }
+    }
+    if carry > 0 {
+        a.push(carry)
+    }
+}
+
+fn big_mul(a: ref Vec[i64], b: ref Vec[i64], out: mut Vec[i64]) {
+    let base: i64 = 1000000000
+    let na = a.len()
+    let nb = b.len()
+    let total = na + nb
+    out.clear()
+    for _i in 0..total {
+        out.push(0)
+    }
+    for i in 0..na {
+        let ai = a[i]
+        var carry: i64 = 0
+        for j in 0..nb {
+            let cur = out[i + j] + ai * b[j] + carry
+            out[i + j] = cur % base
+            carry = cur / base
+        }
+        var k = i + nb
+        while carry > 0 {
+            let cur = out[k] + carry
+            out[k] = cur % base
+            carry = cur / base
+            k += 1
+        }
+    }
+    while out.len() > 1 && out[out.len() - 1] == 0 {
+        let _z = out.pop()
+    }
+}
+
+fn big_fnv_decimal(a: ref Vec[i64]) -> i64 {
+    region r {
+        var sb = StrBuf.with_cap(r, a.len() * 10 + 16)
+        let n = a.len()
+        if n == 0 {
+            sb.push_byte(48)
+        } else {
+            push_i64_str(mut sb, a[n - 1])
+            var i = n - 2
+            while i >= 0 {
+                let limb = a[i]
+                var div: i64 = 100000000
+                for _d in 0..9 {
+                    let digit = (limb / div) % 10
+                    sb.push_byte(48 + digit)
+                    div /= 10
+                }
+                i -= 1
+            }
+        }
+        return fnv_str(sbuf_as_str(ref sb))
+    }
+}
+
+pub fn run_bigint(seed: i64, n: i64, rounds: i64) -> i64 {
+    var dice = Dice.new(seed)
+    var total: i64 = 0
+    for _rd in 0..rounds {
+        region r {
+            var a = Vec[i64].with_cap(r, n * 2 + 8)
+            var b = Vec[i64].with_cap(r, n * 2 + 8)
+            a.push(1)
+            b.push(1)
+            for _i in 0..n {
+                big_mul_u32(mut a, dice.roll() | 1)
+            }
+            for _i in 0..n {
+                big_mul_u32(mut b, dice.roll() | 1)
+            }
+            big_add_one(mut b)
+            var prod = Vec[i64].with_cap(r, a.len() + b.len() + 2)
+            big_mul(ref a, ref b, mut prod)
+            let h = big_fnv_decimal(ref prod)
+            total = (total * 31 + h) & 4294967295
+        }
+    }
+    return total
+}

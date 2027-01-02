@@ -1,0 +1,65 @@
+import kit
+
+fn pack_word(s: str) -> i64 {
+    // Words are 3..6 chars from 'a'..'p' (4 bits each), pack into i64 with length in high bits
+    let n = s.len()
+    var v: i64 = n
+    for i in 0..n {
+        let ch = (s.byte_at(i) as i64) - 97
+        v = (v << 4) | ch
+    }
+    return v
+}
+
+pub fn run_words(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        // Open-addressing hash map keyed by packed word representation
+        var cap: i64 = 16
+        while cap < n * 2 {
+            cap *= 2
+        }
+        let mask = cap - 1
+        var keys = Vec[i64].with_cap(r, cap)
+        var hashes = Vec[i64].with_cap(r, cap)
+        var counts = Vec[i64].with_cap(r, cap)
+        for _i in 0..cap {
+            keys.push(0)
+            hashes.push(0)
+            counts.push(0)
+        }
+        var wb = StrBuf.with_cap(r, 16)
+        var unique: i64 = 0
+        for _i in 0..n {
+            wb.clear()
+            dice.word(mut wb)
+            let w = sbuf_as_str(ref wb)
+            let k = pack_word(w)
+            let h = fnv_str(w)
+            var idx = h & mask
+            while true {
+                if counts[idx] == 0 {
+                    keys[idx] = k
+                    hashes[idx] = h
+                    counts[idx] = 1
+                    unique += 1
+                    break
+                }
+                if keys[idx] == k {
+                    counts[idx] = counts[idx] + 1
+                    break
+                }
+                idx = (idx + 1) & mask
+            }
+        }
+        var sum: i64 = 0
+        for i in 0..cap {
+            let c = counts[i]
+            if c > 0 {
+                let term = ((((hashes[i] as u64) * (c as u64)) as i64) & 4294967295) * c
+                sum = (sum + term) & 4294967295
+            }
+        }
+        return (sum ^ unique) & 4294967295
+    }
+}

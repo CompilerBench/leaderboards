@@ -1,0 +1,9 @@
+import ../src/matrix
+
+@test
+fn test_matrix() -> i64 {
+    if run_matrix(1, 8) != 0x1937b450 { return 1 }
+    if run_matrix(9, 8) != 0x3716b440 { return 2 }
+    if run_matrix(2026, 8) != 0x26c7cb53 { return 3 }
+    return 0
+}

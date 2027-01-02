@@ -1,0 +1,48 @@
+import kit
+
+pub fn run_life(seed: i64, size: i64, rounds: i64) -> i64 {
+    var dice = Dice.new(seed)
+    let cells = size * size
+    region r {
+        var cur = Vec[u8].with_cap(r, cells)
+        var nxt = Vec[u8].with_cap(r, cells)
+        for _i in 0..cells {
+            if (dice.roll() >> 30) == 0 {
+                cur.push(1 as u8)
+            } else {
+                cur.push(0 as u8)
+            }
+            nxt.push(0 as u8)
+        }
+        for _rd in 0..rounds {
+            for y in 0..size {
+                let yu = (y + size - 1) % size
+                let yd = (y + 1) % size
+                let ru = yu * size
+                let rm = y * size
+                let rd = yd * size
+                for x in 0..size {
+                    let xl = (x + size - 1) % size
+                    let xr = (x + 1) % size
+                    let near = (cur[ru + xl] as i64) + (cur[ru + x] as i64) + (cur[ru + xr] as i64)
+                        + (cur[rm + xl] as i64) + (cur[rm + xr] as i64)
+                        + (cur[rd + xl] as i64) + (cur[rd + x] as i64) + (cur[rd + xr] as i64)
+                    let alive = cur[rm + x] as i64
+                    if near == 3 || (near == 2 && alive == 1) {
+                        nxt[rm + x] = 1 as u8
+                    } else {
+                        nxt[rm + x] = 0 as u8
+                    }
+                }
+            }
+            for i in 0..cells {
+                cur[i] = nxt[i]
+            }
+        }
+        var total: i64 = 0
+        for i in 0..cells {
+            total = (total * 31 + (cur[i] as i64)) & 4294967295
+        }
+        return total
+    }
+}

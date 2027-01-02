@@ -1,0 +1,9 @@
+import ../src/markdown
+
+@test
+fn test_markdown() -> i64 {
+    if run_markdown(1, 40) != 0xadd0e289 { return 1 }
+    if run_markdown(9, 40) != 0xcea4829b { return 2 }
+    if run_markdown(2026, 40) != 0x2030048c { return 3 }
+    return 0
+}

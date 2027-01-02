@@ -1,0 +1,96 @@
+import kit
+
+fn is_lower(b: i64) -> bool {
+    return b >= 97 && b <= 122
+}
+
+fn is_digit(b: i64) -> bool {
+    return b >= 48 && b <= 57
+}
+
+fn is_tld(s: str, pos: i64) -> bool {
+    let n = s.len()
+    if pos + 3 > n {
+        return false
+    }
+    let a = s.byte_at(pos) as i64
+    let b = s.byte_at(pos + 1) as i64
+    let c = s.byte_at(pos + 2) as i64
+    if a == 99 && b == 111 && c == 109 { return true } // com
+    if a == 111 && b == 114 && c == 103 { return true } // org
+    if a == 110 && b == 101 && c == 116 { return true } // net
+    return false
+}
+
+pub fn run_regex(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var sb = StrBuf.with_cap(r, n * 16 + 16)
+        for i in 0..n {
+            if i > 0 {
+                sb.push_byte(32)
+            }
+            let kind = dice.roll() >> 30
+            dice.word(mut sb)
+            if kind == 0 || kind == 2 {
+                push_i64_str(mut sb, (dice.roll() >> 20) & 255)
+            }
+            if kind < 3 {
+                sb.push_byte(64)
+                dice.word(mut sb)
+                sb.push_byte(46)
+                if kind == 2 {
+                    sb.push_str("xyz")
+                } else {
+                    let t = dice.roll() % 3
+                    if t == 0 {
+                        sb.push_str("com")
+                    } else if t == 1 {
+                        sb.push_str("org")
+                    } else {
+                        sb.push_str("net")
+                    }
+                }
+            }
+        }
+        let text = sbuf_as_str(ref sb)
+        let tlen = text.len()
+        // Match [a-z]+[0-9]+@[a-z]+\.(?:com|org|net)
+        var total: i64 = 0
+        var i: i64 = 0
+        while i < tlen {
+            if !is_lower(text.byte_at(i) as i64) {
+                i += 1
+                continue
+            }
+            let start = i
+            while i < tlen && is_lower(text.byte_at(i) as i64) {
+                i += 1
+            }
+            let dstart = i
+            while i < tlen && is_digit(text.byte_at(i) as i64) {
+                i += 1
+            }
+            if i == dstart || i >= tlen || (text.byte_at(i) as i64) != 64 {
+                continue
+            }
+            i += 1
+            let hstart = i
+            while i < tlen && is_lower(text.byte_at(i) as i64) {
+                i += 1
+            }
+            if i == hstart || i >= tlen || (text.byte_at(i) as i64) != 46 {
+                continue
+            }
+            i += 1
+            if is_tld(text, i) {
+                let end = i + 3
+                total = (total * 31 + end) & 4294967295
+                i = end
+            } else {
+                let _s = start
+            }
+        }
+        return total
+    }
+}

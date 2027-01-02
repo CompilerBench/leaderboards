@@ -1,0 +1,43 @@
+{
+  "color": "#38bdf8",
+  "tile": "#0c2233",
+  "paint": "ink",
+  "tags": {
+    "runs": ["native"],
+    "built": ["homegrown"],
+    "memory": ["arenas", "ownership"],
+    "style": ["imperative"]
+  },
+  "entrance": "beam",
+  "moves": {
+    "region-sweep": {
+      "name": "Region Sweep",
+      "feature": "Regions freed together at scope exit",
+      "icon": "shapes",
+      "script": "charge leap hammer swaggerback",
+      "fx": ["speedlines color=cyan", "blast"]
+    },
+    "no-llvm": {
+      "name": "Direct Backend",
+      "feature": "Native machine code, no LLVM or libc",
+      "icon": "vector",
+      "script": "crouch drill hundredfists backflip",
+      "fx": ["speedlines color=cyan", "tornado > volley n=9 > $boom"]
+    },
+    "borrow-guard": {
+      "name": "Borrow Guard",
+      "feature": "Scoped borrows, no lifetime annotations",
+      "icon": "eye",
+      "script": "wave levitate flick",
+      "fx": ["dark", "laser color=cyan size=.6 > slash n=2 color=cyan"]
+    }
+  },
+  "lines": {
+    "enter": [
+      "Zero dependencies. Straight to machine code.",
+      "Brought my own backend."
+    ],
+    "hit": ["Freed your region in constant time."],
+    "lose": ["Still pre-alpha."]
+  }
+}

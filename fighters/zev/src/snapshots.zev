@@ -1,0 +1,60 @@
+import kit
+
+fn bst_insert(keys: mut Vec[i64], lefts: mut Vec[i64], rights: mut Vec[i64], node: i64, key: i64) -> i64 {
+    if node < 0 {
+        let idx = keys.len()
+        keys.push(key)
+        lefts.push(-1)
+        rights.push(-1)
+        return idx
+    }
+    let nk = keys[node]
+    if key < nk {
+        let nl = bst_insert(mut keys, mut lefts, mut rights, lefts[node], key)
+        let idx = keys.len()
+        keys.push(nk)
+        lefts.push(nl)
+        rights.push(rights[node])
+        return idx
+    }
+    if key > nk {
+        let nr = bst_insert(mut keys, mut lefts, mut rights, rights[node], key)
+        let idx = keys.len()
+        keys.push(nk)
+        lefts.push(lefts[node])
+        rights.push(nr)
+        return idx
+    }
+    return node
+}
+
+pub fn run_snapshots(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var keys = Vec[i64].with_cap(r, n * 16 + 16)
+        var lefts = Vec[i64].with_cap(r, n * 16 + 16)
+        var rights = Vec[i64].with_cap(r, n * 16 + 16)
+        var versions = Vec[i64].with_cap(r, n)
+        var tree: i64 = -1
+        for _i in 0..n {
+            tree = bst_insert(mut keys, mut lefts, mut rights, tree, dice.roll() >> 12)
+            versions.push(tree)
+        }
+        var total: i64 = 0
+        for _i in 0..n {
+            var node = versions[dice.roll() % n]
+            let key = dice.roll() >> 12
+            var last: i64 = 0
+            while node >= 0 && last != key {
+                last = keys[node]
+                if key < last {
+                    node = lefts[node]
+                } else {
+                    node = rights[node]
+                }
+            }
+            total = (total * 31 + last) & 4294967295
+        }
+        return total
+    }
+}

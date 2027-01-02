@@ -1,0 +1,9 @@
+import ../src/digest
+
+@test
+fn test_digest() -> i64 {
+    if run_digest(1, 100, 3) != 0x096af1d8 { return 1 }
+    if run_digest(9, 100, 3) != 0x26031f4c { return 2 }
+    if run_digest(2026, 100, 3) != 0xe3742221 { return 3 }
+    return 0
+}

@@ -1,0 +1,139 @@
+import kit
+
+fn huff_build_codes(
+    node: i64,
+    bits: i64,
+    size: i64,
+    ids: ref Vec[i64],
+    lefts: ref Vec[i64],
+    rights: ref Vec[i64],
+    code_bits: mut Vec[i64],
+    code_len: mut Vec[i64],
+) {
+    let l = lefts[node]
+    let r = rights[node]
+    if l >= 0 && r >= 0 {
+        huff_build_codes(l, bits << 1, size + 1, ids, lefts, rights, mut code_bits, mut code_len)
+        huff_build_codes(r, (bits << 1) | 1, size + 1, ids, lefts, rights, mut code_bits, mut code_len)
+    } else {
+        let sym = ids[node]
+        code_bits[sym] = bits
+        code_len[sym] = size
+    }
+}
+
+pub fn run_squeeze(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var data = Vec[u8].with_cap(r, n)
+        var counts = Vec[i64].with_cap(r, 256)
+        for _i in 0..256 {
+            counts.push(0)
+        }
+        for _i in 0..n {
+            let a = dice.roll()
+            let b = dice.roll()
+            let v = (a & b) >> 28
+            data.push(v as u8)
+            counts[v] = counts[v] + 1
+        }
+
+        // Build Huffman tree in flat arrays
+        var n_count = Vec[i64].with_cap(r, 512)
+        var n_id = Vec[i64].with_cap(r, 512)
+        var n_left = Vec[i64].with_cap(r, 512)
+        var n_right = Vec[i64].with_cap(r, 512)
+        var active = Vec[i64].with_cap(r, 256)
+        for i in 0..256 {
+            if counts[i] > 0 {
+                let idx = n_count.len()
+                n_count.push(counts[i])
+                n_id.push(i)
+                n_left.push(-1)
+                n_right.push(-1)
+                active.push(idx)
+            }
+        }
+        var made: i64 = 256
+        while active.len() > 1 {
+            // Sort active descending by (count, id) so pop() takes the smallest two
+            let alen = active.len()
+            for i in 0..alen {
+                for j in (i + 1)..alen {
+                    let ai = active[i]
+                    let aj = active[j]
+                    if n_count[aj] > n_count[ai] || (n_count[aj] == n_count[ai] && n_id[aj] > n_id[ai]) {
+                        active[i] = aj
+                        active[j] = ai
+                    }
+                }
+            }
+            let a = active.pop()
+            let b = active.pop()
+            let idx = n_count.len()
+            n_count.push(n_count[a] + n_count[b])
+            n_id.push(made)
+            n_left.push(a)
+            n_right.push(b)
+            made += 1
+            active.push(idx)
+        }
+        let tree = active[0]
+
+        var code_bits = Vec[i64].with_cap(r, 256)
+        var code_len = Vec[i64].with_cap(r, 256)
+        for _i in 0..256 {
+            code_bits.push(0)
+            code_len.push(0)
+        }
+        huff_build_codes(tree, 0, 0, ref n_id, ref n_left, ref n_right, mut code_bits, mut code_len)
+
+        // Pack
+        var packed = Vec[u8].with_cap(r, n + 16)
+        var hold: i64 = 0
+        var held: i64 = 0
+        var total_bits: i64 = 0
+        for i in 0..n {
+            let sym = data[i] as i64
+            let cb = code_bits[sym]
+            let cl = code_len[sym]
+            hold = (hold << cl) | cb
+            held += cl
+            total_bits += cl
+            while held >= 8 {
+                held -= 8
+                packed.push(((hold >> held) & 255) as u8)
+                hold &= (1 << held) - 1
+            }
+        }
+        if held > 0 {
+            packed.push(((hold << (8 - held)) & 255) as u8)
+        }
+
+        // Unpack and compare
+        var out_len: i64 = 0
+        var node = tree
+        var ok = true
+        for i in 0..total_bits {
+            let bit = ((packed[i >> 3] as i64) >> (7 - (i & 7))) & 1
+            var child = n_left[node]
+            if bit != 0 {
+                child = n_right[node]
+            }
+            if n_left[child] < 0 {
+                if out_len >= n || (data[out_len] as i64) != n_id[child] {
+                    ok = false
+                    break
+                }
+                out_len += 1
+                node = tree
+            } else {
+                node = child
+            }
+        }
+        if ok && out_len == n {
+            return (fnv_u8_vec(ref packed) ^ total_bits) & 4294967295
+        }
+        return 0
+    }
+}

@@ -1,0 +1,9 @@
+import ../src/files
+
+@test
+fn test_files() -> i64 {
+    if run_files(1, 20) != 0x8540c784 { return 1 }
+    if run_files(9, 20) != 0x49280aa7 { return 2 }
+    if run_files(2026, 20) != 0xf8275eee { return 3 }
+    return 0
+}

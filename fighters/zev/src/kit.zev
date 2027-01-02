@@ -1,0 +1,121 @@
+pub fn u32_mask(x: i64) -> i64 {
+    return x & 4294967295
+}
+
+pub struct Dice {
+    pub x: i64,
+}
+
+impl Dice {
+    pub fn new(seed: i64) -> Dice {
+        return Dice { x: seed & 4294967295 }
+    }
+
+    pub fn roll(mut self) -> i64 {
+        self.x = (self.x * 1664525 + 1013904223) & 4294967295
+        return self.x
+    }
+
+    pub fn word(mut self, out: mut StrBuf) {
+        let letters = "abcdefghijklmnop"
+        let n = 3 + (self.roll() >> 30)
+        for _i in 0..n {
+            let idx = (self.roll() >> 24) & 15
+            out.push_byte(letters.byte_at(idx) as i64)
+        }
+    }
+}
+
+pub fn fnv_str(s: str) -> i64 {
+    var h: i64 = 2166136261
+    let n = s.len()
+    for i in 0..n {
+        let b = s.byte_at(i) as i64
+        h = ((h ^ b) * 16777619) & 4294967295
+    }
+    return h
+}
+
+pub fn fnv_bytes(data: Slice[u8]) -> i64 {
+    var h: i64 = 2166136261
+    let n = data.len()
+    for i in 0..n {
+        let b = data[i] as i64
+        h = ((h ^ b) * 16777619) & 4294967295
+    }
+    return h
+}
+
+pub fn fnv_u8_vec(data: ref Vec[u8]) -> i64 {
+    var h: i64 = 2166136261
+    let n = data.len()
+    for i in 0..n {
+        let b = data[i] as i64
+        h = ((h ^ b) * 16777619) & 4294967295
+    }
+    return h
+}
+
+pub fn parse_i64(s: str) -> i64 {
+    var v: i64 = 0
+    let n = s.len()
+    for i in 0..n {
+        let b = s.byte_at(i) as i64
+        if b >= 48 && b <= 57 {
+            v = v * 10 + (b - 48)
+        }
+    }
+    return v
+}
+
+pub fn write_hex8_fd(fd: i64, val: i64) {
+    let hex = "0123456789abcdef"
+    let v = val & 4294967295
+    region r {
+        var sb = StrBuf.with_cap(r, 10)
+        for i in 0..8 {
+            let shift = (7 - i) * 4
+            let nib = (v >> shift) & 15
+            sb.push_byte(hex.byte_at(nib) as i64)
+        }
+        sb.push_byte(10)
+        let _w = sys_write_fd(fd, sbuf_as_str(ref sb))
+    }
+}
+
+pub fn str_eq_bytes(a: str, b: str) -> bool {
+    let n = a.len()
+    if n != b.len() {
+        return false
+    }
+    for i in 0..n {
+        if a.byte_at(i) != b.byte_at(i) {
+            return false
+        }
+    }
+    return true
+}
+
+pub fn push_i64_str(out: mut StrBuf, n: i64) {
+    if n == 0 {
+        out.push_byte(48)
+        return
+    }
+    var v = n
+    if v < 0 {
+        out.push_byte(45)
+        v = -v
+    }
+    region r {
+        var tmp = Vec[u8].with_cap(r, 24)
+        while v > 0 {
+            tmp.push((48 + (v % 10)) as u8)
+            v /= 10
+        }
+        var i = tmp.len() - 1
+        while i >= 0 {
+            out.push_byte(tmp[i] as i64)
+            i -= 1
+        }
+    }
+}

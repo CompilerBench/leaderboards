@@ -1,0 +1,23 @@
+pub fn run_sieve(seed: i64, n: i64) -> i64 {
+    let top = n + ((seed & 4294967295) % 1000)
+    var total: i64 = 0
+    region r {
+        var crossed = Vec[u8].with_cap(r, top + 1)
+        for _i in 0..top {
+            crossed.push(0 as u8)
+        }
+        var i: i64 = 2
+        while i <= top {
+            if crossed[i] == (0 as u8) {
+                total = (total * 31 + i) & 4294967295
+                var k = i * i
+                while k <= top {
+                    crossed[k] = 1 as u8
+                    k += i
+                }
+            }
+            i += 1
+        }
+        return total
+    }
+}

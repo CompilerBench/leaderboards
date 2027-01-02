@@ -1,0 +1,133 @@
+import kit
+
+fn skip_spaces(s: str, at: i64) -> i64 {
+    let n = s.len()
+    var i = at
+    while i < n && s.byte_at(i) as i64 == 32 {
+        i += 1
+    }
+    return i
+}
+
+fn parse_factor(s: str, pos: mut Vec[i64], x: i64) -> i64 {
+    var at = skip_spaces(s, pos[0])
+    let n = s.len()
+    if at >= n {
+        pos[0] = at
+        return 0
+    }
+    let ch = s.byte_at(at) as i64
+    if ch == 120 {
+        pos[0] = at + 1
+        return x
+    }
+    if ch == 40 {
+        pos[0] = at + 1
+        let val = parse_expr(s, mut pos, x)
+        let after = skip_spaces(s, pos[0])
+        pos[0] = after + 1
+        return val
+    }
+    var val: i64 = 0
+    while at < n {
+        let b = s.byte_at(at) as i64
+        if b >= 48 && b <= 57 {
+            val = val * 10 + (b - 48)
+            at += 1
+        } else {
+            break
+        }
+    }
+    pos[0] = at
+    return val & 4294967295
+}
+
+fn parse_term(s: str, pos: mut Vec[i64], x: i64) -> i64 {
+    var val = parse_factor(s, mut pos, x)
+    let n = s.len()
+    while true {
+        let at = skip_spaces(s, pos[0])
+        if at < n && s.byte_at(at) as i64 == 42 {
+            pos[0] = at + 1
+            let rhs = parse_factor(s, mut pos, x)
+            val = (((val as u64) * (rhs as u64)) as i64) & 4294967295
+        } else {
+            pos[0] = at
+            break
+        }
+    }
+    return val
+}
+
+fn parse_expr(s: str, pos: mut Vec[i64], x: i64) -> i64 {
+    var val = parse_term(s, mut pos, x)
+    let n = s.len()
+    while true {
+        let at = skip_spaces(s, pos[0])
+        if at < n {
+            let ch = s.byte_at(at) as i64
+            if ch == 43 {
+                pos[0] = at + 1
+                let rhs = parse_term(s, mut pos, x)
+                val = (val + rhs) & 4294967295
+                continue
+            }
+            if ch == 45 {
+                pos[0] = at + 1
+                let rhs = parse_term(s, mut pos, x)
+                val = (val - rhs) & 4294967295
+                continue
+            }
+        }
+        pos[0] = at
+        break
+    }
+    return val
+}
+
+pub fn run_parse(seed: i64, terms: i64, rounds: i64) -> i64 {
+    var dice = Dice.new(seed)
+    region r {
+        var sb = StrBuf.with_cap(r, terms * 12 + 32)
+        var depth: i64 = 0
+        for i in 0..terms {
+            if i > 0 {
+                let op = (dice.roll() >> 28) & 3
+                if op == 1 {
+                    sb.push_str(" - ")
+                } else if op == 2 {
+                    sb.push_str(" * ")
+                } else {
+                    sb.push_str(" + ")
+                }
+            }
+            if (dice.roll() >> 30) == 0 && depth < 8 {
+                sb.push_byte(40)
+                depth += 1
+            }
+            let val = dice.roll()
+            if (val >> 28) != 0 {
+                push_i64_str(mut sb, (val >> 8) & 65535)
+            } else {
+                sb.push_byte(120)
+            }
+            if (dice.roll() >> 30) == 0 && depth > 0 {
+                sb.push_byte(41)
+                depth -= 1
+            }
+        }
+        for _d in 0..depth {
+            sb.push_byte(41)
+        }
+        let text = sbuf_as_str(ref sb)
+        var pos = Vec[i64].with_cap(r, 1)
+        pos.push(0)
+        var total: i64 = 0
+        for rd in 0..rounds {
+            pos[0] = 0
+            let v = parse_expr(text, mut pos, (seed + rd) & 4294967295)
+            total = (total * 33 + v) & 4294967295
+        }
+        return total
+    }
+}

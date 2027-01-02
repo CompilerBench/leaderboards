@@ -1,0 +1,92 @@
+import kit
+
+// Civil date conversion (Howard Hinnant's algorithm)
+fn is_leap(y: i64) -> bool {
+    return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0)
+}
+
+fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    var yr = y
+    if m <= 2 {
+        yr -= 1
+    }
+    var era: i64 = 0
+    if yr >= 0 {
+        era = yr / 400
+    } else {
+        era = (yr - 399) / 400
+    }
+    let yoe = yr - era * 400
+    var mp = m - 3
+    if m <= 2 {
+        mp = m + 9
+    }
+    let doy = (153 * mp + 2) / 5 + d - 1
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    return era * 146097 + doe - 719468
+}
+
+fn push_padded2(out: mut StrBuf, v: i64) {
+    out.push_byte(48 + (v / 10) % 10)
+    out.push_byte(48 + v % 10)
+}
+
+fn push_padded4(out: mut StrBuf, v: i64) {
+    out.push_byte(48 + (v / 1000) % 10)
+    out.push_byte(48 + (v / 100) % 10)
+    out.push_byte(48 + (v / 10) % 10)
+    out.push_byte(48 + v % 10)
+}
+
+pub fn run_dates(seed: i64, n: i64) -> i64 {
+    var dice = Dice.new(seed)
+    var total: i64 = 0
+    region r {
+        var sb = StrBuf.with_cap(r, 32)
+        for _i in 0..n {
+            let days = dice.roll() % 40000
+            // civil_from_days(days)
+            let z = days + 719468
+            var era: i64 = 0
+            if z >= 0 {
+                era = z / 146097
+            } else {
+                era = (z - 146096) / 146097
+            }
+            let doe = z - era * 146097
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
+            var y = yoe + era * 400
+            let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+            let mp = (5 * doy + 2) / 153
+            let d = doy - (153 * mp + 2) / 5 + 1
+            var m = mp + 3
+            if mp >= 10 {
+                m = mp - 9
+            }
+            if m <= 2 {
+                y += 1
+            }
+            let _lp = is_leap(y)
+
+            sb.clear()
+            push_padded4(mut sb, y)
+            sb.push_byte(45)
+            push_padded2(mut sb, m)
+            sb.push_byte(45)
+            push_padded2(mut sb, d)
+            let date_str = sbuf_as_str(ref sb)
+            let py = parse_i64(str_slice(date_str, 0, 4))
+            let pm = parse_i64(str_slice(date_str, 5, 7))
+            let pd = parse_i64(str_slice(date_str, 8, 10))
+            if days_from_civil(py, pm, pd) != days {
+                return 0
+            }
+            // 1970-01-01 was Thursday (ISO weekday 4)
+            let isowd = ((days + 3) % 7) + 1
+            sb.push_byte(32)
+            sb.push_byte(48 + isowd)
+            total = (total * 31 + fnv_str(sbuf_as_str(ref sb))) & 4294967295
+        }
+        return total
+    }
+}

@@ -1,0 +1,9 @@
+import ../src/shapes
+
+@test
+fn test_shapes() -> i64 {
+    if run_shapes(1, 2000) != 0xe1c9c808 { return 1 }
+    if run_shapes(9, 2000) != 0xf7de4a34 { return 2 }
+    if run_shapes(2026, 2000) != 0x76c67dff { return 3 }
+    return 0
+}
