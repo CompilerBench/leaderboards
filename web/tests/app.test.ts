@@ -503,7 +503,7 @@ test('all 24 programs open, with the code, and only the timed ones with times', 
     rows.find((b) => b.textContent === job)!.click()
     await vi.advanceTimersByTimeAsync(20)
     expect($('dialog[open] pre').textContent).toBe(`// note\nreturn ${job} 42`)
-    expect($('dialog[open] pre .note').textContent).toBe('// note')
+    expect($('dialog[open] pre [data-as=note]').textContent).toBe('// note')
     expect(all('dialog[open] .readings button')).toHaveLength(readings)
     expect(all('dialog[open] li')).toHaveLength(raw.fighters.filter((f) => f.skins.some((k) => k.more)).length)
     const names = () => all('dialog[open] li b').map((b) => b.textContent!)
