@@ -219,8 +219,9 @@ Big moves such as these bring their own light and sound. What `fx` says is added
 | windup | cup, powerup, kata |
 | approach | flicker, handspring |
 | strike | skyuppercut, whirlkick, hundredfists, crescentkick, corkscrew, shadowdrop, standstill, lariat, bicycle, risingknee |
-| cast | wavefist, sunfall |
-| exit | flickerback |
+| cast | wavefist, sunfall, bowl, clap, roar, flick, conduct, telescope |
+| exit | flickerback, rollback, springback, bunnyhops, pirouette, rocketback, bowout |
+| idle | yawn, dustoff, toetap, shadowbox, airguitar, squats |
 
 `fx` is everything else. Each line starts together. In a line, `>` means then and `+` means
 at the same time. Whatever flies or lands is timed to hit with the last blow. Start a line
@@ -231,12 +232,12 @@ with `@start`, `@first`, `@land` or `@end`, plus or minus milliseconds, to set t
 | Before the hit | gather, aura, runes, orbit, shell, static, countdown, scroll, steam, spotlight, heartbeat, clones, glitch, orb, sunball, uplift, trace, echoes, spiral, gale, barrage, crescent, driller, eclipse |
 | On its way | surge, laser, fireball, volley, wave, swarm, boomerang, throw, drop, rain, roller, snake, chain, whip, crack, stream, tornado, bounce, fork |
 | The hit | blast, shockwave, slash, shatter, pillar, spikes, implode, freeze, burn, zap, stamp, fireworks, splash, fountain, dizzy, cage, press, sweep, bubbles, ripple, crater |
-| The mood | dark, tint, embers, snow, coderain, grid, quake, slowmo, speedlines |
+| The mood | dark, tint, embers, snow, coderain, grid, quake, slowmo, speedlines, warp, aurora, disco, petals, fog |
 
 After an effect you can write:
 
 - `at=me`, `at=them`, `at=mid`, `at=sky` or `at=feet`
-- `color=own`, `color=rival`, a palette (fire, ice, gold, toxic, void, blood, sky, white, steel, rainbow) or a hex colour
+- `color=own`, `color=rival`, a palette (fire, ice, gold, toxic, void, blood, sky, white, steel, pink, aurora, rainbow) or a hex colour
 - `size=1.5`, `n=12` for how many, `ms=600` for how long
 - `text=vec!` for lettering, with `_` for a space
 - `shape=crate` for a solid object from `engine/assets/effects.json`, or `shape=logo`. A
@@ -256,14 +257,18 @@ What the page feels is read off the move itself, from the last of its effects th
 
 | What happens to the stage and the page | Effects that say so |
 |---|---|
-| slabs sink and tilt, and it glows between them | `quake` `press` `spikes` `crater` `roller` `drop` `pillar` `bounce` `crack` |
+| slabs sink and tilt, and it glows between them | `quake` `spikes` `crater` `pillar` `crack` |
 | a short circuit: rows slip, colours come apart, the light goes out | `zap` `static` `chain` |
 | sliced, and the halves slide apart | `slash` `sweep` `boomerang` `whip` `snake` |
-| holes burn into it like into paper | `burn` `fireball` `embers` `laser` `stream` `steam` |
+| holes burn into it like into paper | `burn` `fireball` `embers` |
 | it freezes over, and the ice falls off | `freeze` `snow` |
 | it turns into water | `wave` `splash` `bubbles` `ripple` `tornado` |
-| a black hole pulls it in | `implode` `dark` |
-| it breaks into pieces | `shatter` `fountain` `fireworks` `volley` `throw` `swarm` `cage` `rain` `fork` |
+| a black hole pulls it in | `implode` `dark` `warp` |
+| it breaks into pieces | `shatter` `fountain` `fireworks` `volley` `swarm` `cage` `rain` `fork` |
+| big pixels, and some of them are missing | `glitch` `coderain` `grid` |
+| it was wallpaper: strips fold down, and there are bricks behind them | `scroll` `throw` `clones` `petals` |
+| it gets soft and runs down | `laser` `stream` `steam` |
+| it was sheet metal, and now it has a dent | `press` `drop` `roller` `bounce` |
 
 A move with none of these goes by its blow: a slam cracks the page, a swing cuts it, and anything else makes rings.
 The colour is that of the effect.

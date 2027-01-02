@@ -54,7 +54,7 @@ const any = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.leng
 export const COLORS: Record<string, string[]> = {
   fire: ['#fff0c0', '#ffc648', '#ff8a3c', '#e8512e'], ice: ['#f2fcff', '#bdeaff', '#86d5ff'], gold: ['#fff3c4', '#ffd35c', '#e8a92e'], toxic: ['#e6ffc2', '#9dff57', '#3fcf5a'],
   void: ['#c9a6ff', '#7a3df0', '#2a1158'], blood: ['#ffb3a8', '#ff4b3e', '#b5121b'], sky: ['#e8f7ff', '#7cd0ff', '#2f8dff'], white: ['#ffffff'], steel: ['#e8eef5', '#9fb0c3', '#66788c'],
-  pink: ['#ffe3ee', '#ffb3cf', '#f47aa8'],
+  aurora: ['#9dffcf', '#3fe0b0', '#5a8cff', '#a86bff'], pink: ['#ffe3ee', '#ffb3cf', '#f47aa8'],
   rainbow: ['#ff6b8b', '#ffc648', '#7ce38b', '#5cc8ff', '#b58cff'],
 }
 const each = (n: number, act: (i: number, t: number) => void) => { for (let i = 0; i < n; i++) act(i, n > 1 ? i / (n - 1) : 0) }
@@ -479,17 +479,17 @@ export const EFFECTS = {
   slowmo: mood(520, 1, (s, _, { p, k, ms, color }) => { s.slow(ms, 0.3); s.ring(p, color(0), 420 * k, 380) }),
   speedlines: mood(560, 40, (s, b, { k, ms, n, color }) => spread(s, n, ms, (i) => s.add('spark', { x: b.way > 0 ? -20 : s.wide + 20, y: rand(0.15, 0.95) * s.tall, z: rand(-180, 200) }, color(i), { vx: b.way * rand(2600, 4200), life: 420, size: rand(2, 6) * k }))),
   /** The stars get long. Everybody is going somewhere, very fast. */
-  warp: mood(900, 90, (s, _, { p, k, ms, n, color }) => spread(s, n, ms * 0.8, (i) => {
+  warp: mood(1100, 170, (s, _, { p, k, ms, n, color }) => spread(s, n, ms * 0.8, (i) => {
     const a = rand(0, TAU)
-    const [cx, cy, d] = [s.wide / 2, s.tall * 0.45, rand(40, 130) * k]
-    s.add('spark', { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, z: -220 + (p.z ?? 0) }, color(i), { vx: Math.cos(a) * rand(500, 1300), vy: Math.sin(a) * rand(400, 900), vz: 260, drag: 1.02, life: 620, size: rand(2, 5) * k })
+    const [cx, cy, d] = [s.wide / 2, s.tall * 0.45, rand(30, 190) * k]
+    s.add('spark', { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, z: -220 + (p.z ?? 0) }, color(i), { vx: Math.cos(a) * rand(500, 1300), vy: Math.sin(a) * rand(400, 900), vz: 260, drag: 1.02, life: 760, size: rand(3, 9) * k })
   }), { color: 'sky' }),
   /** Curtains of light, far behind everybody. */
-  aurora: mood(1500, 3, (s, _, { k, ms, n, color }) => spread(s, 10, ms, (step) => each(n, (row) => each(18, (i, t) => {
-    const x = (t * 1.1 - 0.05) * s.wide
-    const low = s.tall * (0.3 + 0.07 * row) + Math.sin(t * 7 + row * 2 + step * 0.35) * 34 * k
-    s.add('line', { x, y: low }, color(row * 2 + (i >> 2)), { points: [{ x, y: low, z: -230 - row * 20 }, { x: x + 16, y: low - (110 + 60 * Math.sin(i * 1.3 + step * 0.3)) * k, z: -230 - row * 20 }], size: 15 * k, life: ms / 10 + 190 })
-  }))), { color: 'toxic' }),
+  aurora: mood(1500, 2, (s, _, { k, ms, n, color }) => spread(s, 18, ms, (step) => each(n, (row) => each(5, (i) => {
+    // One wave, drawn again and again a little higher, and wider and paler every time.
+    const points = Array.from({ length: 15 }, (__, j) => ({ x: (j / 14 * 1.16 - 0.08) * s.wide, y: s.tall * (0.34 - 0.1 * row) + Math.sin(j * 0.75 + row * 2.4 + step * 0.13) * 30 * k - i * i * 4.2 * k, z: -235 - row * 15 - i }))
+    s.add('path', { x: 0, y: 0 }, color(row + (i >> 1)), { points, size: (4 + i * 5) * k, life: ms / 18 + 150, age: 40 })
+  }))), { color: 'aurora' }),
   /** A mirror ball nobody hung up. The spots wander, and not one of them blinks. */
   disco: mood(1500, 26, (s, b, { k, ms, n, color }) => each(n, (i) => {
     const floor = i % 2 === 0

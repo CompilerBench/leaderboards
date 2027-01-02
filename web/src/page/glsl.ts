@@ -165,7 +165,7 @@ void main() {
     float prof = sqrt(max(0., 1. - pow(x0 / (reach * .74), 2.))), u = t - .05 - abs(x0) / (reach * 2.4), e = u < 0. ? 0. : (1. - exp(-u * 3.4)) * (1. - smoothstep(1.3, 1.95, u));
     float top = -reach * (.36 + .3 * h(i + 40.)) * prof + (noise(vec2(q.x / (7. * K), i)) - .5) * 12. * K, s = reach * (.42 + .34 * h(i + 60.)) * prof * e * (1. + .03 * sin(now * 3. + i * 2.)), fold = top + s, y = q.y - fold;
     float bare_ = step(top, q.y) * step(q.y, fold) * step(1., s), flap = step(0., y) * step(y, s * .84) * step(1., s), R = min(15. * K, s * .5);
-    if (flap > .5) { from = at + turn(-.1 * way) * vec2(q.x, fold - y / .84); float roll = clamp(y / R, 0., 1.); lay = vec4(mix(vec3(.93, .89, .8), mine, .1) * (.5 + .5 * sin(roll * 1.9 + .25)) * (.93 + .07 * noise(q / 2.5)), .86); }
+    if (flap > .5) { from = at + turn(-.1 * way) * vec2(q.x, fold - y / .84); float roll = clamp(y / R, 0., 1.); float edge = abs(q.x + ragged - x0) / W_ * 2.; lay = vec4(mix(vec3(.93, .89, .8), mine, .1) * (.5 + .5 * sin(roll * 1.9 + .25)) * (.93 + .07 * noise(q / 2.5)) * (.8 + .2 * h(i + 80.)) * (1. - .5 * smoothstep(.86, 1., edge)) * (1. - .22 * y / s), .92); }
     else if (y > 0.) shade = 1. - .55 * exp(-max(0., y - s * .84) / (10. * K)) * step(1., s) * min(1., s / (40. * K));
     vec2 b = q / (vec2(34., 14.) * K); b.x += .5 * mod(floor(b.y), 2.); vec2 m = fract(b); float mortar = max(smoothstep(.08, .03, m.x), smoothstep(.16, .07, m.y));
     hole = bare_; c += bare_ * (mix(vec3(.36, .15, .12) * (.6 + .6 * hash(floor(b) + 3.)), vec3(.3, .28, .29), mortar) * (.65 + .5 * noise(q / 5.)) * (1. - .6 * exp(-(q.y - top) / (12. * K))) + mine * .25 * exp(-r / (reach * .25)));
@@ -184,8 +184,8 @@ void main() {
     vec2 best, id; float rim; cells(p + (vec2(noise(p / 40.), noise(p.yx / 40. + 9.)) - .5) * 30. * K, 74. * K, best, id, rim);
     float q = near_ / (reach * .8), bowl = exp(-q * q * 5.), wall = q * bowl * 5.5, lump = smoothstep(1.05, .25, q); vec2 tip = (vec2(hash(id + 5.), hash(id + 9.)) - .5) * lump;
     vec2 tilt = -d / max(r, 1.) * wall * .5 + tip * 1.1; from = at + d * (1. + .55 * bowl * amp) + tip * 20. * K * amp;
-    float shine = dot(tilt, normalize(vec2(-.55, -.85))) * amp; shade = 1. + clamp(shine * 1.1, -.62, .5) - .25 * bowl * amp;
-    c += (vec3(.9, .95, 1) * pow(max(0., shine), 2.) * .8 + mix(mine, vec3(1), .6) * smoothstep(5. * K, 0., rim) * lump * .2 * abs(amp));
+    float shine = dot(tilt, normalize(vec2(-.55, -.85))) * amp; shade = 1. + clamp(shine * 1.1, -.62, .32) - .25 * bowl * amp;
+    c += (vec3(.9, .95, 1) * min(.16, pow(max(0., shine), 2.) * .5) + mix(mine, vec3(1), .6) * smoothstep(5. * K, 0., rim) * lump * .2 * abs(amp));
   } else {
     // Every piece that hits the page makes a small ring. The pieces themselves are in DUST.
     for (float i = 0.; i < 24.; i++) {
@@ -262,9 +262,9 @@ void main() {
   } else if (kind == 7) {
     float i = floor(h(n + 5.) * 24.), u = t - h(i) * .7 - .3, s = a * 6.28318, f = 30. + 120. * b * b; vec2 to = hits(i);
     v = vec2(cos(s), sin(s) - .5) * f + vec2(0, 620. * u); p = to + vec2(cos(s), sin(s) - .5) * f * u + vec2(0, 310. * u * u); long_ = 2.4; glow = u > 0. ? max(0., 1. - u / (.35 + .5 * c)) * 1.2 : 0.;
-  } else if (kind == 8) {
+  } else if (kind == 8 && n < 350.) {
     // Loose pixels, and they know which way is down.
-    float u = t - .1 - h(n + 5.) * .9; p = floor((any + vec2((a - .5) * 60. * u, -70. * u * (1. - b) + 380. * u * u)) / 6.) * 6.; rock = .5; w = 3. + 4. * floor(e * 3.); k = mix(mine, vec3(1), floor(c * 3.) / 3.); glow = u > 0. ? step(u, .9) : 0.;
+    float u = t - .1 - h(n + 5.) * .9; p = floor((any + vec2((a - .5) * 60. * u, -70. * u * (1. - b) + 380. * u * u)) / 6.) * 6.; rock = .5; w = 2. + 2. * floor(e * 3.); k = mix(mine, vec3(1), floor(c * 3.) / 4.) * (.45 + .25 * floor(a * 3.)); glow = u > 0. ? step(u, .9) : 0.;
   } else if (kind == 9 && n < 330.) {
     // Scraps of paper take their time.
     float u = t - .15 - h(n + 5.) * .6; p = any * .6 + at * .4 + vec2(sin(u * 3. + n) * 26., 70. * u + 60. * u * u); rock = 1. + e; w = 3. + 7. * e; k = vec3(.93, .89, .8) * (.7 + .3 * c); glow = u > 0. ? smoothstep(1.5, 1.2, u) : 0.;

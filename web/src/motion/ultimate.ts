@@ -24,11 +24,11 @@ const DOES = {
   /** Light and letters bend towards a hole. */
   void: ['implode', 'dark', 'eclipse', 'warp'],
   /** Whatever broke or was thrown flies out and hits the page. */
-  shards: ['shatter', 'fountain', 'fireworks', 'volley', 'throw', 'swarm', 'cage', 'rain', 'fork'],
+  shards: ['shatter', 'fountain', 'fireworks', 'volley', 'swarm', 'cage', 'rain', 'fork'],
   /** Fewer and bigger pixels, until somebody finds the other ones again. */
   pixel: ['glitch', 'coderain', 'grid'],
   /** It was only wallpaper. It comes off in strips, and there are bricks behind it. */
-  peel: ['scroll', 'petals'],
+  peel: ['scroll', 'throw', 'clones', 'petals'],
   /** It gets soft and runs down. */
   melt: ['laser', 'stream', 'steam'],
   /** It was a sheet of metal, and somebody hit it. */
