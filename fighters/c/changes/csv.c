@@ -25,7 +25,7 @@ num csv(num d, num n, num) {
     Buf out = make(n * 32 + 32), *o = &out;
     lit(o, "city,note,amount\n");
     char c[16], note[32], amt[16];
-    for (num r = 0; r < n; r++) {
+    for (num r = 1; r <= n; r++) {
         str city = cities[roll(&d) >> 30];
         num q = roll(&d) >> 31, nl = word(&d, note);
         if (q) memcpy(note + nl, ", \"", 4), nl += 3 + word(&d, note + nl + 3), note[nl++] = '"', note[nl] = 0;
@@ -37,12 +37,12 @@ num csv(num d, num n, num) {
     push(o, 0);
     num *sums = zeros(n + 4, 4), ns = 4, total = 0;
     str at = strchr(out.at, '\n') + 1;
-    for (num r = 0; r < n; r++) {
+    for (num r = 1; r <= n; r++) {
         field(&at, c);
         num nl = field(&at, note), i = 0;
         field(&at, amt);
         while (strcmp(c, cities[i]) != 0) i++;
-        if (*amt == 'n') sums[ns++] = r + 1; else sums[i] += atoi(amt) + nl;
+        if (*amt == 'n') sums[ns++] = r; else sums[i] += atoi(amt) + nl;
     }
     for (num i = 0; i < ns; i++) total = fold(total, sums[i]);
     return drop(sums), drop(out.at), total;

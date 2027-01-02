@@ -14,12 +14,14 @@ num life(num d, num width, num rounds) {
     while (rounds--) {
         for (ulong y = 1; y <= sz; y++) g[y * st] = g[y * st + sz], g[y * st + sz + 1] = g[y * st + 1];
         memcpy(g, g + sz * st, sz + 2), memcpy(g + (sz + 1) * st, g + st, sz + 2);
-        for (ulong y = 1; y <= sz; y++) {
-            const byte *r = g + y * st + 1;
-            byte *o = alt + y * st + 1;
-            for (ulong x = 0; x < sz; x += 16) {
-                Vec c = V(r + x), s = H(r - st + x) + H(r + x) + H(r + st + x) - c;
-                *(Vec *)(o + x) = (Vec)(((s | c) == three) & one);
+        for (ulong x = 0; x < sz; x += 16) {
+            const byte *p = g + 1 + x;
+            byte *o = alt + st + 1 + x;
+            Vec a = H(p), r = H(p + st);
+            for (ulong y = 1; y <= sz; y++, p += st, o += st) {
+                Vec b = H(p + 2 * st), c = V(p + st);
+                *(Vec *)o = (Vec)((((a + r + b - c) | c) == three) & one);
+                a = r, r = b;
             }
         }
         byte *t = g; g = alt, alt = t;

@@ -14,10 +14,10 @@ num words(num d, num n, num) {
         while (tab[at] && (tab[at] ^ w) << 16) at = (at + 1) & (sz - 1);
         tab[at] = (tab[at] | w) - (1ULL << 48), hs[at] = h;
     }
-    for (int t = 10; t--;) {
+    for (num k = 0; k < 10; k++) {
         ulong e;
-        num k = take(tab, sz, &e), c = (ushort)-(e >> 48);
-        if (e) total = fold(total, hs[k] + c);
+        num at = take(tab, sz, &e), c = (ushort)-(e >> 48);
+        if (e) total = fold(total, hs[at] + c);
     }
     return drop(hs), drop(tab), total;
 }

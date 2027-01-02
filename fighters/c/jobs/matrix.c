@@ -3,8 +3,7 @@
 typedef double Pair __attribute__((vector_size(16), aligned(8)));
 
 static void fill(num *d, double *m, num n, num rs, num cs) {
-    for (num i = 0; i < n; i++)
-        for (num j = 0; j < n; j++) m[i * rs + j * cs] = (roll(d) >> 8) % 1000;
+    for (num i = 0; i < n; i++) for (num j = 0; j < n; j++) m[i * rs + j * cs] = (roll(d) >> 8) % 1000;
 }
 
 num matrix(num d, num n, num) {
@@ -28,7 +27,6 @@ num matrix(num d, num n, num) {
             }
         }
     }
-    for (num i = 0; i < n; i++)
-        for (num j = 0; j < n; j++) total = fold(total, out[(ulong)i * pad + j]);
+    for (num i = 0; i < n; i++) for (num j = 0; j < n; j++) total = fold(total, out[(ulong)i * pad + j]);
     return drop(out), drop(a), drop(b), total;
 }

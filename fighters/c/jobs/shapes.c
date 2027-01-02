@@ -3,8 +3,8 @@
 typedef struct { num v, k; } Shape;
 
 static inline num hit(Shape *s, num x) {
-    num v = s->v, k = s->k, vx = v ^ x;
-    num a = v + x, b = (vx << 5) - vx, c = (v << 5 | v >> 27) + x, d = v + 1;
+    num v = s->v, k = s->k, a = v + x, vx = v ^ x;
+    num b = (vx << 5) - vx, c = (v << 5 | v >> 27) + x, d = v + 1;
     s->v = k & 2 ? (k & 1 ? d : c) : (k & 1 ? b : a);
     return k & 2 ? (k & 1 ? d * x : c) : (k & 1 ? b >> 5 : a >> 3);
 }

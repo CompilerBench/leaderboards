@@ -12,8 +12,8 @@ static Big mul(Big a, Big b, ulong *s, num *d) {
         o[b.len] += p;
     }
     if (i < a.len) for (num j = 0; j < b.len; j++) s[i + j] += (ulong)a.d[i] * b.d[j];
-    ulong rem = 0;
-    for (i = 0; i < n; i++) { rem += s[i], d[i] = rem % B, rem /= B; if (d[i]) len = i + 1; }
+    ulong r = 0;
+    for (i = 0; i < n; i++) { r += s[i], d[i] = r % B, r /= B; if (d[i]) len = i + 1; }
     return (Big){d, len};
 }
 
@@ -26,20 +26,20 @@ static Big prod(num *dice, num n, num **pool, ulong *s) {
     num *d = *pool, len = 1;
     *pool += 12, d[0] = 1;
     while (n--) {
-        ulong x = roll(dice) | 1, rem = 0;
-        for (num k = 0; k < len; k++) rem += d[k] * x, d[k] = rem % B, rem /= B;
-        while (rem) d[len++] = rem % B, rem /= B;
+        ulong x = roll(dice) | 1, r = 0;
+        for (num k = 0; k < len; k++) r += d[k] * x, d[k] = r % B, r /= B;
+        while (r) d[len++] = r % B, r /= B;
     }
     return (Big){d, len};
 }
 
-num bigint(num dice, num n, num rounds) {
+num bigint(num d, num n, num rounds) {
     num total = 0, *pool = need(((ulong)n * 32 + 512) * 4);
     ulong *s = need(((ulong)n * 4 + 64) * 8);
     char *buf = need((ulong)n * 22 + 64);
     while (rounds--) {
         num *cur = pool;
-        Big a = prod(&dice, n, &cur, s), b = prod(&dice, n, &cur, s);
+        Big a = prod(&d, n, &cur, s), b = prod(&d, n, &cur, s);
         b.d[0]++;
         Big p = mul(a, b, s, cur);
         char *at = buf, t[8];

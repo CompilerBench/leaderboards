@@ -18,9 +18,8 @@ num sieve(num seed, num n, num) {
         num p = 3 * i + 1 + (i & 1);
         if (p > 65535 || p * p > top) break;
         if (cr[i >> 5] & 1u << (i & 31)) continue;
-        num gap = ((i & 1 ? 2 : 4) * p + 1) / 3, step = 2 * p, j = p * p / 3;
-        if (last >= gap)
-            for (num lim = last - gap; j <= lim; j += step) SET(j), SET(j + gap);
+        num gap = ((i & 1 ? 2 : 4) * p + 1) / 3, j = p * p / 3;
+        if (last >= gap) for (num lim = last - gap; j <= lim; j += 2 * p) SET(j), SET(j + gap);
         if (j <= last) SET(j);
     }
     if ((last & 31) < 31) cr[words - 1] |= ~0u << ((last & 31) + 1);

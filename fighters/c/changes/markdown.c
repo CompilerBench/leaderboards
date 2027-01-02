@@ -15,15 +15,13 @@ static void elem(Buf *o, str t, str a, str e) {
     while (a < e && *a == ' ') a++;
     while (e > a && e[-1] == ' ') e--;
     tag(o, "<", t);
-    char *p = spot(o, (num)(e - a) * 7 + 8);
-    for (int b = 0, c = 0; a < e; a++) {
-        if (*a == '*' && a + 1 < e && a[1] == '*') b = !b, memcpy(p, b ? "<b>" : "</b>", 4 - b), p += 4 - b, a++;
-        else if (*a == '`') c = !c, memcpy(p, c ? "<code>" : "</code>", 7 - c), p += 7 - c;
-        else if (*a == '<') memcpy(p, "&lt;", 5), p += 4;
-        else if (*a == '&') memcpy(p, "&amp;", 6), p += 5;
-        else *p++ = *a;
-    }
-    o->len = (num)(p - o->at), tag(o, "</", t);
+    for (int b = 0, c = 0; a < e; a++)
+        if (*a == '*' && a + 1 < e && a[1] == '*') b = !b, put(o, b ? "<b>" : "</b>", 4 - b), a++;
+        else if (*a == '`') c = !c, put(o, c ? "<code>" : "</code>", 7 - c);
+        else if (*a == '<') lit(o, "&lt;");
+        else if (*a == '&') lit(o, "&amp;");
+        else push(o, *a);
+    tag(o, "</", t);
 }
 
 num markdown(num d, num blocks, num) {
