@@ -1,0 +1,68 @@
+import std.arena { arena, release, alloc_slice }
+import "kit.jhp" { roll, fnv }
+struct Node { count: i64, left: i64, right: i64 }
+struct Code { bits: u32, size: i64 }
+fn codes(nodes: []Node, id: i64, code: Code, table: [var]Code) {
+    if id < 256 { table[id] = code; return }
+    codes(nodes,nodes[id].left,Code { bits: code.bits<<1, size: code.size+1 },table)
+    codes(nodes,nodes[id].right,Code { bits: (code.bits<<1)|1, size: code.size+1 },table)
+}
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let data = alloc_slice(u8,mem,n)
+    var nodes = zeroed([512]Node)
+    for i in 0..n {
+        let a = roll(&dice)
+        let b = roll(&dice)
+        data[i] = ((a&b)>>28) as u8
+        nodes[data[i] as i64].count += 1
+    }
+    var active = zeroed([512]bool)
+    var count = 0
+    for i in 0..256 { if nodes[i].count != 0 { active[i] = true; count += 1 } }
+    var id = 256
+    while count > 1 {
+        var left = -1
+        var right = -1
+        for i in 0..id {
+            if !active[i] { continue }
+            if left < 0 || nodes[i].count < nodes[left].count { right = left; left = i }
+            else if right < 0 || nodes[i].count < nodes[right].count { right = i }
+        }
+        active[left] = false
+        active[right] = false
+        nodes[id] = Node { count: nodes[left].count+nodes[right].count, left, right }
+        active[id] = true
+        count -= 1
+        id += 1
+    }
+    var root = 0
+    for i in 0..id { if active[i] { root = i; break } }
+    var table = zeroed([256]Code)
+    codes(nodes[..],root,Code { bits: 0, size: 0 },table[..])
+    let packed = alloc_slice(u8,mem,n*2+1)
+    var held = 0
+    var hold: u32 = 0
+    var total = 0
+    var bytes = 0
+    for x in data {
+        let c = table[x as i64]
+        hold = (hold<<c.size)|c.bits
+        held += c.size
+        total += c.size
+        while held >= 8 { held -= 8; packed[bytes] = (hold>>held) as u8; bytes += 1 }
+    }
+    if held != 0 { packed[bytes] = (hold<<(8-held)) as u8; bytes += 1 }
+    let back = alloc_slice(u8,mem,n)
+    var node = root
+    var at = 0
+    for i in 0..total {
+        node = if (packed[i>>3]>>(7-(i&7)))&1 != 0 { nodes[node].right } else { nodes[node].left }
+        if node < 256 { back[at] = node as u8; at += 1; node = root }
+    }
+    if at != n { return 0 }
+    for i in 0..n { if back[i] != data[i] { return 0 } }
+    fnv(packed[..bytes]) ^ total as u32
+}

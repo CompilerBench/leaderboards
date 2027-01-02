@@ -1,0 +1,37 @@
+import std.arena { arena, release, buffer }
+import std.string { append, view }
+import std.json as json
+import std.option { value_or }
+import "kit.jhp" { word, roll }
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let b = buffer(mem)
+    append(b,"[")
+    for id in 0..n {
+        if id > 0 { append(b,",") }
+        let name = word(mem,&dice)
+        let score = roll(&dice)>>12
+        let good = roll(&dice)>>31 != 0
+        append(b,format(mem,f"{{\"id\":{id},\"name\":{json.encode_string(mem,name)},\"score\":{score},\"good\":{good},\"tags\":["))
+        let tags = (roll(&dice)>>30) as i64
+        for i in 0..tags {
+            if i > 0 { append(b,",") }
+            append(b,json.encode_string(mem,word(mem,&dice)))
+        }
+        append(b,"]}")
+    }
+    append(b,"]")
+    let root = json.decode(mem,str(view(b)))
+    if root == null { return 0 }
+    var total: u32 = 0
+    for p in json.children(root) {
+        let id = value_or(json.as_int(json.field(p,"id")),0)
+        let name = value_or(json.as_string(json.field(p,"name")),"")
+        total = total*31+id as u32+name.len as u32
+        for _ in json.children(json.field(p,"tags")) { total += 1 }
+        if value_or(json.as_bool(json.field(p,"good")),false) { total += value_or(json.as_int(json.field(p,"score")),0) as u32 }
+    }
+    total
+}

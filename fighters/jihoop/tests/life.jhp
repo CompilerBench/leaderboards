@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/life.jhp" { run }
+
+pub fn test_life() {
+    expect_equal(run(1, 16, 4), 0x63ecb126)
+    expect_equal(run(9, 16, 4), 0x0d6b5feb)
+    expect_equal(run(2026, 16, 4), 0xcf00c721)
+}

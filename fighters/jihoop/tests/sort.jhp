@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/sort.jhp" { run }
+
+pub fn test_sort() {
+    expect_equal(run(1, 100, 0), 0x4469fb69)
+    expect_equal(run(9, 100, 0), 0xf1ab87d8)
+    expect_equal(run(2026, 100, 0), 0xd0eca2f6)
+}

@@ -1,0 +1,46 @@
+import std.arena { arena, release, alloc_slice }
+import "kit.jhp" { roll }
+struct Entry { value: u32, prev: i64, next: i64, live: bool }
+fn detach(a: [var]Entry, key: i64, first: *i64, last: *i64) {
+    let p = a[key].prev
+    let n = a[key].next
+    if p < 0 { *first = n } else { a[p].next = n }
+    if n < 0 { *last = p } else { a[n].prev = p }
+}
+fn front(a: [var]Entry, key: i64, first: *i64, last: *i64) {
+    a[key].prev = -1
+    a[key].next = *first
+    if *first < 0 { *last = key } else { a[*first].prev = key }
+    *first = key
+}
+pub fn run(seed: u32,room: i64,steps: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let a = alloc_slice(Entry,mem,room*2)
+    var first = -1
+    var last = -1
+    var used = 0
+    var total: u32 = 0
+    for _ in 0..steps {
+        let x = roll(&dice)
+        let key = (x>>8) as i64 % (room*2)
+        var v: u32 = 1
+        if a[key].live {
+            detach(a,key,&first,&last)
+            v = a[key].value
+        } else {
+            if used == room {
+                let old = last
+                detach(a,old,&first,&last)
+                a[old].live = false
+                used -= 1
+            }
+            a[key] = Entry { value: x, live: true, prev: -1, next: -1 }
+            used += 1
+        }
+        front(a,key,&first,&last)
+        total = total*31+v
+    }
+    total
+}

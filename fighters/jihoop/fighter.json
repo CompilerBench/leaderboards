@@ -1,0 +1,30 @@
+{
+  "name": "Jihoop",
+  "url": "https://jihoop-lang.github.io/jihoop/",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Manual arenas, compiler lifetime analysis, and checked slice indexing in both builds"
+  },
+  "skins": {
+    "native": {
+      "name": "native",
+      "how": "Self-hosted compiler emits native machine code directly",
+      "tools": ["jihoop"],
+      "version": "jihoop --version",
+      "says": "jihoop",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && jihoop build --runtime-checks -O0 main.jhp -o build/dev/arena",
+        "run": "build/dev/arena",
+        "test": "jihoop run --runtime-checks -O0 tests/main.jhp"
+      },
+      "release": {
+        "build": "mkdir -p build/release && jihoop build --runtime-checks -O3 main.jhp -o build/release/arena",
+        "run": "build/release/arena"
+      },
+      "ships": ["build/release/arena"]
+    }
+  }
+}

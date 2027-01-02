@@ -1,0 +1,76 @@
+// The benchmark's line-based Markdown dialect differs from CommonMark:
+// consecutive ordinary lines are separate paragraphs and tables need no separator.
+import std.arena { Arena, Buffer, arena, release, buffer, push }
+import std.string { append, view }
+import std.text { lines, starts_with }
+import "kit.jhp" { roll, word, fnv }
+fn phrase(mem: *Arena,b: *Buffer,dice: *u32) {
+    let n = 3 + (roll(dice)>>29) as i64
+    for i in 0..n {
+        if i > 0 { append(b," ") }
+        let dress = roll(dice)>>28
+        if dress == 2 { append(b,"<") }
+        else if dress == 3 { append(b,"&") }
+        else {
+            let mark = if dress == 0 { "**" } else if dress == 1 { "`" } else { "" }
+            append(b,mark); append(b,word(mem,dice)); append(b,mark)
+        }
+    }
+}
+fn document(mem: *Arena,seed: u32,n: i64) -> str {
+    var dice = seed
+    let b = buffer(mem)
+    for _ in 0..n {
+        let kind = roll(&dice)>>29
+        if kind == 0 {
+            let level = 1+((roll(&dice)>>30)%3) as i64
+            for _ in 0..level { append(b,"#") }
+            append(b," ")
+        } else if kind < 4 { append(b,"- ") }
+        if kind != 4 { phrase(mem,b,&dice) }
+        append(b,"\n")
+    }
+    str(view(b))
+}
+fn inline(b: *Buffer,s: str) {
+    var bold = false
+    var code = false
+    var i = 0
+    while i < s.len {
+        let c = s[i]
+        if c == 42 && i+1 < s.len && s[i+1] == 42 {
+            bold = !bold
+            append(b,if bold { "<b>" } else { "</b>" })
+            i += 1
+        } else if c == 96 {
+            code = !code
+            append(b,if code { "<code>" } else { "</code>" })
+        } else if c == 60 { append(b,"&lt;") }
+        else if c == 38 { append(b,"&amp;") }
+        else { push(b,c as i64) }
+        i += 1
+    }
+}
+fn render(mem: *Arena,text: str) -> str {
+    let b = buffer(mem)
+    var listed = false
+    for line in lines(text) {
+        let item = starts_with(line,"- ")
+        if item != listed { append(b,if item { "<ul>\n" } else { "</ul>\n" }); listed = item }
+        if item { append(b,"<li>"); inline(b,line[2..]); append(b,"</li>\n") }
+        else if starts_with(line,"#") {
+            var level = 0
+            while level < line.len && line[level] == 35 { level += 1 }
+            append(b,format(mem,f"<h{level}>"))
+            inline(b,line[level+1..])
+            append(b,format(mem,f"</h{level}>\n"))
+        } else if line.len > 0 { append(b,"<p>"); inline(b,line); append(b,"</p>\n") }
+    }
+    if listed { append(b,"</ul>\n") }
+    str(view(b))
+}
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    fnv(render(mem,document(mem,seed,n)))
+}

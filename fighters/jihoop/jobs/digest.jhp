@@ -1,0 +1,14 @@
+import std.arena { arena, release, alloc_slice }
+import std.sha256 { digest }
+import "kit.jhp" { roll }
+pub fn run(seed: u32,n: i64,rounds: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let data = alloc_slice(u8,mem,n)
+    for i in 0..data.len { data[i] = (roll(&dice)>>24) as u8 }
+    var hash = zeroed([32]u8)
+    digest(&hash[0],&data[0],n)
+    for _ in 0..rounds { digest(&hash[0],&hash[0],32) }
+    ((hash[0] as u32)<<24)|((hash[1] as u32)<<16)|((hash[2] as u32)<<8)|hash[3] as u32
+}

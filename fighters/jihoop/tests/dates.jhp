@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/dates.jhp" { run }
+
+pub fn test_dates() {
+    expect_equal(run(1, 20, 0), 0xcf77366d)
+    expect_equal(run(9, 20, 0), 0x10e41e19)
+    expect_equal(run(2026, 20, 0), 0x02a64521)
+}

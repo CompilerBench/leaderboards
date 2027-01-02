@@ -1,0 +1,75 @@
+import std.arena { arena, release, reset_arena }
+import std.input { line_reader, next_line }
+import std.text { collect, words }
+import std.result { Ok }
+import std.io { exit }
+import "jobs/kit.jhp" { number, hex }
+import "jobs/base64.jhp" as job_base64
+import "jobs/bigint.jhp" as job_bigint
+import "jobs/csv.jhp" as job_csv
+import "jobs/dates.jhp" as job_dates
+import "jobs/digest.jhp" as job_digest
+import "jobs/files.jhp" as job_files
+import "jobs/json.jhp" as job_json
+import "jobs/life.jhp" as job_life
+import "jobs/lru.jhp" as job_lru
+import "jobs/markdown.jhp" as job_markdown
+import "jobs/matrix.jhp" as job_matrix
+import "jobs/mix.jhp" as job_mix
+import "jobs/nbody.jhp" as job_nbody
+import "jobs/parse.jhp" as job_parse
+import "jobs/regex.jhp" as job_regex
+import "jobs/route.jhp" as job_route
+import "jobs/shapes.jhp" as job_shapes
+import "jobs/sieve.jhp" as job_sieve
+import "jobs/snapshots.jhp" as job_snapshots
+import "jobs/sort.jhp" as job_sort
+import "jobs/squeeze.jhp" as job_squeeze
+import "jobs/trees.jhp" as job_trees
+import "jobs/vm.jhp" as job_vm
+import "jobs/words.jhp" as job_words
+
+fn main() {
+    let mem = arena()
+    defer release(mem)
+    let tmp = arena()
+    defer release(tmp)
+    let r = line_reader(mem,0,128)
+    while let Ok(line) = next_line(r) {
+        let parts = collect(tmp,words(line))
+        if parts.len < 3 || parts.len > 4 { exit(2) }
+        let seed = number(parts[1])
+        let a = number(parts[2]) as i64
+        let b = if parts.len == 4 { number(parts[3]) as i64 } else { 0 }
+        let result = match parts[0] {
+            "base64" => job_base64.run(seed,a,b)
+            "bigint" => job_bigint.run(seed,a,b)
+            "csv" => job_csv.run(seed,a,b)
+            "dates" => job_dates.run(seed,a,b)
+            "digest" => job_digest.run(seed,a,b)
+            "files" => job_files.run(seed,a,b)
+            "json" => job_json.run(seed,a,b)
+            "life" => job_life.run(seed,a,b)
+            "lru" => job_lru.run(seed,a,b)
+            "markdown" => job_markdown.run(seed,a,b)
+            "matrix" => job_matrix.run(seed,a,b)
+            "mix" => job_mix.run(seed,a,b)
+            "nbody" => job_nbody.run(seed,a,b)
+            "parse" => job_parse.run(seed,a,b)
+            "regex" => job_regex.run(seed,a,b)
+            "route" => job_route.run(seed,a,b)
+            "shapes" => job_shapes.run(seed,a,b)
+            "sieve" => job_sieve.run(seed,a,b)
+            "snapshots" => job_snapshots.run(seed,a,b)
+            "sort" => job_sort.run(seed,a,b)
+            "squeeze" => job_squeeze.run(seed,a,b)
+            "trees" => job_trees.run(seed,a,b)
+            "vm" => job_vm.run(seed,a,b)
+            "words" => job_words.run(seed,a,b)
+            _ => { exit(2); 0 }
+        }
+        let answer = hex(result)
+        println(str(answer[..]))
+        reset_arena(tmp)
+    }
+}

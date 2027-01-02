@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/trees.jhp" { run }
+
+pub fn test_trees() {
+    expect_equal(run(1, 4, 2), 0x1675ebf7)
+    expect_equal(run(9, 4, 2), 0x176ad8af)
+    expect_equal(run(2026, 4, 2), 0xa72148fc)
+}

@@ -1,0 +1,18 @@
+import std.arena { arena, release, alloc_slice }
+import std.sort.generic { by }
+import "kit.jhp" { roll }
+struct Record { key: u32, id: u32 }
+fn less(a: Record, b: Record) -> bool {
+    a.key < b.key || (a.key == b.key && a.id < b.id)
+}
+pub fn run(seed: u32, n: i64, unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let xs = alloc_slice(Record, mem, n)
+    for i in 0..xs.len { xs[i] = Record { key: roll(&dice) >> 20, id: i as u32 } }
+    by(xs, less)
+    var total: u32 = 0
+    for x in xs { total = total * 31 + (x.id ^ x.key) }
+    total
+}

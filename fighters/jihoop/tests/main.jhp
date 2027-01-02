@@ -1,0 +1,51 @@
+import "base64.jhp" as base64
+import "bigint.jhp" as bigint
+import "csv.jhp" as csv
+import "dates.jhp" as dates
+import "digest.jhp" as digest
+import "files.jhp" as files
+import "json.jhp" as json
+import "life.jhp" as life
+import "lru.jhp" as lru
+import "markdown.jhp" as markdown
+import "matrix.jhp" as matrix
+import "mix.jhp" as mix
+import "nbody.jhp" as nbody
+import "parse.jhp" as parse
+import "regex.jhp" as regex
+import "route.jhp" as route
+import "shapes.jhp" as shapes
+import "sieve.jhp" as sieve
+import "snapshots.jhp" as snapshots
+import "sort.jhp" as sort
+import "squeeze.jhp" as squeeze
+import "trees.jhp" as trees
+import "vm.jhp" as vm
+import "words.jhp" as words
+
+fn main() {
+    base64.test_base64()
+    bigint.test_bigint()
+    csv.test_csv()
+    dates.test_dates()
+    digest.test_digest()
+    files.test_files()
+    json.test_json()
+    life.test_life()
+    lru.test_lru()
+    markdown.test_markdown()
+    matrix.test_matrix()
+    mix.test_mix()
+    nbody.test_nbody()
+    parse.test_parse()
+    regex.test_regex()
+    route.test_route()
+    shapes.test_shapes()
+    sieve.test_sieve()
+    snapshots.test_snapshots()
+    sort.test_sort()
+    squeeze.test_squeeze()
+    trees.test_trees()
+    vm.test_vm()
+    words.test_words()
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <title>Jihoop rabbit from https://github.com/jihoop-lang/jihoop/blob/v0.35.0/site/public/assets/rabbit.svg</title>
+  <path fill="#192834" d="M6 2h3v1h1v2h1v4h2V5h1V3h1V2h3v1h1v7h-1v1h2v2h1v5h-1v1h-2v1h-2v1H8v-1H6v-1H4v-1H3v-5h1V11h2V10H5V3h1z"/>
+  <path fill="#fffdf2" d="M6 3h3v3h1v4h4V6h1V3h3v6h-1v3h2v1h1v5h-3v1h-2v1H9v-1H7v-1H4v-5h1v-1h2V9H6z"/>
+  <path fill="#ff9e88" d="M7 5h1v2h1v3H7zm9 0h1v5h-2V7h1zM5 16h3v1H5zm11 0h3v1h-3z"/>
+  <path fill="#192834" d="M8 13h1v3H8zm7 0h1v3h-1zm-4 2h2v1H11zm0 1v1H10v-1zm2 0h1v1h-1z"/>
+  <path fill="#f35834" d="M7 19h3v1h6v-1h2v1h2v-1h2v2h-4v1H9v-1H7z"/>
+</svg>

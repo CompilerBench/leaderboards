@@ -1,0 +1,24 @@
+import std.arena { arena, release, buffer }
+import std.file as file
+import std.string { append, view }
+import std.text { lines }
+import libjihoop.platform { os_unlink }
+import "kit.jhp" { roll, word, fnv }
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let b = buffer(mem)
+    for _ in 0..n {
+        append(b,word(mem,&dice))
+        append(b,"\n")
+    }
+    let path = "chore.txt"
+    if !file.write_new(path,b.data,b.len) { return 0 }
+    defer os_unlink(path)
+    let contents = file.read(mem,path,1024*1024)
+    if contents == null { return 0 }
+    var total: u32 = 0
+    for s in lines(str(view(contents))) { total = total*31+fnv(s) }
+    total
+}

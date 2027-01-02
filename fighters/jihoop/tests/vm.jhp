@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/vm.jhp" { run }
+
+pub fn test_vm() {
+    expect_equal(run(1, 50, 0), 0xdda98940)
+    expect_equal(run(9, 50, 0), 0x7d1037e7)
+    expect_equal(run(2026, 50, 0), 0x65ab6881)
+}

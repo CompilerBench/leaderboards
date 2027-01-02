@@ -1,0 +1,26 @@
+import std.arena { arena, release, buffer }
+import std.string { append, view }
+import std.regex as re
+import "kit.jhp" { roll, word, append_number }
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let ends = ["com","org","net"]
+    let b = buffer(mem)
+    for i in 0..n {
+        let kind = roll(&dice)>>30
+        if i > 0 { append(b," ") }
+        append(b,word(mem,&dice))
+        if kind == 0 || kind == 2 { append_number(mem,b,(roll(&dice)>>20)&255) }
+        if kind == 3 { continue }
+        append(b,"@")
+        append(b,word(mem,&dice))
+        append(b,".")
+        append(b,if kind == 2 { "xyz" } else { ends[(roll(&dice)%3) as i64] })
+    }
+    let code = re.static_compile(mem,`[a-z]+[0-9]+@[a-z]+\.(com|org|net)`)
+    var total: u32 = 0
+    for m in re.find_all(code,str(view(b))) { total = total*31+m.end as u32 }
+    total
+}

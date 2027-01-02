@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/parse.jhp" { run }
+
+pub fn test_parse() {
+    expect_equal(run(1, 50, 2), 0x918887bd)
+    expect_equal(run(9, 50, 2), 0x2f8d9551)
+    expect_equal(run(2026, 50, 2), 0x8cbe556f)
+}

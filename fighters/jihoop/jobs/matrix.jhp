@@ -1,0 +1,22 @@
+import std.arena { arena, release, alloc_slice }
+import "kit.jhp" { roll }
+pub fn run(seed: u32, n: i64, unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let a = alloc_slice(f64, mem, n*n)
+    let b = alloc_slice(f64, mem, n*n)
+    for i in 0..a.len { a[i] = ((roll(&dice) >> 8) % 1000) as f64 }
+    for i in 0..n {
+        for j in 0..n { b[j*n+i] = ((roll(&dice) >> 8) % 1000) as f64 }
+    }
+    var total: u32 = 0
+    for i in 0..n {
+        for j in 0..n {
+            var cell: f64 = 0
+            for k in 0..n { cell += a[i*n+k] * b[j*n+k] }
+            total = total * 31 + cell as u32
+        }
+    }
+    total
+}

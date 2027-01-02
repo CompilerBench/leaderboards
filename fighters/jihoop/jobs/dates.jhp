@@ -1,0 +1,23 @@
+import std.arena { arena, release, reset_arena }
+import std.date as date
+import std.result { Ok }
+import "kit.jhp" { roll, fnv }
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    var total: u32 = 0
+    for _ in 0..n {
+        let days = (roll(&dice)%40000) as i64
+        let d = match date.from_days(days) { Ok(x) => x, _ => { return 0 } }
+        let w = match date.weekday(d) { Ok(x) => x, _ => { return 0 } }
+        let s = date.format_date(mem,d)
+        let text = format(mem,f"{s} {w}")
+        let back = match date.parse_date(s) { Ok(x) => x, _ => { return 0 } }
+        let days2 = match date.to_days(back) { Ok(x) => x, _ => { return 0 } }
+        if days != days2 { return 0 }
+        total = total*31+fnv(text)
+        reset_arena(mem)
+    }
+    total
+}

@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/nbody.jhp" { run }
+
+pub fn test_nbody() {
+    expect_equal(run(1, 10, 0), 0x00347cb1)
+    expect_equal(run(9, 10, 0), 0x0034cda5)
+    expect_equal(run(2026, 10, 0), 0x0037d10c)
+}

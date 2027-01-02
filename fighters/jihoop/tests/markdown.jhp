@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/markdown.jhp" { run }
+
+pub fn test_markdown() {
+    expect_equal(run(1, 40, 0), 0xadd0e289)
+    expect_equal(run(9, 40, 0), 0xcea4829b)
+    expect_equal(run(2026, 40, 0), 0x2030048c)
+}

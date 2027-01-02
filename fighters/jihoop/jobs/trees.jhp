@@ -1,0 +1,30 @@
+import std.arena { Arena, arena, release, alloc_one, reset_arena }
+import "kit.jhp" { advance }
+struct Node { left: *Node, right: *Node, value: u32 }
+fn make(mem: *Arena, depth: i64, x: u32) -> *Node {
+    let node = alloc_one(Node, mem)
+    node.value = x
+    if depth > 0 {
+        node.left = make(mem, depth-1, advance(x))
+        node.right = make(mem, depth-1, advance(x)+1)
+    }
+    node
+}
+fn sum(node: *Node) -> u32 {
+    if node.left == null { return node.value }
+    (sum(node.left)*31 ^ sum(node.right)) + node.value
+}
+pub fn run(seed: u32, depth: i64, rounds: i64) -> u32 {
+    let keep = arena()
+    defer release(keep)
+    let tmp = arena()
+    defer release(tmp)
+    let kept = make(keep, depth, seed)
+    var total: u32 = 0
+    for r in 0..rounds {
+        let tree = make(tmp, depth, seed+r as u32)
+        total = total*33 + sum(tree)
+        reset_arena(tmp)
+    }
+    total ^ sum(kept)
+}

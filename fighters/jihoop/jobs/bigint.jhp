@@ -1,0 +1,22 @@
+import std.arena { Arena, arena, release, reset_arena }
+import std.bigint as big
+import "kit.jhp" { roll, fnv }
+fn product(mem: *Arena,dice: *u32,n: i64) -> big.BigUint {
+    var out = big.from_u64(mem,1)
+    for _ in 0..n { out = big.mul(mem,out,big.from_u64(mem,(roll(dice)|1) as u64)) }
+    out
+}
+pub fn run(seed: u32,n: i64,rounds: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    var total: u32 = 0
+    for _ in 0..rounds {
+        let a = product(mem,&dice,n)
+        let b = product(mem,&dice,n)
+        let c = big.mul(mem,a,big.add(mem,b,big.from_u64(mem,1)))
+        total = total*31+fnv(big.to_string(mem,c))
+        reset_arena(mem)
+    }
+    total
+}
