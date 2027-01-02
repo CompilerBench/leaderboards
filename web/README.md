@@ -63,13 +63,13 @@ To see that version in Chrome, start it with `--disable-features=CanvasDrawEleme
 
 Keep it close to the blow: nothing happens further away than `spill()` says. A whole page that moves makes people dizzy.
 
+A new kind is a line in `DOES`, a branch in `src/page/glsl.ts` and a sound in `src/audio/spells.ts`.
+
 ## Blows that touch
 
 `src/motion/contact.ts` works out how far a pose reaches, and `trade()` in `src/motion/moves.ts` keeps the attacker just as far
 away, so a fist stops at the body. In a series every blow pushes the other one a little, and the last one pushes hard.
 `tests/contact.test.ts` measures it on the 3D bodies, for every strike there is.
-
-A new kind is a line in `DOES`, a branch in `src/page/glsl.ts` and a sound in `src/audio/spells.ts`.
 
 ## Looking at moves
 
