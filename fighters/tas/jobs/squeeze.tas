@@ -1,83 +1,49 @@
 use "kit.tas"
 
-pub fn job_squeeze(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
+pub fn job_squeeze(seed: i64, n: i64) -> i64 {
+    var rng = Rng.new(seed)
     var data = Bytes.with_capacity(n)
     var counts = Vec.zeroed(16)
-    for i in 0..n {
-        let b = (rng.roll() & rng.roll()) >> 28
-        data.push(b)
-        counts[b] += 1
-    }
-
-    // Low five bits break ties by creation order. Leaves are symbols 0..15.
+    for i in 0..n { let b = (rng.roll() & rng.roll()) >> 28; data.push(b); counts[b] += 1 }
     var heap = BinaryHeap.with_capacity(16)
-    for i in 0..16 {
-        if counts[i] > 0 { heap.push(-(counts[i] * 32 + i)) }
-    }
-    var parent = Vec.zeroed(32)
-    var node = 16
+    for i in 0..16 { if counts[i] > 0 { heap.push(-(counts[i] * 32 + i)) } }
+    var parent = Vec.zeroed(32); var node = 16
     while heap.len() > 1 {
-        let a = -heap.pop()
-        let b = -heap.pop()
-        parent[a & 31] = node * 2
-        parent[b & 31] = node * 2 + 1
+        let a = -heap.pop(); let b = -heap.pop()
+        parent[a & 31] = node * 2; parent[b & 31] = node * 2 + 1
         heap.push(-((a >> 5) + (b >> 5)) * 32 - node)
         node += 1
     }
-
-    var bits = Vec.zeroed(16)
-    var size = Vec.zeroed(16)
-    var width = 0
+    var bits = Vec.zeroed(16); var size = Vec.zeroed(16); var width = 0
     for i in 0..16 {
         var p = parent[i]
-        while p != 0 {
-            bits[i] |= (p & 1) << size[i]
-            size[i] += 1
-            p = parent[p >> 1]
-        }
+        while p != 0 { bits[i] |= (p & 1) << size[i]; size[i] += 1; p = parent[p >> 1] }
         if size[i] > width { width = size[i] }
     }
-
     var packed = Bytes.with_capacity(n + 3)
-    var hold = 0
-    var held = 0
+    var hold = 0; var held = 0
     for b in data {
-        hold = (hold << size[b]) | bits[b]
-        held += size[b]
-        if held >= 16 {
-            held -= 16
-            packed.push(hold >> (held + 8))
-            packed.push(hold >> held)
-        }
+        hold = (hold << size[b]) | bits[b]; held += size[b]
+        if held >= 16 { held -= 16; packed.push(hold >> (held + 8)); packed.push(hold >> held) }
     }
     let total = packed.len() * 8 + held
     if held >= 8 { held -= 8; packed.push(hold >> held) }
     if held > 0 { packed.push(hold << (8 - held)) }
-    let answer = kit_fnv_bytes(packed) ^ total
-
-    // Expand every code to its full range of lookahead prefixes.
+    let answer = fnv(packed) ^ total
     let limit = 1 << width
     var lookup = Vec.zeroed(limit)
     for i in 0..16 {
         if counts[i] == 0 { continue }
-        let span = 1 << (width - size[i])
-        let base = bits[i] * span
+        let span = 1 << (width - size[i]); let base = bits[i] * span
         for j in 0..span { lookup[base + j] = (size[i] << 4) | i }
     }
     for i in 0..3 { packed.push(0) }
-    var p = 0
-    held = 0
-    hold = 0
+    var p = 0; held = 0; hold = 0
     for b in data {
-        if held < width {
-            hold = (hold << 16) | (packed[p] << 8) | packed[p + 1]
-            p += 2
-            held += 16
-        }
+        if held < width { hold = (hold << 16) | (packed[p] << 8) | packed[p + 1]; p += 2; held += 16 }
         let c = lookup[(hold >> (held - width)) & (limit - 1)]
         if (c & 15) != b { return 0 }
         held -= c >> 4
     }
-    if p * 8 - held == total { kit_mask(answer) } else { 0 }
+    if p * 8 - held == total { mask(answer) } else { 0 }
 }

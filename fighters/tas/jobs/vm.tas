@@ -1,9 +1,5 @@
 use "kit.tas"
 
-fn vm_program() -> str {
-    "get 0 push 1664525 mul push 1013904223 add set 0\nget 0 push 13 shr push 255 and set 2\nget 2 load get 0 xor get 2 store\nget 1 get 2 load add set 1\nget 3 push 4294967295 add set 3\nget 3 jump 0 halt\n"
-}
-
 fn vm_op(tok: str) -> i64 {
     match tok {
         "push" => 0, "get" => 1, "set" => 2, "load" => 3, "store" => 4,
@@ -12,31 +8,27 @@ fn vm_op(tok: str) -> i64 {
     }
 }
 
-pub fn job_vm(seed: i64, loops: i64, unused: i64) -> i64 {
+pub fn job_vm(seed: i64, loops: i64) -> i64 {
+    let prog = "get 0 push 1664525 mul push 1013904223 add set 0 get 0 push 13 shr push 255 and set 2 get 2 load get 0 xor get 2 store get 1 get 2 load add set 1 get 3 push 4294967295 add set 3 get 3 jump 0 halt"
     var ops = Vec.with_capacity(64)
-    for tok in std.fmt.split_ws(vm_program()) {
+    for tok in std.fmt.split_ws(prog) {
         if tok.byte_at(0) <= '9' { ops[ops.len() - 1] |= std.fmt.parse_i64(tok) }
         else { ops.push(vm_op(tok) << 32) }
     }
-    var mem = Vec.zeroed(256)
-    var stack = Vec.zeroed(64)
-    var slots = Vec.zeroed(4)
-    slots[0] = seed
-    slots[3] = loops
-    var sp = 0
-    var at = 0
+    var mem = Vec.zeroed(256); var stack = Vec.zeroed(64); var slots = Vec.zeroed(4)
+    slots[0] = seed; slots[3] = loops
+    var sp = 0; var at = 0
     while true {
-        let ins = ops[at]
-        at += 1
-        let arg = kit_mask(ins)
+        let ins = ops[at]; at += 1
+        let arg = mask(ins)
         match ins >>> 32 {
             0 => { stack[sp] = arg; sp += 1 },
             1 => { stack[sp] = slots[arg]; sp += 1 },
             2 => { sp -= 1; slots[arg] = stack[sp] },
             3 => { stack[sp - 1] = mem[stack[sp - 1]] },
             4 => { sp -= 2; mem[stack[sp + 1]] = stack[sp] },
-            5 => { sp -= 1; stack[sp - 1] = kit_mask(stack[sp - 1] + stack[sp]) },
-            6 => { sp -= 1; stack[sp - 1] = kit_mask(stack[sp - 1] * stack[sp]) },
+            5 => { sp -= 1; stack[sp - 1] = mask(stack[sp - 1] + stack[sp]) },
+            6 => { sp -= 1; stack[sp - 1] = mask(stack[sp - 1] * stack[sp]) },
             7 => { sp -= 1; stack[sp - 1] ^= stack[sp] },
             8 => { sp -= 1; stack[sp - 1] &= stack[sp] },
             9 => { sp -= 1; stack[sp - 1] >>= stack[sp] },

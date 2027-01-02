@@ -1,38 +1,29 @@
 use "kit.tas"
+use std.vec32
+use std.heap
 
-struct Edge { to: i64, cost: i64 }
-
-pub fn job_route(seed: i64, n: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
-    var edges = Vec[Edge].with_capacity(n * 5)
-    for i in 0..n {
+pub fn job_route(seed: i64, n: i64) -> i64 {
+    var rng = Rng.new(seed)
+    var edges = VecU32.with_capacity(n * 4)
+    for i in 0..n * 4 { edges.push(((rng.roll() % n) << 8) | (rng.roll() >>> 24)) }
+    var best = VecU32.filled(n, 0x3fffffff)
+    best.set(0, 0)
+    var q = BucketQueue.with_capacity(256, n + n / 4)
+    q.push(0, 0)
+    while !q.is_empty() {
+        let at = q.pop(); let far = q.last_dist()
+        if far > best.get(at) { continue }
+        let base = at * 4
         for j in 0..4 {
-            let to = rng.roll() % n
-            edges.push(Edge { to: to, cost: 1 + (rng.roll() >> 24) })
+            let e = edges.get(base + j)
+            let to = e >>> 8; let nd = far + 1 + (e & 255)
+            if nd < best.get(to) { best.set(to, nd); q.push(nd, to) }
         }
-        edges.push(Edge { to: if i + 1 == n { 0 } else { i + 1 }, cost: 200 })
-    }
-    var best = Vec.with_capacity(n)
-    for i in 0..n { best.push(1 << 60) }
-    best[0] = 0
-    var heap = BinaryHeap.with_capacity(n * 2)
-    heap.push(0)
-    while heap.len() > 0 {
-        let p = -heap.pop()
-        let far = p >> 24
-        let at = p & 0xffffff
-        if far > best[at] { continue }
-        let base = at * 5
-        for j in 0..5 {
-            let to = edges[base + j].to
-            let nd = far + edges[base + j].cost
-            if nd < best[to] {
-                best[to] = nd
-                heap.push(-((nd << 24) | to))
-            }
-        }
+        let rt = if at + 1 == n { 0 } else { at + 1 }
+        let rd = far + 200
+        if rd < best.get(rt) { best.set(rt, rd); q.push(rd, rt) }
     }
     var total = 0
-    for d in best { total = kit_mask(total * 31 + d) }
+    for i in 0..n { total = fold(total, best.get(i)) }
     total
 }

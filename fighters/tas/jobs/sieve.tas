@@ -1,20 +1,32 @@
 use "kit.tas"
 
-pub fn job_sieve(seed: i64, a1: i64, a2: i64) -> i64 {
-    let top = a1 + (kit_mask(seed) % 1000)
-    var crossed = Bytes.zeroed(top + 1)
-    var total = 0
-    var i = 2
-    while i <= top {
-        if crossed[i] == 0 {
-            total = kit_mask(total * 31 + i)
-            var k = i * i
-            while k <= top {
-                crossed[k] = 1
-                k += i
-            }
-        }
-        i += 1
+fn mark(mut bits: Vec[i64], start: i64, lim: i64, step: i64) {
+    var k = start
+    while k < lim { bits[k >>> 6] |= 1 << (k & 63); k += step }
+}
+
+pub fn job_sieve(seed: i64, a1: i64) -> i64 {
+    let top = a1 + (mask(seed) % 1000)
+    if top < 2 { return 0 }
+    let half = (top - 1) >>> 1
+    let nw = (half >>> 6) + 1
+    var bits = Vec.zeroed(nw)
+    let pat = if nw < 105 { nw } else { 105 }
+    for p in 1..4 { mark(mut bits, p, pat * 64, p * 2 + 1) }
+    for w in pat..nw { bits[w] = bits[w - 105] }
+    bits[0] = (bits[0] & ~14) | 1
+    var p = 9
+    while p * p <= top {
+        let j = p >>> 1
+        if ((bits[j >>> 6] >>> (j & 63)) & 1) == 0 { mark(mut bits, (p * p) >>> 1, half + 1, p) }
+        p += 2
+    }
+    if (half & 63) < 63 { bits[nw - 1] |= -1 << ((half & 63) + 1) }
+    var total = 2
+    for w in 0..nw {
+        var inv = ~bits[w]
+        let base = (w << 7) + 1
+        while inv != 0 { total = fold(total, base + (ctz(inv) << 1)); inv &= inv - 1 }
     }
     total
 }

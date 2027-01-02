@@ -3,58 +3,38 @@ use std.math
 
 const PI: f64 = 3.141592653589793
 
-pub fn job_nbody(seed: i64, steps: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
+pub fn job_nbody(seed: i64, steps: i64) -> i64 {
+    var rng = Rng.new(seed)
     let sun = 4.0 * PI * PI
-    var x = Vec[f64].zeroed(5)
-    var y = Vec[f64].zeroed(5)
-    var z = Vec[f64].zeroed(5)
-    var vx = Vec[f64].zeroed(5)
-    var vy = Vec[f64].zeroed(5)
-    var vz = Vec[f64].zeroed(5)
+    var x = Vec[f64].zeroed(5); var y = Vec[f64].zeroed(5); var z = Vec[f64].zeroed(5)
+    var vx = Vec[f64].zeroed(5); var vy = Vec[f64].zeroed(5); var vz = Vec[f64].zeroed(5)
     var m = Vec[f64].zeroed(5)
     m[0] = sun
     for i in 1..5 {
         let f = i as f64
         let far = 3.0 * f + (rng.roll() >> 24) as f64 / 256.0
-        x[i] = far
-        z[i] = far / 16.0
-        vy[i] = math.sqrt(sun / far)
-        m[i] = sun / (1000.0 * f)
+        x[i] = far; z[i] = far / 16.0; vy[i] = math.sqrt(sun / far); m[i] = sun / (1000.0 * f)
     }
     for s in 0..steps {
         for i in 0..5 {
             for j in (i + 1)..5 {
-                let dx = x[i] - x[j]
-                let dy = y[i] - y[j]
-                let dz = z[i] - z[j]
+                let dx = x[i] - x[j]; let dy = y[i] - y[j]; let dz = z[i] - z[j]
                 let d2 = dx * dx + dy * dy + dz * dz
                 let pull = 0.01 / (d2 * math.sqrt(d2))
-                let p = m[j] * pull
-                let q = m[i] * pull
-                vx[i] -= dx * p
-                vy[i] -= dy * p
-                vz[i] -= dz * p
-                vx[j] += dx * q
-                vy[j] += dy * q
-                vz[j] += dz * q
+                let p = m[j] * pull; let q = m[i] * pull
+                vx[i] -= dx * p; vy[i] -= dy * p; vz[i] -= dz * p
+                vx[j] += dx * q; vy[j] += dy * q; vz[j] += dz * q
             }
         }
-        for i in 0..5 {
-            x[i] += vx[i] * 0.01
-            y[i] += vy[i] * 0.01
-            z[i] += vz[i] * 0.01
-        }
+        for i in 0..5 { x[i] += vx[i] * 0.01; y[i] += vy[i] * 0.01; z[i] += vz[i] * 0.01 }
     }
     var e = 0.0
     for i in 0..5 {
         e += m[i] * (vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]) * 0.5
         for j in (i + 1)..5 {
-            let dx = x[i] - x[j]
-            let dy = y[i] - y[j]
-            let dz = z[i] - z[j]
+            let dx = x[i] - x[j]; let dy = y[i] - y[j]; let dz = z[i] - z[j]
             e -= m[i] * m[j] / math.sqrt(dx * dx + dy * dy + dz * dz)
         }
     }
-    kit_mask((math.abs(e) * 1e7 + 0.5) as i64)
+    mask((math.abs(e) * 1e7 + 0.5) as i64)
 }

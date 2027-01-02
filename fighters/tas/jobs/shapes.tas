@@ -1,26 +1,23 @@
 use "kit.tas"
 
 fn shape_hit(mut v: Vec[i64], i: i64, x: i64) -> i64 {
-    let p = v[i]
-    let k = p >>> 32
-    let s = kit_mask(p)
+    let p = v[i]; let k = p >>> 32; let s = mask(p)
     var ns = 0
     let r = match k {
-        0 => { ns = kit_mask(s + x); ns >> 3 },
-        1 => { ns = kit_mask((s ^ x) * 31); ns >> 5 },
-        2 => { ns = kit_mask(((s << 5) | (s >> 27)) + x); ns },
-        _ => { ns = kit_mask(s + 1); kit_mask(ns * x) },
+        0 => { ns = mask(s + x); ns >> 3 },
+        1 => { ns = mask((s ^ x) * 31); ns >> 5 },
+        2 => { ns = mask(((s << 5) | (s >> 27)) + x); ns },
+        _ => { ns = mask(s + 1); mask(ns * x) },
     }
     v[i] = (k << 32) | ns
     r
 }
 
-pub fn job_shapes(seed: i64, steps: i64, unused: i64) -> i64 {
-    var rng = KitRng.new(seed)
-    var v = Vec.with_capacity(1024)
-    var x = 0
+pub fn job_shapes(seed: i64, steps: i64) -> i64 {
+    var rng = Rng.new(seed)
+    var v = Vec.with_capacity(1024); var x = 0
     for i in 0..1024 { x = rng.roll(); v.push(((x >> 30) << 32) | x) }
-    for i in 0..steps { x = kit_mask(x * 1664525 + 1013904223) ^ shape_hit(mut v, (x >> 12) & 1023, x) }
-    for i in 0..1024 { x = kit_mask(x * 33 + shape_hit(mut v, i, 1)) }
+    for i in 0..steps { x = mask(x * 1664525 + 1013904223) ^ shape_hit(mut v, (x >> 12) & 1023, x) }
+    for i in 0..1024 { x = mask(x * 33 + shape_hit(mut v, i, 1)) }
     x
 }

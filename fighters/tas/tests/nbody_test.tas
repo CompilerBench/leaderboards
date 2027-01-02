@@ -6,7 +6,7 @@ fn nbody_test_close(got: i64, want: i64) -> bool {
 }
 
 test "nbody" {
-    assert(nbody_test_close(job_nbody(1, 10, 0), 0x00347cb1))
-    assert(nbody_test_close(job_nbody(9, 10, 0), 0x0034cda5))
-    assert(nbody_test_close(job_nbody(2026, 10, 0), 0x0037d10c))
+    assert(nbody_test_close(job_nbody(1, 10), 0x00347cb1))
+    assert(nbody_test_close(job_nbody(9, 10), 0x0034cda5))
+    assert(nbody_test_close(job_nbody(2026, 10), 0x0037d10c))
 }

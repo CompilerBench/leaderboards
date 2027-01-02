@@ -1,7 +1,7 @@
 use "../jobs/dates.tas"
 
 test "dates cases" {
-    assert_eq(job_dates(1, 20, 0), 0xcf77366d)
-    assert_eq(job_dates(9, 20, 0), 0x10e41e19)
-    assert_eq(job_dates(2026, 20, 0), 0x02a64521)
+    assert_eq(job_dates(1, 20), 0xcf77366d)
+    assert_eq(job_dates(9, 20), 0x10e41e19)
+    assert_eq(job_dates(2026, 20), 0x02a64521)
 }

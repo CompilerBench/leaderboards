@@ -1,8 +1,8 @@
 use "../jobs/files.tas"
 
 test "files cases" {
-    assert_eq(job_files(1, 20, 0), 0x8540c784)
-    assert_eq(job_files(9, 20, 0), 0x49280aa7)
-    assert_eq(job_files(2026, 20, 0), 0xf8275eee)
+    assert_eq(job_files(1, 20), 0x8540c784)
+    assert_eq(job_files(9, 20), 0x49280aa7)
+    assert_eq(job_files(2026, 20), 0xf8275eee)
     assert(!std.io.file_exists("chore.txt"))
 }
