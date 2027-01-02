@@ -17,6 +17,7 @@ const at = (axis: AxisId) => data.axes.findIndex((a) => a.id === axis)
 const [x, y] = [at('peak'), at(props.axis)]
 /** What the numbers along an axis are. */
 const meaning = (id: AxisId) => t(`rank.maps.${id}` as Token)
+const card = ref<HTMLElement>()
 const small = ref<InstanceType<typeof TradePlot>>()
 const open = ref(false)
 const hot = ref<string | null>(null)
@@ -33,7 +34,7 @@ function show() {
 </script>
 
 <template>
-  <figure class="map" @pointermove="small?.seek($event)" @pointerleave="hot = null">
+  <figure ref="card" class="map" :class="{ away: open }" @pointermove="small?.seek($event)" @pointerleave="hot = null">
     <figcaption><b>{{ t(`axis.${axis}`) }}</b>
       <button type="button" class="grow" :aria-label="t('rank.maps.open', { axis: t(`axis.${axis}`) })" @click="show"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13.500 10.500M10 20H4V14M4 20L10.500 13.500" /></svg></button>
     </figcaption>
@@ -41,7 +42,7 @@ function show() {
     <TradePlot ref="small" :hot="open ? null : hot" :axis="axis" :wide="320" :high="206" @update:hot="hot = $event" />
     <p><span v-if="picked && !open"><em :style="{ '--c': picked.color }">{{ picked.name }}</em> {{ reading(data, picked, y) }} · {{ headline(data, picked, x) }}</span><b>{{ t('axis.peak') }}</b></p>
 
-    <SheetDialog v-model:open="open" class="big-map" :label="t('rank.maps.alt', { axis: t(`axis.${axis}`) })" @pointermove.stop @close="hot = null">
+    <SheetDialog v-model:open="open" class="big-map" :from="() => card" :label="t('rank.maps.alt', { axis: t(`axis.${axis}`) })" @pointermove.stop @close="hot = null">
       <template #title>{{ t(`axis.${axis}`) }} <small>× {{ t('axis.peak') }}</small></template>
       <p class="tell">
         <template v-if="picked"><a :href="`#/fighter/${picked.lang}`" :style="{ '--c': picked.color }"><LogoMark :fighter="picked" :data-face="null" />{{ picked.name }}</a><span>{{ t(`axis.${axis}`) }} <b>{{ reading(data, picked, y) }}</b><template v-if="!unitOf(data, y)"> · {{ headline(data, picked, y) }}</template></span><span>{{ t('axis.peak') }} <b>{{ headline(data, picked, x) }}</b></span></template>
@@ -198,13 +199,62 @@ function show() {
 }
 
 @media (hover:hover) {
-  .map:hover {
-    border-color: var(--teal);
-    box-shadow: 0 0 1.2rem color-mix(in srgb, var(--glow) 42%, transparent);
+  .map:not(.away):hover {
+    z-index: 1;
+    border-color: color-mix(in srgb, var(--teal) 70%, #fff);
+    box-shadow: 0 .9rem 1.6rem rgb(0 0 0/.45), 0 0 1.8rem color-mix(in srgb, var(--glow) 60%, transparent);
   }
 
-  .map:hover .grow {
+  .map:not(.away):hover :is(.grow, figcaption > b) {
     color: var(--teal);
+  }
+
+  .map:not(.away):hover .plot .edge:not(.halo) {
+    stroke-width: 2.6;
+  }
+
+  .map:not(.away):hover .plot .halo {
+    stroke-width: 11;
+    stroke-opacity: .34;
+  }
+}
+
+/* Four brackets lock on to the card somebody aims at. */
+.map::before {
+  --b: linear-gradient(var(--teal), var(--teal));
+  content: "";
+  position: absolute;
+  inset: .5rem;
+  background:
+    var(--b) 0 0/1.3rem 3px, var(--b) 0 0/3px 1.3rem,
+    var(--b) 100% 0/1.3rem 3px, var(--b) 100% 0/3px 1.3rem,
+    var(--b) 0 100%/1.3rem 3px, var(--b) 0 100%/3px 1.3rem,
+    var(--b) 100% 100%/1.3rem 3px, var(--b) 100% 100%/3px 1.3rem;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 5px var(--glow));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* And light runs over it once. */
+.map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255/.13) 50%, transparent 58%) 130% 0/260% 100% no-repeat;
+  pointer-events: none;
+}
+
+.map:focus-within:not(.away)::before {
+  inset: -.45rem;
+  opacity: 1;
+}
+
+@media (hover:hover) {
+  .map:not(.away):hover::before {
+    inset: -.45rem;
+    opacity: 1;
   }
 }
 
@@ -286,9 +336,42 @@ function show() {
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .map,
-  .map .grow {
-    transition: border-color .18s, box-shadow .18s, color .18s;
+  .map {
+    transition: border-color .18s, box-shadow .22s, transform .26s cubic-bezier(.3, 1.7, .5, 1);
+  }
+
+  .map::before {
+    transition: inset .26s cubic-bezier(.3, 1.7, .5, 1), opacity .12s;
+  }
+
+  .map .grow,
+  .map figcaption > b,
+  .map .plot .edge {
+    transition: color .18s, transform .26s cubic-bezier(.3, 1.8, .5, 1), stroke-width .2s;
+  }
+
+  @media (hover:hover) {
+    .map:not(.away):hover {
+      transform: translateY(-.4rem) scale(1.02);
+    }
+
+    .map:not(.away):hover::after {
+      background-position: -40% 0;
+      transition: background-position .6s ease-out;
+    }
+
+    .map:not(.away):hover .grow {
+      transform: scale(1.3);
+    }
+
+    .map:not(.away):hover figcaption > b {
+      transform: translateX(.25rem);
+    }
+  }
+
+  .map:not(.away):active {
+    transform: translateY(0) scale(.98);
+    transition-duration: .08s;
   }
 }
 </style>

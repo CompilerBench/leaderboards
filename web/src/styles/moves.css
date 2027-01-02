@@ -42,6 +42,50 @@
     background: var(--bg);
   }
 
+  /* A card becomes a window, and the page behind it only gets darker. SheetDialog.vue does this. */
+  [data-move=grow] .bar {
+    view-transition-name: none;
+  }
+
+  [data-move=grow]::view-transition {
+    background: none;
+    pointer-events: none;
+  }
+
+  [data-move=grow]::view-transition-old(root) {
+    animation-name: none;
+  }
+
+  [data-move=grow]::view-transition-new(root) {
+    animation-name: page-dim;
+    animation-duration: .3s;
+    animation-timing-function: ease-out;
+  }
+
+  @keyframes page-dim {
+    from { opacity: 0; }
+  }
+
+  ::view-transition-group(sheet) {
+    z-index: 5;
+    animation-duration: .46s;
+    animation-timing-function: cubic-bezier(.3, 1.22, .4, 1);
+  }
+
+  ::view-transition-image-pair(sheet) {
+    overflow: clip;
+    border-radius: .8rem;
+  }
+
+  ::view-transition-old(sheet),
+  ::view-transition-new(sheet) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: top;
+    animation-duration: .26s;
+  }
+
   ::view-transition-group(champ) {
     z-index: 2;
     animation-duration: .62s;

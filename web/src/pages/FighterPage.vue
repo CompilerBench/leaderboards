@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BeltPlate from '../components/BeltPlate.vue'
 import JobDetail from '../components/JobDetail.vue'
 import LogoMark from '../components/LogoMark.vue'
@@ -81,6 +81,11 @@ const jobs = computed(() => {
 const job = ref<string | null>(null)
 const detail = ref<InstanceType<typeof JobDetail>>()
 const programs = [...Object.values(data.groups).flat(), ...data.chores]
+/** The card the open program is on. */
+const cards = ref<HTMLElement>()
+const home = () => cards.value?.querySelector<HTMLElement>('tr.on')?.closest('table') ?? lastCard
+let lastCard: HTMLElement | null = null
+watch(job, () => { lastCard = home() }, { flush: 'post' })
 const beside = (way: number) => programs[(programs.indexOf(job.value ?? '') + way + programs.length) % programs.length]!
 /** Left and right for the program, up and down for the language. In the code the arrows scroll. */
 function steer(e: KeyboardEvent) {
@@ -282,7 +287,7 @@ onBeforeUnmount(() => {
     <template v-if="jobs.length">
       <h2 class="shelf-title">{{ t('page.jobs') }}</h2>
       <p class="about">{{ t('page.jobs.about') }} {{ t('page.jobs.tokens') }} {{ t('page.jobs.click') }}</p>
-      <div class="workout">
+      <div ref="cards" class="workout">
         <table v-for="g in jobs" :key="g.group">
           <thead><tr><th scope="col">{{ t(`part.${g.group}` as Token) }}</th><th scope="col">{{ t('page.job.warm') }}</th><th scope="col">{{ t('page.job.first') }}</th><th scope="col">{{ t('page.job.memory') }}</th><th scope="col">{{ t('page.job.tokens') }}</th></tr></thead>
           <tbody><tr v-for="r in g.rows" :key="r.name" :class="{ on: job === r.name }" @click="job = job === r.name ? null : r.name">
@@ -296,7 +301,7 @@ onBeforeUnmount(() => {
           </tr></tbody>
         </table>
       </div>
-      <SheetDialog :open="!!job" :label="job ?? ''" @update:open="job = null" @keydown="steer">
+      <SheetDialog :open="!!job" :label="job ?? ''" :from="home" @update:open="job = null" @keydown="steer">
         <template #title><span :key="job ?? ''">{{ job }} <small>{{ t(`job.${job}` as Token) }}</small></span></template>
         <template #tools>
           <nav v-if="job" class="turn"><small>{{ programs.indexOf(job) + 1 }} / {{ programs.length }}</small>

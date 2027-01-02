@@ -1,17 +1,52 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from 'vue'
+import { calm } from '../lib/storage'
 import { t } from '../lib/words'
 
-/** A window over the page. Esc, the cross and a tap beside it close it, and the browser gives the focus back. */
-defineProps<{ label: string }>()
+/** A window over the page. It grows out of `from`, and goes back there. Esc, the cross and a tap beside it close it, and the browser gives the focus back. */
+const props = defineProps<{ label: string; from?: () => HTMLElement | null | undefined }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ close: [] }>()
 const sheet = ref<HTMLDialogElement>()
+const NAME = 'sheet'
 
+/** The browser draws one thing turning into another when both have the same name, one before the change and one after it. */
+async function turn(before: HTMLElement | null | undefined, change: () => Promise<unknown>, after: () => HTMLElement | null | undefined) {
+  if (!before || calm() || !('startViewTransition' in document)) return change()
+  const root = document.documentElement
+  root.dataset.move = 'grow'
+  before.style.viewTransitionName = NAME
+  let fresh: HTMLElement | null | undefined
+  const show = document.startViewTransition(async () => {
+    before.style.viewTransitionName = ''
+    await change()
+    fresh = after()
+    if (fresh) fresh.style.viewTransitionName = NAME
+  })
+  // Skipped when another one starts. The window is open or closed all the same.
+  show.ready.catch(() => {})
+  try {
+    await show.finished
+  } finally {
+    if (fresh) fresh.style.viewTransitionName = ''
+    if (root.dataset.move === 'grow') delete root.dataset.move
+  }
+}
 async function sync() {
   if (!open.value) return sheet.value?.close()
   await nextTick()
-  if (!sheet.value?.open) sheet.value?.showModal()
+  if (sheet.value?.open) return
+  await turn(props.from?.(), async () => { if (open.value && !sheet.value?.open) sheet.value?.showModal() }, () => sheet.value)
+}
+/** Closes it while there is still something in it to see. */
+function leave() {
+  void turn(props.from && sheet.value, async () => {
+    sheet.value?.close()
+    open.value = false
+    await nextTick()
+    // Somebody was quick and opened the next one in the meantime.
+    if (open.value) await sync()
+  }, () => (open.value ? sheet.value : props.from?.()))
 }
 function closed() {
   // The browser says so a moment later. By then it may be open again.
@@ -25,9 +60,9 @@ onMounted(sync)
 
 <template>
   <!-- Tapping beside it lands on the dialog itself. -->
-  <dialog ref="sheet" class="popup" :aria-label="label" @close="closed" @click.self="open = false">
+  <dialog ref="sheet" class="popup" :class="{ grows: from }" :aria-label="label" @close="closed" @cancel.prevent="leave" @click.self="leave">
     <div v-if="open">
-      <header><h2><slot name="title" /></h2><slot name="tools" /><button type="button" class="shut" autofocus :aria-label="t('nav.close')" @click="open = false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" /></svg></button></header>
+      <header><h2><slot name="title" /></h2><slot name="tools" /><button type="button" class="shut" autofocus :aria-label="t('nav.close')" @click="leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" /></svg></button></header>
       <slot />
     </div>
   </dialog>
@@ -121,8 +156,14 @@ onMounted(sync)
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .popup[open] {
+  .popup[open]:not(.grows) {
     animation: sheet-open .26s cubic-bezier(.2, 1.2, .4, 1);
+  }
+
+  @supports not (view-transition-name:none) {
+    .popup[open] {
+      animation: sheet-open .26s cubic-bezier(.2, 1.2, .4, 1);
+    }
   }
 
   .popup[open]::backdrop {
