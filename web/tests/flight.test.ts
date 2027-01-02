@@ -1,12 +1,12 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { flies, fly } from '../src/lib/flight'
 
-interface Flown { el: Element; frames: Keyframe[]; options: KeyframeAnimationOptions; reverse: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn>; finished: Promise<void> }
+interface Flown { el: Element; frames: Keyframe[]; options: KeyframeAnimationOptions; playbackRate: number; play: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn>; finished: Promise<void> }
 const made: Flown[] = []
 function setup() {
   made.length = 0
   Element.prototype.animate = function (this: Element, frames: Keyframe[], options: KeyframeAnimationOptions) {
-    const one = { el: this, frames, options, reverse: vi.fn(), cancel: vi.fn(), finished: Promise.resolve() }
+    const one = { el: this, frames, options, playbackRate: 1, play: vi.fn(), cancel: vi.fn(), finished: Promise.resolve() }
     made.push(one)
     return one as unknown as Animation
   } as never
@@ -38,9 +38,9 @@ test('what both have travels, and what only the window has comes in late', async
 test('the way back is the same way, backwards', () => {
   const [card, sheet] = setup()
   const flight = fly(card, sheet, true)
-  expect(made.every((m) => m.reverse.mock.calls.length === 1)).toBe(true)
+  expect(made.every((m) => m.playbackRate < 0 && m.play.mock.calls.length === 1)).toBe(true)
   flight.turn()
-  expect(made.every((m) => m.reverse.mock.calls.length === 2)).toBe(true)
+  expect(made.every((m) => m.playbackRate === 1 && m.play.mock.calls.length === 2)).toBe(true)
 })
 
 test('a card with nothing in common with the window does not fly', () => {

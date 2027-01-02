@@ -1,10 +1,16 @@
-/** How long the whole way takes. */
-const LENGTH = 620
-/** And how long what travels is on its way. All of it is, or the dots would leave their chart. */
-const WAY = 540
+/** First the window and everything in it go to their places. */
+const WAY = 440
+/** Then the dots turn into logos, one after the other from left to right, */
+const WAVE = 340
+/** and each one takes this long. */
+const POP = 300
+const LENGTH = WAY + WAVE + POP
+/** Going back is no news, so it is quicker. */
+const HURRY = 1.7
 /** Quick to leave, gentle to arrive. Backwards it has to be the mirror image, or it would crash into the page. */
 const THERE = 'cubic-bezier(.3, .1, .1, 1)'
 const BACK = 'cubic-bezier(.9, 0, .7, .9)'
+const BOUNCE = 'cubic-bezier(.2, 1.5, .4, 1)'
 
 export interface Flight {
   /** Resolves when it has arrived, at whichever end. */
@@ -65,13 +71,32 @@ export function fly(card: HTMLElement, sheet: HTMLElement, back = false): Flight
     const y = (svg ? from.top + from.height * half - to.top - to.height * half : from.top + from.height / 2 - to.top - to.height * size / 2) / unit
     const scale = el.tagName === 'path' ? `${from.width / (to.width || 1)}, ${size}` : String(size)
     const look = (node: Element): Keyframe => (svg ? {} : { color: getComputedStyle(node).color })
-    move(el, { transform: `translate(${x}px, ${y}px) scale(${scale})`, ...look(old) }, { transform: 'none', ...look(el) })
-    // A dot is one colour. On its way it turns into the logo.
+    const start = { transform: `translate(${x}px, ${y}px) scale(${scale})`, ...look(old) }
     const seed = el.querySelector('.seed')
-    if (seed && old.tagName === 'circle') move(seed, { opacity: 1 }, { opacity: 0 }, 140, 260)
+    if (!svg || !seed || old.tagName !== 'circle') {
+      move(el, start, { transform: 'none', ...look(el) })
+      continue
+    }
+    // A dot travels as a dot, to the exact point it stands for. When the wave gets there, it becomes a logo and finds itself some room.
+    const field = svg.getBoundingClientRect()
+    const turnAt = WAY + WAVE * Math.max(0, Math.min(1, (to.left - field.left) / (field.width || 1)))
+    const [dx, dy] = el.dataset.point!.split(' ')
+    const dot = `translate(${dx}px, ${dy}px) scale(${scale})`
+    const at = (ms: number) => ms / LENGTH
+    all.push(
+      el.animate([{ ...start, easing }, { transform: dot, offset: at(WAY) }, { transform: dot, offset: at(turnAt), easing: back ? 'ease-in' : BOUNCE }, { transform: 'none', offset: at(turnAt + POP) }, { transform: 'none' }], { duration: LENGTH, fill: 'both' }),
+      seed.animate([{ opacity: 1 }, { opacity: 1, offset: at(turnAt) }, { opacity: 0, offset: at(turnAt + POP * .6) }, { opacity: 0 }], { duration: LENGTH, fill: 'both' }),
+    )
   }
-  for (const el of late) move(el, { opacity: 0 }, { opacity: 1 }, 360, 260)
-  const turn = () => { for (const each of all) each.reverse() }
+  for (const el of late) move(el, { opacity: 0 }, { opacity: 1 }, el.getAttribute('data-late') === 'last' ? WAY + WAVE : WAY * .8, 260)
+  let way = 1
+  const turn = () => {
+    way = way > 0 ? -HURRY : 1
+    for (const each of all) {
+      each.playbackRate = way
+      each.play() // from the end, if it hasn't left yet
+    }
+  }
   if (back) turn()
   return {
     landed: Promise.allSettled(all.map((each) => each.finished)),
