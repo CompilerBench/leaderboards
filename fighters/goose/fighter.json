@@ -1,0 +1,36 @@
+{
+  "name": "Goose",
+  "url": "https://github.com/aardappel/goose",
+  "safety": {
+    "types": "The compiler",
+    "memory": "Bounds checks, and the compiler keeps references from outliving their data"
+  },
+  "skins": {
+    "goose": {
+      "name": "goose",
+      "how": "Compiled to C: TinyCC for the edit loop, GCC for the release. No garbage collector",
+      "tools": [
+        "goose",
+        "tcc",
+        "musl-gcc"
+      ],
+      "version": "goose version",
+      "says": "goose ",
+      "fetch": null,
+      "packages": null,
+      "dev": {
+        "check": null,
+        "build": "mkdir -p build/dev && goose -O0 --no-bce -o build/dev/arena.c tests/tests.goose && tcc -static -o build/dev/arena build/dev/arena.c /usr/local/lib/goose/runtime.o",
+        "test": "if [ \"$(find jobs tests -newer build/dev/arena)\" ]; then mkdir -p build/dev && goose -O0 --no-bce -o build/dev/arena.c tests/tests.goose && tcc -static -o build/dev/arena build/dev/arena.c /usr/local/lib/goose/runtime.o; fi && TEST=1 build/dev/arena",
+        "run": "build/dev/arena"
+      },
+      "release": {
+        "build": "mkdir -p build/release && goose -O2 --standalone -o build/release/arena.c main.goose && musl-gcc -O3 -w -static -s -o build/release/arena build/release/arena.c",
+        "run": "build/release/arena"
+      },
+      "ships": [
+        "build/release/arena"
+      ]
+    }
+  }
+}
