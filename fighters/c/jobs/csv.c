@@ -1,49 +1,32 @@
 #include "kit.h"
 
-static const str cities[] = {"cairo", "lima", "oslo", "tokyo"};
-
-static void cell(Buf *o, str s, char end) {
-    if (strpbrk(s, "\",")) {
-        push(o, '"');
-        for (; *s; s++) { if (*s == '"') push(o, '"'); push(o, *s); }
-        push(o, '"');
-    } else cat(o, s);
-    push(o, end);
-}
-
-static num field(str *p, char *o) {
-    str s = *p;
-    num n = 0;
-    if (*s == '"') {
-        for (s++; *s != '"' || s[1] == '"'; s++) o[n++] = *s == '"' ? *++s : *s;
-        s++;
-    } else while (*s && *s != ',' && *s != '\n') o[n++] = *s++;
-    return *p = s + !!*s, o[n] = 0, n;
-}
-
 num csv(num d, num n, num) {
-    Buf out = make(n * 32 + 32), *o = &out;
-    lit(o, "city,note,amount\n");
-    char c[16], note[32], amt[16];
+    static const str cities[] = {"cairo", "lima", "oslo", "tokyo"};
+    char *buf = need((ulong)n * 36 + 32), *o = lit(buf, "city,note,amount\n"), c[16], note[32], amt[16];
     for (num r = 1; r <= n; r++) {
         str city = cities[roll(&d) >> 30];
-        num q = roll(&d) >> 31, nl = word(&d, note);
-        if (q) memcpy(note + nl, ", \"", 4), nl += 3 + word(&d, note + nl + 3), note[nl++] = '"', note[nl] = 0;
-        cell(o, city, ','), cell(o, note, ',');
+        num q = roll(&d) >> 31;
+        o = cat(o, city), *o++ = ',';
+        if (q) *o++ = '"', o = say(o, &d), o = lit(o, ", \"\""), o = say(o, &d), o = lit(o, "\"\"\"");
+        else o = say(o, &d);
+        *o++ = ',';
         num val = roll(&d) >> 20;
-        dec(o, val);
-        push(o, '\n');
+        o = dec(o, val), *o++ = '\n';
     }
-    push(o, 0);
+    *o = 0;
     num *sums = zeros(n + 4, 4), ns = 4, total = 0;
-    str at = strchr(out.at, '\n') + 1;
+    str s = strchr(buf, '\n') + 1;
     for (num r = 1; r <= n; r++) {
-        field(&at, c);
-        num nl = field(&at, note), i = 0;
-        field(&at, amt);
+        for (int f = 0; f < 3; f++) {
+            char *t = f ? (f == 1 ? note : amt) : c;
+            if (*s == '"') { for (s++; *s != '"' || s[1] == '"'; s++) *t++ = *s == '"' ? *++s : *s; s++; }
+            else while (*s && *s != ',' && *s != '\n') *t++ = *s++;
+            *t = 0, s += !!*s;
+        }
+        num i = 0;
         while (strcmp(c, cities[i]) != 0) i++;
-        sums[i] += atoi(amt) + nl;
+        sums[i] += atoi(amt) + strlen(note);
     }
     for (num i = 0; i < ns; i++) total = fold(total, sums[i]);
-    return drop(sums), drop(out.at), total;
+    return drop(sums), drop(buf), total;
 }
