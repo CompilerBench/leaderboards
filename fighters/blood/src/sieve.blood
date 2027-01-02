@@ -1,26 +1,21 @@
 namespace arena
 
+// Only odd numbers: place i stands for 2 * i + 1.
 @overflow(wrap)
 pub fn sieve(seed: u32, n: u32) -> u32 {
     let top = (n + seed % 1000).to_u64()
-    let crossed = Vec.filled<bool>(top + 1, false)
-    crossed[0] = true
-    crossed[1] = true
-    let p: u64 = 2
-    while p * p <= top {
-        if !crossed[p] {
-            let m = p * p
-            while m <= top {
-                crossed[m] = true
-                m += p
-            }
-        }
-        p += 1
-    }
-    let total: u32 = 0
-    for i in 2..=top {
-        if !crossed[i] {
-            total = total * 31 + i.to_u32()
+    if top < 2 { return 0 }
+    let places = (top + 1) / 2
+    let crossed = Vec.filled<bool>(places, false)
+    let total: u32 = 2
+    for i in 1..places {
+        if crossed[i] { continue }
+        let p = 2 * i + 1
+        total = total * 31 + p.to_u32()
+        let m = p * p / 2
+        while m < places {
+            crossed[m] = true
+            m += p
         }
     }
     total
