@@ -1,114 +1,65 @@
 const std = @import("std");
-const kit = @import("kit.zig");
-const Writer = std.Io.Writer;
+const k = @import("kit.zig");
 
-fn phrase(out: *Writer, dice: *kit.Dice) !void {
-    const n = 3 + (dice.roll() >> 29);
-    for (0..n) |i| {
-        var letters: [6]u8 = undefined;
-        if (i > 0) try out.writeByte(' ');
-        switch (dice.roll() >> 28) {
-            0 => try out.print("**{s}**", .{dice.word(&letters)}),
-            1 => try out.print("`{s}`", .{dice.word(&letters)}),
-            2 => try out.writeByte('<'),
-            3 => try out.writeByte('&'),
-            else => try out.writeAll(dice.word(&letters)),
-        }
+fn phrase(o: *k.Buf, d: *u32) void {
+    var m = 3 + (k.roll(d) >> 29);
+    while (m > 0) : ({ m -= 1; o.put(' '); }) {
+        const r = k.roll(d) >> 28;
+        if (r < 2) { const s: []const u8 = if (r != 0) "`" else "**"; o.cat(s); o.say(d); o.cat(s); } else if (r < 4) o.put(if (r == 2) '<' else '&') else o.say(d);
     }
 }
 
-fn document(out: *Writer, dice: *kit.Dice, blocks: u32) !void {
-    for (0..blocks) |i| {
-        if (i > 0) try out.writeByte('\n');
-        switch (dice.roll() >> 29) {
-            0 => {
-                try out.splatByteAll('#', 1 + (dice.roll() >> 30) % 3);
-                try out.writeByte(' ');
-            },
-            1...3 => try out.writeAll("- "),
-            4 => continue,
-            5 => {
-                for (0..2 + (dice.roll() >> 31)) |_| {
-                    try out.writeAll("| ");
-                    try phrase(out, dice);
-                    try out.writeByte(' ');
-                }
-                try out.writeByte('|');
-                continue;
-            },
+fn tag(o: *k.Buf, p: []const u8, t: []const u8) void { o.cat(p); o.cat(t); o.put('>'); }
+
+fn elem(o: *k.Buf, t: []const u8, s: []const u8) void {
+    var a: usize = 0;
+    var e = s.len;
+    while (a < e and s[a] == ' ') a += 1;
+    while (e > a and s[e - 1] == ' ') e -= 1;
+    tag(o, "<", t);
+    var b = false;
+    var c = false;
+    while (a < e) : (a += 1) {
+        if (s[a] == '*' and a + 1 < e and s[a + 1] == '*') { b = !b; o.cat(if (b) "<b>" else "</b>"); a += 1; } else if (s[a] == '`') { c = !c; o.cat(if (c) "<code>" else "</code>"); } else if (s[a] == '<') o.cat("&lt;") else if (s[a] == '&') o.cat("&amp;") else o.put(s[a]);
+    }
+    tag(o, "</", t);
+}
+
+pub fn run(seed: u32, blocks: u32) u32 {
+    var d = seed;
+    var doc = k.Buf.init(@as(usize, blocks) * 80 + 16);
+    defer doc.deinit();
+    for (0..blocks) |_| {
+        switch (k.roll(&d) >> 29) {
+            0 => { doc.cat("###"[0 .. 1 + (k.roll(&d) >> 30) % 3]); doc.put(' '); },
+            1...3 => doc.cat("- "),
+            4 => { doc.put('\n'); continue; },
+            5 => { for (0..2 + (k.roll(&d) >> 31)) |_| { doc.cat("| "); phrase(&doc, &d); } doc.cat("|\n"); continue; },
             else => {},
         }
-        try phrase(out, dice);
+        phrase(&doc, &d);
+        doc.put('\n');
     }
-}
-
-fn inlines(out: *Writer, text: []const u8) !void {
-    var bold = false;
-    var code = false;
-    var at: usize = 0;
-    while (at < text.len) : (at += 1) {
-        if (std.mem.startsWith(u8, text[at..], "**")) {
-            bold = !bold;
-            try out.writeAll(if (bold) "<b>" else "</b>");
-            at += 1;
-        } else switch (text[at]) {
-            '`' => {
-                code = !code;
-                try out.writeAll(if (code) "<code>" else "</code>");
-            },
-            '<' => try out.writeAll("&lt;"),
-            '&' => try out.writeAll("&amp;"),
-            else => |c| try out.writeByte(c),
-        }
-    }
-}
-
-fn render(out: *Writer, text: []const u8) !void {
-    var inside: ?[]const u8 = null;
-    var lines = std.mem.splitScalar(u8, text, '\n');
-    while (lines.next()) |line| {
-        const item = std.mem.startsWith(u8, line, "- ");
-        const row = std.mem.startsWith(u8, line, "| ");
-        const around: ?[]const u8 = if (item) "ul" else if (row) "table" else null;
-        if (!std.meta.eql(around, inside)) {
-            if (inside) |tag| try out.print("</{s}>\n", .{tag});
-            if (around) |tag| try out.print("<{s}>\n", .{tag});
+    doc.put('\n');
+    var o = k.Buf.init(doc.n * 2 + 64);
+    defer o.deinit();
+    var inside: []const u8 = "";
+    var lines = std.mem.splitScalar(u8, doc.p[0..doc.n], '\n');
+    while (lines.next()) |l| {
+        const around: []const u8 = if (l.len == 0) "" else switch (l[0]) { '-' => "ul", '|' => "table", else => "" };
+        if (!std.mem.eql(u8, around, inside)) {
+            if (inside.len > 0) { tag(&o, "</", inside); o.put('\n'); }
+            if (around.len > 0) { tag(&o, "<", around); o.put('\n'); }
             inside = around;
         }
-        if (item) {
-            try out.writeAll("<li>");
-            try inlines(out, line[2..]);
-            try out.writeAll("</li>\n");
-        } else if (row) {
-            try out.writeAll("<tr>");
-            var cells = std.mem.splitSequence(u8, line[2 .. line.len - 2], " | ");
-            while (cells.next()) |cell| {
-                try out.writeAll("<td>");
-                try inlines(out, cell);
-                try out.writeAll("</td>");
-            }
-            try out.writeAll("</tr>\n");
-        } else if (std.mem.startsWith(u8, line, "#")) {
-            const level = std.mem.findScalar(u8, line, ' ') orelse line.len;
-            try out.print("<h{d}>", .{level});
-            try inlines(out, line[@min(level + 1, line.len)..]);
-            try out.print("</h{d}>\n", .{level});
-        } else if (line.len > 0) {
-            try out.writeAll("<p>");
-            try inlines(out, line);
-            try out.writeAll("</p>\n");
+        if (l.len == 0) continue;
+        switch (l[0]) {
+            '-' => elem(&o, "li", l[2..]),
+            '|' => { o.cat("<tr>"); var it = std.mem.tokenizeScalar(u8, l, '|'); while (it.next()) |c| elem(&o, "td", c); o.cat("</tr>"); },
+            '#' => { var n: usize = 0; while (n < l.len and l[n] == '#') n += 1; elem(&o, &.{ 'h', '0' + @as(u8, @intCast(n)) }, l[n + 1 ..]); },
+            else => elem(&o, "p", l),
         }
+        o.put('\n');
     }
-    if (inside) |tag| try out.print("</{s}>\n", .{tag});
-}
-
-pub fn run(gpa: std.mem.Allocator, seed: u32, blocks: u32) !u32 {
-    var dice = kit.Dice{ .x = seed };
-    var text: Writer.Allocating = .init(gpa);
-    defer text.deinit();
-    try document(&text.writer, &dice, blocks);
-    var html: Writer.Allocating = .init(gpa);
-    defer html.deinit();
-    try render(&html.writer, text.written());
-    return kit.fnv(html.written());
+    return k.fnv(o.p[0..o.n]);
 }

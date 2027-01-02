@@ -1,105 +1,42 @@
-const std = @import("std");
-const Dice = @import("kit.zig").Dice;
+const k = @import("kit.zig");
+const F = struct { s: u32 = 0, g: u32 = 0, p: u32 = 0, o: u8 = '+' };
 
-fn sheet(gpa: std.mem.Allocator, dice: *Dice, terms: u32) ![]u8 {
-    var text: std.Io.Writer.Allocating = .init(gpa);
-    errdefer text.deinit();
-    const out = &text.writer;
-    var open: u32 = 0;
-    for (0..terms) |i| {
-        if (i > 0) try out.print(" {c} ", .{"+-*/"[dice.roll() >> 28 & 3]});
-        if (dice.roll() >> 30 == 0 and open < 8) {
-            try out.writeByte('(');
-            open += 1;
-        }
-        const value = dice.roll();
-        if (value >> 28 == 0) try out.writeByte('x') else try out.print("{d}", .{value >> 8 & 65535});
-        if (dice.roll() >> 30 == 0 and open > 0) {
-            try out.writeByte(')');
-            open -= 1;
+fn value(s: []const u8, x: u32) u32 {
+    var st: [9]F = undefined; var c: F = .{}; var dep: usize = 0; var i: usize = 0;
+    while (true) {
+        var v = x;
+        while (s[i] == ' ') i += 1;
+        var ch = s[i]; i += 1;
+        if (ch == '(') { st[dep] = c; dep += 1; c = .{}; continue; }
+        if (ch >= '0' and ch <= '9') { v = ch - '0'; while (s[i] >= '0' and s[i] <= '9') : (i += 1) v = v *% 10 +% (s[i] - '0'); }
+        while (true) {
+            if (c.o == '*') c.p *%= v else if (c.o == '/') { if (v == 0) return 57005; c.p /= v; } else { c.s +%= c.g *% c.p; c.g = @as(u32, 44) -% c.o; c.p = v; }
+            while (s[i] == ' ') i += 1;
+            ch = s[i]; i += 1;
+            if (ch == ')' or ch == 0) {
+                v = c.s +% c.g *% c.p;
+                if (ch == 0) return v;
+                dep -= 1; c = st[dep]; continue;
+            }
+            c.o = ch; break;
         }
     }
-    try out.splatByteAll(')', open);
-    return text.toOwnedSlice();
 }
 
-const Error = error{DivisionByZero};
-
-const Parser = struct {
-    text: []const u8,
-    at: usize = 0,
-    x: u32,
-
-    /// Skips blanks and returns the next byte, or 0 at the end.
-    fn peek(p: *Parser) u8 {
-        while (p.at < p.text.len and p.text[p.at] == ' ') p.at += 1;
-        return if (p.at < p.text.len) p.text[p.at] else 0;
+pub fn run(seed: u32, terms: u32, rounds: u32) u32 {
+    const ops = [4][]const u8{ " + ", " - ", " * ", " / " };
+    var o = k.Buf.init(@as(usize, terms) * 11 + 16); defer o.deinit();
+    var d = seed; var open: u32 = 0;
+    for (0..terms) |i| {
+        if (i > 0) o.cat(ops[k.roll(&d) >> 28 & 3]);
+        if (k.roll(&d) >> 30 == 0 and open < 8) { o.put('('); open += 1; }
+        const v = k.roll(&d);
+        if (v >> 28 != 0) o.dec(v >> 8 & 65535) else o.put('x');
+        if (k.roll(&d) >> 30 == 0 and open > 0) { o.put(')'); open -= 1; }
     }
-
-    fn factor(p: *Parser) Error!u32 {
-        switch (p.peek()) {
-            'x' => {
-                p.at += 1;
-                return p.x;
-            },
-            '(' => {
-                p.at += 1;
-                const value = try p.expression();
-                _ = p.peek();
-                p.at += 1;
-                return value;
-            },
-            else => {
-                var value: u32 = 0;
-                while (p.at < p.text.len and std.ascii.isDigit(p.text[p.at])) : (p.at += 1) value = value * 10 + (p.text[p.at] - '0');
-                return value;
-            },
-        }
-    }
-
-    fn term(p: *Parser) Error!u32 {
-        var value = try p.factor();
-        while (true) {
-            switch (p.peek()) {
-                '*' => {
-                    p.at += 1;
-                    value *%= try p.factor();
-                },
-                '/' => {
-                    p.at += 1;
-                    value = try std.math.divTrunc(u32, value, try p.factor());
-                },
-                else => return value,
-            }
-        }
-    }
-
-    fn expression(p: *Parser) Error!u32 {
-        var value = try p.term();
-        while (true) {
-            switch (p.peek()) {
-                '+' => {
-                    p.at += 1;
-                    value +%= try p.term();
-                },
-                '-' => {
-                    p.at += 1;
-                    value -%= try p.term();
-                },
-                else => return value,
-            }
-        }
-    }
-};
-
-pub fn run(gpa: std.mem.Allocator, seed: u32, terms: u32, rounds: u32) !u32 {
-    var dice = Dice{ .x = seed };
-    const text = try sheet(gpa, &dice, terms);
-    defer gpa.free(text);
+    while (open > 0) : (open -= 1) o.put(')');
+    o.put(0);
     var total: u32 = 0;
-    for (0..rounds) |r| {
-        var parser = Parser{ .text = text, .x = seed +% @as(u32, @intCast(r)) };
-        total = total *% 33 +% (parser.expression() catch 57005);
-    }
+    for (0..rounds) |r| total = total *% 33 +% value(o.p[0..o.n], seed +% k.u(r));
     return total;
 }

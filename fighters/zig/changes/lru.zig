@@ -1,69 +1,20 @@
-const std = @import("std");
-const Dice = @import("kit.zig").Dice;
+const k = @import("kit.zig");
+const Place = struct { key: u32, val: u32, prev: u32, link: u32, t: u32 = 0 };
 
-const Entry = struct {
-    key: u32,
-    value: u32,
-    since: usize,
-    node: std.DoublyLinkedList.Node = .{},
-
-    fn of(node: *std.DoublyLinkedList.Node) *Entry {
-        return @fieldParentPtr("node", node);
-    }
-};
-
-const Cache = struct {
-    gpa: std.mem.Allocator,
-    room: u32,
-    entries: std.AutoHashMap(u32, *Entry),
-    /// Oldest first.
-    order: std.DoublyLinkedList = .{},
-
-    fn init(gpa: std.mem.Allocator, room: u32) Cache {
-        return .{ .gpa = gpa, .room = room, .entries = .init(gpa) };
-    }
-
-    fn deinit(cache: *Cache) void {
-        while (cache.order.popFirst()) |node| cache.gpa.destroy(Entry.of(node));
-        cache.entries.deinit();
-    }
-
-    fn get(cache: *Cache, key: u32, now: usize) ?u32 {
-        const entry = cache.entries.get(key) orelse return null;
-        cache.order.remove(&entry.node);
-        if (now - entry.since >= cache.room) {
-            _ = cache.entries.remove(key);
-            cache.gpa.destroy(entry);
-            return null;
-        }
-        cache.order.append(&entry.node);
-        return entry.value;
-    }
-
-    fn put(cache: *Cache, key: u32, value: u32, now: usize) !void {
-        if (cache.entries.count() == cache.room) {
-            const oldest = Entry.of(cache.order.popFirst().?);
-            _ = cache.entries.remove(oldest.key);
-            cache.gpa.destroy(oldest);
-        }
-        const entry = try cache.gpa.create(Entry);
-        entry.* = .{ .key = key, .value = value, .since = now };
-        cache.order.append(&entry.node);
-        try cache.entries.put(key, entry);
-    }
-};
-
-pub fn run(gpa: std.mem.Allocator, seed: u32, room: u32, steps: u32) !u32 {
-    var dice = Dice{ .x = seed };
-    var cache = Cache.init(gpa, room);
-    defer cache.deinit();
-    var total: u32 = 0;
-    for (0..steps) |now| {
-        const x = dice.roll();
-        const key = (x >> 8) % (room * 2);
-        const value = cache.get(key, now);
-        if (value == null) try cache.put(key, x, now);
-        total = total *% 31 +% (value orelse 1);
+pub fn run(seed: u32, room: u32, steps: u32) u32 {
+    if (room == 0) return 0;
+    var d = seed; const cnt = room + 1; const keys = room * 2;
+    const p = k.alloc(Place, cnt); const at = k.alloc(u32, keys + 1);
+    defer { k.free(at); k.free(p); }
+    for (0..cnt) |i| p[i] = .{ .key = keys, .val = 0, .prev = (k.u(i) + room) % cnt, .link = (k.u(i) + 1) % cnt };
+    var total: u32 = 0; var s: u32 = 0;
+    while (s < steps) : (s += 1) {
+        const x = k.roll(&d); const key = (x >> 8) % keys; var i = at[key]; var val = p[i].val;
+        if (i == 0 or s - p[i].t >= room) { val = 1; i = if (i != 0) i else p[0].link; at[p[i].key] = 0; at[key] = i; p[i].key = key; p[i].val = x; p[i].t = s; }
+        const e = &p[i];
+        p[e.prev].link = e.link; p[e.link].prev = e.prev;
+        e.prev = p[0].prev; e.link = 0; p[e.prev].link = i; p[0].prev = i;
+        total = k.fold(total, val);
     }
     return total;
 }

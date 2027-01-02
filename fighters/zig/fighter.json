@@ -15,19 +15,19 @@
       "version": "zig version",
       "says": "0.",
       "fetch": null,
-      "packages": "dpkg-query -W libpcre2-dev",
+      "packages": null,
       "dev": {
         "check": null,
-        "build": "zig build",
-        "run": "zig-out/bin/arena",
-        "test": "zig build test"
+        "build": "make -sj4 dev",
+        "run": "build/d/arena",
+        "test": "for f in tests/*.zig; do [ \"$f\" -nt build/d/arena ] && { make -sj4 dev || exit 1; break; }; done; build/d/arena --test"
       },
       "release": {
-        "build": "zig build --release=fast",
-        "run": "zig-out/bin/arena"
+        "build": "mkdir -p build/r && zig build-exe -OReleaseFast -fstrip -fsingle-threaded -fno-ubsan-rt -femit-bin=build/r/arena main.zig",
+        "run": "build/r/arena"
       },
       "ships": [
-        "zig-out/bin/arena"
+        "build/r/arena"
       ]
     }
   }
