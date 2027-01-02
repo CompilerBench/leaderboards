@@ -1,0 +1,44 @@
+import "kit"
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  m = n.to_usize
+  nn = m * m
+  a = Heap.alloc_slice[F64](nn)
+  defer Heap.free_slice(a)
+  bt = Heap.alloc_slice[F64](nn)
+  defer Heap.free_slice(bt)
+  i: Usize = 0
+  while i < nn
+    a[i] = ((dice.roll() >> 8) % 1000).to_f64
+    i += 1
+  end
+  r: Usize = 0
+  while r < m
+    c: Usize = 0
+    while c < m
+      bt[c * m + r] = ((dice.roll() >> 8) % 1000).to_f64
+      c += 1
+    end
+    r += 1
+  end
+  total: U32 = 0
+  r = 0
+  while r < m
+    row = r * m
+    c: Usize = 0
+    while c < m
+      col = c * m
+      cell = 0.0
+      k: Usize = 0
+      while k < m
+        cell += a[row + k] * bt[col + k]
+        k += 1
+      end
+      total = kit.fold(total, cell.to_u64.to_u32)
+      c += 1
+    end
+    r += 1
+  end
+  total
+end

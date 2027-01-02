@@ -1,0 +1,77 @@
+import "kit"
+
+struct Body
+  x: F64
+  y: F64
+  z: F64
+  vx: F64
+  vy: F64
+  vz: F64
+  mass: F64
+end
+
+def run(seed: U32, steps: I64) -> U32
+  dice = kit.Dice.new(seed)
+  sun: F64 = 4.0 * 3.14159265358979323846 * 3.14159265358979323846
+  bodies = StaticArray[Body, 5].zero()
+  bodies[0] = Body.new(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, sun)
+  i: Usize = 1
+  while i < 5
+    fi = i.to_f64
+    far = 3.0 * fi + (dice.roll() >> 24).to_f64 / 256.0
+    bodies[i] = Body.new(far, 0.0, far / 16.0, 0.0, (sun / far).sqrt(), 0.0, sun / (1000.0 * fi))
+    i += 1
+  end
+  s: I64 = 0
+  while s < steps
+    i = 0
+    while i < 5
+      a = &bodies[i]
+      j = i + 1
+      while j < 5
+        b = &bodies[j]
+        dx = a.x - b.x
+        dy = a.y - b.y
+        dz = a.z - b.z
+        near = dx * dx + dy * dy + dz * dz
+        pull = 0.01 / (near * near.sqrt())
+        p = b.mass * pull
+        q = a.mass * pull
+        a.vx -= dx * p
+        a.vy -= dy * p
+        a.vz -= dz * p
+        b.vx += dx * q
+        b.vy += dy * q
+        b.vz += dz * q
+        j += 1
+      end
+      i += 1
+    end
+    i = 0
+    while i < 5
+      b = &bodies[i]
+      b.x += b.vx * 0.01
+      b.y += b.vy * 0.01
+      b.z += b.vz * 0.01
+      i += 1
+    end
+    s += 1
+  end
+  energy = 0.0
+  i = 0
+  while i < 5
+    a = &bodies[i]
+    energy += a.mass * (a.vx * a.vx + a.vy * a.vy + a.vz * a.vz) / 2.0
+    j = i + 1
+    while j < 5
+      b = &bodies[j]
+      dx = a.x - b.x
+      dy = a.y - b.y
+      dz = a.z - b.z
+      energy -= a.mass * b.mass / (dx * dx + dy * dy + dz * dz).sqrt()
+      j += 1
+    end
+    i += 1
+  end
+  (energy.fabs() * 10000000.0 + 0.5).to_u64.to_u32
+end

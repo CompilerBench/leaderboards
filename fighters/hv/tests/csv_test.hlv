@@ -1,0 +1,14 @@
+import "csv"
+
+def test_csv() -> Bool
+  if csv.run(1, 20) != 0x1ab336bb
+    return false
+  end
+  if csv.run(9, 20) != 0x0bbafe57
+    return false
+  end
+  if csv.run(2026, 20) != 0x17b9509d
+    return false
+  end
+  true
+end

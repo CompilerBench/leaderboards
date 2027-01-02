@@ -1,0 +1,58 @@
+import "kit"
+import "std/map" as map
+import "std/str" as str
+
+struct Entry
+  word: String
+  count: I64
+end
+
+priv def better(a: Entry, b: Entry) -> Bool
+  if a.count != b.count
+    return a.count > b.count
+  end
+  str.cmp(a.word, b.word) < 0
+end
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  counts = map.StrIntMap.new()
+  i: I64 = 0
+  while i < n
+    w = dice.word()
+    cur = counts.get(w) ?? 0
+    counts.set(w, cur + 1)
+    i += 1
+  end
+  top = Array[Entry].new()
+  k: Usize = 0
+  while k < counts.states.len
+    if counts.states[k] == 1
+      e = Entry.new(counts.keys[k], counts.vals[k])
+      pos = top.len
+      while pos > 0 and better(e, top[pos - 1])
+        pos -= 1
+      end
+      if pos < 10
+        if top.len < 10
+          top.push(e)
+        end
+        m = top.len - 1
+        while m > pos
+          top[m] = top[m - 1]
+          m -= 1
+        end
+        top[pos] = e
+      end
+    end
+    k += 1
+  end
+  total: U32 = 0
+  j: Usize = 0
+  while j < top.len
+    e = top[j]
+    total = kit.fold(total, kit.fnv_str(e.word) + e.count.to_u32)
+    j += 1
+  end
+  total
+end

@@ -1,0 +1,14 @@
+import "files"
+
+def test_files() -> Bool
+  if files.run(1, 20) != 0x8540c784
+    return false
+  end
+  if files.run(9, 20) != 0x49280aa7
+    return false
+  end
+  if files.run(2026, 20) != 0xf8275eee
+    return false
+  end
+  true
+end

@@ -1,0 +1,190 @@
+import "kit"
+
+class SlotMap
+  keys: Array[U32]
+  vals: Array[I32]
+  states: Array[U8]
+  mask: Usize
+
+  def initialize(room: I64)
+    cap: Usize = 16
+    need = (room * 4).to_usize
+    while cap < need
+      cap *= 2
+    end
+    @keys = Array[U32].new()
+    @vals = Array[I32].new()
+    @states = Array[U8].new()
+    i: Usize = 0
+    while i < cap
+      @keys.push(0)
+      @vals.push(-1)
+      @states.push(0)
+      i += 1
+    end
+    @mask = cap - 1
+  end
+
+  def get(key: U32) -> I32?
+    idx = ((key * 2654435769.to_u32) >> 16).to_usize & @mask
+    while true
+      st = @states[idx]
+      if st == 0
+        return nil
+      end
+      if st == 1 and @keys[idx] == key
+        return @vals[idx]
+      end
+      idx = (idx + 1) & @mask
+    end
+    nil
+  end
+
+  def put(key: U32, val: I32) -> Void
+    idx = ((key * 2654435769.to_u32) >> 16).to_usize & @mask
+    while true
+      if @states[idx] == 0
+        @keys[idx] = key
+        @vals[idx] = val
+        @states[idx] = 1
+        return
+      end
+      if @keys[idx] == key
+        @vals[idx] = val
+        return
+      end
+      idx = (idx + 1) & @mask
+    end
+  end
+
+  def remove(key: U32) -> Void
+    idx = ((key * 2654435769.to_u32) >> 16).to_usize & @mask
+    while @states[idx] != 0
+      if @keys[idx] == key
+        hole = idx
+        cur = (hole + 1) & @mask
+        while @states[cur] != 0
+          home = ((@keys[cur] * 2654435769.to_u32) >> 16).to_usize & @mask
+          if ((cur - home) & @mask) >= ((cur - hole) & @mask)
+            @keys[hole] = @keys[cur]
+            @vals[hole] = @vals[cur]
+            hole = cur
+          end
+          cur = (cur + 1) & @mask
+        end
+        @states[hole] = 0
+        return
+      end
+      idx = (idx + 1) & @mask
+    end
+  end
+end
+
+class Entry
+  key: U32
+  val: U32
+  prev: I32
+  nxt: I32
+
+  def initialize(key: U32, val: U32)
+    @key = key
+    @val = val
+    @prev = -1
+    @nxt = -1
+  end
+end
+
+class Cache
+  room: I64
+  head: I32
+  tail: I32
+  len: I64
+  pool: Array[Entry]
+  index: SlotMap
+
+  def initialize(room: I64)
+    @room = room
+    @head = -1
+    @tail = -1
+    @len = 0
+    @pool = Array[Entry].new()
+    @index = SlotMap.new(room)
+  end
+
+  def unlink(i: I32) -> Void
+    e = @pool[i.to_usize]
+    if e.prev >= 0
+      @pool[e.prev.to_usize].nxt = e.nxt
+    else
+      @head = e.nxt
+    end
+    if e.nxt >= 0
+      @pool[e.nxt.to_usize].prev = e.prev
+    else
+      @tail = e.prev
+    end
+    e.prev = -1
+    e.nxt = -1
+  end
+
+  def push_front(i: I32) -> Void
+    e = @pool[i.to_usize]
+    e.prev = -1
+    e.nxt = @head
+    if @head >= 0
+      @pool[@head.to_usize].prev = i
+    else
+      @tail = i
+    end
+    @head = i
+  end
+
+  def get(key: U32) -> U32?
+    i = @index.get(key)
+    if i == nil
+      return nil
+    end
+    if i != @head
+      self.unlink(i)
+      self.push_front(i)
+    end
+    @pool[i.to_usize].val
+  end
+
+  def put(key: U32, val: U32) -> Void
+    slot: I32 = 0
+    if @len == @room
+      slot = @tail
+      self.unlink(slot)
+      e = @pool[slot.to_usize]
+      @index.remove(e.key)
+      e.key = key
+      e.val = val
+    else
+      slot = @pool.len.to_i32
+      @pool.push(Entry.new(key, val))
+      @len += 1
+    end
+    self.push_front(slot)
+    @index.put(key, slot)
+  end
+end
+
+def run(seed: U32, room: I64, steps: I64) -> U32
+  dice = kit.Dice.new(seed)
+  cache = Cache.new(room)
+  mod = (room * 2).to_u32
+  total: U32 = 0
+  for _ in 0..steps
+    x = dice.roll()
+    key = (x >> 8) % mod
+    v = cache.get(key)
+    if v == nil
+      cache.put(key, x)
+      total = kit.fold(total, 1)
+    else
+      total = kit.fold(total, v)
+    end
+  end
+  total
+end

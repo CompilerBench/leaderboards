@@ -1,0 +1,59 @@
+import "std/hv" as hv
+import "kit"
+
+def roundtrip(p: String, data: Slice[U8]) -> Result[Array[U8], HvErr]
+  out = Array[U8].new()
+  with_intent(
+    label: "files",
+    caps: [Cap.fs_read, Cap.fs_write, Cap.fs_delete],
+    mode: EffectMode.immediate,
+    path_prefix: "/tmp/"
+  ) do |ctx|
+    Fs.write_bytes(ctx, p, data)?
+    out = Fs.read_bytes(ctx, p)?
+    Fs.delete(ctx, p)?
+  end
+  Result[Array[U8], HvErr].ok(out)
+end
+
+def run(seed: U32, n: I64) -> U32
+  dice = kit.Dice.new(seed)
+  p = "/tmp/hv_chore_#{seed}_#{n}.txt"
+  buf = Array[U8].new()
+  i: I64 = 0
+  while i < n
+    w = dice.word()
+    j: Usize = 0
+    while j < w.len
+      buf.push(w[j])
+      j += 1
+    end
+    buf.push('\n')
+    i += 1
+  end
+  raw = Array[U8].new()
+  match roundtrip(p, buf.as_slice)
+  when .ok(bytes)
+    raw = bytes
+  when .err(_)
+    return 0
+  end
+  total: U32 = 0
+  start: Usize = 0
+  k: Usize = 0
+  while k < raw.len
+    if raw[k] == '\n'
+      stop = k
+      if stop > start and raw[stop - 1] == '\r'
+        stop -= 1
+      end
+      total = kit.fold(total, kit.fnv_bytes(raw.as_slice.slice(start, stop)))
+      start = k + 1
+    end
+    k += 1
+  end
+  if start < raw.len
+    total = kit.fold(total, kit.fnv_bytes(raw.as_slice.slice(start, raw.len)))
+  end
+  total
+end

@@ -1,0 +1,14 @@
+import "life"
+
+def test_life() -> Bool
+  if life.run(1, 16, 4) != 0x63ecb126
+    return false
+  end
+  if life.run(9, 16, 4) != 0x0d6b5feb
+    return false
+  end
+  if life.run(2026, 16, 4) != 0xcf00c721
+    return false
+  end
+  true
+end

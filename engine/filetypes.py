@@ -41,6 +41,7 @@ SYNTAX = {
     **{end: (r"<!--.*?-->", QUOTED) for end in (".xml", ".csproj")},
     ".d": (rf"{SLASHES}|/\+.*?\+/", rf"{QUOTED}|{LETTER}|`[^`]*`"),
     ".cr": (HASH, rf"{QUOTED}|{LETTER}|{PATTERN}"),
+    ".hlv": (HASH, rf"{QUOTED}|{LETTER}"),
     ".v": (SLASHES, rf"\br(?:'[^']*'|\"[^\"]*\")|'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`"),  # a text may span lines
     ".scala": (r"//(?!> using)[^\n]*|/\*.*?\*/", rf'""".*?"""+|{QUOTED}|{LETTER}'),  # //> using names the packages, so it is source
     ".cpp": (SLASHES, rf"{QUOTED}|{LETTER}"),

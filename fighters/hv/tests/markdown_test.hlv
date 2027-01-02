@@ -1,0 +1,14 @@
+import "markdown"
+
+def test_markdown() -> Bool
+  if markdown.run(1, 40) != 0xadd0e289
+    return false
+  end
+  if markdown.run(9, 40) != 0xcea4829b
+    return false
+  end
+  if markdown.run(2026, 40) != 0x2030048c
+    return false
+  end
+  true
+end

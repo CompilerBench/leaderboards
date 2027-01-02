@@ -1,0 +1,34 @@
+class Node
+  left: Node?
+  right: Node?
+  value: U32
+
+  def initialize(depth: I64, x: U32)
+    @value = x
+    @left = nil
+    @right = nil
+    if depth > 0
+      nx = x * 1664525 + 1013904223
+      @left = Node.new(depth - 1, nx)
+      @right = Node.new(depth - 1, nx + 1)
+    end
+  end
+
+  def sum() -> U32
+    l = @left
+    r = @right
+    if l == nil or r == nil
+      return @value
+    end
+    ((l.sum() * 31) ^ r.sum()) + @value
+  end
+end
+
+def run(seed: U32, depth: I64, rounds: I64) -> U32
+  kept = Node.new(depth, seed)
+  total: U32 = 0
+  for r in 0..rounds
+    total = total * 33 + Node.new(depth, seed + r.to_u32).sum()
+  end
+  total ^ kept.sum()
+end
