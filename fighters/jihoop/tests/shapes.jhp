@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/shapes.jhp" { run }
+
+pub fn test_shapes() {
+    expect_equal(run(1, 2000, 0), 0xe1c9c808)
+    expect_equal(run(9, 2000, 0), 0xf7de4a34)
+    expect_equal(run(2026, 2000, 0), 0x76c67dff)
+}

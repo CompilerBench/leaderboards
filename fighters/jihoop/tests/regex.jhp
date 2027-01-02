@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/regex.jhp" { run }
+
+pub fn test_regex() {
+    expect_equal(run(1, 50, 0), 0x87205c18)
+    expect_equal(run(9, 50, 0), 0x6b5d1a4e)
+    expect_equal(run(2026, 50, 0), 0x09eb6b7f)
+}

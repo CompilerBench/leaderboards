@@ -1,0 +1,15 @@
+import std.arena { arena, release, alloc_slice }
+pub fn run(seed: u32, n: i64, unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    let top = n + (seed % 1000) as i64
+    let crossed = alloc_slice(bool, mem, top + 1)
+    var total: u32 = 0
+    for i in 2..=top {
+        if crossed[i] { continue }
+        total = total * 31 + i as u32
+        var k = i * i
+        while k <= top { crossed[k] = true; k += i }
+    }
+    total
+}

@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/csv.jhp" { run }
+
+pub fn test_csv() {
+    expect_equal(run(1, 20, 0), 0x1ab336bb)
+    expect_equal(run(9, 20, 0), 0x0bbafe57)
+    expect_equal(run(2026, 20, 0), 0x17b9509d)
+}

@@ -1,0 +1,52 @@
+import std.arena { Arena, arena, release, buffer, alloc_slice, push }
+import std.string { view }
+import "kit.jhp" { roll, fnv }
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+fn encode(mem: *Arena,data: []u8) -> str {
+    let b = buffer(mem)
+    var i = 0
+    while i < data.len {
+        let a = data[i] as i64
+        let c = if i+1 < data.len { data[i+1] as i64 } else { 0 }
+        let d = if i+2 < data.len { data[i+2] as i64 } else { 0 }
+        let x = (a<<16)|(c<<8)|d
+        push(b,ALPHABET[(x>>18)&63] as i64)
+        push(b,ALPHABET[(x>>12)&63] as i64)
+        push(b,if i+1 < data.len { ALPHABET[(x>>6)&63] as i64 } else { 61 })
+        push(b,if i+2 < data.len { ALPHABET[x&63] as i64 } else { 61 })
+        i += 3
+    }
+    str(view(b))
+}
+fn decode_digit(ch: u8) -> i64 {
+    if 65 <= ch <= 90 { return (ch-65) as i64 }
+    if 97 <= ch <= 122 { return (ch-97) as i64+26 }
+    if 48 <= ch <= 57 { return (ch-48) as i64+52 }
+    if ch == 43 { return 62 }
+    if ch == 47 { return 63 }
+    0
+}
+fn decode(mem: *Arena,text: str) -> []u8 {
+    let out = buffer(mem)
+    var i = 0
+    while i+3 < text.len {
+        let v = (decode_digit(text[i])<<18)|(decode_digit(text[i+1])<<12)|(decode_digit(text[i+2])<<6)|decode_digit(text[i+3])
+        push(out,(v>>16)&255)
+        if text[i+2] != 61 { push(out,(v>>8)&255) }
+        if text[i+3] != 61 { push(out,v&255) }
+        i += 4
+    }
+    view(out)
+}
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let data = alloc_slice(u8,mem,n)
+    for i in 0..n { data[i] = (roll(&dice)>>24) as u8 }
+    let text = encode(mem,data)
+    let back = decode(mem,text)
+    if back.len != data.len { return 0 }
+    for i in 0..data.len { if back[i] != data[i] { return 0 } }
+    fnv(text)
+}

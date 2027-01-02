@@ -1,0 +1,70 @@
+import std.arena { Arena, arena, release, buffer, Buffer, push }
+import std.string { append, view }
+import "kit.jhp" { roll, append_number }
+fn sheet(mem: *Arena,seed: u32,terms: i64) -> str {
+    var dice = seed
+    let b = buffer(mem)
+    var open = 0
+    let signs = "+-*+"
+    for i in 0..terms {
+        if i > 0 { push(b,32); push(b,signs[((roll(&dice)>>28)&3) as i64] as i64); push(b,32) }
+        if roll(&dice)>>30 == 0 && open < 8 { push(b,40); open += 1 }
+        let v = roll(&dice)
+        if v>>28 != 0 { append_number(mem,b,(v>>8)&65535) } else { push(b,120) }
+        if roll(&dice)>>30 == 0 && open > 0 { push(b,41); open -= 1 }
+    }
+    for _ in 0..open { push(b,41) }
+    str(view(b))
+}
+struct Parser { text: str, pos: i64, x: u32 }
+fn peek(p: *Parser) -> u8 {
+    let s = p.text
+    while p.pos < s.len && s[p.pos] == 32 { p.pos += 1 }
+    if p.pos < s.len { return s[p.pos] }
+    0
+}
+fn factor(p: *Parser) -> u32 {
+    let c = peek(p)
+    if c == 120 { p.pos += 1; return p.x }
+    if c == 40 {
+        p.pos += 1
+        let v = expression(p)
+        peek(p)
+        p.pos += 1
+        return v
+    }
+    var v: u32 = 0
+    let text = p.text
+    while p.pos < text.len && 48 <= text[p.pos] <= 57 {
+        v = v*10+(text[p.pos]-48) as u32
+        p.pos += 1
+    }
+    v
+}
+fn term(p: *Parser) -> u32 {
+    var v = factor(p)
+    while peek(p) == 42 { p.pos += 1; v *= factor(p) }
+    v
+}
+fn expression(p: *Parser) -> u32 {
+    var v = term(p)
+    while true {
+        let c = peek(p)
+        if c != 43 && c != 45 { break }
+        p.pos += 1
+        let x = term(p)
+        v = if c == 43 { v+x } else { v-x }
+    }
+    v
+}
+pub fn run(seed: u32,terms: i64,rounds: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    let text = sheet(mem,seed,terms)
+    var total: u32 = 0
+    for r in 0..rounds {
+        var p = Parser { text, pos: 0, x: seed+r as u32 }
+        total = total*33+expression(&p)
+    }
+    total
+}

@@ -1,0 +1,64 @@
+import std.arena { Arena, arena, release, alloc_slice }
+import std.vec as vec
+import std.option { Some }
+import "kit.jhp" { roll }
+struct Road { to: i64, cost: u32 }
+struct Stop { far: u32, at: i64 }
+fn push(q: *vec.Vec(Stop), stop: Stop) {
+    vec.push(q,stop)
+    let a = vec.view(q)
+    var i = a.len-1
+    while i > 0 {
+        let p = (i-1)/2
+        if a[p].far <= stop.far { break }
+        a[i] = a[p]
+        i = p
+    }
+    a[i] = stop
+}
+fn pop(q: *vec.Vec(Stop)) -> Stop {
+    let first = vec.view(q)[0]
+    let last = match vec.pop(q) { Some(x) => x, _ => first }
+    let a = vec.view(q)
+    if a.len == 0 { return first }
+    var i = 0
+    while 2*i+1 < a.len {
+        var down = 2*i+1
+        if down+1 < a.len && a[down+1].far < a[down].far { down += 1 }
+        if a[down].far >= last.far { break }
+        a[i] = a[down]
+        i = down
+    }
+    a[i] = last
+    first
+}
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let roads = alloc_slice(Road,mem,n*5)
+    for i in 0..n {
+        for k in 0..4 {
+            let to = roll(&dice) as i64 % n
+            roads[i*5+k] = Road { to, cost: 1+(roll(&dice)>>24) }
+        }
+        roads[i*5+4] = Road { to: (i+1)%n, cost: 200 }
+    }
+    let best = alloc_slice(u32,mem,n)
+    for i in 0..n { best[i] = 4294967295 }
+    best[0] = 0
+    let q = vec.new(Stop,mem)
+    push(q,Stop { far: 0, at: 0 })
+    while vec.view(q).len > 0 {
+        let s = pop(q)
+        if s.far > best[s.at] { continue }
+        for k in 0..5 {
+            let r = roads[s.at*5+k]
+            let far = s.far+r.cost
+            if far < best[r.to] { best[r.to] = far; push(q,Stop { far, at: r.to }) }
+        }
+    }
+    var total: u32 = 0
+    for x in best { total = total*31+x }
+    total
+}

@@ -1,0 +1,34 @@
+import std.arena { Arena, arena, release, alloc_one, alloc_slice }
+import "kit.jhp" { roll }
+struct Node { key: u32, left: *Node, right: *Node }
+fn make(mem: *Arena, key: u32, left: *Node, right: *Node) -> *Node {
+    let n = alloc_one(Node,mem)
+    *n = Node { key, left, right }
+    n
+}
+fn insert(mem: *Arena, n: *Node, key: u32) -> *Node {
+    if n == null { return make(mem,key,null,null) }
+    if key < n.key { return make(mem,n.key,insert(mem,n.left,key),n.right) }
+    if key > n.key { return make(mem,n.key,n.left,insert(mem,n.right,key)) }
+    n
+}
+pub fn run(seed: u32, n: i64, unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let versions = alloc_slice(*Node,mem,n)
+    var tree: *Node = null
+    for i in 0..n { tree = insert(mem,tree,roll(&dice)>>12); versions[i] = tree }
+    var total: u32 = 0
+    for _ in 0..n {
+        var node = versions[roll(&dice) as i64 % n]
+        let key = roll(&dice)>>12
+        var last: u32 = 0
+        while node != null && last != key {
+            last = node.key
+            node = if key < last { node.left } else { node.right }
+        }
+        total = total*31+last
+    }
+    total
+}

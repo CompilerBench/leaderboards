@@ -1,0 +1,53 @@
+{
+  "color": "#f35834",
+  "tile": "#fffdf2",
+  "moves": {
+    "cubical-proof": {
+      "name": "Cubical Proof",
+      "feature": "Built-in cubical proof kernel",
+      "icon": "shield",
+      "script": "ponder dash uppercut hopback",
+      "fx": [
+        "grid color=own",
+        "blast color=own"
+      ]
+    },
+    "arena-reset": {
+      "name": "Arena Reset",
+      "feature": "Explicit arena allocation and release",
+      "icon": "broom",
+      "script": "whistle dash sweepkick backflip",
+      "fx": [
+        "orbit color=own",
+        "sweep color=own"
+      ]
+    }
+  },
+  "lines": {
+    "enter": [
+      "Prove your point."
+    ],
+    "hit": [
+      "Checked before the punch."
+    ],
+    "win": [
+      "That is a theorem."
+    ]
+  },
+  "tags": {
+    "runs": [
+      "native"
+    ],
+    "built": [
+      "homegrown"
+    ],
+    "memory": [
+      "manual",
+      "arenas"
+    ],
+    "style": [
+      "imperative",
+      "functional"
+    ]
+  }
+}

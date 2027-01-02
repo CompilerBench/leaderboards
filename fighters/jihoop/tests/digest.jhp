@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/digest.jhp" { run }
+
+pub fn test_digest() {
+    expect_equal(run(1, 100, 3), 0x096af1d8)
+    expect_equal(run(9, 100, 3), 0x26031f4c)
+    expect_equal(run(2026, 100, 3), 0xe3742221)
+}

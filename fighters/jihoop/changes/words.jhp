@@ -1,0 +1,42 @@
+import std.arena { arena, release, alloc_one }
+import std.hashmap as map
+import std.vec as vec
+import std.sort.generic { by }
+import std.option { Some }
+import "kit.jhp" { roll, word, fnv }
+fn hash(s: str) -> i64 { fnv(s) as i64 }
+fn eq(a: str,b: str) -> bool { a == b }
+struct Entry { key: str, count: u32 }
+fn lex(a: str,b: str) -> bool {
+    let n = if a.len < b.len { a.len } else { b.len }
+    for i in 0..n { if a[i] != b[i] { return a[i] < b[i] } }
+    a.len < b.len
+}
+fn less(a: *Entry,b: *Entry) -> bool {
+    a.count > b.count || (a.count == b.count && lex(a.key,b.key))
+}
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let counts = map.new(str,*Entry,mem,hash,eq)
+    let entries = vec.new(*Entry,mem)
+    for _ in 0..n {
+        let w = word(mem,&dice)
+        match map.get(counts,w) {
+            Some(e) => { e.count += 1 }
+            _ => {
+                let e = alloc_one(Entry,mem)
+                *e = Entry { key: w, count: 1 }
+                map.put(counts,w,e)
+                vec.push(entries,e)
+            }
+        }
+    }
+    var total: u32 = 0
+    let items = vec.view(entries)
+    by(items,less)
+    let n = if items.len < 10 { items.len } else { 10 }
+    for e in items[..n] { total = total*31+fnv(e.key)+e.count }
+    total
+}

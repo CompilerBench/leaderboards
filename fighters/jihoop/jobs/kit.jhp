@@ -1,0 +1,38 @@
+import std.arena { Arena, alloc_slice }
+import std.string { append, view }
+import std.arena { Buffer, buffer }
+import std.input { parse_uint }
+import std.result { Ok }
+
+pub fn advance(x: u32) -> u32 { x * 1664525 + 1013904223 }
+
+pub fn roll(dice: *u32) -> u32 { *dice = advance(*dice); *dice }
+
+pub fn word(mem: *Arena, dice: *u32) -> str {
+    let n = 3 + (roll(dice) >> 30) as i64
+    let s = alloc_slice(u8, mem, n)
+    for i in 0..s.len { s[i] = 97 + ((roll(dice) >> 24) & 15) as u8 }
+    str(s)
+}
+
+pub fn fnv(data: []u8) -> u32 {
+    var h: u32 = 2166136261
+    for c in data { h = (h ^ c as u32) * 16777619 }
+    h
+}
+
+pub fn number(s: str) -> u32 {
+    if let Ok(n) = parse_uint(s) { return n as u32 }
+    0
+}
+
+pub fn hex(x: u32) -> [8]u8 {
+    let digits = "0123456789abcdef"
+    var out = zeroed([8]u8)
+    for i in 0..8 { out[i] = digits[((x >> ((7-i)*4)) & 15) as i64] }
+    out
+}
+
+pub fn append_number(mem: *Arena, b: *Buffer, x: u32) {
+    append(b, format(mem, f"{x}"))
+}

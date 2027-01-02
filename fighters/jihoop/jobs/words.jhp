@@ -1,0 +1,31 @@
+import std.arena { arena, release, alloc_one }
+import std.hashmap as map
+import std.vec as vec
+import std.option { Some }
+import "kit.jhp" { roll, word, fnv }
+fn hash(s: str) -> i64 { fnv(s) as i64 }
+fn eq(a: str,b: str) -> bool { a == b }
+struct Entry { key: str, count: u32 }
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let counts = map.new(str,*Entry,mem,hash,eq)
+    let entries = vec.new(*Entry,mem)
+    for _ in 0..n {
+        let w = word(mem,&dice)
+        match map.get(counts,w) {
+            Some(e) => { e.count += 1 }
+            _ => {
+                let e = alloc_one(Entry,mem)
+                *e = Entry { key: w, count: 1 }
+                map.put(counts,w,e)
+                vec.push(entries,e)
+            }
+        }
+    }
+    var total: u32 = 0
+    let items = vec.view(entries)
+    for e in items { total += fnv(e.key)*e.count*e.count }
+    total ^ items.len as u32
+}

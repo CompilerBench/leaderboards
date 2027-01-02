@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/json.jhp" { run }
+
+pub fn test_json() {
+    expect_equal(run(1, 20, 0), 0xf791ede3)
+    expect_equal(run(9, 20, 0), 0x3b2fa895)
+    expect_equal(run(2026, 20, 0), 0x23ed4cba)
+}

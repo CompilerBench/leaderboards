@@ -1,0 +1,29 @@
+import std.arena { arena, release, alloc_slice }
+import "kit.jhp" { roll }
+pub fn run(seed: u32, n: i64, rounds: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    var grid = alloc_slice(u8, mem, n*n)
+    var next = alloc_slice(u8, mem, n*n)
+    for i in 0..grid.len { grid[i] = if (roll(&dice) >> 30) == 0 { 1 } else { 0 } }
+    for _ in 0..rounds {
+        for y in 0..n {
+            let a = (if y == 0 { n-1 } else { y-1 }) * n
+            let b = y*n
+            let c = (y+1)%n*n
+            for x in 0..n {
+                let l = if x == 0 { n-1 } else { x-1 }
+                let r = (x+1)%n
+                let near = grid[a+l]+grid[a+x]+grid[a+r]+grid[b+l]+grid[b+r]+grid[c+l]+grid[c+x]+grid[c+r]
+                next[b+x] = if near == 3 || (near == 2 && grid[b+x] != 0) { 1 } else { 0 }
+            }
+        }
+        let old = grid
+        grid = next
+        next = old
+    }
+    var total: u32 = 0
+    for x in grid { total = total * 31 + x as u32 }
+    total
+}

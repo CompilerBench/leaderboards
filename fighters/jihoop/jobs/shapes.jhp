@@ -1,0 +1,26 @@
+import std.arena { arena, release, alloc_one }
+import "kit.jhp" { advance }
+struct Shape { hit: fn(*Shape,u32)->u32, state: u32 }
+fn add(s: *Shape, x: u32) -> u32 { s.state += x; s.state >> 3 }
+fn scale(s: *Shape, x: u32) -> u32 { s.state = (s.state ^ x)*31; s.state >> 5 }
+fn turn(s: *Shape, x: u32) -> u32 { s.state = ((s.state << 5) | (s.state >> 27)) + x; s.state }
+fn count(s: *Shape, x: u32) -> u32 { s.state += 1; s.state*x }
+pub fn run(seed: u32, steps: i64, unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    let kinds: [4]fn(*Shape,u32)->u32 = [add, scale, turn, count]
+    var all = zeroed([1024]*Shape)
+    var x = seed
+    for i in 0..all.len {
+        x = advance(x)
+        let s = alloc_one(Shape, mem)
+        *s = Shape { hit: kinds[(x>>30) as i64], state: x }
+        all[i] = s
+    }
+    for _ in 0..steps {
+        let s = all[((x>>12)&1023) as i64]
+        x = advance(x) ^ s.hit(s,x)
+    }
+    for s in all { x = x*33 + s.hit(s,1) }
+    x
+}

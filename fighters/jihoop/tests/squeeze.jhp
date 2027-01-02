@@ -1,0 +1,8 @@
+import std.testing { expect_equal }
+import "../jobs/squeeze.jhp" { run }
+
+pub fn test_squeeze() {
+    expect_equal(run(1, 200, 0), 0x49bb9b88)
+    expect_equal(run(9, 200, 0), 0x5bc7375a)
+    expect_equal(run(2026, 200, 0), 0x42df79ba)
+}

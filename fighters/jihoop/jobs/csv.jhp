@@ -1,0 +1,32 @@
+import std.arena { arena, release, buffer }
+import std.string { append, view }
+import std.csv as csv
+import std.result { Ok }
+import "kit.jhp" { roll, word, number }
+pub fn run(seed: u32,n: i64,unused: i64) -> u32 {
+    let mem = arena()
+    defer release(mem)
+    var dice = seed
+    let cities = ["cairo","lima","oslo","tokyo"]
+    let b = buffer(mem)
+    append(b,csv.encode_row(mem,["city","note","amount"]))
+    append(b,"\n")
+    for _ in 0..n {
+        let city = cities[(roll(&dice)>>30) as i64]
+        let quoted = roll(&dice)>>31 != 0
+        var note = word(mem,&dice)
+        if quoted { note = format(mem,f"{note}, \"{word(mem,&dice)}\"") }
+        let amount = format(mem,f"{roll(&dice)>>20}")
+        append(b,csv.encode_row(mem,[city,note,amount]))
+        append(b,"\n")
+    }
+    let reader = csv.rows(mem,str(view(b)))
+    csv.read_row(reader)
+    var sums = zeroed([4]u32)
+    while let Ok(row) = csv.read_row(reader) {
+        for i in 0..4 { if row[0] == cities[i] { sums[i] += number(row[2])+row[1].len as u32 } }
+    }
+    var total: u32 = 0
+    for x in sums { total = total*31+x }
+    total
+}
