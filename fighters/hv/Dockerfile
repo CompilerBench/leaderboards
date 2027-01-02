@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && arch="$(uname -m)" \
  && case "$arch" in x86_64|amd64) target=x86_64 ;; aarch64|arm64) target=aarch64 ;; *) echo "unsupported arch: $arch" >&2; exit 1 ;; esac \
  && h_tar="h-${H_VERSION}-linux-${target}.tar.gz" \
- && h_base="https://github.com/hlangdev/h-lang/releases/download/v${H_VERSION}" \
+ && h_base="https://github.com/hlangdev/H/releases/download/v${H_VERSION}" \
  && curl -fsSLO "${h_base}/${h_tar}" \
  && curl -fsSL "${h_base}/SHA256SUMS.txt" -o h.sha256 \
  && grep "  ${h_tar}\$" h.sha256 | sha256sum -c - \
@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     "h-${H_VERSION}-linux-${target}/bin/hlc" \
     "h-${H_VERSION}-linux-${target}/share/h" \
  && hv_tar="hv-${HV_VERSION}-linux-${target}.tar.gz" \
- && hv_base="https://github.com/hlangdev/hv-lang/releases/download/v${HV_VERSION}" \
+ && hv_base="https://github.com/hlangdev/HV/releases/download/v${HV_VERSION}" \
  && curl -fsSLO "${hv_base}/${hv_tar}" \
  && curl -fsSL "${hv_base}/SHA256SUMS.txt" -o hv.sha256 \
  && grep "  ${hv_tar}\$" hv.sha256 | sha256sum -c - \

@@ -1,6 +1,6 @@
 {
   "name": "HV",
-  "url": "https://github.com/hlangdev/hv-lang",
+  "url": "https://github.com/hlangdev/HV",
   "safety": {
     "types": "Static type, nil, provenance, and capability checker",
     "memory": "Bounds checks, GC, and seccomp-bpf/Landlock sandbox"
