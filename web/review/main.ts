@@ -14,5 +14,5 @@ import ReviewPage from './ReviewPage.vue'
 void start().then(() => {
   const raw = (window as { CompilerBenchData?: RawData }).CompilerBenchData
   if (raw) createApp(ReviewPage, { raw }).mount('#app')
-  else document.body.textContent = 'There are no numbers yet. Run python3 arena.py render first.'
+  else document.body.textContent = 'There are no numbers yet. The terminal with pnpm dev says why.'
 })

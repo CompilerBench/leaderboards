@@ -30,7 +30,7 @@ def address():
 def pictures(lang=None, name=None, rated=False):
     """(wide, square, what is on them) for a language, or for the whole game. `rated`: say that the wide one shows its grades."""
     wide, square = (FIGHTER.format(lang, shape) for shape in ("wide", "square"))
-    if lang and all((roster.bench.ROOT / "docs" / p).exists() for p in (wide, square)):
+    if lang and all((roster.bench.ROOT / "site" / p).exists() for p in (wide, square)):
         beside = f"{name}, and a radar chart with its six grades" if rated else name
         return wide, square, f"The {name} fighter: a cube with boxing gloves and the {name} logo, alone in the ring. Next to it: {beside}. Think yours hits harder?"
     return WIDE, SQUARE, PICTURE

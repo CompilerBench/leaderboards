@@ -288,7 +288,7 @@ or the ladder, and the moves are equally strong for every language.
 
 ## The results page
 
-`docs/results/index.html` shows the same numbers without the game: 95% intervals for every
+`results/index.html` on the site shows the same numbers without the game: 95% intervals for every
 metric, every job, every pair, the method and its limits. `engine/report.py` writes it.
 The interval of a score comes from drawing the rounds again with replacement, 200 times.
 

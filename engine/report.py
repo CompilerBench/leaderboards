@@ -1,4 +1,4 @@
-"""Writes docs/results/index.html: the same numbers as the game, told plainly, for people who came for the numbers.
+"""Writes site/results/index.html: the same numbers as the game, told plainly, for people who came for the numbers.
 
 One file, no other host, readable without JavaScript and on paper. Every sentence is worked out from the numbers."""
 from __future__ import annotations

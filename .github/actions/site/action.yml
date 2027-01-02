@@ -1,5 +1,5 @@
 name: Build the site
-description: Compiles web/ into docs/assets and writes the pages. None of it is in git.
+description: Builds the whole site into site/. None of it is in git.
 runs:
   using: composite
   steps:
@@ -9,5 +9,3 @@ runs:
     - run: corepack enable pnpm && pnpm install --frozen-lockfile && pnpm build
       shell: bash
       working-directory: web
-    - run: python3 arena.py render
-      shell: bash

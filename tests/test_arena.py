@@ -389,7 +389,7 @@ class MergeTests(unittest.TestCase):
 
 
 # The site is built from web/ and is not in git. arena.yml builds it before these tests, and stops when that fails.
-built = unittest.skipUnless((page.DOCS / "assets/app.js").exists(), "the site is not built: run pnpm install and pnpm build in web/")
+built = unittest.skipUnless((page.SITE / "assets/app.js").exists(), "the site is not built: run pnpm install and pnpm build in web/")
 
 
 @lru_cache
@@ -465,7 +465,7 @@ class PageTests(unittest.TestCase):
 
     @built
     def test_a_preview_leaves_the_published_pages_alone(self):
-        mine = page.DOCS / "index.html"
+        mine = page.SITE / "index.html"
         before = mine.exists() and mine.read_bytes()
         with tempfile.TemporaryDirectory() as folder:
             numbers = Path(folder) / "numbers.json"
@@ -475,6 +475,15 @@ class PageTests(unittest.TestCase):
             self.assertTrue((Path(folder) / "site/fighter/rust/index.html").exists())
             self.assertTrue((Path(folder) / "site/assets/app.js").exists())
         self.assertEqual(before, mine.exists() and mine.read_bytes())
+
+    def test_development_needs_no_build(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(page, "SITE", Path(folder) / "never built"):
+            there, numbers = Path(folder) / "dev", Path(folder) / "numbers.json"
+            numbers.write_text(json.dumps(MEASURED))
+            page.live(numbers, there)
+            self.assertEqual(json.loads((there / "assets" / page.NUMBERS).read_text().removeprefix("window.CompilerBenchData=")), json.loads(json.dumps(roster.data(MEASURED))))
+            for name in ("assets/code/rust.js", "results/index.html", "data/numbers.json", *page.SHARED):
+                self.assertTrue((there / name).exists(), name)
 
     @built
     def test_no_page_asks_another_host_for_anything(self):
@@ -512,12 +521,12 @@ class PageTests(unittest.TestCase):
             for name in ("".join(pair) for pair in asked):
                 self.assertTrue(name.startswith(f"{up}assets/"), (path, name))
                 there = name.removeprefix(up).split("?")[0]
-                self.assertTrue(there in game() or (page.DOCS / there).exists(), (path, name))
+                self.assertTrue(there in game() or (page.SITE / there).exists(), (path, name))
 
     @built
     def test_a_language_that_left_takes_its_page_along(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(page, "site", lambda _: {"fighter/c/index.html": "c"}), mock.patch.object(page, "readme", lambda _: (Path(folder) / "README.md", "")), \
-                mock.patch.object(page, "DOCS", Path(folder)), mock.patch.object(bench, "ROOT", Path(folder)), mock.patch.object(snippets, "write"), mock.patch.object(roster, "published"):
+                mock.patch.object(page, "SITE", Path(folder)), mock.patch.object(bench, "ROOT", Path(folder)), mock.patch.object(page, "share_files"), mock.patch.object(roster, "published"):
             old = Path(folder) / "fighter/gone/index.html"
             old.parent.mkdir(parents=True)
             old.write_text("gone")
@@ -530,8 +539,8 @@ class PageTests(unittest.TestCase):
         html = game()["index.html"]
         for name in ("app.css", "app.js", "ring.js", "sound.js", "colours.js", "words/*.js"):
             self.assertIn(f'"{page.stamp(name)}"', html)
-        self.assertIn((page.DOCS / "assets/early.js").read_text().strip(), html)
-        built = {f.stem for f in (page.DOCS / "assets/words").glob("*.js")}
+        self.assertIn((page.SITE / "assets/early.js").read_text().strip(), html)
+        built = {f.stem for f in (page.SITE / "assets/words").glob("*.js")}
         self.assertEqual(built | {"english"}, {f.stem for f in (bench.ROOT / "web/src/words").glob("*.json")})
         with self.assertRaisesRegex(ValueError, "pnpm build"):
             page.stamp("gone.js")
@@ -587,9 +596,9 @@ class PageTests(unittest.TestCase):
         with mock.patch.object(share, "FIGHTER", "images/nobody/{}-{}.jpg"):
             self.assertEqual((share.WIDE, share.SQUARE, share.PICTURE), share.pictures("rust", "Rust"))
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(bench, "ROOT", Path(folder)):
-            (Path(folder) / "docs/images/fighters").mkdir(parents=True)
+            (Path(folder) / "site/images/fighters").mkdir(parents=True)
             for shape in ("wide", "square"):
-                (Path(folder) / f"docs/images/fighters/rust-{shape}.jpg").touch()
+                (Path(folder) / f"site/images/fighters/rust-{shape}.jpg").touch()
             wide, square, said = share.pictures("rust", "Rust")
             self.assertEqual(("images/fighters/rust-wide.jpg", "images/fighters/rust-square.jpg"), (wide, square))
             self.assertIn("Rust", said)

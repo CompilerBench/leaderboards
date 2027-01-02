@@ -5,17 +5,8 @@ __pycache__/
 
 /docs/data/campaigns/.append.lock
 /web/node_modules/
-# CI builds the site. Here, pnpm build in web/ and python3 arena.py render do.
-/docs/assets/
-/docs/index.html
-/docs/404.html
-/docs/fight/
-/docs/fighter/
-/docs/rankings/
-/docs/category/
-/docs/rules/
-/docs/results/
-/docs/images/fighters/
+# The whole site. CI builds it. Here, pnpm build in web/ does.
+/site/
 /docs/data/numbers.json
 # CI resolves package versions when it measures and records them there.
 /fighters/*/build/

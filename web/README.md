@@ -4,20 +4,25 @@ Vue 3, TypeScript and Vite. It draws everything: the ring, the rankings and a pa
 for every fighter.
 
     pnpm install
-    pnpm build                    # writes ../docs/assets
-    python3 ../arena.py render    # writes every page into ../docs, with a hash on each asset link
-    pnpm dev                      # serves the pages in ../docs with live source, and /review/
-    pnpm check                    # types, lint, tests
-    pnpm pictures rust go         # the pictures of shared links, after arena.py render. No names: everybody
+    pnpm dev                # the game at http://127.0.0.1:8765/ with live source, and /review/. Needs no build
+    pnpm check              # types, lint, tests. Needs no build either
+    pnpm build              # the whole site, in ../site
+    pnpm preview            # serves ../site at the same address
+    pnpm pictures rust go   # the pictures of shared links, after a build. No names: everybody
 
-The first time, build and render before the rest: both read the real page. None of what they write is
-in git. CI does the same in `.github/actions/site`, and `site.yml` publishes it.
+`pnpm dev` asks Python for the numbers (`python3 arena.py dev`), and asks again when something in `engine/`, `fighters/` or
+`docs/data/` changes. Without numbers of your own it shows those of the public site, and gets them once a day.
+Nobody else sees them: `pnpm build` only uses `docs/data/numbers.json`.
+
+`pnpm build` makes every script in `PARTS` of `vite.config.ts` and then runs `python3 arena.py render`, which writes the pages around
+them, with a hash on each asset link. Nothing in `site/` is in git. CI does the same in `.github/actions/site`. `site.yml` then publishes
+that folder as it is, from a job that runs Python only, because no package from npm may run where the site can be changed.
 
 ## Who owns what
 
 | Part | Where |
 |---|---|
-| Numbers, verdicts, belts, ladder | Python. `engine/roster.py` collects them, `engine/page.py` writes them into `docs/assets/numbers.js` for every page |
+| Numbers, verdicts, belts, ladder | Python. `engine/roster.py` collects them, `engine/page.py` writes them into `assets/numbers.js` for every page |
 | Logos, colours, gear, special moves, lines | `fighters/<lang>/logo.svg` and `look.json`. What everybody shares is in `engine/assets/` |
 | Every word on the screen | `src/words/<steam code>.json`. English is the one that has them all |
 | Fight logic | `src/lib/` (plain functions, except `words.ts`, which follows the chosen language) |
@@ -78,7 +83,7 @@ like, and keeps your notes about them. It lives in `review/` and is never part o
 
 ## The 3D parts
 
-`docs/assets/ring.js` holds everything that needs three.js, and loads when a page first
+`assets/ring.js` holds everything that needs three.js, and loads when a page first
 wants it. It makes two things:
 
 - **The ring** (`src/ring/ring.ts`) is the stage people fight on. `src/lib/stills.ts` opens a
@@ -126,7 +131,7 @@ the rankings come down from above, and the ring opens from the middle.
 ## Sound
 
 Sound is off until a visitor turns it on. Before that the page creates no audio
-and loads no recording. The code that makes the noise is a file of its own, `docs/assets/sound.js`. Each stage has one song in two files that run in step:
+and loads no recording. The code that makes the noise is a file of its own, `assets/sound.js`. Each stage has one song in two files that run in step:
 the song, and the extra players who join during a fight.
 
     pnpm music                  # record all five songs
@@ -144,7 +149,7 @@ commit a sample, and build every sound effect in `src/audio/instruments.ts`.
 
 It works the way Steam does it. Each language is a file of tokens. A missing token
 falls back to English. English is part of `app.js`. The build turns every other file into a
-script in `docs/assets/words`, and a visitor downloads only the one they read. `src/early.ts` runs
+script in `assets/words`, and a visitor downloads only the one they read. `src/early.ts` runs
 inside the page and starts that download before `app.js` is there. If it can't be
 had, the page stays in English. `?l=japanese` picks a language for one link, the menu remembers
 yours, and a first visit follows the browser. Three kinds of tokens are extra, and only
@@ -161,8 +166,8 @@ stats from `english.json`.
 - Motion runs only when the visitor hasn't asked for reduced motion.
 - Nothing flashes more than three times a second.
 - Fonts are bundled: Chakra Petch for text, Saira for headlines. Their licences
-  ship in `docs/assets/FONT-LICENSES.txt`. Nothing loads from another host.
-- Every address is a real file, such as `docs/fighter/rust/index.html`, so a page can be loaded, shared and previewed
+  ship in `assets/FONT-LICENSES.txt`. Nothing loads from another host.
+- Every address is a real file, such as `fighter/rust/index.html`, so a page can be loaded, shared and previewed
   by its own address. Links between them don't load a page. Write them with `link()`, and never ask for a file
   relative to the page: start at `ROOT` in `src/lib/files.ts`.
 - A shared link to a language shows that language: its fighter, its radar and its grades. `pictures.mjs` has Chrome take the
@@ -171,5 +176,5 @@ stats from `english.json`.
 - Two languages in the ring have an address too: `/fight/rust-vs-go/`, or `/fight/rust/` against anybody. Two skins,
   such as `/fight/c-gcc-vs-c-clang/`, have no file, so GitHub Pages answers with `404.html`, which draws them all the same.
 - Opened from disk, a page may not change its path, so there the address stays behind a `#`. Old links with one still work.
-- The build is classic scripts only, so `docs/index.html` also opens from disk. `app.js` starts the page.
+- The build is classic scripts only, so `site/index.html` also opens from disk. `app.js` starts the page.
   `ring.js`, `sound.js`, `colours.js` and the languages come when somebody needs them.

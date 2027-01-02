@@ -1,7 +1,7 @@
 /**
  * Takes the picture every language shows when somebody shares a link to it.
  *   pnpm pictures [rust go ...]
- * Needs the built and rendered site in docs/, and Chrome. CHROME says where it is, if it is somewhere unusual.
+ * Needs the built site in site/, and Chrome. CHROME says where it is, if it is somewhere unusual.
  * Without the pictures, links show docs/images/preview.jpg. See engine/share.py.
  */
 import { spawn } from 'node:child_process'
@@ -10,11 +10,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const site = new URL('../docs/', import.meta.url)
+const site = new URL('../site/', import.meta.url)
 const out = fileURLToPath(new URL('images/fighters/', site))
 const chrome = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && existsSync(p))
 if (!chrome) throw new Error('Chrome is not installed here. Say where it is with CHROME=/path/to/chrome.')
-if (!existsSync(new URL('index.html', site))) throw new Error('The site is not built yet. Run pnpm build here and then python3 arena.py render.')
+if (!existsSync(new URL('index.html', site))) throw new Error('The site is not built yet. Run pnpm build.')
 
 const home = mkdtempSync(join(tmpdir(), 'compilerbench-pictures-'))
 // The same software renderer everywhere, so a picture only changes when the fighter does.
@@ -62,7 +62,7 @@ try {
     writeFileSync(join(out, `${lang}-${shape}.jpg`), Buffer.from(jpeg.split(',')[1], 'base64'))
   }
   for (const file of readdirSync(out)) if (!all.some((l) => shapes.some((s) => file === `${l}-${s}.jpg`))) rmSync(join(out, file)) // its language left
-  console.log(`Pictures of ${wanted.length || all.length} languages in ${Math.round((Date.now() - began) / 1000)} s, in docs/images/fighters.`)
+  console.log(`Pictures of ${wanted.length || all.length} languages in ${Math.round((Date.now() - began) / 1000)} s, in site/images/fighters.`)
   socket.close()
 } finally {
   if (browser.exitCode === null && browser.signalCode === null) {
