@@ -23,7 +23,9 @@ const axis = computed(() => (at.value === null ? null : data.axes[at.value]!))
 const waiting = computed(() => data.fighters.filter((f) => !f.loads))
 
 /** One tag for each question, or none. */
-const questions = categories(data)
+/** More than six filters hide the ladder. The page of the categories has the rest. */
+const FILTERS = ['runs', 'built', 'memory', 'style', 'types', 'compiler']
+const questions = categories(data).filter((c) => FILTERS.includes(c.question))
 const asked = reactive<Record<string, string>>(Object.fromEntries(questions.map((q) => [q.question, ''])))
 const wanted = computed(() => Object.values(asked).filter(Boolean))
 function clear() { for (const q of questions) asked[q.question] = '' }

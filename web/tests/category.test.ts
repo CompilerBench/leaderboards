@@ -30,9 +30,9 @@ afterEach(() => {
 /** The biggest category that has somebody with numbers. */
 const tag = categories(data).flatMap((c) => c.tags).toSorted((a, b) => league(data, [b]).list.length - league(data, [a]).list.length)[0]!
 
-test('every skin answers all four questions, in words everybody can read', () => {
+test('every skin answers the four questions everybody can answer, in words everybody can read', () => {
   for (const f of data.skins) {
-    for (const [question, tags] of Object.entries(data.tags)) expect(f.skin.tags.some((t) => tags.includes(t)), `${f.id} ${question}`).toBe(true)
+    for (const question of ['runs', 'built', 'memory', 'style']) expect(f.skin.tags.some((t) => data.tags[question]!.includes(t)), `${f.id} ${question}`).toBe(true)
     for (const dev of f.skin.dev ?? []) expect(f.skin.tags, f.id).toContain(dev)
   }
   for (const t of Object.values(data.tags).flat()) expect(Object.keys(english)).toEqual(expect.arrayContaining([`tag.${t}`, `tag.${t}.about`]))

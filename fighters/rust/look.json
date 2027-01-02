@@ -2,7 +2,7 @@
   "color": "#f0512c",
   "tile": "#c83c1c",
   "paint": "tile",
-  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"]},
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"], "compiler": ["self-hosted"], "types": ["signatures"], "checks": ["borrows"], "null": ["no-null"], "errors": ["values"], "generics": ["mono"]},
   "entrance": "skid",
   "moves": {
     "macro-expand": {"name": "Macro Expand", "feature": "Macros that write code", "icon": "expand", "script": "roar leap slamdown bunnyhops", "fx": ["runes text=!", "drop shape=bang size=1.6 > blast + stamp text=vec!"]},

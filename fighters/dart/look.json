@@ -1,7 +1,7 @@
 {
   "color": "#00b4ab",
   "tile": "#ffffff",
-  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["object-oriented"], "compiler": ["self-hosted", "in-cpp"], "types": ["signatures", "flow"], "null": ["checked-null"], "errors": ["exceptions"], "generics": ["reified"]},
   "entrance": "cannon",
   "victory": "bow",
   "defeat": "sit",

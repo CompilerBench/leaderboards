@@ -2,7 +2,7 @@
   "color": "#00add8",
   "tile": "#007d9c",
   "paint": "tile",
-  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["imperative"]},
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["imperative"], "compiler": ["self-hosted"], "types": ["signatures"], "null": ["null"], "errors": ["values"], "generics": ["shape", "dictionary"]},
   "entrance": "strut",
   "moves": {
     "format-kick": {"name": "Format Kick", "feature": "One format for everybody", "icon": "lines", "script": "dustoff dash whirlkick swaggerback", "fx": ["scroll text=gofmt", "sweep > slash n=3 color=white"]},

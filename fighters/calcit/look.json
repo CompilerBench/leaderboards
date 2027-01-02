@@ -2,7 +2,7 @@
   "color": "#8e8eff",
   "tile": "#1e1b4b",
   "paint": "tile",
-  "tags": {"runs": ["native"], "built": ["wasm"], "memory": ["rc"], "style": ["functional"]},
+  "tags": {"runs": ["native"], "built": ["wasm"], "memory": ["rc"], "style": ["functional"], "compiler": ["in-rust"], "types": ["signatures"], "checks": ["effects"], "null": ["no-null"], "errors": ["values"], "generics": ["mono"]},
   "entrance": "assemble",
   "victory": "levitate",
   "moves": {

@@ -2,7 +2,7 @@
   "color": "#a6211a",
   "tile": "#0b0c14",
   "paint": "tile",
-  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["ownership"], "style": ["imperative"]},
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["ownership"], "style": ["imperative"], "compiler": ["self-hosted"], "types": ["signatures"], "checks": ["effects", "proofs"], "null": ["no-null"], "errors": ["values"], "generics": ["mono"]},
   "entrance": "skid",
   "victory": "bow",
   "defeat": "sit",

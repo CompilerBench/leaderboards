@@ -2,7 +2,7 @@
   "color": "#c4cfdd",
   "tile": "#ffffff",
   "paint": "tile",
-  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["tracing-gc"], "style": ["object-oriented"]},
+  "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["tracing-gc"], "style": ["object-oriented"], "compiler": ["self-hosted"], "types": ["inferred", "flow"], "null": ["checked-null"], "errors": ["exceptions"], "generics": ["mono"]},
   "entrance": "portal",
   "victory": "levitate",
   "moves": {

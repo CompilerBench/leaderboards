@@ -16,6 +16,7 @@ STYLES = {"entrance": "entrances", "victory": "victories", "defeat": "defeats"}
 MOST_MOVES = 6
 MOST_BYTES = 40_000
 MOST_TAGS = 3  # for one question
+MUST_TAG = ("runs", "built", "memory", "style")  # Everybody has an answer to these. Leave out any other that doesn't fit.
 FIELDS = {"color", "tile", "paint", "tags", "skins", "moves", "shapes", "lines", "rivals", *STYLES}
 SVG = "{http://www.w3.org/2000/svg}"
 PATH = r"[Mm][-+0-9.eEMmLlHhVvCcSsQqTtAaZz ,\n]+"
@@ -148,15 +149,15 @@ def check_tags(where, given):
 
 
 def tagged(where, shared, skins, kits):
-    """The tags of every skin: its own answers, and the language's for the rest. Without all four answers nobody can be compared."""
+    """The tags of every skin: its own answers, and the language's for the rest. Everybody answers MUST_TAG."""
     shared = check_tags(where, shared)
     given = {kit: {**shared, **check_tags(f"{where}: the skin {kit}", skins.get(kit, {}).get("tags", {}))} for kit in kits}
     if not any(given.values()):
         return {}
     out = {}
     for kit, answers in given.items():
-        need(set(answers) == set(TAGS), f"{where}: the tags of {kit} don't answer {listed(set(TAGS) - set(answers))}")
-        every = [tag for question in TAGS for tag in answers[question]]
+        need(set(answers) >= set(MUST_TAG), f"{where}: the tags of {kit} don't answer {listed(set(MUST_TAG) - set(answers))}")
+        every = [tag for question in TAGS for tag in answers.get(question, [])]
         dev = [tag.removesuffix(" dev") for tag in every if tag.endswith(" dev")]
         out[kit] = {"tags": [tag.removesuffix(" dev") for tag in every], **({"dev": dev} if dev else {})}
     return out

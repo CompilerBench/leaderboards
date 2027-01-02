@@ -114,19 +114,26 @@ is a good one to read next to this list.
 
 - **`color`, `tile`:** your colour, and the colour of the box behind the logo. A visitor
   can recolour you. `paint` says whether that paints the `tile` or the `ink`.
-- **`tags`:** what you are, in four answers. Each category on the site ranks everybody with that tag.
+- **`tags`:** what you are. Each category on the site ranks everybody with that tag.
   Take one to three for each question, from the fixed list in [tags.json](../engine/assets/tags.json):
 
   | Question | Tags |
   |---|---|
   | `runs`: how does it run? | `native`, `jit`, `bytecode`, `interpreted` |
   | `built`: what is it built on? | `llvm`, `gcc`, `c` (you turn into C first), `tcc`, `qbe`, `homegrown`, `jvm`, `dotnet`, `beam`, `v8`, `jsc`, `wasm` |
+  | `compiler`: what is the compiler written in? | `self-hosted`, `in-rust`, `in-cpp`, `in-c`, `in-go`, `in-ocaml` |
   | `memory`: how does it manage memory? | `tracing-gc`, `rc` (reference counting, with or without a cycle collector), `ownership`, `arenas`, `manual` |
+  | `types`: who writes the types? | `inferred` (not even functions need them), `signatures` (functions say them, the rest is worked out), `flow` (a check narrows the type), `checker` (a separate one, and the running program ignores them) |
+  | `checks`: what else is caught before it runs? | `borrows`, `effects` (they are part of a function's type), `proofs` (it can prove contracts, refinements or bounds) |
+  | `null`: what if nothing is there? | `no-null`, `checked-null`, `null` |
+  | `errors`: how do errors travel? | `exceptions`, `throws` (only if the signature says so), `values`, `handlers` (of effects) |
+  | `generics`: how are they compiled? | `mono` (a copy for every type), `shape` (types of the same shape share one), `dictionary` (one copy and a table that comes along, such as the witness tables of Swift), `reified` (the types are still there at run time), `erased` (one copy, and the types are gone) |
   | `style`: what style is it? | `functional`, `object-oriented`, `imperative`, `actors` |
 
       "tags": {"runs": ["native"], "built": ["llvm"], "memory": ["ownership"], "style": ["imperative"]}
 
-  Answer all four. Skins that differ answer for themselves, under `tags` in that skin. Something only
+  Everybody answers `runs`, `built`, `memory` and `style`. Leave out any other that doesn't fit:
+  without generics there is no `generics`. Skins that differ answer for themselves, under `tags` in that skin. Something only
   your dev builds use gets `dev` behind it, such as `"tcc dev"`. Nothing fits? Add a tag to the list
   and its words to [english.json](../web/src/words/english.json) in a pull request of its own.
 - **`skins`:** what each skin wears. `gear` is the name of a piece in

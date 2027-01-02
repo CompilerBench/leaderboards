@@ -2,7 +2,7 @@
   "color": "#ffe953",
   "tile": "#1c1d26",
   "paint": "ink",
-  "tags": {"runs": ["native"], "built": ["c", "gcc"], "memory": ["rc"], "style": ["imperative"]},
+  "tags": {"runs": ["native"], "built": ["c", "gcc"], "memory": ["rc"], "style": ["imperative"], "compiler": ["self-hosted"], "types": ["signatures"], "checks": ["effects"], "null": ["null"], "errors": ["exceptions"], "generics": ["mono"]},
   "entrance": "elevator",
   "victory": "bow",
   "moves": {

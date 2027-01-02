@@ -2,7 +2,7 @@
   "color": "#ffaff3",
   "tile": "#292d3e",
   "paint": "ink",
-  "tags": {"runs": ["bytecode", "jit"], "built": ["beam"], "memory": ["tracing-gc"], "style": ["functional", "actors"]},
+  "tags": {"runs": ["bytecode", "jit"], "built": ["beam"], "memory": ["tracing-gc"], "style": ["functional", "actors"], "compiler": ["in-rust"], "types": ["inferred"], "null": ["no-null"], "errors": ["values"], "generics": ["erased"]},
   "entrance": "beam",
   "victory": "joy",
   "moves": {

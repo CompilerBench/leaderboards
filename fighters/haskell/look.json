@@ -1,7 +1,7 @@
 {
   "color": "#5e5086",
   "tile": "#ffffff",
-  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["functional"]},
+  "tags": {"runs": ["native"], "built": ["homegrown"], "memory": ["tracing-gc"], "style": ["functional"], "compiler": ["self-hosted"], "types": ["inferred"], "checks": ["effects"], "null": ["no-null"], "errors": ["exceptions", "values"], "generics": ["dictionary"]},
   "entrance": "portal",
   "victory": "levitate",
   "moves": {
