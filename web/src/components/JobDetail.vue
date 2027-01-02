@@ -21,17 +21,20 @@ const source = shallowRef<Program | null>(null)
 const ready = ref(false)
 const copied = ref(false)
 
+/** Four programs only have to be right. They have code, and no numbers. */
+const timed = computed(() => !data.chores.includes(props.job))
 /** Everybody's best skin, and this page's own. */
 const field = computed(() => data.fighters.map((f) => (f.lang === props.fighter.lang ? props.fighter : f)).filter((f) => f.skin.more))
 const value = (f: Fighter, at: number) => f.skin.more!.jobs[props.job]![at]!
 const order = (at: number) => field.value.toSorted((a, b) => value(a, at) - value(b, at))
 const rows = computed(() => {
+  if (!timed.value) return field.value.map((f) => ({ f, value: '', fill: 0 }))
   const all = order(reading.value.at)
   const best = value(all[0]!, reading.value.at)
   // The same scale as on the page: a tenth of the best is half a bar.
   return all.map((f) => ({ f, value: shown(value(f, reading.value.at), reading.value.unit), fill: Math.max(0.02, 1 - Math.log10(value(f, reading.value.at) / best) / 2) }))
 })
-const readings = computed(() => READINGS.map((r) => {
+const readings = computed(() => (timed.value ? READINGS : []).map((r) => {
   const all = order(r.at)
   const times = value(props.fighter, r.at) / value(all[0]!, r.at)
   return { ...r, r, value: shown(value(props.fighter, r.at), r.unit), nth: all.indexOf(props.fighter) + 1, note: times === 1 ? t('rank.best') : t('rank.behind', { times: ratio(times) }) }
@@ -66,12 +69,13 @@ async function take() {
 <template>
   <div class="job" :style="{ '--c': fighter.color }">
     <div class="field">
-      <div class="readings" role="group" :aria-label="t('page.job.field')">
+      <div v-if="timed" class="readings" role="group" :aria-label="t('page.job.field')">
         <button v-for="r in readings" :key="r.at" type="button" :aria-pressed="reading === r.r" @click="reading = r.r"><small>{{ t(r.name) }}</small><b>{{ r.value }}</b><small><span>#{{ r.nth }} ·</span> <span>{{ r.note }}</span></small></button>
       </div>
-      <ol ref="list" :aria-label="t('page.job.field')">
+      <p v-else class="untimed">{{ t('page.job.untimed') }}</p>
+      <ol ref="list" :class="{ plain: !timed }" :aria-label="t('page.job.field')">
         <li v-for="(r, n) in rows" :key="r.f.id" :class="{ me: r.f === fighter }" :style="{ '--c': r.f.color }">
-          <button type="button" :aria-pressed="author === r.f" :title="t('page.job.read', { name: r.f.name })" @click="author = r.f"><i>{{ n + 1 }}</i><LogoMark :fighter="r.f" :data-face="null" /><b>{{ r.f.name }}</b><span class="meter"><s :style="{ transform: `scaleX(${r.fill})` }" /></span><em>{{ r.value }}</em></button>
+          <button type="button" :aria-pressed="author === r.f" :title="t('page.job.read', { name: r.f.name })" @click="author = r.f"><i v-if="timed">{{ n + 1 }}</i><LogoMark :fighter="r.f" :data-face="null" /><b>{{ r.f.name }}</b><template v-if="timed"><span class="meter"><s :style="{ transform: `scaleX(${r.fill})` }" /></span><em>{{ r.value }}</em></template></button>
         </li>
       </ol>
     </div>
@@ -317,6 +321,11 @@ async function take() {
   }
 }
 
+.job .untimed {
+  margin: 0 0 .5rem;
+  color: var(--muted);
+}
+
 /* The name matters more than a long bar. */
 @media (max-width:30rem) {
   .job li button {
@@ -327,5 +336,10 @@ async function take() {
   .job li .meter {
     min-width: 0;
   }
+}
+
+.job .plain li button {
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  padding-left: .5rem;
 }
 </style>

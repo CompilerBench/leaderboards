@@ -9,12 +9,15 @@ from engine import bench, code
 from engine.filetypes import SYNTAX
 
 PLAIN, COMMENT, TEXT = range(3)
+PROGRAMS = (*bench.JOBS, *bench.CHORES)
+# Where a class of the standard library already has the name.
+ALSO = {"base64": "base64s", "files": "filelines"}
 
 
 def program(lang, job):
     """The file that does this job, if it has one of its own."""
     home = bench.HOME / lang
-    found = [p for p in code.sources(home) if p.stem.lower() == job and "sig" not in p.relative_to(home).parts]
+    found = [p for p in code.sources(home) if p.stem.lower() in (job, ALSO.get(job)) and "sig" not in p.relative_to(home).parts]
     return found[0] if len(found) == 1 else None
 
 
@@ -35,7 +38,7 @@ def scripts():
     """{file name: what is in it}. A script tag also works from disk, where the page can't fetch a file."""
     out = {}
     for lang in sorted({card["lang"] for card in bench.load().values()}):
-        files = {job: program(lang, job) for job in bench.JOBS}
+        files = {job: program(lang, job) for job in PROGRAMS}
         jobs = {job: {"path": str(path.relative_to(bench.HOME / lang)), "code": pieces(path)} for job, path in files.items() if path}
         out[f"{lang}.js"] = f"(window.CompilerBenchCode??={{}})[{json.dumps(lang)}]={json.dumps(jobs, separators=(',', ':'), ensure_ascii=False)}\n"
     return out

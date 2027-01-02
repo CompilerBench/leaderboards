@@ -15,6 +15,7 @@ import { useArena } from '../composables/useArena'
 import { useTween } from '../composables/useTween'
 import { aboutOf, beltsOf, called, counts, field, find, headline, kitOf, margin, place, reach, shown, team } from '../lib/arena'
 import { deliver, poster, record, tally } from '../lib/poster'
+import { parcel } from '../lib/packages'
 import { match } from '../lib/score'
 import { quip } from '../lib/showtime'
 import { calm } from '../lib/storage'
@@ -94,9 +95,9 @@ const extras = computed(() => {
     const [app, runtime] = more.disk
     rows.push(['page.more.ship', [1, 10, 100].map((n) => shown(app + runtime / n, 'MiB')).join(' · ')])
   }
-  rows.push(['page.more.packages', more.packages.join(', ') || t('page.more.packages.none')])
   return rows
 })
+const packages = computed(() => me.value.skin.more?.packages.map((line) => ({ line, ...parcel(line) })) ?? [])
 
 const hero = ref<InstanceType<typeof PuppetSprite>>()
 const box = ref<HTMLElement>()
@@ -281,6 +282,16 @@ onBeforeUnmount(() => {
           <JobDetail :key="job" :fighter="me" :job="job" />
         </section>
         </template>
+        <table class="chores">
+          <thead><tr><th scope="col">{{ t('rules.chores') }}</th><th scope="col">{{ t('page.job.untimed') }}</th></tr></thead>
+          <tbody><tr v-for="name in data.chores" :key="name" :class="{ on: job === name }" @click="job = job === name ? null : name">
+            <th scope="row"><button type="button" :aria-expanded="job === name">{{ name }}</button></th><td>{{ t(`job.${name}` as Token) }}</td>
+          </tr></tbody>
+        </table>
+        <section v-if="expand && job && data.chores.includes(job)" class="opened">
+          <h3>{{ job }} <small>{{ t(`job.${job}` as Token) }}</small><button type="button" :aria-label="t('nav.close')" @click="job = null">×</button></h3>
+          <JobDetail :key="job" :fighter="me" :job="job" />
+        </section>
       </div>
       <SheetDialog v-if="!expand" :open="!!job" :label="job ?? ''" @update:open="job = null">
         <template #title>{{ job }} <small>{{ t(`job.${job}` as Token) }}</small></template>
@@ -289,7 +300,9 @@ onBeforeUnmount(() => {
     </template>
     <template v-if="extras.length || me.code || me.url">
       <h2 class="shelf-title">{{ t('page.more') }}</h2>
-      <dl v-if="extras.length" class="extras"><div v-for="[key, value] in extras" :key="key"><dt>{{ t(key) }}</dt><dd>{{ value }}</dd></div></dl>
+      <dl v-if="extras.length" class="extras"><div v-for="[key, value] in extras" :key="key"><dt>{{ t(key) }}</dt><dd>{{ value }}</dd></div>
+        <div class="packages"><dt>{{ t('page.more.packages') }}</dt><dd v-if="!packages.length">{{ t('page.more.packages.none') }}</dd><dd v-for="p in packages" :key="p.line" :title="p.line"><b>{{ p.name }}</b> {{ p.version }}</dd></div>
+      </dl>
       <p class="acts links">
         <a v-if="me.code" class="go quiet" :href="me.code" target="_blank" rel="noopener">{{ t('page.source') }}</a>
         <a v-if="me.url" class="go quiet" :href="me.url" target="_blank" rel="noopener">{{ t('page.website') }}</a>
@@ -976,34 +989,30 @@ onBeforeUnmount(() => {
 
 .workout {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-flow: dense;
   gap: .8rem;
 }
 
-/* Five cards fill two rows from edge to edge: three, and then two. */
-.workout table {
-  grid-column: span 2;
-}
-
-.workout table:nth-of-type(n + 4) {
-  grid-column: span 3;
-}
-
 @media (max-width:68rem) {
-  .workout table:nth-of-type(n) {
-    grid-column: span 3;
-  }
-
-  .workout table:nth-of-type(5) {
-    grid-column: 1/-1;
+  .workout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width:46rem) {
-  .workout table:nth-of-type(n) {
-    grid-column: 1/-1;
+  .workout {
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* No times, so what it does stands there instead. */
+.workout .chores td {
+  white-space: normal;
+}
+
+.workout .chores tbody tr {
+  height: 2.3rem;
 }
 
 .workout tbody tr {
@@ -1044,7 +1053,7 @@ onBeforeUnmount(() => {
 }
 
 .opened h3 small,
-.sheet h2 small {
+.popup h2 small {
   text-transform: none;
 }
 
@@ -1111,9 +1120,45 @@ onBeforeUnmount(() => {
 
 .extras {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .3rem 1.4rem;
   margin: 0;
+}
+
+.extras .packages {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+.extras .packages dt {
+  width: 100%;
+}
+
+.extras .packages dd[title] {
+  padding: .1rem .55rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--card);
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.extras .packages b {
+  color: var(--ink);
+}
+
+@media (max-width:58rem) {
+  .extras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width:30rem) {
+  .extras {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .extras div {

@@ -478,3 +478,23 @@ test('a pop-up shares its class with nothing else, so its frame stays its own', 
   const users = Object.entries(files).filter(([, text]) => /class="[^"]*\bpopup\b(?!-)/.test(text)).map(([name]) => name.split('/').pop())
   expect(users).toEqual(['SheetDialog.vue'])
 })
+
+test('all 24 programs open, with the code, and only the timed ones with numbers', async () => {
+  const [timed, chore] = [Object.values(raw.groups).flat()[0]!, raw.chores[0]!]
+  const shelf = window as { CompilerBenchCode?: unknown }
+  shelf.CompilerBenchCode = { [one]: Object.fromEntries([timed, chore].map((job) => [job, { path: `jobs/${job}.x`, code: [[1, '// note'], [0, `\nreturn ${job} 42`]] }])) }
+  open()
+  await visit(`#/fighter/${one}`)
+  const rows = all('.workout tbody button')
+  expect(rows.map((b) => b.textContent)).toEqual([...Object.values(raw.groups).flat(), ...raw.chores])
+  for (const [job, readings] of [[timed, 3], [chore, 0]] as const) {
+    rows.find((b) => b.textContent === job)!.click()
+    await vi.advanceTimersByTimeAsync(20)
+    expect($('dialog[open] pre').textContent).toBe(`// note\nreturn ${job} 42`)
+    expect($('dialog[open] pre .note').textContent).toBe('// note')
+    expect(all('dialog[open] .readings button')).toHaveLength(readings)
+    expect(all('dialog[open] li')).toHaveLength(raw.fighters.filter((f) => f.skins.some((k) => k.more)).length)
+    await click('dialog[open] .shut')
+  }
+  delete shelf.CompilerBenchCode
+})
